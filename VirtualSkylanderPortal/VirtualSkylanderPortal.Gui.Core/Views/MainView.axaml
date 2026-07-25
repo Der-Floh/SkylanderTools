@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:VirtualSkylanderPortal.Gui.Core.ViewModels"
+             xmlns:views="using:VirtualSkylanderPortal.Gui.Core.Views"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+             x:Class="VirtualSkylanderPortal.Gui.Core.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="8">
+
+        <DockPanel Grid.Row="0" Margin="8,8,8,0">
+            <TextBlock DockPanel.Dock="Left" Text="Game:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox ItemsSource="{Binding PossibleGames}"
+                      SelectedItem="{Binding SelectedGame}"
+                      MinWidth="220"/>
+        </DockPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="2*,Auto,1.2*">
+            <views:SkylanderListView Grid.Column="0" DataContext="{Binding SkylanderListViewModel}"/>
+
+            <GridSplitter Grid.Column="1" Width="6" ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext" Background="{DynamicResource BorderColor}"/>
+
+            <views:SkylanderPortalView Grid.Column="2" DataContext="{Binding SkylanderPortalViewModel}"/>
+        </Grid>
+
+    </Grid>
+
+</UserControl>

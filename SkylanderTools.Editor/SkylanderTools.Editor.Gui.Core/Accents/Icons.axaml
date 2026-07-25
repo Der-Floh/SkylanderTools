@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  
+    <x:String x:Key="AddIcon">/Assets/Icons/add.svg</x:String>
+	<x:String x:Key="RemoveIcon">/Assets/Icons/remove.svg</x:String>
+	<x:String x:Key="EditIcon">/Assets/Icons/edit.svg</x:String>
+	<x:String x:Key="ExperienceIcon">/Assets/Icons/star_shine.svg</x:String>
+	<x:String x:Key="GoldIcon">/Assets/Icons/paid.svg</x:String>
+	<x:String x:Key="HatIcon">/Assets/Icons/school.svg</x:String>
+	<x:String x:Key="SkillPathIcon">/Assets/Icons/bolt.svg</x:String>
+	<x:String x:Key="UpgradesIcon">/Assets/Icons/bolt_boost.svg</x:String>
+	<x:String x:Key="ArrowRightAltIcon">/Assets/Icons/arrow_right_alt.svg</x:String>
+	<x:String x:Key="ArrowSplitIcon">/Assets/Icons/arrow_split.svg</x:String>
+	<x:String x:Key="MergeTypeIcon">/Assets/Icons/merge_type.svg</x:String>
+	<x:String x:Key="NicknameIcon">/Assets/Icons/sell.svg</x:String>
+	<x:String x:Key="HeroPointsIcon">/Assets/Icons/stars_2.svg</x:String>
+	<x:String x:Key="HeroicChallengesIcon">/Assets/Icons/trophy.svg</x:String>
+	<x:String x:Key="QuestsIcon">/Assets/Icons/history_edu.svg</x:String>
+	<x:String x:Key="FirstPlayedIcon">/Assets/Icons/date_range.svg</x:String>
+	<x:String x:Key="WebCodeIcon">/Assets/Icons/language.svg</x:String>
+	<x:String x:Key="SeriesIcon">/Assets/Icons/sports_esports.svg</x:String>
+	<x:String x:Key="VariantIcon">/Assets/Icons/apparel.svg</x:String>
+	<x:String x:Key="NoKilledIcon">/Assets/Icons/skull.svg</x:String>
+	<x:String x:Key="LastPlayedIcon">/Assets/Icons/calendar_month.svg</x:String>
+	<x:String x:Key="TimeOnPortalIcon">/Assets/Icons/timelapse.svg</x:String>
+	<x:String x:Key="SaveIcon">/Assets/Icons/save.svg</x:String>
+	<x:String x:Key="ResetIcon">/Assets/Icons/reset.svg</x:String>
+	<x:String x:Key="RefreshIcon">/Assets/Icons/refresh.svg</x:String>
+	<x:String x:Key="EditSquareIcon">/Assets/Icons/edit_square.svg</x:String>
+	<x:String x:Key="CreationCrystalIcon">/Assets/Icons/clock_loader_10.svg</x:String>
+	<x:String x:Key="MonsterMasherIcon">/Assets/Icons/skull.svg</x:String>
+	<x:String x:Key="ChowHoundIcon">/Assets/Icons/cookie.svg</x:String>
+	<x:String x:Key="ArenaArtistIcon">/Assets/Icons/stadium.svg</x:String>
+	<x:String x:Key="BattleChampIcon">/Assets/Icons/swords.svg</x:String>
+	<x:String x:Key="HeroicChallengerIcon">/Assets/Icons/social_leaderboard.svg</x:String>
+	<x:String x:Key="ElementalistIcon">/Assets/Icons/air.svg</x:String>
+	<x:String x:Key="PortalIcon">avares://SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/_MiscIcons/Core.svg</x:String>
+
+</ResourceDictionary>

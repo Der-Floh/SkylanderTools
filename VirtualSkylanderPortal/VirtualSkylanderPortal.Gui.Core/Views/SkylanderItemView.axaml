@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:catalog="using:SkylanderTools.Common.Core.Data.Catalog"
+             xmlns:conv="using:VirtualSkylanderPortal.Gui.Core.Converters"
+             mc:Ignorable="d" d:DesignWidth="120" d:DesignHeight="140"
+             x:Class="VirtualSkylanderPortal.Gui.Core.Views.SkylanderItemView"
+             x:DataType="catalog:SkyObject">
+
+    <UserControl.Resources>
+        <conv:SkyObjectIconConverter x:Key="Icon"/>
+        <conv:FigureNameConverter x:Key="Name"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.item-card">
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.item-card:pointerover">
+            <Setter Property="Background" Value="{DynamicResource RegionColorDamp}"/>
+        </Style>
+        <Style Selector="Border.item-card.controller-selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Name="ItemCard" Classes="item-card" Padding="12" CornerRadius="4" Cursor="Hand"
+            PointerPressed="Border_PointerPressed"
+            PointerMoved="Border_PointerMoved">
+        <Border.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Add to Portal" Click="AddToPortal_Click"/>
+            </ContextMenu>
+        </Border.ContextMenu>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+            <Grid>
+                <Image Source="{Binding CurrentVariant, Converter={StaticResource Icon}}"
+                       RenderOptions.BitmapInterpolationMode="MediumQuality"
+                       MaxWidth="128" MaxHeight="128" Stretch="Uniform" HorizontalAlignment="Center"/>
+                <Button Name="VariantButton" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        MaxWidth="48" MaxHeight="48" IsVisible="False"
+                        Background="{DynamicResource VariantButtonBackground}"
+                        Click="VariantButton_Click" Padding="2">
+                    <Svg Path="{StaticResource SettingPhotoCameraIcon}"/>
+                </Button>
+            </Grid>
+            <TextBlock Text="{Binding CurrentVariant, Converter={StaticResource Name}}" TextAlignment="Center"
+                       TextWrapping="Wrap" MaxWidth="80" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+
+</UserControl>

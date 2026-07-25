@@ -1,0 +1,179 @@
+name: Publish Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: SkylanderTools-Editor
+            project: SkylanderTools.Editor/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Desktop/SkylanderTools.Editor.Gui.CrossPlatform.Desktop.csproj
+            publish_dir: SkylanderTools.Editor/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Desktop/bin/Publish/win-x64
+            exe: SkylanderTools.Editor.Gui.CrossPlatform.Desktop.exe
+            aip: SkylanderTools.Editor/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Desktop/Installer/SkylanderTools.Editor.Gui.CrossPlatform.Desktop.aip
+            win_project: SkylanderTools.Editor/SkylanderTools.Editor.Gui.Win/SkylanderTools.Editor.Gui.Win.csproj
+            win_exe_path: SkylanderTools.Editor/SkylanderTools.Editor.Gui.Win/bin/Release/net48/win-x64/SkylanderTools.Editor.Gui.Win.exe
+          - name: Virtual-Skylander-Portal
+            project: VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.CrossPlatform/VirtualSkylanderPortal.Gui.CrossPlatform.csproj
+            publish_dir: VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.CrossPlatform/bin/Publish/win-x64
+            exe: VirtualSkylanderPortal.Gui.CrossPlatform.exe
+            aip: VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.CrossPlatform/Installer/VirtualSkylanderPortal.Gui.CrossPlatform.aip
+            win_project: VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.Win/VirtualSkylanderPortal.Gui.Win.csproj
+            win_exe_path: VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.Win/bin/Release/net48/win-x64/VirtualSkylanderPortal.Gui.Win.exe
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Extract version from tag
+        id: version
+        shell: bash
+        run: echo "value=$(echo '${{ github.ref_name }}' | sed 's/^v//')" >> $GITHUB_OUTPUT
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      # Publish into exactly the folder the .aip packages from (..\bin\Publish\win-x64), version from the tag.
+      - name: Publish (self-contained win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish ${{ matrix.project }} -c Release -r win-x64 -f net10.0 --self-contained true `
+            -p:PublishReadyToRun=true -p:DebugType=none -p:GenerateDocumentationFile=false `
+            -p:Version=${{ steps.version.outputs.value }} -o ${{ matrix.publish_dir }}
+          Get-ChildItem -Path "${{ matrix.publish_dir }}" -Recurse -Include *.pdb,*.xml | Remove-Item -Force
+
+      # Framework-dependent .NET Framework 4.8 single-file build (needs .NET 4.8, preinstalled on Windows).
+      - name: Create standalone exe (net48)
+        uses: ./.github/actions/create-standalone-exe
+        with:
+          project: ${{ matrix.win_project }}
+          exe-path: ${{ matrix.win_exe_path }}
+          version: ${{ steps.version.outputs.value }}
+          output-name: ${{ matrix.name }}-v${{ steps.version.outputs.value }}-win-x64-standalone.exe
+
+      # Sign both exes in a single SignPath request (one approval). Fixed staging names keep the SignPath
+      # artifact configuration stable across apps. The MSI is signed separately below because it must be
+      # built from the already-signed exe.
+      - name: Stage exes for signing
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path sign | Out-Null
+          Copy-Item "${{ matrix.publish_dir }}/${{ matrix.exe }}" sign/main.exe
+          Copy-Item "artifacts/${{ matrix.name }}-v${{ steps.version.outputs.value }}-win-x64-standalone.exe" sign/standalone.exe
+
+      - name: Sign exes (SignPath, bundled)
+        uses: ./.github/actions/sign-bundle
+        with:
+          directory: sign
+          artifact-name: exe-bundle-${{ matrix.name }}
+          connector-url: ${{ secrets.SIGNPATH_CONNECTOR_URL }}
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: skylandertools
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: exe-bundle
+
+      - name: Place signed exes
+        shell: pwsh
+        run: |
+          Copy-Item sign/main.exe "${{ matrix.publish_dir }}/${{ matrix.exe }}" -Force
+          Copy-Item sign/standalone.exe "artifacts/${{ matrix.name }}-v${{ steps.version.outputs.value }}-win-x64-standalone.exe" -Force
+
+      - name: Create ZIP
+        uses: ./.github/actions/create-zip
+        with:
+          publish-dir: ${{ matrix.publish_dir }}
+          zip-name: ${{ matrix.name }}-v${{ steps.version.outputs.value }}-win-x64.zip
+
+      - name: Create MSI
+        uses: ./.github/actions/create-msi
+        with:
+          version: ${{ steps.version.outputs.value }}
+          advinst-license: ${{ secrets.ADVINST_LICENSE_KEY }}
+          aip-path: ${{ matrix.aip }}
+          package-name: ${{ matrix.name }}-v${{ steps.version.outputs.value }}-win-x64.msi
+
+      - name: Upload unsigned MSI
+        id: upload-msi
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-msi-${{ matrix.name }}
+          path: artifacts/${{ matrix.name }}-v${{ steps.version.outputs.value }}-win-x64.msi
+          if-no-files-found: error
+
+      - name: Sign MSI (SignPath)
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          connector-url: ${{ secrets.SIGNPATH_CONNECTOR_URL }}
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: skylandertools
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: msi
+          github-artifact-id: ${{ steps.upload-msi.outputs.artifact-id }}
+          github-token: ${{ github.token }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: artifacts
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ./artifacts/*.zip
+            ./artifacts/*.msi
+            ./artifacts/*-standalone.exe
+
+      # Best-effort: only submits if the .aip is configured to emit WinGet manifests into artifacts/manifests.
+      - name: Publish to WinGet
+        continue-on-error: true
+        uses: ./.github/actions/publish-winget
+        with:
+          manifest-dir: artifacts/manifests
+          token: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}
+
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: SkylanderTools-Editor
+            conf: SkylanderTools.Editor/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Desktop/pupnet.conf
+          - name: Virtual-Skylander-Portal
+            conf: VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.CrossPlatform/pupnet.conf
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Extract version from tag
+        id: version
+        shell: bash
+        run: echo "value=$(echo '${{ github.ref_name }}' | sed 's/^v//')" >> $GITHUB_OUTPUT
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build Linux packages (AppImage, deb, rpm)
+        uses: ./.github/actions/create-linux-packages
+        with:
+          conf: ${{ matrix.conf }}
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./out/*

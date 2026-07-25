@@ -1,0 +1,19 @@
+name: Create ZIP Archive
+description: Creates a high-compression portable ZIP from a publish output folder
+
+inputs:
+  publish-dir:
+    description: Folder whose contents are zipped (the self-contained publish output)
+    required: true
+  zip-name:
+    description: Output file name, e.g. SkylanderTools-Editor-v1.0.0-win-x64.zip
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Create ZIP
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path ./artifacts | Out-Null
+        7z a -tzip -mx=9 "./artifacts/${{ inputs.zip-name }}" "${{ inputs.publish-dir }}/*"

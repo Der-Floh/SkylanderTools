@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="100"
+             x:Class="SkylanderTools.Editor.Gui.Core.Views.CreationCrystalView">
+
+    <Grid ColumnDefinitions="Auto,*">
+        <Svg Grid.Column="0" Classes="rowIcon" Path="{StaticResource CreationCrystalIcon}"/>
+        <StackPanel Grid.Column="1" Classes="sectionContent">
+            <TextBlock Text="Skill Path / Upgrades"/>
+            <TextBlock Text="WIP — Creation Crystals use a customizable battle-class system, not a fixed upgrade tree"
+                       Opacity="0.5" FontStyle="Italic" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Grid>
+
+</UserControl>

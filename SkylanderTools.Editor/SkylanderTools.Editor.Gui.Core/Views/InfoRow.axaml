@@ -1,0 +1,32 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views">
+
+    <Style Selector="views|InfoRow">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="views:InfoRow">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Svg Grid.Column="0"
+                         Path="{TemplateBinding Icon}"
+                         Classes.raw="{TemplateBinding IconIsRaw}"
+                         Width="48" Height="48"
+                         Margin="10"
+                         VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Margin="12,0,0,0"
+                                Spacing="4">
+                        <TextBlock Text="{TemplateBinding Label}"
+                                   IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        <ContentPresenter Content="{TemplateBinding Content}"/>
+                        <ContentPresenter Content="{TemplateBinding DisplayContent}"
+                                          IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <ContentPresenter Content="{TemplateBinding EditContent}"
+                                          IsVisible="{TemplateBinding IsEditing}"/>
+                    </StackPanel>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+</Styles>

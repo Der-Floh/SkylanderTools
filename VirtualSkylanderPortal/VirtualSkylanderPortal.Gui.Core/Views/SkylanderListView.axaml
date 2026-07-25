@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:VirtualSkylanderPortal.Gui.Core.ViewModels"
+             xmlns:views="using:VirtualSkylanderPortal.Gui.Core.Views"
+             xmlns:catalog="using:SkylanderTools.Common.Core.Data.Catalog"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="600"
+             x:Class="VirtualSkylanderPortal.Gui.Core.Views.SkylanderListView"
+             x:DataType="vm:SkylanderListViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="4">
+
+        <WrapPanel Grid.Row="0" Margin="0,0,0,4">
+            <ItemsControl ItemsSource="{Binding ElementTags}" HorizontalAlignment="Left" Margin="0,0,8,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FilterTag">
+                        <ToggleButton IsChecked="{Binding IsEnabled}" Margin="2" Padding="6,4">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Svg Path="{Binding IconPath}" Classes="raw" Width="24" Height="24"/>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <ItemsControl ItemsSource="{Binding TypeTags}" HorizontalAlignment="Left" Margin="0,0,8,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TypeFilterTag">
+                        <ToggleButton IsChecked="{Binding IsEnabled}" Margin="2" Padding="6,4">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Svg Path="{Binding IconPath}" Width="24" Height="24"/>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <ItemsControl ItemsSource="{Binding SubTypeTags}" HorizontalAlignment="Left">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SubTypeFilterTag">
+                        <ToggleButton IsChecked="{Binding IsEnabled}" Margin="2" Padding="6,4">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Svg Path="{Binding IconPath}" Width="24" Height="24"/>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </WrapPanel>
+
+        <TextBox Grid.Row="1"
+                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 Watermark="Search..."
+                 Margin="0,0,0,4"/>
+
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl Name="SkylandersItemsControl" ItemsSource="{Binding FilteredSkylanders}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="catalog:SkyObject">
+                        <views:SkylanderItemView/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="3" Text="{Binding ShowingText}"
+                   Margin="2,4,0,0" FontSize="11" Opacity="0.6"/>
+
+    </Grid>
+
+</UserControl>

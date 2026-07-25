@@ -1,0 +1,43 @@
+<Styles xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!-- Svg icons are decorative; let pointer events fall through to the control hosting them -->
+	<Style Selector="Svg">
+		<Setter Property="IsHitTestVisible" Value="False"/>
+	</Style>
+
+	<!-- Svg Enabled / Disabled - excludes Svg.raw -->
+	<Style Selector="Svg:not(.raw)">
+		<Setter Property="Svg.Css" Value="{DynamicResource SvgCssEnabled}"/>
+	</Style>
+	<Style Selector="Svg:disabled:not(.raw)">
+		<Setter Property="Svg.Css" Value="{DynamicResource SvgCssDisabled}"/>
+	</Style>
+
+	<!-- Cursor Hand on Buttons -->
+	<Style Selector="Button, ToggleButton">
+		<Setter Property="Padding" Value="10"/>
+	</Style>
+
+	<Style Selector="Button, ToggleButton, ComboBox, CheckBox">
+		<Setter Property="Cursor" Value="Hand"/>
+	</Style>
+
+	<Style Selector="Expander /template/ ToggleButton">
+		<Setter Property="Cursor" Value="Hand"/>
+	</Style>
+
+	<!-- ToggleButton ButtonLook -->
+	<Style Selector="ToggleButton.ButtonLook">
+		<Setter Property="Theme" Value="{StaticResource ToggleButtonAsButton}"/>
+	</Style>
+
+	<!-- ToggleButton CheckHighlight -->
+	<Style Selector="ToggleButton.ButtonLook:checked">
+		<Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+	</Style>
+	<Style Selector="ToggleButton.ButtonLook:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AccentColorHighlight}"/>
+	</Style>
+
+</Styles>

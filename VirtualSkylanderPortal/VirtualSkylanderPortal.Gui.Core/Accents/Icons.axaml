@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<x:String x:Key="SettingPhotoCameraIcon">/Assets/Icons/settings_photo_camera.svg</x:String>
+	<x:String x:Key="AddIcon">/Assets/Icons/add.svg</x:String>
+	<x:String x:Key="RemoveIcon">/Assets/Icons/remove.svg</x:String>
+	<x:String x:Key="EditIcon">/Assets/Icons/edit.svg</x:String>
+
+</ResourceDictionary>

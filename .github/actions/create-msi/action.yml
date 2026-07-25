@@ -1,0 +1,38 @@
+name: Create MSI Installer
+description: Builds an MSI installer from an Advanced Installer project, versioned from the release tag
+
+inputs:
+  version:
+    description: Version number (without the leading v)
+    required: true
+  advinst-license:
+    description: Advanced Installer license key
+    required: true
+  aip-path:
+    description: Path to the .aip project (its file sources are relative to it, ..\bin\Publish\win-x64)
+    required: true
+  package-name:
+    description: Output MSI file name, e.g. SkylanderTools-Editor-v1.0.0-win-x64.msi
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Create artifacts directory
+      shell: pwsh
+      run: New-Item -ItemType Directory -Force -Path "${{ github.workspace }}\artifacts" | Out-Null
+
+    - name: Build MSI
+      uses: caphyon/advinst-github-action@main
+      with:
+        advinst-license: ${{ inputs.advinst-license }}
+        advinst-enable-automation: "true"
+
+        aip-path: ${{ inputs.aip-path }}
+        aip-build-name: DefaultBuild
+        aip-output-dir: ${{ github.workspace }}\artifacts
+        aip-package-name: ${{ inputs.package-name }}
+
+        # Sets the MSI ProductVersion from the release tag so the installer version tracks the tag.
+        aip-commands: |
+          SetVersion ${{ inputs.version }}

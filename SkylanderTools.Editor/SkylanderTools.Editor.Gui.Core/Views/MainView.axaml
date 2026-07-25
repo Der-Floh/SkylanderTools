@@ -1,0 +1,378 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SkylanderTools.Editor.Gui.Core.ViewModels"
+             xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
+             xmlns:data="using:SkylanderTools.Common.Core.Data"
+             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
+             xmlns:cconv="using:SkylanderTools.Common.Avalonia.Converters"
+             xmlns:display="using:SkylanderTools.Editor.Gui.Core.Display"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="450"
+             x:Class="SkylanderTools.Editor.Gui.Core.Views.MainView"
+             x:Name="Root"
+             x:DataType="vm:MainViewModel">
+
+    <Design.DataContext>
+        <vm:MainViewModel/>
+    </Design.DataContext>
+
+    <UserControl.Resources>
+        <cconv:AssetPathToBitmapConverter x:Key="AssetPathToBitmapConverter"/>
+        <converters:HatIconConverter x:Key="HatIconConverter"/>
+        <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
+        <converters:ResourceKeyConverter x:Key="ResourceKeyConverter"/>
+        <converters:PortalModeTooltipConverter x:Key="PortalModeTooltipConverter"/>
+    </UserControl.Resources>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:UpgradeTreeViewModel">
+            <views:UpgradeTreeView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:CreationCrystalViewModel">
+            <views:CreationCrystalView/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <UserControl.Styles>
+        <!-- Icon + content field row, used by every row below Experience -->
+        <Style Selector="Svg.rowIcon">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Image.rowIcon">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="StackPanel.sectionContent">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="Spacing" Value="4"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+            <!-- No-file state -->
+            <StackPanel Grid.Row="0"
+                        IsVisible="{Binding !HasFile}"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="8"
+                        Margin="0,32,0,32">
+
+                <Border IsVisible="{Binding !HasFile}"
+                        Width="360" Height="180"
+                        CornerRadius="12"
+                        BorderThickness="2"
+                        BorderBrush="{DynamicResource BorderColor}"
+                        Background="Transparent"
+                        DragDrop.AllowDrop="True"
+                        DragDrop.DragEnter="OnPickFileDragEnter"
+                        DragDrop.DragLeave="OnPickFileDragLeave"
+                        DragDrop.DragOver="OnPickFileDragOver"
+                        DragDrop.Drop="OnPickFileDrop">
+                    <Button Command="{Binding PickFileCommand}"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            Background="Transparent"
+                            CornerRadius="2"
+                            BorderThickness="0">
+                        <TextBlock Text="Pick Skylander" FontSize="18" FontWeight="SemiBold"/>
+                    </Button>
+                </Border>
+            </StackPanel>
+
+            <!-- Editor form -->
+            <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding CanEdit}">
+
+                <!-- Header (pinned) -->
+                <StackPanel Grid.Row="0" Spacing="12">
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                Spacing="8">
+                        <Image Source="{Binding Info.IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
+                               Width="64" Height="64"
+                               RenderOptions.BitmapInterpolationMode="HighQuality"
+                               IsVisible="{Binding Info.IconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        <TextBlock Text="{Binding Info.DisplayName}"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Text="This file seems to be corrupted — some data may not be accurate."
+                               IsVisible="{Binding Info.IsChecksumWarningVisible}"
+                               Foreground="{DynamicResource WarningColor}"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center"/>
+
+                    <Separator />
+                </StackPanel>
+
+                <!-- Character / Stats columns (scrollable) -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <Grid ColumnDefinitions="*,Auto,2*" Margin="12">
+
+                        <!-- Character -->
+                        <StackPanel Grid.Column="0" Spacing="12" Background="{DynamicResource RegionColor}">
+                            <TextBlock Text="Character" FontSize="16" FontWeight="SemiBold"/>
+
+                            <!-- Nickname -->
+                            <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
+                                <TextBox Text="{Binding Figure.Nickname}" Watermark="No Nickname"/>
+                            </views:InfoRow>
+
+                            <!-- Element -->
+                            <views:InfoRow Icon="{Binding Info.ElementIconPath}" Label="Element"
+                                           IconIsRaw="True"
+                                           IsVisible="{Binding Info.ElementIconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding Info.ElementDisplay}" Opacity="0.7"/>
+                            </views:InfoRow>
+
+                            <!-- Series -->
+                            <views:InfoRow Icon="{StaticResource SeriesIcon}" Label="Series">
+                                <TextBlock Text="{Binding Info.SeriesDisplay}" Opacity="0.7"/>
+                            </views:InfoRow>
+
+                            <!-- Variant -->
+                            <views:InfoRow Icon="{StaticResource VariantIcon}" Label="Variant">
+                                <TextBlock Text="{Binding Info.VariantDisplay}" Opacity="0.7"/>
+                            </views:InfoRow>
+
+                            <!-- Hat -->
+                            <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat">
+                                <ComboBox ItemsSource="{Binding Hats}"
+                                          SelectedItem="{Binding SelectedHat}"
+                                          HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="data:SkyHatEntry">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Image Source="{Binding Id, Converter={StaticResource HatIconConverter}}"
+                                                       Width="30" Height="30"
+                                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </views:InfoRow>
+
+                            <!-- Web Code (read-only, derived from the figure's identity bytes) -->
+                            <views:InfoRow Icon="{StaticResource WebCodeIcon}" Label="Web Code">
+                                <TextBlock Text="{Binding Figure.WebCode}" Opacity="0.7"/>
+                            </views:InfoRow>
+
+                            <!-- Heroic Challenges (universal 50-challenge list, spans Spyro's Adventure + Giants) -->
+                            <Expander HorizontalAlignment="Stretch" IsExpanded="False" ExpandDirection="Down"
+                                      Background="{DynamicResource RegionColor}" Margin="0,8,0,0">
+                                <Expander.Header>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Svg Path="{StaticResource HeroicChallengesIcon}"/>
+                                        <TextBlock Text="Heroic Challenges" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Expander.Header>
+
+                                <ItemsControl ItemsSource="{Binding HeroicChallengeRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="display:HeroicChallengeRow">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                                                <Image Grid.Column="0" Classes="rowIcon"
+                                                       Source="{Binding IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
+                                                       RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                       IsVisible="{Binding IconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                       Opacity="{Binding IconOpacity}"/>
+                                                <StackPanel Grid.Column="1" Classes="sectionContent">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                    <TextBlock Text="{Binding StatusDisplay}" Opacity="0.7"
+                                                               IsVisible="{Binding !#Root.((vm:MainViewModel)DataContext).IsAdvancedEditMode}"/>
+                                                    <ToggleButton Classes="ButtonLook"
+                                                            IsChecked="{Binding IsComplete, Mode=OneWay}"
+                                                            Content="{Binding StatusDisplay}"
+                                                            HorizontalAlignment="Left"
+                                                            IsVisible="{Binding #Root.((vm:MainViewModel)DataContext).IsAdvancedEditMode}"
+                                                            Command="{Binding #Root.((vm:MainViewModel)DataContext).ToggleHeroicChallengeCommand}"
+                                                            CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+
+                            <!-- Quests (read-only, per-game account-wide progress counters). Only Giants
+                            and SwapForce figures have quests - QuestDisplayResolver returns an empty
+                            list for every other game, so this section renders nothing for those. -->
+                            <Expander IsVisible="{Binding HasQuests}" HorizontalAlignment="Stretch"
+                                      IsExpanded="False" ExpandDirection="Down" Background="{DynamicResource RegionColor}" Margin="0,8,0,0">
+                                <Expander.Header>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Svg Path="{StaticResource QuestsIcon}"/>
+                                        <TextBlock Text="Quests" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Expander.Header>
+
+                                <ItemsControl ItemsSource="{Binding Quests}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="display:QuestDisplayRow">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                                                <Svg Grid.Column="0" Classes="rowIcon" Path="{Binding IconKey, Converter={StaticResource ResourceKeyConverter}}"/>
+                                                <StackPanel Grid.Column="1" Classes="sectionContent">
+                                                    <TextBlock Text="{Binding Label}"/>
+                                                    <TextBlock Text="{Binding ValueDisplay}" Opacity="0.7"
+                                                               IsVisible="{Binding !#Root.((vm:MainViewModel)DataContext).IsAdvancedEditMode}"/>
+                                                    <StackPanel IsVisible="{Binding #Root.((vm:MainViewModel)DataContext).IsAdvancedEditMode}">
+                                                        <NumericUpDown IsVisible="{Binding !IsBoolean}"
+                                                                       Value="{Binding NumericValue, Converter={StaticResource NumericToDecimalConverter}}"
+                                                                       Minimum="0" Maximum="{Binding Maximum}"/>
+                                                        <CheckBox IsVisible="{Binding IsBoolean}"
+                                                                  Content="Complete"
+                                                                  IsChecked="{Binding BooleanValue}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+                        </StackPanel>
+
+                        <GridSplitter Grid.Column="1" Width="2" ResizeDirection="Columns" Margin="10,0" ResizeBehavior="PreviousAndNext"
+                                      Background="{DynamicResource BorderColor}"/>
+
+                        <!-- Stats -->
+                        <StackPanel Grid.Column="2" Spacing="12" Margin="0,0,8,0" Background="{DynamicResource RegionColor}">
+                            <TextBlock Text="Stats" FontSize="16" FontWeight="SemiBold"/>
+
+                            <!-- Experience -->
+                            <views:InfoRow Icon="{StaticResource ExperienceIcon}">
+                                <StackPanel Spacing="4">
+                                    <Panel>
+                                        <TextBlock Text="Experience" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                        <TextBlock Text="{Binding Figure.Level, StringFormat='Level {0}'}"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                   FontWeight="SemiBold"/>
+                                    </Panel>
+                                    <NumericUpDown Value="{Binding Figure.Experience, Converter={StaticResource NumericToDecimalConverter}}"
+                                                   Minimum="0" Maximum="512000"
+                                                   Increment="1000"/>
+                                </StackPanel>
+                            </views:InfoRow>
+
+                            <!-- Gold -->
+                            <views:InfoRow Icon="{StaticResource GoldIcon}" Label="Gold">
+                                <NumericUpDown Value="{Binding Figure.Gold, Converter={StaticResource NumericToDecimalConverter}}"
+                                               Minimum="0" Maximum="65000"
+                                               Increment="100"/>
+                            </views:InfoRow>
+
+                            <!-- Hero Points -->
+                            <views:InfoRow Icon="{StaticResource HeroPointsIcon}" Label="Hero Points">
+                                <NumericUpDown Value="{Binding Figure.HeroPoints, Converter={StaticResource NumericToDecimalConverter}}"
+                                               Minimum="0" Maximum="100"
+                                               Increment="1"/>
+                            </views:InfoRow>
+
+                            <!-- Skill Path / Upgrades (shape depends on the loaded figure's game/subtype) -->
+                            <ContentControl Content="{Binding UpgradeSection}" HorizontalContentAlignment="Stretch"/>
+
+                            <!-- No. Killed (real tool's raw enemy-kill count - same bytes as the Monster Masher quest) -->
+                            <views:InfoRow Icon="{StaticResource NoKilledIcon}" Label="No. Killed"
+                                           IsEditing="{Binding IsAdvancedEditMode}">
+                                <views:InfoRow.DisplayContent>
+                                    <TextBlock Text="{Binding Figure.MonsterMasherProgress}" Opacity="0.7"/>
+                                </views:InfoRow.DisplayContent>
+                                <views:InfoRow.EditContent>
+                                    <NumericUpDown Value="{Binding Figure.MonsterMasherProgress, Converter={StaticResource NumericToDecimalConverter}}"
+                                                   Minimum="0" Maximum="1000" Increment="1"/>
+                                </views:InfoRow.EditContent>
+                            </views:InfoRow>
+
+                            <!-- First Played -->
+                            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="First Played"
+                                           IsEditing="{Binding IsAdvancedEditMode}">
+                                <views:InfoRow.DisplayContent>
+                                    <TextBlock Text="{Binding Info.FirstPlayedDisplay}" Opacity="0.7"/>
+                                </views:InfoRow.DisplayContent>
+                                <views:InfoRow.EditContent>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <DatePicker SelectedDate="{Binding FirstPlayedDate}"/>
+                                        <TimePicker SelectedTime="{Binding FirstPlayedTime}"/>
+                                    </StackPanel>
+                                </views:InfoRow.EditContent>
+                            </views:InfoRow>
+
+                            <!-- Last Played -->
+                            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Played"
+                                           IsEditing="{Binding IsAdvancedEditMode}">
+                                <views:InfoRow.DisplayContent>
+                                    <TextBlock Text="{Binding Info.LastPlayedDisplay}" Opacity="0.7"/>
+                                </views:InfoRow.DisplayContent>
+                                <views:InfoRow.EditContent>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <DatePicker SelectedDate="{Binding LastPlayedDate}"/>
+                                        <TimePicker SelectedTime="{Binding LastPlayedTime}"/>
+                                    </StackPanel>
+                                </views:InfoRow.EditContent>
+                            </views:InfoRow>
+
+                            <!-- Time on Portal -->
+                            <views:InfoRow Icon="{StaticResource TimeOnPortalIcon}" Label="Time on Portal"
+                                           IsEditing="{Binding IsAdvancedEditMode}">
+                                <views:InfoRow.DisplayContent>
+                                    <TextBlock Text="{Binding Info.TimeOnPortalDisplay}" Opacity="0.7"/>
+                                </views:InfoRow.DisplayContent>
+                                <views:InfoRow.EditContent>
+                                    <NumericUpDown Value="{Binding Figure.TimeOnPortalSeconds, Converter={StaticResource NumericToDecimalConverter}}"
+                                                   Minimum="0" Maximum="65535" Increment="60"/>
+                                </views:InfoRow.EditContent>
+                            </views:InfoRow>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Buttons (pinned) - always visible, independent of whether a file is loaded, so
+            Portal Mode can be toggled on from the empty state to auto-load a figure. -->
+            <StackPanel Grid.Row="2" Spacing="12">
+                <Separator />
+                <Grid ColumnDefinitions="*,*">
+                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
+                        <ToggleButton Classes="ButtonLook"
+                                IsChecked="{Binding IsAdvancedEditMode}"
+                                IsEnabled="{Binding CanEdit}"
+                                MaxHeight="48" IsDefault="True"
+                                ToolTip.Tip="Toggle Advanced Edit Mode">
+                            <Svg Path="{StaticResource EditSquareIcon}" />
+                        </ToggleButton>
+                        <ToggleButton Classes="ButtonLook"
+                                IsChecked="{Binding IsPortalMode}"
+                                IsEnabled="{Binding IsPortalSupported}"
+                                MaxHeight="48" IsDefault="True"
+                                ToolTip.Tip="{Binding IsPortalSupported, Converter={StaticResource PortalModeTooltipConverter}}">
+                            <Svg Path="{StaticResource PortalIcon}" />
+                        </ToggleButton>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                        <Button Command="{Binding ResetCommand}" MaxHeight="48" IsDefault="True">
+                            <Svg Path="{StaticResource ResetIcon}" />
+                        </Button>
+                        <Button Command="{Binding SaveCommand}" MaxHeight="48" IsDefault="True">
+                            <Svg Path="{StaticResource SaveIcon}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+        </Grid>
+        <Border IsVisible="{Binding IsAdvancedEditMode}" CornerRadius="6"
+                BorderBrush="{DynamicResource WarningColor}"
+                BorderThickness="3" Opacity="0.5">
+        </Border>
+    </Panel>
+
+</UserControl>

@@ -1,0 +1,14 @@
+<Solution>
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Avalonia.Assets/SkylanderTools.Common.Avalonia.Assets.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Avalonia/SkylanderTools.Common.Avalonia.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Controller.Sdl3/SkylanderTools.Common.Controller.Sdl3.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Controller/SkylanderTools.Common.Controller.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Edit/SkylanderTools.Common.Edit.csproj" />
+  <Project Path="../SkylanderTools.Editor/SkylanderTools.Editor.Core/SkylanderTools.Editor.Core.csproj" />
+  <Project Path="VirtualSkylanderPortal.Core/VirtualSkylanderPortal.Core.csproj" />
+  <Project Path="VirtualSkylanderPortal.Gui.Core/VirtualSkylanderPortal.Gui.Core.csproj" />
+  <Project Path="VirtualSkylanderPortal.Gui.CrossPlatform/VirtualSkylanderPortal.Gui.CrossPlatform.csproj" />
+  <Project Path="VirtualSkylanderPortal.Gui.Win/VirtualSkylanderPortal.Gui.Win.csproj" />
+  <Project Path="VirtualSkylanderPortal.RPCS3/VirtualSkylanderPortal.RPCS3.csproj" />
+</Solution>

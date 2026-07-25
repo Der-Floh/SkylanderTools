@@ -1,0 +1,66 @@
+using SkylanderTools.Common.Core.Data.Figures;
+
+using Xunit;
+
+namespace SkylanderTools.Common.Edit.Tests;
+
+public class SkylanderLevelsTests
+{
+    [Theory]
+    [InlineData(0u, 1)]
+    [InlineData(999u, 1)]
+    [InlineData(1000u, 2)]
+    [InlineData(33000u, 10)]
+    [InlineData(42700u, 11)]
+    [InlineData(53900u, 12)]
+    [InlineData(66600u, 13)]
+    [InlineData(80800u, 14)]
+    [InlineData(96500u, 15)]
+    [InlineData(197500u, 20)]
+    [InlineData(222200u, 21)]
+    [InlineData(248400u, 22)]
+    [InlineData(276100u, 23)]
+    [InlineData(306100u, 24)]
+    [InlineData(512000u, 30)]
+    [InlineData(999999u, 30)] // above the max threshold caps at MaxLevel, doesn't throw or overflow
+    public void GetLevel_MatchesCorrectedThresholds(uint experience, int expectedLevel)
+    {
+        // Act
+        var level = SkylanderLevels.GetLevel(experience);
+
+        // Assert
+        Assert.Equal(expectedLevel, level);
+    }
+
+    [Fact]
+    public void GetLevel_IsMonotonicallyNonDecreasing_AcrossEveryLevelBoundary()
+    {
+        // Arrange: guards against a lower threshold appearing after a higher one, making a level unreachable.
+        var previousLevel = 0;
+
+        // Act & Assert
+        for (uint experience = 0; experience <= SkylanderLevels.MaxExperience; experience += 500)
+        {
+            var level = SkylanderLevels.GetLevel(experience);
+            Assert.True(level >= previousLevel, $"Level regressed from {previousLevel} to {level} at experience={experience}");
+            previousLevel = level;
+        }
+
+        Assert.Equal(SkylanderLevels.MaxLevel, previousLevel);
+    }
+
+    [Fact]
+    public void GetLevel_EveryLevelFromOneToMaxIsReachable()
+    {
+        // Arrange
+        var seenLevels = new HashSet<int>();
+
+        // Act
+        for (uint experience = 0; experience <= SkylanderLevels.MaxExperience; experience += 100)
+            seenLevels.Add(SkylanderLevels.GetLevel(experience));
+
+        // Assert
+        for (var level = 1; level <= SkylanderLevels.MaxLevel; level++)
+            Assert.Contains(level, seenLevels);
+    }
+}

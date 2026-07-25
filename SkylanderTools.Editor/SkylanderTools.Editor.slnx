@@ -1,0 +1,15 @@
+<Solution>
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Avalonia.Assets/SkylanderTools.Common.Avalonia.Assets.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Edit/SkylanderTools.Common.Edit.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Portal/SkylanderTools.Common.Portal.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Portal.HidUsb/SkylanderTools.Common.Portal.HidUsb.csproj" />
+  <Project Path="../SkylanderTools.Common/SkylanderTools.Common.Portal.LibUsb/SkylanderTools.Common.Portal.LibUsb.csproj" />
+  <Project Path="SkylanderTools.Cli/SkylanderTools.Cli.csproj" />
+  <Project Path="SkylanderTools.Editor.Core/SkylanderTools.Editor.Core.csproj" />
+  <Project Path="SkylanderTools.Editor.Gui.Core/SkylanderTools.Editor.Gui.Core.csproj" />
+  <Project Path="SkylanderTools.Editor.Gui.Win/SkylanderTools.Editor.Gui.Win.csproj" />
+  <Project Path="SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.csproj" />
+  <Project Path="SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Desktop/SkylanderTools.Editor.Gui.CrossPlatform.Desktop.csproj" />
+  <Project Path="SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Browser/SkylanderTools.Editor.Gui.CrossPlatform.Browser.csproj" />
+</Solution>

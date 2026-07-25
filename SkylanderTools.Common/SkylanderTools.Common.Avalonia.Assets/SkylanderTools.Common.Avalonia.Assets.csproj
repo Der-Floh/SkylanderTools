@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SkylanderTools.Common.Avalonia.Assets</AssemblyName>
+    <RootNamespace>SkylanderTools.Common.Avalonia.Assets</RootNamespace>
+    <StripSymbols>true</StripSymbols>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+
+  <!-- netstandard2.0 feeds the net48 Windows shells: Avalonia 11 (last version supporting netstandard). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="Avalonia" Version="11.3.18" />
+  </ItemGroup>
+
+  <!-- net10.0 feeds the cross-platform desktop heads: Avalonia 12. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
+  </ItemGroup>
+</Project>

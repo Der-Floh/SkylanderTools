@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:SkylanderTools.Editor.Gui.Core.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="SkylanderTools.Editor.Gui.Core.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="{Binding Info.IconPath, Converter={StaticResource IconPathToWindowIconConverter}}"
+        WindowStartupLocation="CenterScreen"
+        Title="{Binding Info.DisplayName, Converter={StaticResource DisplayNameToTitleConverter}}"
+        Width="1080"
+        SizeToContent="Height"
+        CanResize="True">
+
+    <Panel Name="ResponsiveHost">
+        <WindowNotificationManager Name="MainWindowNotificationManager" FontSize="20">
+            <WindowNotificationManager.Styles>
+                <Style Selector="NotificationCard.clickable">
+                    <Setter Property="Cursor" Value="Hand" />
+                </Style>
+            </WindowNotificationManager.Styles>
+        </WindowNotificationManager>
+    </Panel>
+
+</Window>

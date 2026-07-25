@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SkylanderTools.Editor.Gui.Core.ViewModels"
+             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
+             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="300"
+             x:Class="SkylanderTools.Editor.Gui.Core.Views.UpgradeTreeView"
+             x:Name="Root"
+             x:DataType="vm:UpgradeTreeViewModel">
+
+    <UserControl.Resources>
+        <converters:ArrowIconConverter x:Key="ArrowIconConverter"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Svg.upgradeArrow">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Opacity" Value="0.7"/>
+        </Style>
+        <Style Selector="Button.upgradeSlot, ToggleButton.upgradeSlot">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Opacity" Value="0.35"/>
+        </Style>
+        <Style Selector="ToggleButton.upgradeSlot:checked">
+            <Setter Property="Opacity" Value="1.0"/>
+            <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="12">
+
+        <!-- Skill Path -->
+        <Grid ColumnDefinitions="Auto,*">
+            <Svg Grid.Column="0" Classes="rowIcon" Path="{StaticResource SkillPathIcon}"/>
+            <StackPanel Grid.Column="1" Classes="sectionContent">
+                <TextBlock Text="Skill Path"/>
+                <ComboBox ItemsSource="{Binding SkillPaths}"
+                          SelectedItem="{Binding SelectedSkillPath}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="figures:SkylanderSkillPath">
+                            <TextBlock Text="{Binding}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+
+        <!-- Upgrades -->
+        <Grid ColumnDefinitions="Auto,*">
+            <Svg Grid.Column="0" Classes="rowIcon" Path="{StaticResource UpgradesIcon}" VerticalAlignment="Top"/>
+            <StackPanel Grid.Column="1" Classes="sectionContent" Spacing="6">
+                <TextBlock Text="Upgrades"/>
+
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                    <ItemsControl Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding SharedUpgrades}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:UpgradeSlotViewModel">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <ToggleButton Classes="upgradeSlot ButtonLook"
+                                            IsChecked="{Binding IsUnlocked, Mode=OneWay}"
+                                            Command="{Binding #Root.((vm:UpgradeTreeViewModel)DataContext).ToggleSharedUpgradeCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{Binding Name}">
+                                        <TextBlock Text="{Binding DisplayLabel}"/>
+                                    </ToggleButton>
+                                    <Svg Classes="upgradeArrow"
+                                         Path="{Binding IsLast, Converter={StaticResource ArrowIconConverter}, ConverterParameter={StaticResource ArrowSplitIcon}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl Grid.Row="0" Grid.Column="1" ItemsSource="{Binding PathAUpgrades}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:UpgradeSlotViewModel">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <ToggleButton Classes="upgradeSlot ButtonLook"
+                                            IsChecked="{Binding IsUnlocked, Mode=OneWay}"
+                                            Command="{Binding #Root.((vm:UpgradeTreeViewModel)DataContext).TogglePathAUpgradeCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{Binding Name}">
+                                        <TextBlock Text="{Binding DisplayLabel}"/>
+                                    </ToggleButton>
+                                    <Svg Classes="upgradeArrow"
+                                         Path="{StaticResource ArrowRightAltIcon}"
+                                         IsVisible="{Binding !IsLast}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" ItemsSource="{Binding PathBUpgrades}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:UpgradeSlotViewModel">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <ToggleButton Classes="upgradeSlot ButtonLook"
+                                            IsChecked="{Binding IsUnlocked, Mode=OneWay}"
+                                            Command="{Binding #Root.((vm:UpgradeTreeViewModel)DataContext).TogglePathBUpgradeCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{Binding Name}">
+                                        <TextBlock Text="{Binding DisplayLabel}"/>
+                                    </ToggleButton>
+                                    <Svg Classes="upgradeArrow"
+                                         Path="{StaticResource ArrowRightAltIcon}"
+                                         IsVisible="{Binding !IsLast}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Both paths converge here — one merge icon shared by both rows. Hidden
+                    entirely for shapes with no separate final slot (Sensei, SWAP Bottom half). -->
+                    <Svg Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
+                         Classes="upgradeArrow"
+                         Path="{StaticResource MergeTypeIcon}"
+                         IsVisible="{Binding HasFinalSlot}"/>
+                    <ToggleButton Grid.Row="0" Grid.RowSpan="2" Grid.Column="3"
+                            Classes="upgradeSlot ButtonLook"
+                            IsChecked="{Binding FinalUpgrade.IsUnlocked, Mode=OneWay}"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding HasFinalSlot}"
+                            Command="{Binding ToggleFinalUpgradeCommand}"
+                            ToolTip.Tip="{Binding FinalUpgrade.Name}">
+                        <TextBlock Text="{Binding FinalUpgrade.DisplayLabel}"/>
+                    </ToggleButton>
+
+                    <!-- Wow Pow — the 9th slot for a returning figure in Giants/SwapForce/Trap
+                    Team. The backing bit(s) are unverified, so it's shown but disabled. -->
+                    <Svg Grid.Row="0" Grid.RowSpan="2" Grid.Column="4"
+                         Classes="upgradeArrow"
+                         Path="{StaticResource ArrowRightAltIcon}"
+                         IsVisible="{Binding ShowWowPow}"/>
+                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="5"
+                            Classes="upgradeSlot"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding ShowWowPow}"
+                            IsEnabled="False"
+                            ToolTip.Tip="Wow Pow (unverified — not yet wired to real save data)">
+                        <TextBlock Text="{Binding WowPowUpgrade.DisplayLabel}"/>
+                    </Button>
+                </Grid>
+
+                <TextBlock Text="{Binding UpgradesPurchasedDisplay}"
+                           Opacity="0.7"/>
+            </StackPanel>
+        </Grid>
+
+    </StackPanel>
+
+</UserControl>

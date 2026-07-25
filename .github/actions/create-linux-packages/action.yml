@@ -1,0 +1,48 @@
+name: Create Linux Packages
+description: Builds AppImage, deb and rpm packages via PupNet, versioned from the release tag
+
+inputs:
+  conf:
+    description: Path to the app's pupnet.conf
+    required: true
+  version:
+    description: Version number (without the leading v)
+    required: true
+  output-dir:
+    description: Directory the produced packages are collected into
+    required: false
+    default: out
+
+runs:
+  using: composite
+  steps:
+    - name: Install PupNet and packaging deps
+      shell: bash
+      run: |
+        dotnet tool install -g KuiperZone.PupNet
+        echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+        sudo apt-get update
+        sudo apt-get install -y rpm desktop-file-utils
+        sudo apt-get install -y libfuse2 || sudo apt-get install -y libfuse2t64 || true
+        # PupNet does not bundle appimagetool - provide it on PATH.
+        mkdir -p "$HOME/.local/bin"
+        curl -sSL -o "$HOME/.local/bin/appimagetool-x86_64.AppImage" \
+          https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+        chmod +x "$HOME/.local/bin/appimagetool-x86_64.AppImage"
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    - name: Build packages (AppImage, deb, rpm)
+      shell: bash
+      env:
+        APPIMAGE_EXTRACT_AND_RUN: "1"
+      run: |
+        for kind in appimage deb rpm; do
+          pupnet "${{ inputs.conf }}" --runtime linux-x64 --kind "$kind" --app-version "${{ inputs.version }}" -y
+        done
+
+    - name: Collect packages
+      shell: bash
+      run: |
+        mkdir -p "${{ inputs.output-dir }}"
+        find . -type f \( -iname '*.AppImage' -o -iname '*.deb' -o -iname '*.rpm' \) -not -path "./${{ inputs.output-dir }}/*" -exec cp {} "${{ inputs.output-dir }}/" \;
+        ls -la "${{ inputs.output-dir }}"

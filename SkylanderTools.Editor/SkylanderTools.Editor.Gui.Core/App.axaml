@@ -1,0 +1,31 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
+             x:Class="SkylanderTools.Editor.Gui.Core.App"
+             xmlns:local="using:SkylanderTools.Editor.Gui.Core"
+             RequestedThemeVariant="Default">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Accents/Themes.axaml"/>
+                <ResourceInclude Source="/Accents/Icons.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <converters:IconPathToWindowIconConverter x:Key="IconPathToWindowIconConverter"/>
+            <converters:DisplayNameToTitleConverter x:Key="DisplayNameToTitleConverter"/>
+        </ResourceDictionary>
+        <ControlTheme x:Key="ToggleButtonAsButton" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type Button}}"/>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" RegionColor="{StaticResource Palette.RegionColor.Light}" Accent="{StaticResource Palette.AccentColor.Light}"/>
+                <ColorPaletteResources x:Key="Dark" RegionColor="{StaticResource Palette.RegionColor.Dark}" Accent="{StaticResource Palette.AccentColor.Dark}"/>
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="/Accents/Styles.axaml"/>
+        <StyleInclude Source="/Views/InfoRow.axaml"/>
+    </Application.Styles>
+
+</Application>

@@ -1,0 +1,26 @@
+name: Create Standalone Exe
+description: Builds the .NET Framework 4.8 single-file (Costura-merged) exe and names it for upload
+
+inputs:
+  project:
+    description: Path to the net48 .Win .csproj
+    required: true
+  exe-path:
+    description: Path to the built exe (…/bin/Release/net48/win-x64/<name>.exe)
+    required: true
+  version:
+    description: Version number (without the leading v)
+    required: true
+  output-name:
+    description: Output file name, e.g. SkylanderTools-Editor-v1.0.0-win-x64-standalone.exe
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Build standalone exe (net48, Costura)
+      shell: pwsh
+      run: |
+        dotnet build ${{ inputs.project }} -c Release -m:1 -p:Version=${{ inputs.version }}
+        New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+        Copy-Item "${{ inputs.exe-path }}" "artifacts/${{ inputs.output-name }}"

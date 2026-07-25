@@ -1,0 +1,17 @@
+{
+    "files.exclude": {
+        "**/*.vs": true,
+        "**/bin": true,
+        "**/obj": true,
+        "**/*.lscache": true,
+        "**/*.xsd": true
+    },
+    "search.exclude": {
+        "**/*.vs": true,
+        "**/bin": true,
+        "**/obj": true,
+        "**/*.lscache": true,
+    },
+    "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "fullSolution",
+    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution"
+}
