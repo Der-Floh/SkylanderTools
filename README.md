@@ -24,6 +24,12 @@ The repository ships **two applications**:
 - Cross-platform: Windows, Linux (AppImage / deb / rpm)
 - Light and dark mode
 
+## Preview
+
+![SkylanderEditor-Preview](.github/_assets/Screenshot-SkylanderEditor.jpg)
+
+![VirtualPortal-Preview](.github/_assets/Screenshot-VirtualPortal.jpg)
+
 ## Installing
 
 ### Windows
