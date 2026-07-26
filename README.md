@@ -26,7 +26,11 @@ The repository ships **two applications**:
 
 ## Preview
 
+#### Skylander Editor
+
 ![SkylanderEditor-Preview](.github/_assets/Screenshot-SkylanderEditor.jpg)
+
+#### Virtual Portal
 
 ![VirtualPortal-Preview](.github/_assets/Screenshot-VirtualPortal.jpg)
 
