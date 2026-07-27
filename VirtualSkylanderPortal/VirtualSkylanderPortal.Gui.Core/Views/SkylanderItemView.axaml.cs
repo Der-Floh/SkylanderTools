@@ -35,7 +35,8 @@ public sealed partial class SkylanderItemView : UserControl, IDragHost
 
     private void AddToPortal_Click(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not SkyObject skylander) return;
+        if (DataContext is not SkyObject skylander)
+            return;
         var listVm = this.FindAncestorOfType<SkylanderListView>()?.DataContext as SkylanderListViewModel;
         listVm?.AddToPortalCommand.Execute(skylander);
     }
@@ -43,7 +44,8 @@ public sealed partial class SkylanderItemView : UserControl, IDragHost
     private void VariantButton_Click(object? sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        if (DataContext is not SkyObject group || sender is not Control control) return;
+        if (DataContext is not SkyObject group || sender is not Control control)
+            return;
 
         var menu = new ContextMenu();
         foreach (var variant in group.Variants)
@@ -76,7 +78,8 @@ public sealed partial class SkylanderItemView : UserControl, IDragHost
 
     void IDragHost.CompleteDrop(SkyObject dragged, Border? targetBorder)
     {
-        if (targetBorder?.DataContext is not PortalSlot slot) return;
+        if (targetBorder?.DataContext is not PortalSlot slot)
+            return;
         if (targetBorder.FindAncestorOfType<SkylanderPortalView>()?.DataContext is SkylanderPortalViewModel portalVm)
             portalVm.PlaceInSlot(dragged, slot);
     }

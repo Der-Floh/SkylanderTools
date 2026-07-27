@@ -3,13 +3,11 @@ namespace VirtualSkylanderPortal.Core;
 /// <summary>Composes every registered <see cref="IVirtualPortal"/> and routes calls to the first one
 /// that reports itself available, latching onto it. Mirrors the editor's transport selector so that
 /// adding a backend needs no change here or in any caller.</summary>
-public sealed class VirtualPortalSelector : IVirtualPortal
+/// <remarks>Creates a selector over the given candidate backends, tried in registration order.</remarks>
+public sealed class VirtualPortalSelector(IEnumerable<IVirtualPortal> targets) : IVirtualPortal
 {
-    private readonly IReadOnlyList<IVirtualPortal> _targets;
+    private readonly IReadOnlyList<IVirtualPortal> _targets = [.. targets];
     private IVirtualPortal? _active;
-
-    /// <summary>Creates a selector over the given candidate backends, tried in registration order.</summary>
-    public VirtualPortalSelector(IEnumerable<IVirtualPortal> targets) => _targets = [.. targets];
 
     /// <inheritdoc />
     public string Name => _active?.Name ?? "None";

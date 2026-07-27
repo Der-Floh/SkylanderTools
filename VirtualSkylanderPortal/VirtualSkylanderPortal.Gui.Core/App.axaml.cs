@@ -47,7 +47,7 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private void DisableAvaloniaDataAnnotationValidation()
+    private static void DisableAvaloniaDataAnnotationValidation()
     {
 #if NETSTANDARD2_0
         // Avalonia 11 registers the DataAnnotations validator by default; remove it so our own

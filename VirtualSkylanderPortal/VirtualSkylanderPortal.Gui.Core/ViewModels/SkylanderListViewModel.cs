@@ -13,10 +13,9 @@ using SkylanderTools.Common.Core.Repository;
 
 namespace VirtualSkylanderPortal.Gui.Core.ViewModels;
 
-public sealed partial class SkylanderListViewModel : ViewModelBase
+/// <summary>Creates the figure-list view model over the catalog and portal view model.</summary>
+public sealed partial class SkylanderListViewModel(ISkylanderRepository repository, SkylanderPortalViewModel portalViewModel, INotificationService notificationService) : ViewModelBase(notificationService)
 {
-    private readonly ISkylanderRepository _repository;
-    private readonly SkylanderPortalViewModel _portalViewModel;
     private IReadOnlyList<SkyObject> _currentGameEntries = [];
 
     /// <summary>The element filter chips.</summary>
@@ -56,14 +55,6 @@ public sealed partial class SkylanderListViewModel : ViewModelBase
             ? FilteredSkylanders[ControllerSelectedIndex]
             : null;
 
-    /// <summary>Creates the figure-list view model over the catalog and portal view model.</summary>
-    public SkylanderListViewModel(ISkylanderRepository repository, SkylanderPortalViewModel portalViewModel, INotificationService notificationService)
-        : base(notificationService)
-    {
-        _repository = repository;
-        _portalViewModel = portalViewModel;
-    }
-
     /// <summary>Loads and groups all figure types for <paramref name="game"/>, rebuilding the filter chips.</summary>
     public void LoadForGame(SkyObjectGameData game)
     {
@@ -85,7 +76,7 @@ public sealed partial class SkylanderListViewModel : ViewModelBase
     private void LoadAndGroupEntries(SkyObjectGameData game)
     {
         var allEntries = ((SkyObjectType[])Enum.GetValues(typeof(SkyObjectType)))
-            .SelectMany(type => _repository.GetSkyFile(type, game.Game))
+            .SelectMany(type => repository.GetSkyFile(type, game.Game))
             .ToList();
 
         _currentGameEntries = [.. allEntries
@@ -187,7 +178,7 @@ public sealed partial class SkylanderListViewModel : ViewModelBase
         const string prefix = "Series ";
         foreach (var tag in entry.Variants)
         {
-            if (tag.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && int.TryParse(tag.Substring(prefix.Length), out var number))
+            if (tag.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && int.TryParse(tag[prefix.Length..], out var number))
             {
                 return number;
             }
@@ -246,9 +237,9 @@ public sealed partial class SkylanderListViewModel : ViewModelBase
     [RelayCommand]
     private void AddToPortal(SkyObject? skylander)
     {
-        if (skylander is null || !_portalViewModel.CanAddSkylander(skylander))
+        if (skylander is null || !portalViewModel.CanAddSkylander(skylander))
             return;
-        _portalViewModel.PlaceInSlot(skylander);
+        portalViewModel.PlaceInSlot(skylander);
     }
 
     /// <summary>Starts controller navigation on the first figure. Returns whether there was anything
@@ -301,10 +292,10 @@ public sealed partial class SkylanderListViewModel : ViewModelBase
         if (ControllerSelectedSkylander is not { } group)
             return;
 
-        var occupiedSlot = _portalViewModel.PortalSlots.FirstOrDefault(s => s.SkyObject == group);
+        var occupiedSlot = portalViewModel.PortalSlots.FirstOrDefault(s => s.SkyObject == group);
         if (occupiedSlot is not null)
-            _portalViewModel.RemoveSkylanderCommand.Execute(occupiedSlot);
-        else if (_portalViewModel.CanAddSkylander(group))
-            _portalViewModel.PlaceInSlot(group);
+            portalViewModel.RemoveSkylanderCommand.Execute(occupiedSlot);
+        else if (portalViewModel.CanAddSkylander(group))
+            portalViewModel.PlaceInSlot(group);
     }
 }

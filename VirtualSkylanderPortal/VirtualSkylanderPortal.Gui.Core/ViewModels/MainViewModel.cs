@@ -142,7 +142,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
 
         var index = SelectedGame is null ? 0 : PossibleGames.IndexOf(SelectedGame);
-        SelectedGame = PossibleGames[((index + offset) % PossibleGames.Count + PossibleGames.Count) % PossibleGames.Count];
+        SelectedGame = PossibleGames[(((index + offset) % PossibleGames.Count) + PossibleGames.Count) % PossibleGames.Count];
     }
 
     /// <inheritdoc/>

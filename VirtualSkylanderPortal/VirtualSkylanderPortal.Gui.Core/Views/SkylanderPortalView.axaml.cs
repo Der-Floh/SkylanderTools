@@ -36,8 +36,10 @@ public sealed partial class SkylanderPortalView : UserControl, IDragHost
 
     private void Slot_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-        if (sender is not Border border || border.DataContext is not PortalSlot slot || slot.SkyObject is null) return;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+        if (sender is not Border border || border.DataContext is not PortalSlot slot || slot.SkyObject is null)
+            return;
         _sourceBorder = border;
         _sourceSlot = slot;
         _drag.ArmPress(e.GetPosition(this));
@@ -57,7 +59,8 @@ public sealed partial class SkylanderPortalView : UserControl, IDragHost
 
     void IDragHost.CompleteDrop(SkyObject dragged, Border? targetBorder)
     {
-        if (DataContext is not SkylanderPortalViewModel portalVm || _sourceSlot is null) return;
+        if (DataContext is not SkylanderPortalViewModel portalVm || _sourceSlot is null)
+            return;
 
         if (targetBorder?.DataContext is PortalSlot targetSlot)
             portalVm.PlaceInSlot(dragged, targetSlot);

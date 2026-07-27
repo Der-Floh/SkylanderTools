@@ -11,11 +11,10 @@ using VirtualSkylanderPortal.Gui.Core.Service.PortalServ;
 
 namespace VirtualSkylanderPortal.Gui.Core.ViewModels;
 
-public sealed partial class SkylanderPortalViewModel : ViewModelBase
+/// <summary>Creates the portal view model over the given virtual portal service.</summary>
+public sealed partial class SkylanderPortalViewModel(INotificationService notificationService, IVirtualPortalService portalService) : ViewModelBase(notificationService)
 {
     private const int PortalSlotCount = 4;
-
-    private readonly IVirtualPortalService _portalService;
 
     /// <summary>The four portal slots and their occupants.</summary>
     public ObservableCollection<PortalSlot> PortalSlots { get; } =
@@ -28,13 +27,6 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
 
     /// <summary>The "N / 4 Skylanders on portal" summary text.</summary>
     public string StatusText => $"{PortalSlots.Count(s => s.SkyObject is not null)} / {PortalSlotCount} Skylanders on portal";
-
-    /// <summary>Creates the portal view model over the given virtual portal service.</summary>
-    public SkylanderPortalViewModel(INotificationService notificationService, IVirtualPortalService portalService)
-        : base(notificationService)
-    {
-        _portalService = portalService;
-    }
 
     /// <summary>Whether <paramref name="skylander"/> can be added (a slot is free and it isn't already placed).</summary>
     public bool CanAddSkylander(SkyObject skylander) =>
@@ -62,8 +54,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
         var previous = slot.SkyObject;
         var targetSlotIndex = slot.SlotIndex;
 
-        if (sourceSlot is not null)
-            sourceSlot.SkyObject = null;
+        sourceSlot?.SkyObject = null;
 
         slot.SkyObject = skylander;
         OnPropertyChanged(nameof(StatusText));
@@ -81,8 +72,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
                 if (!placed)
                 {
                     slot.SkyObject = previous;
-                    if (sourceSlot is not null)
-                        sourceSlot.SkyObject = skylander;
+                    sourceSlot?.SkyObject = skylander;
                     OnPropertyChanged(nameof(StatusText));
                 }
             }
@@ -92,10 +82,10 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
     private async Task SendPlaceCommandsAsync(SkyObject skylander, int targetSlotIndex, int? sourceSlotIndex, bool removePrevious)
     {
         if (sourceSlotIndex.HasValue)
-            await _portalService.RemoveAsync(sourceSlotIndex.Value);
+            await portalService.RemoveAsync(sourceSlotIndex.Value);
         if (removePrevious)
-            await _portalService.RemoveAsync(targetSlotIndex);
-        await _portalService.PlaceAsync(skylander.CurrentVariant, targetSlotIndex);
+            await portalService.RemoveAsync(targetSlotIndex);
+        await portalService.PlaceAsync(skylander.CurrentVariant, targetSlotIndex);
     }
 
     [RelayCommand]
@@ -113,7 +103,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
             var removed = false;
             try
             {
-                await _portalService.RemoveAsync(slot.SlotIndex);
+                await portalService.RemoveAsync(slot.SlotIndex);
                 removed = true;
             }
             finally
@@ -142,6 +132,6 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
 
         // Nothing on the portal (e.g. the initial game selection) means no need to reach the backend.
         if (hadFigures)
-            _ = RunGuardedAsync(_portalService.ClearAsync);
+            _ = RunGuardedAsync(portalService.ClearAsync);
     }
 }

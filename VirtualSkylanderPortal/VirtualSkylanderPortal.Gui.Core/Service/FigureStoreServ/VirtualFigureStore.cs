@@ -11,24 +11,13 @@ using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 namespace VirtualSkylanderPortal.Gui.Core.Service.FigureStoreServ;
 
 /// <inheritdoc cref="IVirtualFigureStore"/>
-public sealed class VirtualFigureStore : IVirtualFigureStore
+/// <summary>Creates the store, writing figure files under the app's local data folder.</summary>
+public sealed class VirtualFigureStore(ISkyFileFactory factory, ISkyFileSerializer serializer, ILogger<VirtualFigureStore> logger) : IVirtualFigureStore
 {
-    private readonly ISkyFileFactory _factory;
-    private readonly ISkyFileSerializer _serializer;
-    private readonly ILogger<VirtualFigureStore> _logger;
-    private readonly string _rootDirectory;
-
-    /// <summary>Creates the store, writing figure files under the app's local data folder.</summary>
-    public VirtualFigureStore(ISkyFileFactory factory, ISkyFileSerializer serializer, ILogger<VirtualFigureStore> logger)
-    {
-        _factory = factory;
-        _serializer = serializer;
-        _logger = logger;
-        _rootDirectory = Path.Combine(
+    private readonly string _rootDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "VirtualSkylanderPortal",
             "Figures");
-    }
 
     /// <inheritdoc/>
     public string GetOrCreateFile(SkyObjectEntry entry)
@@ -47,24 +36,24 @@ public sealed class VirtualFigureStore : IVirtualFigureStore
         var characterId = (ushort)entry.Id.Value;
         var variant = ParseVariant(entry.VariantId);
         var file = CreateFile(entry, characterId, variant);
-        File.WriteAllBytes(path, _serializer.SerializeUninitialized(file));
+        File.WriteAllBytes(path, serializer.SerializeUninitialized(file));
 
-        _logger.LogDebug("Generated figure file for {DisplayName} at {Path}", entry.DisplayName, path);
+        logger.LogDebug("Generated figure file for {DisplayName} at {Path}", entry.DisplayName, path);
         return path;
     }
 
     private SkyFile CreateFile(SkyObjectEntry entry, ushort characterId, ushort variant) => entry.Type switch
     {
-        SkyObjectType.Skylander => _factory.CreateSkylander(characterId, variant),
-        SkyObjectType.Vehicle => _factory.CreateVehicle(characterId, variant),
-        SkyObjectType.Trap => _factory.CreateTrap(characterId, variant),
-        SkyObjectType.Item => _factory.CreateItem(characterId, variant),
+        SkyObjectType.Skylander => factory.CreateSkylander(characterId, variant),
+        SkyObjectType.Vehicle => factory.CreateVehicle(characterId, variant),
+        SkyObjectType.Trap => factory.CreateTrap(characterId, variant),
+        SkyObjectType.Item => factory.CreateItem(characterId, variant),
         _ => throw new NotSupportedException($"Generating a figure of type {entry.Type} is not supported."),
     };
 
     private static ushort ParseVariant(string variantId)
     {
-        var hex = variantId.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? variantId.Substring(2) : variantId;
+        var hex = variantId.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? variantId[2..] : variantId;
         return ushort.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
     }
 }

@@ -41,7 +41,7 @@ public sealed class Rpcs3VirtualPortal : IVirtualPortal
     public async Task<int> PlaceAsync(string skyFilePath, int slot, CancellationToken cancellationToken = default)
     {
         var response = (await SendCommandAsync($"load {slot} {skyFilePath}", cancellationToken).ConfigureAwait(false)).Trim();
-        if (response.StartsWith("ok ", StringComparison.Ordinal) && int.TryParse(response.Substring(3), out int assignedSlot))
+        if (response.StartsWith("ok ", StringComparison.Ordinal) && int.TryParse(response.Substring(3), out var assignedSlot))
             return assignedSlot;
         return -1;
     }

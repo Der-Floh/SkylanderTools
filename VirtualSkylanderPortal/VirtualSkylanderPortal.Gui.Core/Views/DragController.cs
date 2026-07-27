@@ -36,11 +36,8 @@ internal interface IDragHost
 
 /// <summary>The shared pointer-drag machinery for figure drag-and-drop: threshold detection, the overlay
 /// preview, slot hit-testing, and highlight/cleanup. Per-view differences go through <see cref="IDragHost"/>.</summary>
-internal sealed class DragController
+internal sealed class DragController(Control owner, IDragHost host)
 {
-    private readonly Control _owner;
-    private readonly IDragHost _host;
-
     private Point? _dragStartPoint;
     private bool _isDragging;
     private SkyObject? _draggingSkylander;
@@ -50,48 +47,44 @@ internal sealed class DragController
     private OverlayLayer? _dragOverlayLayer;
     private TopLevel? _dragTopLevel;
 
-    public DragController(Control owner, IDragHost host)
-    {
-        _owner = owner;
-        _host = host;
-    }
-
     /// <summary>Records the press position that a subsequent move may promote into a drag.</summary>
     public void ArmPress(Point startPoint) => _dragStartPoint = startPoint;
 
     /// <summary>Handles a pointer move: starts the drag once the threshold is crossed, then follows it.</summary>
     public void OnPointerMoved(PointerEventArgs e)
     {
-        if (_isDragging || _dragStartPoint is null) return;
+        if (_isDragging || _dragStartPoint is null)
+            return;
 
-        if (!e.GetCurrentPoint(_owner).Properties.IsLeftButtonPressed)
+        if (!e.GetCurrentPoint(owner).Properties.IsLeftButtonPressed)
         {
             _dragStartPoint = null;
-            _host.OnPressReset();
+            host.OnPressReset();
             return;
         }
 
-        var delta = e.GetPosition(_owner) - _dragStartPoint.Value;
-        if (Math.Abs(delta.X) < DragDropConstants.DragThresholdPixels && Math.Abs(delta.Y) < DragDropConstants.DragThresholdPixels) return;
+        var delta = e.GetPosition(owner) - _dragStartPoint.Value;
+        if (Math.Abs(delta.X) < DragDropConstants.DragThresholdPixels && Math.Abs(delta.Y) < DragDropConstants.DragThresholdPixels)
+            return;
 
-        if (_host.ResolveDragged() is not SkyObject group)
+        if (host.ResolveDragged() is not SkyObject group)
         {
             _dragStartPoint = null;
-            _host.OnPressReset();
+            host.OnPressReset();
             return;
         }
 
         _dragStartPoint = null;
         _isDragging = true;
         _draggingSkylander = group;
-        if (_host.DimTarget is { } dim)
+        if (host.DimTarget is { } dim)
             dim.Opacity = DragDropConstants.DragSourceOpacity;
 
-        _dragTopLevel = TopLevel.GetTopLevel(_owner);
+        _dragTopLevel = TopLevel.GetTopLevel(owner);
         _dragTopLevel?.AddHandler(InputElement.PointerMovedEvent, OnDragPointerMoved);
         _dragTopLevel?.AddHandler(InputElement.PointerReleasedEvent, OnDragPointerReleased);
 
-        _dragOverlayLayer = OverlayLayer.GetOverlayLayer(_owner);
+        _dragOverlayLayer = OverlayLayer.GetOverlayLayer(owner);
         var iconPath = SkyAssets.ResolveIconPath(group.CurrentVariant);
         if (_dragOverlayLayer is not null && iconPath is not null)
         {
@@ -119,7 +112,8 @@ internal sealed class DragController
 
     private void OnDragPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (!_isDragging) return;
+        if (!_isDragging)
+            return;
 
         if (!e.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
         {
@@ -139,7 +133,8 @@ internal sealed class DragController
 
     private void OnDragPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (!_isDragging) return;
+        if (!_isDragging)
+            return;
         UpdateSlotHighlight(e);
         EndDrag(drop: true);
     }
@@ -162,21 +157,22 @@ internal sealed class DragController
         _highlightedSlot = null;
         targetBorder?.Classes.Remove("drag-over");
 
-        if (_host.DimTarget is { } dim)
+        if (host.DimTarget is { } dim)
             dim.Opacity = 1.0;
 
         if (drop && _draggingSkylander is not null)
-            _host.CompleteDrop(_draggingSkylander, targetBorder);
+            host.CompleteDrop(_draggingSkylander, targetBorder);
 
         _draggingSkylander = null;
         _isDragging = false;
-        _host.OnPressReset();
+        host.OnPressReset();
     }
 
     private void UpdateSlotHighlight(PointerEventArgs e)
     {
-        var newSlot = _host.ResolveHighlight(FindSlotBorderAt(e));
-        if (newSlot == _highlightedSlot) return;
+        var newSlot = host.ResolveHighlight(FindSlotBorderAt(e));
+        if (newSlot == _highlightedSlot)
+            return;
 
         _highlightedSlot?.Classes.Remove("drag-over");
         _highlightedSlot = newSlot;
@@ -185,8 +181,9 @@ internal sealed class DragController
 
     private Border? FindSlotBorderAt(PointerEventArgs e)
     {
-        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(_owner);
-        if (topLevel is null) return null;
+        var topLevel = _dragTopLevel ?? TopLevel.GetTopLevel(owner);
+        if (topLevel is null)
+            return null;
 
         var pos = e.GetPosition(topLevel);
         var hit = (topLevel as IInputElement)?.InputHitTest(pos) as Visual;

@@ -10,16 +10,10 @@ using SkylanderTools.Common.Edit.Extensions;
 namespace SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 /// <inheritdoc/>
-public sealed class SkyFileSerializer : ISkyFileSerializer
+/// <summary>Creates a serializer backed by the given catalog.</summary>
+/// <param name="repository">The catalog used to attach entry/group data and resolve object types.</param>
+public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFileSerializer
 {
-    private readonly ISkylanderRepository _repository;
-
-    /// <summary>Creates a serializer backed by the given catalog.</summary>
-    /// <param name="repository">The catalog used to attach entry/group data and resolve object types.</param>
-    public SkyFileSerializer(ISkylanderRepository repository)
-    {
-        _repository = repository;
-    }
 
     /// <inheritdoc/>
     public SkyFile Deserialize(byte[] data)
@@ -42,7 +36,7 @@ public sealed class SkyFileSerializer : ISkyFileSerializer
                     var file = new SkylanderFile(raw) { CharacterId = characterId, Variant = variant };
                     if (format == SkyFileFormat.NFC)
                         ReadNfcStats(raw, file);
-                    SkyFileDatabaseInfo.Attach(file, _repository);
+                    SkyFileDatabaseInfo.Attach(file, repository);
                     return file;
                 }
             case SkyObjectType.Vehicle:
@@ -50,19 +44,19 @@ public sealed class SkyFileSerializer : ISkyFileSerializer
                     var file = new VehicleFile(raw) { CharacterId = characterId, Variant = variant };
                     if (format == SkyFileFormat.NFC)
                         ReadVehicleStats(raw, file);
-                    SkyFileDatabaseInfo.Attach(file, _repository);
+                    SkyFileDatabaseInfo.Attach(file, repository);
                     return file;
                 }
             case SkyObjectType.Trap:
                 {
                     var file = new TrapFile(raw) { CharacterId = characterId, Variant = variant };
-                    SkyFileDatabaseInfo.Attach(file, _repository);
+                    SkyFileDatabaseInfo.Attach(file, repository);
                     return file;
                 }
             default:
                 {
                     var file = new ItemFile(raw) { CharacterId = characterId, Variant = variant };
-                    SkyFileDatabaseInfo.Attach(file, _repository);
+                    SkyFileDatabaseInfo.Attach(file, repository);
                     return file;
                 }
         }
@@ -237,7 +231,7 @@ public sealed class SkyFileSerializer : ISkyFileSerializer
         {
             // overflow is 1-based, not 0-based, matching the real format's encoding.
             var remainder = experience - expCLimit - 1;
-            var overflow = 1 + remainder / 65536;
+            var overflow = 1 + (remainder / 65536);
             WriteExpA(data, sectionBase, expALimit);
             BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.ExperienceBOffset), (ushort)(expBLimit - expALimit));
             BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.ExperienceCOffset), (ushort)(remainder % 65536));
@@ -255,11 +249,11 @@ public sealed class SkyFileSerializer : ISkyFileSerializer
 
     private static uint ReadExperience(byte[] data, int sectionBase, int type4Base)
     {
-        uint expA = (uint)(data[sectionBase] | (data[sectionBase + 1] << 8) | (data[sectionBase + 2] << 16));
+        var expA = (uint)(data[sectionBase] | (data[sectionBase + 1] << 8) | (data[sectionBase + 2] << 16));
         uint expB = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.ExperienceBOffset));
         uint expC = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.ExperienceCOffset));
         uint overflow = data[type4Base + SkyFileLayout.ExperienceOverflowOffset];
-        return expA + expB + expC + overflow * 65536u;
+        return expA + expB + expC + (overflow * 65536u);
     }
 
     private static void WriteHat(byte[] data, int sectionBase, int type4Base, ushort hatId)
@@ -440,5 +434,5 @@ public sealed class SkyFileSerializer : ISkyFileSerializer
     }
 
     private SkyObjectType ResolveType(ushort characterId)
-        => _repository.FindEntry(characterId)?.Type ?? SkyObjectType.Skylander;
+        => repository.FindEntry(characterId)?.Type ?? SkyObjectType.Skylander;
 }

@@ -20,7 +20,7 @@ public sealed class SkylanderRepository : ISkylanderRepository
         if (!_indices.Value.VariantsByCharacter.TryGetValue(characterId, out var variants))
             return null;
 
-        IEnumerable<SkyObjectEntry> candidates = game is null ? variants : variants.Where(e => e.Game == game);
+        var candidates = game is null ? variants : variants.Where(e => e.Game == game);
 
         if (variantId is not null)
             return candidates.FirstOrDefault(e => TryParseVariantId(e.VariantId) == variantId);
@@ -63,7 +63,7 @@ public sealed class SkylanderRepository : ISkylanderRepository
 
     /// <inheritdoc/>
     public IReadOnlyList<SkyHatEntry> GetHatEntries(SkylanderGame game)
-        => _indices.Value.AllHats.Where(h => h.Game == game).ToList();
+        => [.. _indices.Value.AllHats.Where(h => h.Game == game)];
 
     /// <inheritdoc/>
     public IReadOnlyList<SkyHatEntry> GetAllHatEntries(SkylanderGame? upToGame = null)
@@ -182,26 +182,17 @@ public sealed class SkylanderRepository : ISkylanderRepository
         return ushort.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value) ? value : null;
     }
 
-    private sealed class CatalogIndices
+    private sealed class CatalogIndices(
+        IReadOnlyDictionary<ushort, List<SkyObjectEntry>> variantsByCharacter,
+        IReadOnlyDictionary<ushort, SkyObject> groups,
+        IReadOnlyDictionary<SkyObjectType, List<SkyObjectEntry>> entriesByType,
+        IReadOnlyList<SkyHatEntry> allHats,
+        IReadOnlyList<SkyObjectGameData> games)
     {
-        public CatalogIndices(
-            IReadOnlyDictionary<ushort, List<SkyObjectEntry>> variantsByCharacter,
-            IReadOnlyDictionary<ushort, SkyObject> groups,
-            IReadOnlyDictionary<SkyObjectType, List<SkyObjectEntry>> entriesByType,
-            IReadOnlyList<SkyHatEntry> allHats,
-            IReadOnlyList<SkyObjectGameData> games)
-        {
-            VariantsByCharacter = variantsByCharacter;
-            Groups = groups;
-            EntriesByType = entriesByType;
-            AllHats = allHats;
-            Games = games;
-        }
-
-        public IReadOnlyDictionary<ushort, List<SkyObjectEntry>> VariantsByCharacter { get; }
-        public IReadOnlyDictionary<ushort, SkyObject> Groups { get; }
-        public IReadOnlyDictionary<SkyObjectType, List<SkyObjectEntry>> EntriesByType { get; }
-        public IReadOnlyList<SkyHatEntry> AllHats { get; }
-        public IReadOnlyList<SkyObjectGameData> Games { get; }
+        public IReadOnlyDictionary<ushort, List<SkyObjectEntry>> VariantsByCharacter { get; } = variantsByCharacter;
+        public IReadOnlyDictionary<ushort, SkyObject> Groups { get; } = groups;
+        public IReadOnlyDictionary<SkyObjectType, List<SkyObjectEntry>> EntriesByType { get; } = entriesByType;
+        public IReadOnlyList<SkyHatEntry> AllHats { get; } = allHats;
+        public IReadOnlyList<SkyObjectGameData> Games { get; } = games;
     }
 }

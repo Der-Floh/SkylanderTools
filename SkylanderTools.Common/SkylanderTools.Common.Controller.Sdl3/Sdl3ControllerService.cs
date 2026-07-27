@@ -20,7 +20,6 @@ public sealed class Sdl3ControllerService : IControllerService
     private readonly Dictionary<IntPtr, (short X, short Y)> _prevRightStick = [];
     private readonly Dictionary<IntPtr, (short Left, short Right)> _prevTriggers = [];
     private readonly Task _pollTask;
-    private readonly bool _initialized;
 
     /// <inheritdoc />
     public event EventHandler? PortalModeRequested;
@@ -44,7 +43,7 @@ public sealed class Sdl3ControllerService : IControllerService
     public event EventHandler? NextGameRequested;
 
     /// <inheritdoc />
-    public bool IsAvailable => _initialized;
+    public bool IsAvailable { get; }
 
     /// <inheritdoc />
     public string? UnavailableReason { get; private set; }
@@ -84,7 +83,7 @@ public sealed class Sdl3ControllerService : IControllerService
             return;
         }
 
-        _initialized = true;
+        IsAvailable = true;
         _pollTask = Task.Run(() => PollLoopAsync(_cts.Token));
     }
 
@@ -116,7 +115,7 @@ public sealed class Sdl3ControllerService : IControllerService
 
     private void ProcessEvents()
     {
-        while (SDL.PollEvent(out SDL.Event ev))
+        while (SDL.PollEvent(out var ev))
         {
             var type = (SDL.EventType)ev.Type;
             if (type == SDL.EventType.GamepadAdded)
@@ -254,7 +253,7 @@ public sealed class Sdl3ControllerService : IControllerService
         _prevRightStick.Clear();
         _prevTriggers.Clear();
 
-        if (_initialized)
+        if (IsAvailable)
             SDL.Quit();
     }
 }

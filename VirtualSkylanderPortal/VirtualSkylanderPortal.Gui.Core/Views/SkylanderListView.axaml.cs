@@ -24,13 +24,11 @@ public sealed partial class SkylanderListView : UserControl
 
     private void OnDataContextChanged(object? sender, EventArgs e)
     {
-        if (_viewModel is not null)
-            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        _viewModel?.PropertyChanged -= OnViewModelPropertyChanged;
 
         _viewModel = DataContext as SkylanderListViewModel;
 
-        if (_viewModel is not null)
-            _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        _viewModel?.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -52,8 +50,7 @@ public sealed partial class SkylanderListView : UserControl
         var firstY = wrapPanel.Children[0].Bounds.Y;
         var columns = Math.Max(1, wrapPanel.Children.Count(c => Math.Abs(c.Bounds.Y - firstY) < 1.0));
 
-        if (_viewModel is not null)
-            _viewModel.ColumnCount = columns;
+        _viewModel?.ColumnCount = columns;
     }
 
     private void UpdateControllerSelection()

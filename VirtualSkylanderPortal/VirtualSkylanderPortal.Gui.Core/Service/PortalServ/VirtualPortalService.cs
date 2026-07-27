@@ -11,36 +11,25 @@ using VirtualSkylanderPortal.Gui.Core.Service.FigureStoreServ;
 namespace VirtualSkylanderPortal.Gui.Core.Service.PortalServ;
 
 /// <inheritdoc cref="IVirtualPortalService"/>
-public sealed class VirtualPortalService : IVirtualPortalService, IDisposable
+/// <summary>Creates the service over the registered virtual portal backends.</summary>
+public sealed class VirtualPortalService(
+    IEnumerable<IVirtualPortal> targets,
+    IVirtualFigureStore figureStore,
+    INotificationService notificationService,
+    ILogger<VirtualPortalService> logger) : IVirtualPortalService, IDisposable
 {
     private const string OfflineTitle = "RPCS3";
     private const string OfflineMessage = "RPCS3 is offline or portal emulation is not enabled.";
 
-    private readonly VirtualPortalSelector _selector;
-    private readonly IVirtualFigureStore _figureStore;
-    private readonly INotificationService _notificationService;
-    private readonly ILogger<VirtualPortalService> _logger;
-
-    /// <summary>Creates the service over the registered virtual portal backends.</summary>
-    public VirtualPortalService(
-        IEnumerable<IVirtualPortal> targets,
-        IVirtualFigureStore figureStore,
-        INotificationService notificationService,
-        ILogger<VirtualPortalService> logger)
-    {
-        _selector = new VirtualPortalSelector(targets);
-        _figureStore = figureStore;
-        _notificationService = notificationService;
-        _logger = logger;
-    }
+    private readonly VirtualPortalSelector _selector = new VirtualPortalSelector(targets);
 
     /// <inheritdoc/>
     public async Task CheckConnectionAsync()
     {
         if (await IsAvailableAsync().ConfigureAwait(false))
-            _notificationService.ShowSuccess(_selector.Name, "Connected to the virtual portal.");
+            notificationService.ShowSuccess(_selector.Name, "Connected to the virtual portal.");
         else
-            _notificationService.ShowWarning(OfflineTitle, OfflineMessage);
+            notificationService.ShowWarning(OfflineTitle, OfflineMessage);
     }
 
     /// <inheritdoc/>
@@ -48,7 +37,7 @@ public sealed class VirtualPortalService : IVirtualPortalService, IDisposable
     {
         await EnsureAvailableAsync().ConfigureAwait(false);
 
-        var path = _figureStore.GetOrCreateFile(entry);
+        var path = figureStore.GetOrCreateFile(entry);
         try
         {
             var assigned = await _selector.PlaceAsync(path, slot).ConfigureAwait(false);
@@ -57,7 +46,7 @@ public sealed class VirtualPortalService : IVirtualPortalService, IDisposable
         }
         catch (Exception ex) when (ex is SocketException or IOException)
         {
-            _logger.LogWarning(ex, "Place failed for slot {Slot} - portal offline", slot);
+            logger.LogWarning(ex, "Place failed for slot {Slot} - portal offline", slot);
             throw new InvalidOperationException("Could not place the figure - RPCS3 is offline.", ex);
         }
     }
@@ -73,7 +62,7 @@ public sealed class VirtualPortalService : IVirtualPortalService, IDisposable
         }
         catch (Exception ex) when (ex is SocketException or IOException)
         {
-            _logger.LogWarning(ex, "Remove failed for slot {Slot} - portal offline", slot);
+            logger.LogWarning(ex, "Remove failed for slot {Slot} - portal offline", slot);
             throw new InvalidOperationException("Could not remove the figure - RPCS3 is offline.", ex);
         }
     }
@@ -89,7 +78,7 @@ public sealed class VirtualPortalService : IVirtualPortalService, IDisposable
         }
         catch (Exception ex) when (ex is SocketException or IOException)
         {
-            _logger.LogWarning(ex, "Clear failed - portal offline");
+            logger.LogWarning(ex, "Clear failed - portal offline");
             throw new InvalidOperationException("Could not clear the portal - RPCS3 is offline.", ex);
         }
     }

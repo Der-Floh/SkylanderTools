@@ -11,9 +11,13 @@ public static class FileReveal
     public static void RevealInFileManager(string path)
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
             Process.Start("explorer.exe", $"/select,\"{path}\"")?.Dispose();
+        }
         else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        {
             Process.Start("open", $"-R \"{path}\"")?.Dispose();
+        }
         else
         {
             // xdg-open can't select a file, so open its containing directory instead.

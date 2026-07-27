@@ -7,18 +7,12 @@ using Microsoft.Extensions.Logging;
 namespace SkylanderTools.Common.Avalonia.Service.NotificationServ;
 
 /// <inheritdoc cref="INotificationService"/>
-public sealed class NotificationService : INotificationService
+/// <summary>Creates the service with the logger used for notification diagnostics.</summary>
+public sealed class NotificationService(ILogger<NotificationService> logger) : INotificationService
 {
     private WindowNotificationManager? _manager;
     private bool _managerReady;
-    private readonly ILogger<NotificationService> _logger;
     private readonly Queue<Notification> _pendingNotifications = new();
-
-    /// <summary>Creates the service with the logger used for notification diagnostics.</summary>
-    public NotificationService(ILogger<NotificationService> logger)
-    {
-        _logger = logger;
-    }
 
     /// <inheritdoc/>
     public void Setup(WindowNotificationManager notificationManager)
@@ -83,7 +77,7 @@ public sealed class NotificationService : INotificationService
         if (classes.Length != 0 && notification.Expiration != TimeSpan.Zero)
             notification.Expiration += TimeSpan.FromSeconds(5);
 
-        _logger.LogDebug("Showing notification: type={Type}, title={Title}", notification.Type, notification.Title);
+        logger.LogDebug("Showing notification: type={Type}, title={Title}", notification.Type, notification.Title);
         _manager.Show(notification, notification.Type, notification.Expiration, notification.OnClick, notification.OnClose, classes);
     }
 }
