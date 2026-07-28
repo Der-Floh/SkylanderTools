@@ -8,7 +8,7 @@ namespace SkylanderTools.Editor.Gui.Core.Utilities;
 /// existing file path (e.g. loaded from the portal), avoiding collisions with existing files.</summary>
 internal static class SkyFileSavePathResolver
 {
-    public static string BuildDownloadsSavePath(SkylanderFile figure)
+    public static string BuildDownloadsSavePath(SkyFile figure)
     {
         var downloadsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         Directory.CreateDirectory(downloadsFolder);
@@ -26,11 +26,19 @@ internal static class SkyFileSavePathResolver
 
     /// <summary>Builds a sanitized file name (with extension, no directory) for a figure that has no
     /// existing file - used wherever the platform, not this resolver, decides the save location.</summary>
-    public static string BuildSuggestedFileName(SkylanderFile figure)
+    public static string BuildSuggestedFileName(SkyFile figure)
         => $"{SanitizeFileName(BuildBaseName(figure))}{SupportedFileExtensions.RegularSkyFileExt}";
 
-    private static string BuildBaseName(SkylanderFile figure)
-        => figure.Nickname is { Length: > 0 } nickname ? nickname : figure.Entry?.DisplayName ?? "Skylander";
+    private static string BuildBaseName(SkyFile figure)
+    {
+        var nickname = figure switch
+        {
+            SkylanderFile s => s.Nickname,
+            CreationCrystalFile c => c.Nickname,
+            _ => null,
+        };
+        return nickname is { Length: > 0 } ? nickname : figure.Entry?.DisplayName ?? "Figure";
+    }
 
     private static string SanitizeFileName(string name)
     {

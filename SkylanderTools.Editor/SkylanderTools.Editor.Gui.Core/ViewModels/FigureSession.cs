@@ -15,7 +15,7 @@ internal sealed class FigureSession
     {
         ComparePrivateProperties = false,
         ComparePrivateFields = false,
-        MembersToIgnore = [nameof(SkylanderFile.Entry), nameof(SkylanderFile.Group)],
+        MembersToIgnore = [nameof(SkyFile.Entry), nameof(SkyFile.Group)],
     });
 
     /// <summary>The local filesystem path the figure was loaded from, or null (browser / from portal).</summary>
@@ -26,7 +26,7 @@ internal sealed class FigureSession
     public IStorageFile? StorageFile { get; private set; }
 
     /// <summary>The last-saved snapshot the live figure is diffed against, or null when nothing is loaded.</summary>
-    public SkylanderFile? Baseline { get; private set; }
+    public SkyFile? Baseline { get; private set; }
 
     /// <summary>Replaces the tracked storage handle, disposing the previous one unless it's the same handle.</summary>
     public void SetStorageFile(IStorageFile? file)
@@ -37,7 +37,7 @@ internal sealed class FigureSession
     }
 
     /// <summary>Snapshots <paramref name="figure"/> as the new saved-state baseline.</summary>
-    public void CaptureBaseline(SkylanderFile figure) => Baseline = (SkylanderFile)figure.Clone();
+    public void CaptureBaseline(SkyFile figure) => Baseline = figure.Clone();
 
     /// <summary>Forgets the current session - path, handle, and baseline.</summary>
     public void Clear()
@@ -48,6 +48,6 @@ internal sealed class FigureSession
     }
 
     /// <summary>Whether <paramref name="figure"/> differs from the saved-state baseline.</summary>
-    public bool HasChanges(SkylanderFile? figure)
+    public bool HasChanges(SkyFile? figure)
         => Baseline is not null && figure is not null && !ChangeComparer.Compare(Baseline, figure).AreEqual;
 }

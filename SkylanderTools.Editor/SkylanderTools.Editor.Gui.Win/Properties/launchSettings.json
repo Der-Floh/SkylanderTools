@@ -1,8 +1,0 @@
-{
-    "profiles": {
-        "SkylanderTools.Editor.Gui": {
-            "commandName": "Project",
-            "commandLineArgs": "\"C:\\Users\\flohn\\Downloads\\Skylanders GUI Tool 4.2\\dumps\\Series2-Old-PrismBreak.dmp\""
-        }
-    }
-}

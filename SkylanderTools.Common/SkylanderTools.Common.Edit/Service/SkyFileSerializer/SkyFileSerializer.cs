@@ -148,7 +148,6 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         var sectionBase = SkyFileLayout.ResolveSectionBase(data);
         var type4Base = SkyFileLayout.ResolveType4Base(data);
         ActivateVersionByte(data, sectionBase);
-        data[sectionBase + SkyFileLayout.RegionCountIdOffset] = SkyFileLayout.RegionCountIdValue;
 
         WriteGold(data, sectionBase, file.Gold);
         WriteTimeOnPortal(data, sectionBase, file.TimeOnPortalSeconds);
@@ -232,7 +231,6 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         var sectionBase = SkyFileLayout.ResolveSectionBase(data);
         var type4Base = SkyFileLayout.ResolveType4Base(data);
         ActivateVersionByte(data, sectionBase);
-        data[sectionBase + SkyFileLayout.RegionCountIdOffset] = SkyFileLayout.RegionCountIdValue;
 
         WriteUInt24(data, sectionBase, file.Experience);
         BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset), file.CumulativeSeconds);
@@ -351,7 +349,6 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
     {
         var sectionBase = SkyFileLayout.ResolveSectionBase(data);
         ActivateVersionByte(data, sectionBase);
-        data[sectionBase + SkyFileLayout.RegionCountIdOffset] = SkyFileLayout.RegionCountIdValue;
 
         BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.GoldOffset), file.Money);
         BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset), file.CumulativeSeconds);
@@ -420,6 +417,11 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
 
     private static void WriteExperience(byte[] data, int sectionBase, int type4Base, uint experience)
     {
+        // A real figure splits its total across the 2011/2012/2013 slots however the game that wrote it
+        // chose; re-encoding an unchanged total would reshuffle those bytes, so only rewrite on a real edit.
+        if (ReadExperience(data, sectionBase, type4Base) == experience)
+            return;
+
         const uint expALimit = 33000u;
         const uint expBLimit = 96500u;
         const uint expCLimit = 162035u;

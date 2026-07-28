@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Avalonia.Platform.Storage;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,10 +11,8 @@ using SkylanderTools.Common.Avalonia.Service.StorageServ;
 
 using SkylanderTools.Editor.Gui.Core.Constants;
 using SkylanderTools.Editor.Gui.Core.Display;
-using SkylanderTools.Editor.Gui.Core.Utilities;
+using SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
-using SkylanderTools.Common.Core.Data;
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
@@ -41,29 +38,17 @@ public partial class MainViewModel : ViewModelBase
     private readonly FigureSession _session = new();
 
     [ObservableProperty]
-    public partial IReadOnlyList<SkyHatEntry> Hats { get; set; } = [];
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasQuests))]
-    public partial IReadOnlyList<QuestDisplayRow> Quests { get; set; } = [];
-
-    [ObservableProperty]
-    public partial IReadOnlyList<HeroicChallengeRow> HeroicChallengeRows { get; set; } = [];
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFile), nameof(CanEdit), nameof(HasChanges), nameof(FirstPlayedDate), nameof(FirstPlayedTime), nameof(LastPlayedDate), nameof(LastPlayedTime))]
+    [NotifyPropertyChangedFor(nameof(HasFile), nameof(CanEdit), nameof(HasChanges))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
-    public partial SkylanderFile? Figure { get; set; }
+    public partial SkyFile? Figure { get; set; }
+
+    /// <summary>The type-specific editor panel for the loaded figure, or null for a figure with no stats.</summary>
+    [ObservableProperty]
+    public partial FigureEditorViewModel? Editor { get; set; }
 
     [ObservableProperty]
     public partial FigureDisplayInfo? Info { get; set; }
-
-    [ObservableProperty]
-    public partial SkyHatEntry? SelectedHat { get; set; }
-
-    [ObservableProperty]
-    public partial ObservableObject? UpgradeSection { get; set; }
 
     [ObservableProperty]
     public partial bool IsAdvancedEditMode { get; set; }
@@ -74,55 +59,8 @@ public partial class MainViewModel : ViewModelBase
     /// <summary>Whether the loaded figure can be edited.</summary>
     public bool CanEdit => HasFile;
 
-    /// <summary>Whether the loaded figure has any quests.</summary>
-    public bool HasQuests => Quests.Count != 0;
-
     /// <summary>Whether the figure differs from its last-saved state.</summary>
     public bool HasChanges => _session.HasChanges(Figure);
-
-    /// <summary>The date component of the figure's first-played timestamp.</summary>
-    public DateTimeOffset? FirstPlayedDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure?.FirstPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.FirstPlayed = DateTimeOffsetSplit.WithDate(Figure.FirstPlayed, value);
-        }
-    }
-
-    /// <summary>The time component of the figure's first-played timestamp.</summary>
-    public TimeSpan? FirstPlayedTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure?.FirstPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.FirstPlayed = DateTimeOffsetSplit.WithTime(Figure.FirstPlayed, value);
-        }
-    }
-
-    /// <summary>The date component of the figure's last-played timestamp.</summary>
-    public DateTimeOffset? LastPlayedDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure?.LastPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.LastPlayed = DateTimeOffsetSplit.WithDate(Figure.LastPlayed, value);
-        }
-    }
-
-    /// <summary>The time component of the figure's last-played timestamp.</summary>
-    public TimeSpan? LastPlayedTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure?.LastPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.LastPlayed = DateTimeOffsetSplit.WithTime(Figure.LastPlayed, value);
-        }
-    }
 
     /// <summary>Design-time constructor - real usage always goes through DI.</summary>
     public MainViewModel() : this(null!, null!, null!, null!, null!, null!) { }
@@ -172,14 +110,7 @@ public partial class MainViewModel : ViewModelBase
         _session.FilePath = sourcePath;
         _session.SetStorageFile(storageFile);
 
-        var skyFile = _serializer.Deserialize(data);
-
-        if (skyFile is not SkylanderFile file)
-        {
-            _notificationService.ShowWarning("This file type cannot be edited (no stats).");
-            return;
-        }
-
+        var file = _serializer.Deserialize(data);
         _session.CaptureBaseline(file);
         ApplyFigure(file);
     }
@@ -189,57 +120,43 @@ public partial class MainViewModel : ViewModelBase
     private static string? TryGetLocalPath(IStorageFile file)
         => file.Path is { IsAbsoluteUri: true, IsFile: true } path ? path.LocalPath : null;
 
-    private bool _isApplyingFigure;
-
-    private void ApplyFigure(SkylanderFile file)
+    private void ApplyFigure(SkyFile file)
     {
-        _isApplyingFigure = true;
-        try
+        DetachEditor();
+
+        Figure = file;
+        Info = FigureDisplayResolver.Resolve(file.Entry, file);
+
+        Editor = FigureEditorFactory.Create(file, _repository);
+        if (Editor is not null)
         {
-            var previousGame = Figure?.Entry?.Game;
-
-            Figure?.PropertyChanged -= OnFigurePropertyChanged;
-            Figure = file;
-            Figure.PropertyChanged += OnFigurePropertyChanged;
-
-            var entry = file.Entry;
-            Info = FigureDisplayResolver.Resolve(entry, file);
-
-            // Only rebuild the Hats collection when the game actually changes
-            if (Hats.Count == 0 || previousGame != entry?.Game)
-            {
-                var noHat = new SkyHatEntry { Id = 0, DisplayName = "No Hat" };
-                Hats = [noHat, .. _repository.GetAllHatEntries(entry?.Game)];
-            }
-
-            SelectedHat = Hats.FirstOrDefault(h => h.Id == file.HatEquipId) ?? Hats[0];
-
-            Quests = QuestDisplayResolver.Resolve(entry, file);
-            HeroicChallengeRows = HeroicChallengeDisplayResolver.Resolve(file.HeroicChallenges, _repository);
-
-            if (UpgradeSection is UpgradeTreeViewModel oldTree)
-                oldTree.Changed -= OnUpgradeSectionChanged;
-
-            if (entry is SkylanderEntry { SubType: SkylanderSubType.CreationCrystal })
-            {
-                UpgradeSection = new CreationCrystalViewModel();
-            }
-            else
-            {
-                var tree = new UpgradeTreeViewModel(UpgradeTreeConfig.Resolve(entry, _repository));
-                tree.Load(file.UpgradesPurchased, file.SkillPath);
-                tree.Changed += OnUpgradeSectionChanged;
-                UpgradeSection = tree;
-            }
-
-            OnPropertyChanged(nameof(HasFile));
-            OnPropertyChanged(nameof(CanEdit));
-            NotifyChangeState();
+            Editor.IsAdvancedEditMode = IsAdvancedEditMode;
+            Editor.Changed += OnEditorChanged;
         }
-        finally
-        {
-            _isApplyingFigure = false;
-        }
+
+        OnPropertyChanged(nameof(HasFile));
+        OnPropertyChanged(nameof(CanEdit));
+        NotifyChangeState();
+    }
+
+    private void DetachEditor()
+    {
+        if (Editor is not null)
+            Editor.Changed -= OnEditorChanged;
+    }
+
+    private void OnEditorChanged()
+    {
+        if (Figure is not null)
+            Info = FigureDisplayResolver.Resolve(Figure.Entry, Figure);
+
+        NotifyChangeState();
+    }
+
+    partial void OnIsAdvancedEditModeChanged(bool value)
+    {
+        if (Editor is not null)
+            Editor.IsAdvancedEditMode = value;
     }
 
     private void NotifyChangeState()
@@ -247,53 +164,6 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
         ResetCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnSelectedHatChanged(SkyHatEntry? value)
-    {
-        if (!_isApplyingFigure && Figure is not null)
-            Figure.HatEquipId = (ushort)(value?.Id ?? 0);
-    }
-
-    private void OnFigurePropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (Figure is not null)
-            Info = FigureDisplayResolver.Resolve(Figure.Entry, Figure);
-
-        switch (e.PropertyName)
-        {
-            case nameof(SkylanderFile.FirstPlayed):
-                OnPropertyChanged(nameof(FirstPlayedDate));
-                OnPropertyChanged(nameof(FirstPlayedTime));
-                break;
-            case nameof(SkylanderFile.LastPlayed):
-                OnPropertyChanged(nameof(LastPlayedDate));
-                OnPropertyChanged(nameof(LastPlayedTime));
-                break;
-        }
-
-        NotifyChangeState();
-    }
-
-    private void OnUpgradeSectionChanged()
-    {
-        if (Figure is not null && UpgradeSection is UpgradeTreeViewModel tree)
-        {
-            Figure.SkillPath = tree.SelectedSkillPath;
-            Figure.UpgradesPurchased = tree.UpgradesPurchased;
-        }
-
-        NotifyChangeState();
-    }
-
-    [RelayCommand]
-    private void ToggleHeroicChallenge(HeroicChallengeRow row)
-    {
-        if (Figure is null)
-            return;
-
-        Figure.HeroicChallenges ^= 1UL << row.BitIndex;
-        HeroicChallengeRows = HeroicChallengeDisplayResolver.Resolve(Figure.HeroicChallenges, _repository);
     }
 
     private bool CanPickFile => !IsPortalMode;
@@ -324,7 +194,7 @@ public partial class MainViewModel : ViewModelBase
         if (_session.Baseline is null)
             return Task.CompletedTask;
 
-        ApplyFigure((SkylanderFile)_session.Baseline.Clone());
+        ApplyFigure(_session.Baseline.Clone());
         return Task.CompletedTask;
     });
 }

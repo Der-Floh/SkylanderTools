@@ -78,8 +78,9 @@ public partial class MainViewModel
     private void ClearFigure()
     {
         _session.Clear();
-        Figure?.PropertyChanged -= OnFigurePropertyChanged;
+        DetachEditor();
         Figure = null;
+        Editor = null;
     }
 
     private void ApplyFigureFromPortal(byte[] rawDump)
@@ -89,12 +90,7 @@ public partial class MainViewModel
 
         try
         {
-            if (_serializer.Deserialize(rawDump) is not SkylanderFile file)
-            {
-                _notificationService.ShowWarning("This figure type cannot be edited (no stats).");
-                return;
-            }
-
+            var file = _serializer.Deserialize(rawDump);
             _session.CaptureBaseline(file);
             ApplyFigure(file);
         }

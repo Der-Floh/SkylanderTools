@@ -72,7 +72,6 @@ internal static class SkyFileLayout
     public const int UpgradesHighOffset = 17;
     public const int PlatformFlags2011Offset = 0x13;
     public const int HatSlotAOffset = 20;
-    public const int RegionCountIdOffset = 0x16;
     public const int PlatformFlags2013Offset = 0x17;
     public const int OwnerIdOffset = 0x18;
     public const int LastPlayedOffset = 0x50;
@@ -149,10 +148,6 @@ internal static class SkyFileLayout
     public const int HatSlotDThreshold = 256;
     public const int HatSlotDBias = 256;
 
-    /// <summary>The value written to the region-count-id byte: post-SSA games use two data regions,
-    /// encoded as <c>(1 &lt;&lt; (dataRegionCount - 1)) - 1</c>. Harmless for Spyro's Adventure, which ignores it.</summary>
-    public const byte RegionCountIdValue = 1;
-
     /// <summary>The number of bytes in a played-timestamp field (minute, hour, day, month, 2-byte year).</summary>
     public const int PlayedTimestampByteLength = 6;
 
@@ -205,10 +200,20 @@ internal static class SkyFileLayout
         => IsNewerSequence(data[SectionAType4Base], data[SectionBType4Base]) ? SectionAType4Base : SectionBType4Base;
 
     /// <summary>Whether area-sequence value <paramref name="a"/> is the newer (more recently written) of the
-    /// two, using the format's modular-successor rule: the newer area's sequence is one greater than the
-    /// other, wrapping through 0 (so 0 is newer than 255). Ties (e.g. a blank figure's two 0s) resolve to A.</summary>
+    /// two. The game increments the older area's sequence by one, so the newer of two adjacent values is the
+    /// successor - which correctly makes 0 newer than 255 across the wrap. When the two are not adjacent
+    /// (an out-of-sync figure), the successor rule is undefined, so fall back to a plain magnitude compare.
+    /// Ties (e.g. a blank figure's two 0s) resolve to A.</summary>
     public static bool IsNewerSequence(byte a, byte b)
-        => a == b || (byte)(a - b) < 0x80;
+    {
+        if (a == b)
+            return true;
+        if (a == (byte)(b + 1))
+            return true;
+        if (b == (byte)(a + 1))
+            return false;
+        return a >= b;
+    }
 
     /// <summary>Detects whether a file has real NFC stat data or is still in its plain/blank form.</summary>
     /// <param name="data">The file's raw byte buffer.</param>
