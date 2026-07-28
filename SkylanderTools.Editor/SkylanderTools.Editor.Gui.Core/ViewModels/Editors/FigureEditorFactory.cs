@@ -11,9 +11,9 @@ public static class FigureEditorFactory
     public static FigureEditorViewModel? Create(SkyFile file, ISkylanderRepository repository) => file switch
     {
         SkylanderFile s => new SkylanderEditorViewModel(s, repository),
-        VehicleFile v => new VehicleEditorViewModel(v),
-        TrapFile t => new TrapEditorViewModel(t),
-        CreationCrystalFile c => new CreationCrystalEditorViewModel(c),
+        VehicleFile v => new VehicleEditorViewModel(v, repository),
+        TrapFile t => new TrapEditorViewModel(t, repository),
+        CreationCrystalFile c => new CreationCrystalEditorViewModel(c, repository),
         _ => null,
     };
 }

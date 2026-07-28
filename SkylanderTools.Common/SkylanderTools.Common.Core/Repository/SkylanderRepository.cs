@@ -73,6 +73,22 @@ public sealed class SkylanderRepository : ISkylanderRepository
     public IReadOnlyList<ISkyCatalogEntry> GetAnySkyFile(SkyObjectType type, SkylanderGame game)
         => GetSkyFile(type, game);
 
+    /// <inheritdoc/>
+    public VehicleCosmetics? GetVehicleCosmetics()
+        => _indices.Value.Games.FirstOrDefault(g => g.VehicleCosmetics is not null)?.VehicleCosmetics;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<NamedCatalogEntry> GetTrinkets()
+        => _indices.Value.Games.FirstOrDefault(g => g.Trinkets.Count > 0)?.Trinkets is { } trinkets ? [.. trinkets] : [];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<NamedCatalogEntry> GetBattleClasses()
+        => _indices.Value.Games.FirstOrDefault(g => g.BattleClasses.Count > 0)?.BattleClasses is { } classes ? [.. classes] : [];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<VillainEntry> GetVillains()
+        => _indices.Value.Games.FirstOrDefault(g => g.Villains.Count > 0)?.Villains is { } villains ? [.. villains] : [];
+
     private static List<TEntry> FilterUpToGame<TEntry>(IReadOnlyList<TEntry> indices, SkylanderGame? upToGame) where TEntry : ISkyCatalogEntry
         => upToGame is null
             ? [.. indices]

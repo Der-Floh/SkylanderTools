@@ -22,32 +22,28 @@
             <views:FigureIdentityView/>
             <TextBlock Text="Trapped Villain" FontSize="16" FontWeight="SemiBold"/>
 
-            <views:InfoRow Label="Villain ID">
-                <NumericUpDown Value="{Binding Figure.ActiveVillain.VillainId, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="255"/>
+            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Villain">
+                <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedActiveVillain}" HorizontalAlignment="Stretch"/>
             </views:InfoRow>
             <CheckBox Content="Evolved" IsChecked="{Binding Figure.ActiveVillain.Evolved}"/>
-            <views:InfoRow Label="Nickname">
+            <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
                 <TextBox Text="{Binding Figure.ActiveVillain.Nickname}" Watermark="No Nickname"/>
             </views:InfoRow>
-            <views:InfoRow Label="Hat">
-                <NumericUpDown Value="{Binding Figure.ActiveVillain.Hat, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="255"/>
+            <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat">
+                <ComboBox ItemsSource="{Binding Hats}" SelectedItem="{Binding SelectedActiveVillainHat}" HorizontalAlignment="Stretch"/>
             </views:InfoRow>
-            <views:InfoRow Label="Trinket">
-                <NumericUpDown Value="{Binding Figure.ActiveVillain.Trinket, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="255"/>
+            <views:InfoRow Icon="{StaticResource TrinketIcon}" Label="Trinket">
+                <ComboBox ItemsSource="{Binding Trinkets}" SelectedItem="{Binding SelectedActiveVillainTrinket}" HorizontalAlignment="Stretch"/>
             </views:InfoRow>
 
             <TextBlock Text="Trap Info" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
             <CheckBox Content="Has pre-trapped villain" IsChecked="{Binding Figure.HasPreTrappedVillain}"/>
-            <views:InfoRow Label="Unique villains captured">
+            <views:InfoRow Icon="{StaticResource DatabaseIcon}" Label="Unique villains captured">
                 <NumericUpDown Value="{Binding Figure.UniqueVillainsCaptured, Converter={StaticResource NumericToDecimalConverter}}"
                                Minimum="0" Maximum="255"/>
             </views:InfoRow>
-            <views:InfoRow Label="Variant villain ID">
-                <NumericUpDown Value="{Binding Figure.VariantVillainId, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="255"/>
+            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Variant villain">
+                <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVariantVillain}" HorizontalAlignment="Stretch"/>
             </views:InfoRow>
         </StackPanel>
 

@@ -33,9 +33,13 @@
                                Minimum="0" Maximum="65535" Increment="100"/>
             </views:InfoRow>
 
-            <views:InfoRow Label="Element (id)">
+            <views:InfoRow Icon="{StaticResource ElementIcon}" Label="Element (id)">
                 <NumericUpDown Value="{Binding Figure.Element, Converter={StaticResource NumericToDecimalConverter}}"
                                Minimum="0" Maximum="255"/>
+            </views:InfoRow>
+
+            <views:InfoRow Icon="{StaticResource BattleClassIcon}" Label="Battle Class">
+                <ComboBox ItemsSource="{Binding BattleClasses}" SelectedItem="{Binding SelectedBattleClass}" HorizontalAlignment="Stretch"/>
             </views:InfoRow>
 
             <views:InfoRow Icon="{StaticResource TimeOnPortalIcon}" Label="Cumulative Seconds">

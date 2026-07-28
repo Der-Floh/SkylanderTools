@@ -36,4 +36,17 @@
 	<x:String x:Key="ElementalistIcon">/Assets/Icons/air.svg</x:String>
 	<x:String x:Key="PortalIcon">avares://SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/_MiscIcons/Core.svg</x:String>
 
+	<!-- Vehicle / trap / creation-crystal editor fields (reused Material glyphs) -->
+	<x:String x:Key="VillainIcon">/Assets/Icons/skull.svg</x:String>
+	<x:String x:Key="TrinketIcon">/Assets/Icons/crown.svg</x:String>
+	<x:String x:Key="DatabaseIcon">/Assets/Icons/database.svg</x:String>
+	<x:String x:Key="ModsIcon">/Assets/Icons/settings.svg</x:String>
+	<x:String x:Key="VehicleFlagsIcon">/Assets/Icons/swords.svg</x:String>
+	<x:String x:Key="DecorationIcon">/Assets/Icons/styler.svg</x:String>
+	<x:String x:Key="TopperIcon">/Assets/Icons/apparel.svg</x:String>
+	<x:String x:Key="NeonIcon">/Assets/Icons/bolt.svg</x:String>
+	<x:String x:Key="ShoutIcon">/Assets/Icons/stadium.svg</x:String>
+	<x:String x:Key="BattleClassIcon">/Assets/Icons/swords.svg</x:String>
+	<x:String x:Key="ElementIcon">/Assets/Icons/water_drop.svg</x:String>
+
 </ResourceDictionary>

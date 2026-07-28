@@ -44,6 +44,26 @@ public sealed partial class SkyObjectGameData : ObservableObject
     [ObservableProperty]
     public partial ObservableCollection<SkyHatEntry> Hats { get; set; } = [];
 
+    /// <summary>This game's selectable vehicle cosmetics (SuperChargers only; null otherwise).</summary>
+    [JsonPropertyName("vehicleCosmetics")]
+    [ObservableProperty]
+    public partial VehicleCosmetics? VehicleCosmetics { get; set; }
+
+    /// <summary>Selectable trinkets (Trap Team onward; empty otherwise).</summary>
+    [JsonPropertyName("trinkets")]
+    [ObservableProperty]
+    public partial ObservableCollection<NamedCatalogEntry> Trinkets { get; set; } = [];
+
+    /// <summary>Selectable Imaginator battle classes (Imaginators only; empty otherwise).</summary>
+    [JsonPropertyName("battleClasses")]
+    [ObservableProperty]
+    public partial ObservableCollection<NamedCatalogEntry> BattleClasses { get; set; } = [];
+
+    /// <summary>This game's trappable villains (Trap Team only; empty otherwise).</summary>
+    [JsonPropertyName("villains")]
+    [ObservableProperty]
+    public partial ObservableCollection<VillainEntry> Villains { get; set; } = [];
+
     /// <summary>
     /// This game's Heroic Challenges, keyed by challenge name with the completing Skylander's
     /// character id as the value. Empty for games without Heroic Challenges. Iteration order

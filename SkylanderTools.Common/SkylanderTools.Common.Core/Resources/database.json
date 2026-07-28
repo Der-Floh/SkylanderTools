@@ -4986,6 +4986,433 @@
                     "id": 251,
                     "name": "Sheepwrecked Hat"
                 }
+            ],
+            "trinkets": [
+                {
+                    "id": 0,
+                    "name": "No Trinket"
+                },
+                {
+                    "id": 1,
+                    "name": "T-Bone's Lucky Tie"
+                },
+                {
+                    "id": 2,
+                    "name": "Batterson's Bubble"
+                },
+                {
+                    "id": 3,
+                    "name": "Dark Water Daisy"
+                },
+                {
+                    "id": 4,
+                    "name": "Vote for Cyclops"
+                },
+                {
+                    "id": 5,
+                    "name": "Ramses' Dragon Horn"
+                },
+                {
+                    "id": 6,
+                    "name": "Iris' Iris"
+                },
+                {
+                    "id": 7,
+                    "name": "Kuckoo Kazoo"
+                },
+                {
+                    "id": 8,
+                    "name": "Ramses' Rune"
+                },
+                {
+                    "id": 9,
+                    "name": "Ullysses Uniclops"
+                },
+                {
+                    "id": 10,
+                    "name": "Billy Bison"
+                },
+                {
+                    "id": 11,
+                    "name": "Stealth Elf's Gift"
+                },
+                {
+                    "id": 12,
+                    "name": "Lizard Lilly"
+                },
+                {
+                    "id": 13,
+                    "name": "Pirate Pinwheel"
+                },
+                {
+                    "id": 14,
+                    "name": "Bubble Blower"
+                },
+                {
+                    "id": 15,
+                    "name": "Medal of Heroism"
+                },
+                {
+                    "id": 16,
+                    "name": "Blobber's Medal of Courage"
+                },
+                {
+                    "id": 17,
+                    "name": "Medal of Valiance"
+                },
+                {
+                    "id": 18,
+                    "name": "Medal of Gallantry"
+                },
+                {
+                    "id": 19,
+                    "name": "Medal of Mettle"
+                },
+                {
+                    "id": 20,
+                    "name": "Winged Medal of Bravery"
+                },
+                {
+                    "id": 21,
+                    "name": "Seadog Seashell"
+                },
+                {
+                    "id": 22,
+                    "name": "Snuckles' Sunflower"
+                },
+                {
+                    "id": 23,
+                    "name": "Teddy Cyclops"
+                },
+                {
+                    "id": 24,
+                    "name": "Goo Factory Gear"
+                },
+                {
+                    "id": 25,
+                    "name": "Elemental Opal"
+                },
+                {
+                    "id": 26,
+                    "name": "Elemental Radiant"
+                },
+                {
+                    "id": 27,
+                    "name": "Elemental Diamond"
+                },
+                {
+                    "id": 28,
+                    "name": "Cyclops Spinner"
+                },
+                {
+                    "id": 29,
+                    "name": "Wilikin Windmill"
+                },
+                {
+                    "id": 30,
+                    "name": "Time Town Ticker"
+                },
+                {
+                    "id": 31,
+                    "name": "Big Bow of Boom"
+                },
+                {
+                    "id": 32,
+                    "name": "Mabu's Medallion"
+                },
+                {
+                    "id": 33,
+                    "name": "Spyro's Shield"
+                }
+            ],
+            "villains": [
+                {
+                    "id": 16,
+                    "displayName": "Brawl and Chain",
+                    "element": "Water",
+                    "variants": [
+                        "Outlaw"
+                    ]
+                },
+                {
+                    "id": 19,
+                    "displayName": "Chill Bill",
+                    "element": "Water",
+                    "variants": []
+                },
+                {
+                    "id": 14,
+                    "displayName": "Cross Crow",
+                    "element": "Water",
+                    "variants": []
+                },
+                {
+                    "id": 9,
+                    "displayName": "The Gulper",
+                    "element": "Water",
+                    "variants": []
+                },
+                {
+                    "id": 35,
+                    "displayName": "Slobber Trap",
+                    "element": "Water",
+                    "variants": []
+                },
+                {
+                    "id": 44,
+                    "displayName": "Threatpack",
+                    "element": "Water",
+                    "variants": []
+                },
+                {
+                    "id": 22,
+                    "displayName": "Chomp Chest",
+                    "element": "Earth",
+                    "variants": []
+                },
+                {
+                    "id": 7,
+                    "displayName": "Golden Queen",
+                    "element": "Earth",
+                    "variants": []
+                },
+                {
+                    "id": 43,
+                    "displayName": "Grave Clobber",
+                    "element": "Earth",
+                    "variants": []
+                },
+                {
+                    "id": 32,
+                    "displayName": "Tussle Sprout",
+                    "element": "Earth",
+                    "variants": [
+                        "Red Hot"
+                    ]
+                },
+                {
+                    "id": 17,
+                    "displayName": "Bomb Shell",
+                    "element": "Magic",
+                    "variants": []
+                },
+                {
+                    "id": 40,
+                    "displayName": "Pain-Yatta",
+                    "element": "Magic",
+                    "variants": []
+                },
+                {
+                    "id": 24,
+                    "displayName": "Rage Mage",
+                    "element": "Magic",
+                    "variants": []
+                },
+                {
+                    "id": 4,
+                    "displayName": "Chef Pepper Jack",
+                    "element": "Fire",
+                    "variants": []
+                },
+                {
+                    "id": 36,
+                    "displayName": "Grinnade",
+                    "element": "Fire",
+                    "variants": []
+                },
+                {
+                    "id": 34,
+                    "displayName": "Scrap Shooter",
+                    "element": "Fire",
+                    "variants": []
+                },
+                {
+                    "id": 41,
+                    "displayName": "Smoke Scream",
+                    "element": "Fire",
+                    "variants": []
+                },
+                {
+                    "id": 23,
+                    "displayName": "Broccoli Guy",
+                    "element": "Life",
+                    "variants": [
+                        "Steamed"
+                    ]
+                },
+                {
+                    "id": 26,
+                    "displayName": "Chompy",
+                    "element": "Life",
+                    "variants": []
+                },
+                {
+                    "id": 1,
+                    "displayName": "Chompy Mage",
+                    "element": "Life",
+                    "variants": []
+                },
+                {
+                    "id": 11,
+                    "displayName": "Cuckoo Clocker",
+                    "element": "Life",
+                    "variants": []
+                },
+                {
+                    "id": 20,
+                    "displayName": "Sheep Creep",
+                    "element": "Life",
+                    "variants": []
+                },
+                {
+                    "id": 13,
+                    "displayName": "Shield Shredder",
+                    "element": "Life",
+                    "variants": [
+                        "Riot"
+                    ]
+                },
+                {
+                    "id": 31,
+                    "displayName": "Brawlrus",
+                    "element": "Tech",
+                    "variants": []
+                },
+                {
+                    "id": 30,
+                    "displayName": "Bruiser Cruiser",
+                    "element": "Tech",
+                    "variants": []
+                },
+                {
+                    "id": 2,
+                    "displayName": "Dr. Krankcase",
+                    "element": "Tech",
+                    "variants": []
+                },
+                {
+                    "id": 45,
+                    "displayName": "Mab Lobs",
+                    "element": "Tech",
+                    "variants": []
+                },
+                {
+                    "id": 21,
+                    "displayName": "Shrednaught",
+                    "element": "Tech",
+                    "variants": [
+                        "Steampunk"
+                    ]
+                },
+                {
+                    "id": 28,
+                    "displayName": "Trolling Thunder",
+                    "element": "Tech",
+                    "variants": []
+                },
+                {
+                    "id": 15,
+                    "displayName": "Bone Chompy",
+                    "element": "Undead",
+                    "variants": []
+                },
+                {
+                    "id": 29,
+                    "displayName": "Hood Sickle",
+                    "element": "Undead",
+                    "variants": []
+                },
+                {
+                    "id": 18,
+                    "displayName": "Masker Mind",
+                    "element": "Undead",
+                    "variants": []
+                },
+                {
+                    "id": 3,
+                    "displayName": "Wolfgang",
+                    "element": "Undead",
+                    "variants": []
+                },
+                {
+                    "id": 37,
+                    "displayName": "Bad Juju",
+                    "element": "Air",
+                    "variants": []
+                },
+                {
+                    "id": 12,
+                    "displayName": "Buzzer Beak",
+                    "element": "Air",
+                    "variants": []
+                },
+                {
+                    "id": 8,
+                    "displayName": "Dreamcatcher",
+                    "element": "Air",
+                    "variants": []
+                },
+                {
+                    "id": 33,
+                    "displayName": "Krankenstein",
+                    "element": "Air",
+                    "variants": []
+                },
+                {
+                    "id": 46,
+                    "displayName": "Eye Scream",
+                    "element": "Dark",
+                    "variants": []
+                },
+                {
+                    "id": 27,
+                    "displayName": "Fisticuffs",
+                    "element": "Dark",
+                    "variants": []
+                },
+                {
+                    "id": 5,
+                    "displayName": "Nightshade",
+                    "element": "Dark",
+                    "variants": []
+                },
+                {
+                    "id": 39,
+                    "displayName": "Tae Kwon Crow",
+                    "element": "Dark",
+                    "variants": []
+                },
+                {
+                    "id": 38,
+                    "displayName": "Blaster-Tron",
+                    "element": "Light",
+                    "variants": []
+                },
+                {
+                    "id": 42,
+                    "displayName": "Eye Five",
+                    "element": "Light",
+                    "variants": []
+                },
+                {
+                    "id": 25,
+                    "displayName": "Lob Goblin",
+                    "element": "Light",
+                    "variants": [
+                        "Rebel"
+                    ]
+                },
+                {
+                    "id": 6,
+                    "displayName": "Luminous",
+                    "element": "Light",
+                    "variants": []
+                },
+                {
+                    "id": 10,
+                    "displayName": "Kaos",
+                    "variants": []
+                }
             ]
         },
         {
@@ -5792,7 +6219,777 @@
                     "variants": [],
                     "subType": null
                 }
-            ]
+            ],
+            "vehicleCosmetics": {
+                "decoration": [
+                    {
+                        "id": 0,
+                        "name": "None"
+                    },
+                    {
+                        "id": 1,
+                        "name": "Darkness"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Cap'N Cluck"
+                    },
+                    {
+                        "id": 3,
+                        "name": "Ancient"
+                    },
+                    {
+                        "id": 4,
+                        "name": "Cartoon"
+                    },
+                    {
+                        "id": 5,
+                        "name": "Eon"
+                    },
+                    {
+                        "id": 6,
+                        "name": "Kaos"
+                    },
+                    {
+                        "id": 7,
+                        "name": "Police"
+                    },
+                    {
+                        "id": 8,
+                        "name": "Construction"
+                    },
+                    {
+                        "id": 9,
+                        "name": "Holiday"
+                    },
+                    {
+                        "id": 10,
+                        "name": "Ghost"
+                    },
+                    {
+                        "id": 11,
+                        "name": "Thermal"
+                    },
+                    {
+                        "id": 12,
+                        "name": "Fire Truck"
+                    },
+                    {
+                        "id": 13,
+                        "name": "Ninja"
+                    },
+                    {
+                        "id": 14,
+                        "name": "Royal"
+                    },
+                    {
+                        "id": 15,
+                        "name": "Robot"
+                    }
+                ],
+                "topper": [
+                    {
+                        "id": 0,
+                        "name": "None"
+                    },
+                    {
+                        "id": 1,
+                        "name": "The Darkness"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Lucky Coin"
+                    },
+                    {
+                        "id": 3,
+                        "name": "King-Sized Bucket"
+                    },
+                    {
+                        "id": 4,
+                        "name": "Popcorn"
+                    },
+                    {
+                        "id": 5,
+                        "name": "Chicken Leg"
+                    },
+                    {
+                        "id": 6,
+                        "name": "Pinata"
+                    },
+                    {
+                        "id": 7,
+                        "name": "Bag of Gold"
+                    },
+                    {
+                        "id": 8,
+                        "name": "Chompy"
+                    },
+                    {
+                        "id": 9,
+                        "name": "Balloon"
+                    },
+                    {
+                        "id": 10,
+                        "name": "Ripe Banana"
+                    },
+                    {
+                        "id": 11,
+                        "name": "Beach Ball"
+                    },
+                    {
+                        "id": 12,
+                        "name": "Teddy Hat"
+                    },
+                    {
+                        "id": 13,
+                        "name": "Corn on the Cob"
+                    },
+                    {
+                        "id": 14,
+                        "name": "Dragonfire Cannon"
+                    },
+                    {
+                        "id": 15,
+                        "name": "Eon's Sock"
+                    },
+                    {
+                        "id": 16,
+                        "name": "Eon's Statue"
+                    },
+                    {
+                        "id": 17,
+                        "name": "Kaos Statue"
+                    },
+                    {
+                        "id": 18,
+                        "name": "Spitfire Doll"
+                    },
+                    {
+                        "id": 19,
+                        "name": "Golden Piggy Bank"
+                    },
+                    {
+                        "id": 20,
+                        "name": "Raccoon Tail"
+                    },
+                    {
+                        "id": 21,
+                        "name": "Rasta Hat"
+                    },
+                    {
+                        "id": 22,
+                        "name": "Party Sheep"
+                    },
+                    {
+                        "id": 23,
+                        "name": "Snap Shot Doll"
+                    },
+                    {
+                        "id": 24,
+                        "name": "Space Helmet"
+                    },
+                    {
+                        "id": 25,
+                        "name": "Squeeks Jr."
+                    },
+                    {
+                        "id": 26,
+                        "name": "Tiki Speaky"
+                    },
+                    {
+                        "id": 27,
+                        "name": "Traffic Cone"
+                    },
+                    {
+                        "id": 28,
+                        "name": "Tree Rex Doll"
+                    },
+                    {
+                        "id": 29,
+                        "name": "Tricorn Hat"
+                    },
+                    {
+                        "id": 30,
+                        "name": "Trigger Happy Doll"
+                    },
+                    {
+                        "id": 31,
+                        "name": "Wash Buckler Doll"
+                    },
+                    {
+                        "id": 32,
+                        "name": "Weathervane"
+                    },
+                    {
+                        "id": 33,
+                        "name": "Eon's Helm"
+                    },
+                    {
+                        "id": 34,
+                        "name": "Pluck"
+                    },
+                    {
+                        "id": 35,
+                        "name": "Siren"
+                    },
+                    {
+                        "id": 36,
+                        "name": "Ghost Topper"
+                    },
+                    {
+                        "id": 37,
+                        "name": "Cartoon Doll"
+                    },
+                    {
+                        "id": 38,
+                        "name": "Kaos Punching Bag"
+                    },
+                    {
+                        "id": 39,
+                        "name": "Cup O' Cocoa"
+                    },
+                    {
+                        "id": 40,
+                        "name": "Hand of Fate"
+                    },
+                    {
+                        "id": 41,
+                        "name": "Like Clockwork"
+                    },
+                    {
+                        "id": 42,
+                        "name": "Empire of Ice"
+                    },
+                    {
+                        "id": 43,
+                        "name": "Pizza"
+                    },
+                    {
+                        "id": 44,
+                        "name": "Yeti Doll"
+                    },
+                    {
+                        "id": 45,
+                        "name": "Kaos Sigil"
+                    },
+                    {
+                        "id": 46,
+                        "name": "Cowboy Hat"
+                    },
+                    {
+                        "id": 47,
+                        "name": "Eyeball Ball"
+                    },
+                    {
+                        "id": 48,
+                        "name": "Asteroid"
+                    },
+                    {
+                        "id": 49,
+                        "name": "Hook Hand"
+                    },
+                    {
+                        "id": 50,
+                        "name": "The Mighty Atom"
+                    },
+                    {
+                        "id": 51,
+                        "name": "Holiday Tree"
+                    },
+                    {
+                        "id": 52,
+                        "name": "Shuriken"
+                    },
+                    {
+                        "id": 53,
+                        "name": "Mechanical Gear"
+                    },
+                    {
+                        "id": 54,
+                        "name": "Royal Crown"
+                    },
+                    {
+                        "id": 55,
+                        "name": "Fire Hydrant"
+                    }
+                ],
+                "neon": [
+                    {
+                        "id": 0,
+                        "name": "None"
+                    },
+                    {
+                        "id": 1,
+                        "name": "Darkness"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Eon"
+                    },
+                    {
+                        "id": 3,
+                        "name": "Ancient"
+                    },
+                    {
+                        "id": 4,
+                        "name": "Cap'N Cluck"
+                    },
+                    {
+                        "id": 5,
+                        "name": "Cartoon"
+                    },
+                    {
+                        "id": 6,
+                        "name": "Kaos"
+                    },
+                    {
+                        "id": 7,
+                        "name": "Police"
+                    },
+                    {
+                        "id": 8,
+                        "name": "Construction"
+                    },
+                    {
+                        "id": 9,
+                        "name": "Holiday"
+                    },
+                    {
+                        "id": 10,
+                        "name": "Ghost"
+                    },
+                    {
+                        "id": 11,
+                        "name": "Royal"
+                    },
+                    {
+                        "id": 12,
+                        "name": "Ninja"
+                    },
+                    {
+                        "id": 13,
+                        "name": "Thermal"
+                    },
+                    {
+                        "id": 14,
+                        "name": "Robot"
+                    },
+                    {
+                        "id": 15,
+                        "name": "Fire Truck"
+                    }
+                ],
+                "shout": [
+                    {
+                        "id": 0,
+                        "name": "None"
+                    },
+                    {
+                        "id": 1,
+                        "name": "Sneer: Cali"
+                    },
+                    {
+                        "id": 2,
+                        "name": "Jeer: Cali"
+                    },
+                    {
+                        "id": 3,
+                        "name": "Cheer: Cali"
+                    },
+                    {
+                        "id": 4,
+                        "name": "Back off Bear"
+                    },
+                    {
+                        "id": 5,
+                        "name": "Breakdown"
+                    },
+                    {
+                        "id": 6,
+                        "name": "Pull Over!"
+                    },
+                    {
+                        "id": 7,
+                        "name": "Evil Eye"
+                    },
+                    {
+                        "id": 8,
+                        "name": "Bird Brain"
+                    },
+                    {
+                        "id": 9,
+                        "name": "The Ultimate Evil!"
+                    },
+                    {
+                        "id": 10,
+                        "name": "Leave Me Alone Lion"
+                    },
+                    {
+                        "id": 11,
+                        "name": "Going Nuclear"
+                    },
+                    {
+                        "id": 12,
+                        "name": "Sneer: Sharpfin"
+                    },
+                    {
+                        "id": 13,
+                        "name": "The Darkness"
+                    },
+                    {
+                        "id": 14,
+                        "name": "Why I Oughta"
+                    },
+                    {
+                        "id": 15,
+                        "name": "Police Siren"
+                    },
+                    {
+                        "id": 16,
+                        "name": "Fire It Up"
+                    },
+                    {
+                        "id": 17,
+                        "name": "Sneer: Buzz"
+                    },
+                    {
+                        "id": 18,
+                        "name": "Call Me!"
+                    },
+                    {
+                        "id": 19,
+                        "name": "Car Trouble"
+                    },
+                    {
+                        "id": 20,
+                        "name": "Sneer: Pomfrey"
+                    },
+                    {
+                        "id": 21,
+                        "name": "Yield!"
+                    },
+                    {
+                        "id": 22,
+                        "name": "Hype Train"
+                    },
+                    {
+                        "id": 23,
+                        "name": "Doggin' After Ya"
+                    },
+                    {
+                        "id": 24,
+                        "name": "Crash and Burn"
+                    },
+                    {
+                        "id": 25,
+                        "name": "Earthquake"
+                    },
+                    {
+                        "id": 26,
+                        "name": "Flat Tire"
+                    },
+                    {
+                        "id": 27,
+                        "name": "Fly Trap"
+                    },
+                    {
+                        "id": 28,
+                        "name": "Sneer: Glumshanks"
+                    },
+                    {
+                        "id": 29,
+                        "name": "Sneer: Hugo"
+                    },
+                    {
+                        "id": 30,
+                        "name": "Sneer: Queen Cumulus"
+                    },
+                    {
+                        "id": 31,
+                        "name": "Ninja Stars"
+                    },
+                    {
+                        "id": 32,
+                        "name": "AAAAAA…"
+                    },
+                    {
+                        "id": 33,
+                        "name": "Jeer: Sharpfin"
+                    },
+                    {
+                        "id": 34,
+                        "name": "Red Means Go Right?"
+                    },
+                    {
+                        "id": 35,
+                        "name": "The Final Countdown"
+                    },
+                    {
+                        "id": 36,
+                        "name": "Rush Hour"
+                    },
+                    {
+                        "id": 37,
+                        "name": "Sneer: Tessa"
+                    },
+                    {
+                        "id": 38,
+                        "name": "Tidal Wave"
+                    },
+                    {
+                        "id": 39,
+                        "name": "Toasty!"
+                    },
+                    {
+                        "id": 40,
+                        "name": "All Spun Up"
+                    },
+                    {
+                        "id": 41,
+                        "name": "Under Construction"
+                    },
+                    {
+                        "id": 42,
+                        "name": "Howlin' Good"
+                    },
+                    {
+                        "id": 43,
+                        "name": "Cheer: Buzz"
+                    },
+                    {
+                        "id": 44,
+                        "name": "Cheer: Pomfrey"
+                    },
+                    {
+                        "id": 45,
+                        "name": "Checkered Flag"
+                    },
+                    {
+                        "id": 46,
+                        "name": "Eon Impersonator"
+                    },
+                    {
+                        "id": 47,
+                        "name": "Cheer: Flynn"
+                    },
+                    {
+                        "id": 48,
+                        "name": "Cheer: Glumshanks"
+                    },
+                    {
+                        "id": 49,
+                        "name": "Wink Wink Nudge Nudge"
+                    },
+                    {
+                        "id": 50,
+                        "name": "Silver Bells"
+                    },
+                    {
+                        "id": 51,
+                        "name": "Cheer: Queen Cumulus"
+                    },
+                    {
+                        "id": 52,
+                        "name": "Cheer: Persephone"
+                    },
+                    {
+                        "id": 53,
+                        "name": "Cheer: Sharpfin"
+                    },
+                    {
+                        "id": 54,
+                        "name": "Cheer: Hugo"
+                    },
+                    {
+                        "id": 55,
+                        "name": ":)"
+                    },
+                    {
+                        "id": 56,
+                        "name": "Cheer: Tessa"
+                    },
+                    {
+                        "id": 57,
+                        "name": "First Place Trophy"
+                    },
+                    {
+                        "id": 58,
+                        "name": "Big Bell"
+                    },
+                    {
+                        "id": 59,
+                        "name": "Rude Chompy"
+                    },
+                    {
+                        "id": 60,
+                        "name": "Your Robot Son"
+                    },
+                    {
+                        "id": 61,
+                        "name": "Cry Baby"
+                    },
+                    {
+                        "id": 62,
+                        "name": "The Gulper"
+                    },
+                    {
+                        "id": 63,
+                        "name": "Sweet Innocence"
+                    },
+                    {
+                        "id": 64,
+                        "name": "Diplomacy"
+                    },
+                    {
+                        "id": 65,
+                        "name": "The Prince of Pontification"
+                    },
+                    {
+                        "id": 66,
+                        "name": "Scandalous!"
+                    },
+                    {
+                        "id": 67,
+                        "name": "Like Clockwork"
+                    },
+                    {
+                        "id": 68,
+                        "name": "Ancient Energy"
+                    },
+                    {
+                        "id": 69,
+                        "name": "Banana Peel"
+                    },
+                    {
+                        "id": 70,
+                        "name": "Bashful Face"
+                    },
+                    {
+                        "id": 71,
+                        "name": "Boo"
+                    },
+                    {
+                        "id": 72,
+                        "name": "Boo Too"
+                    },
+                    {
+                        "id": 73,
+                        "name": "Jeer: Buzz"
+                    },
+                    {
+                        "id": 74,
+                        "name": "Catchy Jingle"
+                    },
+                    {
+                        "id": 75,
+                        "name": "Jeer: Pomfrey"
+                    },
+                    {
+                        "id": 76,
+                        "name": "Laugh It Up"
+                    },
+                    {
+                        "id": 77,
+                        "name": "Cow Crossing"
+                    },
+                    {
+                        "id": 78,
+                        "name": "Cuckoo Cuckoo"
+                    },
+                    {
+                        "id": 79,
+                        "name": "Rude Dolphin"
+                    },
+                    {
+                        "id": 80,
+                        "name": "Jack the Donkey"
+                    },
+                    {
+                        "id": 81,
+                        "name": "Quack!"
+                    },
+                    {
+                        "id": 82,
+                        "name": "Trumpet Trunk"
+                    },
+                    {
+                        "id": 83,
+                        "name": "Blub-Blub"
+                    },
+                    {
+                        "id": 84,
+                        "name": "Jeer: Flynn"
+                    },
+                    {
+                        "id": 85,
+                        "name": "Jeer: Glumshanks"
+                    },
+                    {
+                        "id": 86,
+                        "name": "Indignant Goose"
+                    },
+                    {
+                        "id": 87,
+                        "name": "Ham!"
+                    },
+                    {
+                        "id": 88,
+                        "name": "Horsin' Around"
+                    },
+                    {
+                        "id": 89,
+                        "name": "Jeer: Hugo"
+                    },
+                    {
+                        "id": 90,
+                        "name": "Kissy Face"
+                    },
+                    {
+                        "id": 91,
+                        "name": "Purrfect"
+                    },
+                    {
+                        "id": 92,
+                        "name": "Lockpick Gremlin"
+                    },
+                    {
+                        "id": 93,
+                        "name": "Nature Calls"
+                    },
+                    {
+                        "id": 94,
+                        "name": "Jeer: Queen Cumulus"
+                    },
+                    {
+                        "id": 95,
+                        "name": "Oop Oop Eek"
+                    },
+                    {
+                        "id": 96,
+                        "name": "Tauntalizing"
+                    },
+                    {
+                        "id": 97,
+                        "name": "Soda Pop"
+                    },
+                    {
+                        "id": 98,
+                        "name": "Wow!"
+                    },
+                    {
+                        "id": 99,
+                        "name": "Baa-Aaa!"
+                    },
+                    {
+                        "id": 100,
+                        "name": "Squeaky Toy"
+                    },
+                    {
+                        "id": 101,
+                        "name": "Jeer: Tessa"
+                    }
+                ]
+            }
         },
         {
             "name": "Skylanders Imaginators",
@@ -6638,6 +7835,56 @@
                         "Legendary",
                         "Fanged"
                     ]
+                }
+            ],
+            "battleClasses": [
+                {
+                    "id": 0,
+                    "name": "None"
+                },
+                {
+                    "id": 1,
+                    "name": "Knight"
+                },
+                {
+                    "id": 2,
+                    "name": "Bowslinger"
+                },
+                {
+                    "id": 3,
+                    "name": "Quickshot"
+                },
+                {
+                    "id": 4,
+                    "name": "Ninja"
+                },
+                {
+                    "id": 5,
+                    "name": "Brawler"
+                },
+                {
+                    "id": 6,
+                    "name": "Smasher"
+                },
+                {
+                    "id": 7,
+                    "name": "Sorcerer"
+                },
+                {
+                    "id": 8,
+                    "name": "Swashbuckler"
+                },
+                {
+                    "id": 9,
+                    "name": "Sentinel"
+                },
+                {
+                    "id": 10,
+                    "name": "Bazooker"
+                },
+                {
+                    "id": 11,
+                    "name": "Kaos"
                 }
             ]
         }

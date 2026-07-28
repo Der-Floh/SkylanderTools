@@ -56,4 +56,17 @@ public interface ISkylanderRepository
     /// <param name="type">The catalog entry type to return.</param>
     /// <param name="game">The game to filter by.</param>
     IReadOnlyList<ISkyCatalogEntry> GetAnySkyFile(SkyObjectType type, SkylanderGame game);
+
+    /// <summary>Gets the selectable SuperChargers vehicle cosmetics, or <see langword="null"/> if the
+    /// catalog has none.</summary>
+    VehicleCosmetics? GetVehicleCosmetics();
+
+    /// <summary>Gets the selectable trinkets (id + name).</summary>
+    IReadOnlyList<NamedCatalogEntry> GetTrinkets();
+
+    /// <summary>Gets the selectable Imaginator battle classes (id + name).</summary>
+    IReadOnlyList<NamedCatalogEntry> GetBattleClasses();
+
+    /// <summary>Gets the catalogued Trap Team villains (some may lack a known on-tag id for now).</summary>
+    IReadOnlyList<VillainEntry> GetVillains();
 }
