@@ -26,6 +26,9 @@ internal static class SkyFileTestHelper
     // HeroicChallenges' high-bits byte, matching WriteHeroicChallenges/ReadHeroicChallenges.
     internal const int HeroicChallengesHighByteOffset = SectionAType4Base + 0x14;
 
+    // Flags2's low byte (upgrade high bits + accolades), matching Read/WriteExtendedStats.
+    internal const int Flags2LowByteOffset = SectionAType4Base + 0x04;
+
     // Quest block bytes, matching ReadQuests/WriteQuests.
     internal const int QuestByteCOffset = SectionAType4Base + 0x17;
     internal const int QuestByteEOffset = SectionAType4Base + 0x19;
@@ -38,21 +41,42 @@ internal static class SkyFileTestHelper
     // Unlikely to exist in the embedded catalog, so ResolveType falls back to Skylander.
     private const ushort TestCharacterId = 60000;
 
+    // Real catalog ids whose type resolves correctly through the repository (Jet Stream / Biter's Bane /
+    // Magic Creation Crystal).
+    internal const ushort VehicleCharacterId = 3220;
+    internal const ushort TrapCharacterId = 210;
+    internal const ushort CreationCrystalCharacterId = 680;
+
     internal static ISkylanderRepository CreateRepository() => new SkylanderRepository();
 
     internal static ISkyFileSerializer CreateSerializer() => new SkyFileSerializer(CreateRepository());
 
     internal static SkylanderFile CreateBlankSkylanderFile(ISkyFileSerializer serializer)
+        => (SkylanderFile)CreateBlankFile(serializer, TestCharacterId);
+
+    internal static VehicleFile CreateBlankVehicleFile(ISkyFileSerializer serializer)
+        => (VehicleFile)CreateBlankFile(serializer, VehicleCharacterId);
+
+    internal static TrapFile CreateBlankTrapFile(ISkyFileSerializer serializer)
+        => (TrapFile)CreateBlankFile(serializer, TrapCharacterId);
+
+    internal static CreationCrystalFile CreateBlankCreationCrystalFile(ISkyFileSerializer serializer)
+        => (CreationCrystalFile)CreateBlankFile(serializer, CreationCrystalCharacterId);
+
+    private static SkyFile CreateBlankFile(ISkyFileSerializer serializer, ushort characterId)
     {
         var raw = new byte[SkyFile.FileSize];
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), TestCharacterId);
-        return (SkylanderFile)serializer.Deserialize(raw);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), characterId);
+        return serializer.Deserialize(raw);
     }
 
     internal static SkylanderFile RoundTrip(ISkyFileSerializer serializer, SkylanderFile file)
+        => (SkylanderFile)RoundTripFile(serializer, file);
+
+    internal static SkyFile RoundTripFile(ISkyFileSerializer serializer, SkyFile file)
     {
         var serialized = serializer.Serialize(file, SkyFileFormat.NFC);
-        return (SkylanderFile)serializer.Deserialize(serialized);
+        return serializer.Deserialize(serialized);
     }
 
     /// Serializes the file, then decrypts, applies a raw-byte mutation to the plaintext that the

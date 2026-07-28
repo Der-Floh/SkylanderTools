@@ -29,8 +29,17 @@ public partial class SkyFile : ObservableObject, ICloneable
     /// <summary>The figure's web code, derived from its identity bytes, or "N/A" if unset.</summary>
     public string WebCode => ComputeWebCode(RawData);
 
+    /// <summary>The tag's error byte. A non-zero value marks the figure as unsupported and some games
+    /// will reject it (see the spec's "Error byte" section).</summary>
+    public byte ErrorByte => RawData[ErrorByteOffset];
+
+    /// <summary>Whether the tag's error byte marks the figure as game-supported (it must be zero).</summary>
+    public bool IsSupported => ErrorByte == 0;
+
     /// <summary>The file's raw, exactly-<see cref="FileSize"/>-byte buffer.</summary>
     internal byte[] RawData { get; private set; }
+
+    private const int ErrorByteOffset = 0x13;
 
     /// <summary>Wraps a raw byte buffer, which must be exactly <see cref="FileSize"/> bytes.</summary>
     /// <param name="rawData">The file's raw byte buffer.</param>

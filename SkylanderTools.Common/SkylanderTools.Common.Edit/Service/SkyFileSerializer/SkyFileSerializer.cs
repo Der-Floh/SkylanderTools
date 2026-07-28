@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Crypto;
@@ -50,6 +51,16 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
             case SkyObjectType.Trap:
                 {
                     var file = new TrapFile(raw) { CharacterId = characterId, Variant = variant };
+                    if (format == SkyFileFormat.NFC)
+                        ReadTrapStats(raw, file);
+                    SkyFileDatabaseInfo.Attach(file, repository);
+                    return file;
+                }
+            case SkyObjectType.CreationCrystal:
+                {
+                    var file = new CreationCrystalFile(raw) { CharacterId = characterId, Variant = variant };
+                    if (format == SkyFileFormat.NFC)
+                        ReadCyosStats(raw, file);
                     SkyFileDatabaseInfo.Attach(file, repository);
                     return file;
                 }
@@ -118,6 +129,12 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
             case VehicleFile vf:
                 WriteVehicleStats(data, vf);
                 break;
+            case TrapFile tf:
+                WriteTrapStats(data, tf);
+                break;
+            case CreationCrystalFile cf:
+                WriteCyosStats(data, cf);
+                break;
         }
 
         BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(SkyFileLayout.HeaderCrcOffset), SkyFileCrc.ComputeHeader(data));
@@ -131,6 +148,7 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         var sectionBase = SkyFileLayout.ResolveSectionBase(data);
         var type4Base = SkyFileLayout.ResolveType4Base(data);
         ActivateVersionByte(data, sectionBase);
+        data[sectionBase + SkyFileLayout.RegionCountIdOffset] = SkyFileLayout.RegionCountIdValue;
 
         WriteGold(data, sectionBase, file.Gold);
         WriteTimeOnPortal(data, sectionBase, file.TimeOnPortalSeconds);
@@ -143,6 +161,7 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         WritePlayedTimestamp(data, sectionBase + SkyFileLayout.FirstPlayedOffset, file.FirstPlayed);
         WritePlayedTimestamp(data, sectionBase + SkyFileLayout.LastPlayedOffset, file.LastPlayed);
         WriteQuests(data, type4Base, file);
+        WriteExtendedStats(data, sectionBase, type4Base, file);
 
         SkyFileCrc.UpdateNfcChecksums(data, sectionBase, type4Base);
     }
@@ -153,7 +172,7 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         var type4Base = SkyFileLayout.ResolveType4Base(data);
 
         file.Gold = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.GoldOffset));
-        file.TimeOnPortalSeconds = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset));
+        file.TimeOnPortalSeconds = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset));
         file.Experience = ReadExperience(data, sectionBase, type4Base);
         file.HatEquipId = ReadHat(data, sectionBase, type4Base);
 
@@ -168,6 +187,44 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         file.FirstPlayed = ReadPlayedTimestamp(data, sectionBase + SkyFileLayout.FirstPlayedOffset);
         file.LastPlayed = ReadPlayedTimestamp(data, sectionBase + SkyFileLayout.LastPlayedOffset);
         ReadQuests(data, type4Base, file);
+        ReadExtendedStats(data, sectionBase, type4Base, file);
+    }
+
+    // Flags2 (type4Base+0x04) packs the upgrade high bits (10-13), both accolade ranks, and the element
+    // collection counts. We own bits 0-5 (wow pow + alt path + Giants accolade) and 9-10 (SSF accolade);
+    // the element-collection bits (6-8, 11-12) and reserved bits are preserved on write.
+    private const ushort Flags2OwnedMask = 0b0000_0110_0011_1111;
+
+    private static void ReadExtendedStats(byte[] data, int sectionBase, int type4Base, SkylanderFile file)
+    {
+        file.PlatformFlags2011 = data[sectionBase + SkyFileLayout.PlatformFlags2011Offset];
+        file.PlatformFlags2013 = data[sectionBase + SkyFileLayout.PlatformFlags2013Offset];
+        file.OwnerId = BinaryPrimitives.ReadUInt64LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.OwnerIdOffset));
+        file.Trinket = data[type4Base + SkyFileLayout.TrinketOffset];
+        file.BattlegroundsFlags = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(type4Base + SkyFileLayout.BattlegroundsOffset));
+
+        var flags2 = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.Flags2Offset));
+        file.WowPowPurchased = (flags2 & 0x01) != 0;
+        file.AlternatePathUpgrades = (byte)((flags2 >> 1) & 0x07);
+        file.AccoladeRankGiants = (byte)((flags2 >> 4) & 0x03);
+        file.AccoladeRankSwapForce = (byte)((flags2 >> 9) & 0x03);
+    }
+
+    private static void WriteExtendedStats(byte[] data, int sectionBase, int type4Base, SkylanderFile file)
+    {
+        data[sectionBase + SkyFileLayout.PlatformFlags2011Offset] = file.PlatformFlags2011;
+        data[sectionBase + SkyFileLayout.PlatformFlags2013Offset] = file.PlatformFlags2013;
+        BinaryPrimitives.WriteUInt64LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.OwnerIdOffset), file.OwnerId);
+        data[type4Base + SkyFileLayout.TrinketOffset] = file.Trinket;
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(type4Base + SkyFileLayout.BattlegroundsOffset), file.BattlegroundsFlags);
+
+        var flags2 = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.Flags2Offset));
+        flags2 &= unchecked((ushort)~Flags2OwnedMask);
+        flags2 |= (ushort)(file.WowPowPurchased ? 0x01 : 0);
+        flags2 |= (ushort)((file.AlternatePathUpgrades & 0x07) << 1);
+        flags2 |= (ushort)((file.AccoladeRankGiants & 0x03) << 4);
+        flags2 |= (ushort)((file.AccoladeRankSwapForce & 0x03) << 9);
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.Flags2Offset), flags2);
     }
 
     private static void WriteVehicleStats(byte[] data, VehicleFile file)
@@ -175,16 +232,177 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         var sectionBase = SkyFileLayout.ResolveSectionBase(data);
         var type4Base = SkyFileLayout.ResolveType4Base(data);
         ActivateVersionByte(data, sectionBase);
+        data[sectionBase + SkyFileLayout.RegionCountIdOffset] = SkyFileLayout.RegionCountIdValue;
 
-        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.VehicleGoldOffset), file.Gold);
+        WriteUInt24(data, sectionBase, file.Experience);
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset), file.CumulativeSeconds);
+        WriteUInt24(data, sectionBase + SkyFileLayout.VehicleFlagsOffset, file.VehicleFlags);
+        data[sectionBase + SkyFileLayout.PlatformFlags2011Offset] = file.PlatformFlags2011;
+        data[sectionBase + SkyFileLayout.PlatformFlags2013Offset] = file.PlatformFlags2013;
+        data[sectionBase + SkyFileLayout.VehicleDecorationOffset] = file.Decoration;
+        data[sectionBase + SkyFileLayout.VehicleTopperOffset] = file.Topper;
+        data[sectionBase + SkyFileLayout.VehicleNeonOffset] = file.Neon;
+        data[sectionBase + SkyFileLayout.VehicleShoutOffset] = file.Shout;
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.VehicleModFlagsOffset), file.ModFlags);
+        WritePlayedTimestamp(data, sectionBase + SkyFileLayout.LastPlayedOffset, file.LastPlaced);
+        WritePlayedTimestamp(data, sectionBase + SkyFileLayout.FirstPlayedOffset, file.LastReset);
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.GearbitsOffset), file.Gearbits);
 
         SkyFileCrc.UpdateNfcChecksums(data, sectionBase, type4Base);
     }
 
     private static void ReadVehicleStats(byte[] data, VehicleFile file)
     {
+        var sectionBase = SkyFileLayout.ResolveSectionBase(data);
         var type4Base = SkyFileLayout.ResolveType4Base(data);
-        file.Gold = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.VehicleGoldOffset));
+
+        file.Experience = ReadUInt24(data, sectionBase);
+        file.CumulativeSeconds = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset));
+        file.VehicleFlags = ReadUInt24(data, sectionBase + SkyFileLayout.VehicleFlagsOffset);
+        file.PlatformFlags2011 = data[sectionBase + SkyFileLayout.PlatformFlags2011Offset];
+        file.PlatformFlags2013 = data[sectionBase + SkyFileLayout.PlatformFlags2013Offset];
+        file.Decoration = data[sectionBase + SkyFileLayout.VehicleDecorationOffset];
+        file.Topper = data[sectionBase + SkyFileLayout.VehicleTopperOffset];
+        file.Neon = data[sectionBase + SkyFileLayout.VehicleNeonOffset];
+        file.Shout = data[sectionBase + SkyFileLayout.VehicleShoutOffset];
+        file.ModFlags = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.VehicleModFlagsOffset));
+        file.LastPlaced = ReadPlayedTimestamp(data, sectionBase + SkyFileLayout.LastPlayedOffset);
+        file.LastReset = ReadPlayedTimestamp(data, sectionBase + SkyFileLayout.FirstPlayedOffset);
+        file.Gearbits = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.GearbitsOffset));
+    }
+
+    private static void WriteTrapStats(byte[] data, TrapFile file)
+    {
+        var sectionBase = SkyFileLayout.ResolveSectionBase(data);
+        ActivateVersionByte(data, sectionBase);
+
+        data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapPreTrappedStructOffset)] = (byte)(file.HasPreTrappedVillain ? 1 : 0);
+        data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapUniqueCountStructOffset)] = file.UniqueVillainsCaptured;
+        data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapVariantVillainStructOffset)] = file.VariantVillainId;
+
+        WriteVillain(data, sectionBase, SkyFileLayout.TrapActiveVillainStructOffset, file.ActiveVillain);
+        for (var i = 0; i < TrapFile.CachedVillainCount; i++)
+            WriteVillain(data, sectionBase, CachedVillainStructOffset(i), file.CachedVillains[i]);
+
+        SkyFileCrc.UpdateTrapChecksums(data, sectionBase);
+    }
+
+    private static void ReadTrapStats(byte[] data, TrapFile file)
+    {
+        var sectionBase = SkyFileLayout.ResolveSectionBase(data);
+
+        file.HasPreTrappedVillain = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapPreTrappedStructOffset)] != 0;
+        file.UniqueVillainsCaptured = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapUniqueCountStructOffset)];
+        file.VariantVillainId = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapVariantVillainStructOffset)];
+
+        ReadVillain(data, sectionBase, SkyFileLayout.TrapActiveVillainStructOffset, file.ActiveVillain);
+        for (var i = 0; i < TrapFile.CachedVillainCount; i++)
+            ReadVillain(data, sectionBase, CachedVillainStructOffset(i), file.CachedVillains[i]);
+    }
+
+    private static int CachedVillainStructOffset(int index)
+        => SkyFileLayout.TrapFirstCachedVillainStructOffset + index * SkyFileLayout.TrapCachedVillainStride;
+
+    private static void WriteVillain(byte[] data, int sectionBase, int villainBase, TrappedVillain villain)
+    {
+        data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainIdStructOffset)] = villain.VillainId;
+        data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainEvolvedStructOffset)] = (byte)(villain.Evolved ? 1 : 0);
+        data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainHatStructOffset)] = villain.Hat;
+        data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainTrinketStructOffset)] = villain.Trinket;
+        WriteStructString(data, sectionBase, villainBase + SkyFileLayout.VillainNicknameStructOffset, villain.Nickname, SkyFileLayout.VillainNicknameByteLength);
+    }
+
+    private static void ReadVillain(byte[] data, int sectionBase, int villainBase, TrappedVillain villain)
+    {
+        villain.VillainId = data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainIdStructOffset)];
+        villain.Evolved = data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainEvolvedStructOffset)] != 0;
+        villain.Hat = data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainHatStructOffset)];
+        villain.Trinket = data[SkyFileLayout.StructToPhysical(sectionBase, villainBase + SkyFileLayout.VillainTrinketStructOffset)];
+        villain.Nickname = ReadStructString(data, sectionBase, villainBase + SkyFileLayout.VillainNicknameStructOffset, SkyFileLayout.VillainNicknameByteLength);
+    }
+
+    // Writes a UTF-16LE string into a trailer-crossing struct field, per byte via StructToPhysical, zero-padded.
+    private static void WriteStructString(byte[] data, int sectionBase, int structOffset, string? value, int byteLength)
+    {
+        var encoded = new byte[byteLength];
+        if (!string.IsNullOrEmpty(value))
+        {
+            var src = Encoding.Unicode.GetBytes(value);
+            Array.Copy(src, encoded, Math.Min(src.Length, byteLength));
+        }
+
+        for (var i = 0; i < byteLength; i++)
+            data[SkyFileLayout.StructToPhysical(sectionBase, structOffset + i)] = encoded[i];
+    }
+
+    private static string? ReadStructString(byte[] data, int sectionBase, int structOffset, int byteLength)
+    {
+        var buf = new byte[byteLength];
+        for (var i = 0; i < byteLength; i++)
+            buf[i] = data[SkyFileLayout.StructToPhysical(sectionBase, structOffset + i)];
+
+        var raw = Encoding.Unicode.GetString(buf);
+        var terminatorIndex = raw.IndexOf('\0');
+        var value = terminatorIndex >= 0 ? raw[..terminatorIndex] : raw;
+        return value.Length == 0 ? null : value;
+    }
+
+    private static void WriteCyosStats(byte[] data, CreationCrystalFile file)
+    {
+        var sectionBase = SkyFileLayout.ResolveSectionBase(data);
+        ActivateVersionByte(data, sectionBase);
+        data[sectionBase + SkyFileLayout.RegionCountIdOffset] = SkyFileLayout.RegionCountIdValue;
+
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.GoldOffset), file.Money);
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset), file.CumulativeSeconds);
+        data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.CyosElementStructOffset)] = file.Element;
+        WriteStructString(data, sectionBase, SkyFileLayout.CyosNicknameStructOffset, file.Nickname, SkyFileLayout.CyosNicknameByteLength);
+        WritePlayedTimestamp(data, sectionBase + SkyFileLayout.LastPlayedOffset, file.LastPlaced);
+        WritePlayedTimestamp(data, sectionBase + SkyFileLayout.FirstPlayedOffset, file.LastReset);
+        WriteCyosAppearance(data, sectionBase, file.Appearance);
+
+        SkyFileCrc.UpdateCyosChecksums(data, sectionBase);
+    }
+
+    private static void ReadCyosStats(byte[] data, CreationCrystalFile file)
+    {
+        var sectionBase = SkyFileLayout.ResolveSectionBase(data);
+
+        file.Money = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.GoldOffset));
+        file.CumulativeSeconds = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset));
+        file.Element = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.CyosElementStructOffset)];
+        file.Nickname = ReadStructString(data, sectionBase, SkyFileLayout.CyosNicknameStructOffset, SkyFileLayout.CyosNicknameByteLength);
+        file.LastPlaced = ReadPlayedTimestamp(data, sectionBase + SkyFileLayout.LastPlayedOffset);
+        file.LastReset = ReadPlayedTimestamp(data, sectionBase + SkyFileLayout.FirstPlayedOffset);
+        ReadCyosAppearance(data, sectionBase, file.Appearance);
+    }
+
+    private static void ReadCyosAppearance(byte[] data, int sectionBase, CyosAppearance appearance)
+    {
+        var buffer = GatherCyosBytes(data, sectionBase);
+        var reader = new SkyBitReader(buffer);
+        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
+            appearance.Values[i] = reader.Read(CyosAppearance.Schema[i].Bits);
+    }
+
+    private static void WriteCyosAppearance(byte[] data, int sectionBase, CyosAppearance appearance)
+    {
+        // Start from the existing bytes so any unused trailing bits beyond the schema survive the write.
+        var buffer = GatherCyosBytes(data, sectionBase);
+        var writer = new SkyBitWriter(buffer);
+        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
+            writer.Write(appearance.Values[i], CyosAppearance.Schema[i].Bits);
+
+        for (var i = 0; i < buffer.Length; i++)
+            data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.CyosDataStructOffset + i)] = buffer[i];
+    }
+
+    private static byte[] GatherCyosBytes(byte[] data, int sectionBase)
+    {
+        var buffer = new byte[CyosAppearance.ByteLength];
+        for (var i = 0; i < buffer.Length; i++)
+            buffer[i] = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.CyosDataStructOffset + i)];
+        return buffer;
     }
 
     private static void ActivateVersionByte(byte[] data, int sectionBase)
@@ -197,8 +415,8 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
     private static void WriteGold(byte[] data, int sectionBase, ushort gold)
         => BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.GoldOffset), gold);
 
-    private static void WriteTimeOnPortal(byte[] data, int sectionBase, ushort seconds)
-        => BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset), seconds);
+    private static void WriteTimeOnPortal(byte[] data, int sectionBase, uint seconds)
+        => BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.TimeOnPortalOffset), seconds);
 
     private static void WriteExperience(byte[] data, int sectionBase, int type4Base, uint experience)
     {
@@ -241,15 +459,21 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
 
     // expA is 24-bit (sectionBase+0..+2), not 16-bit.
     private static void WriteExpA(byte[] data, int sectionBase, uint value)
+        => WriteUInt24(data, sectionBase, value);
+
+    private static uint ReadUInt24(byte[] data, int offset)
+        => (uint)(data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16));
+
+    private static void WriteUInt24(byte[] data, int offset, uint value)
     {
-        data[sectionBase] = (byte)value;
-        data[sectionBase + 1] = (byte)(value >> 8);
-        data[sectionBase + 2] = (byte)(value >> 16);
+        data[offset] = (byte)value;
+        data[offset + 1] = (byte)(value >> 8);
+        data[offset + 2] = (byte)(value >> 16);
     }
 
     private static uint ReadExperience(byte[] data, int sectionBase, int type4Base)
     {
-        var expA = (uint)(data[sectionBase] | (data[sectionBase + 1] << 8) | (data[sectionBase + 2] << 16));
+        var expA = ReadUInt24(data, sectionBase);
         uint expB = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.ExperienceBOffset));
         uint expC = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(type4Base + SkyFileLayout.ExperienceCOffset));
         uint overflow = data[type4Base + SkyFileLayout.ExperienceOverflowOffset];
@@ -294,7 +518,10 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
     private static void WriteSkillPath(byte[] data, int sectionBase, SkylanderSkillPath skillPath, byte upgradesPurchased)
     {
         data[sectionBase + SkyFileLayout.SkillPathOffset] = (byte)((byte)skillPath | ((upgradesPurchased & 0x3F) << 2));
-        data[sectionBase + SkyFileLayout.UpgradesHighOffset] = (byte)((upgradesPurchased >> 6) & 0x03);
+        // Only the low two bits of this byte belong to the upgrade field; the rest is Flags1's element-
+        // collection count, which must survive a write untouched.
+        var high = data[sectionBase + SkyFileLayout.UpgradesHighOffset];
+        data[sectionBase + SkyFileLayout.UpgradesHighOffset] = (byte)((high & ~0x03) | ((upgradesPurchased >> 6) & 0x03));
     }
 
     // Two independent 16-byte halves, not one 32-byte span: the trailer block at sectionBase+0x30..
@@ -336,13 +563,13 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         return nickname.Length == 0 ? null : nickname;
     }
 
-    // 50-bit mask: low 32 at sectionBase+0x56, remaining 18 at type4Base+0x12..+0x14 (only bits 0-1 of +0x14).
+    // 56-bit mask: low 32 (SSA) at sectionBase+0x56, high 24 (Giants uint24) at type4Base+0x12..+0x14.
     private static void WriteHeroicChallenges(byte[] data, int sectionBase, int type4Base, ulong challenges)
     {
         BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.HeroicChallengesLowOffset), (uint)(challenges & 0xFFFFFFFF));
         data[type4Base + SkyFileLayout.HeroicChallengesMidOffset] = (byte)((challenges >> 32) & 0xFF);
         data[type4Base + SkyFileLayout.HeroicChallengesHighOffset] = (byte)((challenges >> 40) & 0xFF);
-        data[type4Base + SkyFileLayout.HeroicChallengesTopOffset] = (byte)((data[type4Base + SkyFileLayout.HeroicChallengesTopOffset] & ~0x03) | (int)((challenges >> 48) & 0x03));
+        data[type4Base + SkyFileLayout.HeroicChallengesTopOffset] = (byte)((challenges >> 48) & 0xFF);
     }
 
     private static ulong ReadHeroicChallenges(byte[] data, int sectionBase, int type4Base)
@@ -350,7 +577,7 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         ulong challenges = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(sectionBase + SkyFileLayout.HeroicChallengesLowOffset));
         challenges |= (ulong)data[type4Base + SkyFileLayout.HeroicChallengesMidOffset] << 32;
         challenges |= (ulong)data[type4Base + SkyFileLayout.HeroicChallengesHighOffset] << 40;
-        challenges |= (ulong)(data[type4Base + SkyFileLayout.HeroicChallengesTopOffset] & 0x03) << 48;
+        challenges |= (ulong)data[type4Base + SkyFileLayout.HeroicChallengesTopOffset] << 48;
         return challenges;
     }
 
@@ -434,5 +661,15 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
     }
 
     private SkyObjectType ResolveType(ushort characterId)
-        => repository.FindEntry(characterId)?.Type ?? SkyObjectType.Skylander;
+    {
+        var entry = repository.FindEntry(characterId);
+        if (entry is null)
+            return SkyObjectType.Skylander;
+
+        // Creation Crystals are catalogued as Skylanders with a subtype; route them to the CYOS model.
+        if (entry.Type == SkyObjectType.CreationCrystal || entry is SkylanderEntry { SubType: SkylanderSubType.CreationCrystal })
+            return SkyObjectType.CreationCrystal;
+
+        return entry.Type;
+    }
 }

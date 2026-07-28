@@ -35,44 +35,33 @@ public class HeroicChallengesTests
     }
 
     [Fact]
-    public void RoundTrip_PreservesAllFiftyBits_HighestBitFortyNine()
+    public void RoundTrip_PreservesAllFiftySixBits_HighestBitFiftyFive()
     {
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
-        file.HeroicChallenges = (1UL << 50) - 1; // all 50 valid bits (0-49) set
+        file.HeroicChallenges = (1UL << 56) - 1; // all 56 valid bits (0-55) set
 
         // Act
         var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
-        Assert.Equal((1UL << 50) - 1, roundTripped.HeroicChallenges);
+        Assert.Equal((1UL << 56) - 1, roundTripped.HeroicChallenges);
     }
 
     [Fact]
-    public void WriteHeroicChallenges_PreservesUnrelatedHighBitsOfSharedByte()
+    public void RoundTrip_PreservesFullGiantsTopByte()
     {
-        // Arrange: type4Base+0x14 bits 2-7 aren't part of HeroicChallenges - must not be clobbered.
+        // Arrange: the Giants heroics uint24 top byte (type4Base+0x14 => bits 48-55) is fully owned by
+        // HeroicChallenges - every bit must round-trip, not just the low two.
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
-        file.HeroicChallenges = 1UL << 48; // sets type4Base+0x14 bit 0
+        file.HeroicChallenges = 0xFFUL << 48;
 
         // Act
-        var mutated = SkyFileTestHelper.SerializeThenMutatePlaintext(serializer, file, data =>
-        {
-            // Simulate a pre-existing, unrelated bit pattern in the unused high bits (2-7).
-            data[SkyFileTestHelper.HeroicChallengesHighByteOffset] |= 0b1111_1100;
-        });
-        var roundTripped = (Core.Data.Figures.SkylanderFile)serializer.Deserialize(mutated);
+        var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
-        Assert.Equal(1UL << 48, roundTripped.HeroicChallenges);
-
-        // Act: re-serializing must not lose the unrelated high bits that were present on read.
-        var reserialized = serializer.Serialize(roundTripped, Core.Data.Figures.SkyFileFormat.NFC);
-        SkylanderTools.Common.Edit.Crypto.SkyFileCrypto.Decrypt(reserialized);
-
-        // Assert
-        Assert.Equal(0b1111_1101, reserialized[SkyFileTestHelper.HeroicChallengesHighByteOffset]);
+        Assert.Equal(0xFFUL << 48, roundTripped.HeroicChallenges);
     }
 }

@@ -50,12 +50,12 @@ public class HatTests
             data[SkyFileTestHelper.HatSlotSsaOffset] = 5;   // lowest priority
             data[SkyFileTestHelper.HatSlotSgOffset] = 50;   // next
             data[SkyFileTestHelper.HatSlotSfOffset] = 100;  // next
-            data[SkyFileTestHelper.HatSlotScOffset] = 7;    // highest priority; read as 7+255=262
+            data[SkyFileTestHelper.HatSlotScOffset] = 7;    // highest priority; read as 7+256=263
         });
         var roundTripped = (SkylanderFile)serializer.Deserialize(mutated);
 
         // Assert
-        Assert.Equal((ushort)262, roundTripped.HatEquipId);
+        Assert.Equal((ushort)263, roundTripped.HatEquipId);
     }
 
     [Fact]

@@ -70,21 +70,37 @@ internal static class SkyFileLayout
     public const int TimeOnPortalOffset = 5;
     public const int SkillPathOffset = 16;
     public const int UpgradesHighOffset = 17;
+    public const int PlatformFlags2011Offset = 0x13;
     public const int HatSlotAOffset = 20;
+    public const int RegionCountIdOffset = 0x16;
+    public const int PlatformFlags2013Offset = 0x17;
+    public const int OwnerIdOffset = 0x18;
     public const int LastPlayedOffset = 0x50;
     public const int HeroicChallengesLowOffset = 0x56;
     public const int HeroPointsOffset = 0x5A;
     public const int FirstPlayedOffset = 0x60;
 
+    // Vehicle-only field offsets relative to the active stat section base. Experience is a self-contained
+    // 24-bit value at the section base; cumulative time and both timestamps reuse the shared offsets above.
+    public const int VehicleFlagsOffset = 0x10;
+    public const int VehicleDecorationOffset = 0x18;
+    public const int VehicleTopperOffset = 0x19;
+    public const int VehicleNeonOffset = 0x1A;
+    public const int VehicleShoutOffset = 0x1B;
+    public const int VehicleModFlagsOffset = 0x4E;
+
     // Field offsets relative to the active type-4 block base (see ResolveType4Base). ExperienceCOffset
-    // and VehicleGoldOffset are the same physical byte reused per figure type.
+    // and GearbitsOffset are the same physical byte reused per figure type.
     public const int ExperienceBOffset = 1;
     public const int ExperienceCOffset = 6;
-    public const int VehicleGoldOffset = 6;
+    public const int GearbitsOffset = 6;
     public const int ExperienceOverflowOffset = 8;
+    public const int Flags2Offset = 0x04;
     public const int HatSlotBOffset = 3;
     public const int HatSlotCOffset = 10;
+    public const int TrinketOffset = 0x0B;
     public const int HatSlotDOffset = 12;
+    public const int BattlegroundsOffset = 0x0E;
     public const int HeroicChallengesMidOffset = 0x12;
     public const int HeroicChallengesHighOffset = 0x13;
     public const int HeroicChallengesTopOffset = 0x14;
@@ -96,11 +112,46 @@ internal static class SkyFileLayout
     public const int BadguyBasherLowOffset = 0x35;
     public const int BadguyBasherHighOffset = 0x36;
 
+    // Trap "struct offsets" - positions within the trailer-excluded trap data structure, resolved to
+    // physical byte offsets via StructToPhysical. Villain sub-fields are relative to a villain's base.
+    public const int TrapPreTrappedStructOffset = 0x00;
+    public const int TrapUniqueCountStructOffset = 0x01;
+    public const int TrapVariantVillainStructOffset = 0x07;
+    public const int TrapActiveVillainStructOffset = 0x10;
+    public const int TrapFirstCachedVillainStructOffset = 0x40;
+    public const int TrapCachedVillainStride = 0x30;
+    public const int VillainIdStructOffset = 0x00;
+    public const int VillainEvolvedStructOffset = 0x01;
+    public const int VillainHatStructOffset = 0x02;
+    public const int VillainTrinketStructOffset = 0x03;
+    public const int VillainNicknameStructOffset = 0x04;
+    public const int VillainNicknameByteLength = 32;
+
+    // CYOS (Creation Crystal / Imaginators) struct offsets. Money/time/timestamps reuse the shared offsets.
+    public const int CyosElementStructOffset = 0x19;
+    public const int CyosNicknameStructOffset = 0x20;
+    public const int CyosNicknameByteLength = 32;
+    public const int CyosDataStructOffset = 0x7C;
+
+    // One "struct group" is 3 data blocks (0x30 bytes) followed by a 16-byte trailer, so 0x30 bytes of
+    // struct data occupy 0x40 physical bytes.
+    private const int StructGroupDataBytes = 0x30;
+    private const int StructGroupPhysicalBytes = 0x40;
+
+    /// <summary>Maps a trailer-excluded struct offset to its physical byte offset from the section base,
+    /// skipping the Mifare sector trailers that interrupt the data every fourth block.</summary>
+    public static int StructToPhysical(int sectionBase, int structOffset)
+        => sectionBase + (structOffset / StructGroupDataBytes) * StructGroupPhysicalBytes + (structOffset % StructGroupDataBytes);
+
     // A hat id is stored in one of four slots picked by id range; slot D stores its id biased down.
     public const int HatSlotBThreshold = 46;
     public const int HatSlotCThreshold = 97;
     public const int HatSlotDThreshold = 256;
-    public const int HatSlotDBias = 255;
+    public const int HatSlotDBias = 256;
+
+    /// <summary>The value written to the region-count-id byte: post-SSA games use two data regions,
+    /// encoded as <c>(1 &lt;&lt; (dataRegionCount - 1)) - 1</c>. Harmless for Spyro's Adventure, which ignores it.</summary>
+    public const byte RegionCountIdValue = 1;
 
     /// <summary>The number of bytes in a played-timestamp field (minute, hour, day, month, 2-byte year).</summary>
     public const int PlayedTimestampByteLength = 6;
@@ -145,13 +196,19 @@ internal static class SkyFileLayout
     /// <param name="data">The file's raw byte buffer.</param>
     /// <returns><see cref="SectionABase"/> or <see cref="SectionBBase"/>.</returns>
     public static int ResolveSectionBase(byte[] data)
-        => data[SectionAVersionByte] >= data[SectionBVersionByte] ? SectionABase : SectionBBase;
+        => IsNewerSequence(data[SectionAVersionByte], data[SectionBVersionByte]) ? SectionABase : SectionBBase;
 
     /// <summary>Resolves which type-4 block (A or B) is currently active.</summary>
     /// <param name="data">The file's raw byte buffer.</param>
     /// <returns><see cref="SectionAType4Base"/> or <see cref="SectionBType4Base"/>.</returns>
     public static int ResolveType4Base(byte[] data)
-        => data[SectionAType4Base] >= data[SectionBType4Base] ? SectionAType4Base : SectionBType4Base;
+        => IsNewerSequence(data[SectionAType4Base], data[SectionBType4Base]) ? SectionAType4Base : SectionBType4Base;
+
+    /// <summary>Whether area-sequence value <paramref name="a"/> is the newer (more recently written) of the
+    /// two, using the format's modular-successor rule: the newer area's sequence is one greater than the
+    /// other, wrapping through 0 (so 0 is newer than 255). Ties (e.g. a blank figure's two 0s) resolve to A.</summary>
+    public static bool IsNewerSequence(byte a, byte b)
+        => a == b || (byte)(a - b) < 0x80;
 
     /// <summary>Detects whether a file has real NFC stat data or is still in its plain/blank form.</summary>
     /// <param name="data">The file's raw byte buffer.</param>

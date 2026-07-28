@@ -30,13 +30,18 @@ public static class SkyFileExtensions
                 if (!SkyFileCrc.VerifyHeader(file.RawData))
                     return false;
 
-                if (file is not (SkylanderFile or VehicleFile))
+                if (file is not (SkylanderFile or VehicleFile or TrapFile or CreationCrystalFile))
                     return true;
 
                 if (SkyFileLayout.DetectFormat(file.RawData) != SkyFileFormat.NFC)
                     return true;
 
                 var sectionBase = SkyFileLayout.ResolveSectionBase(file.RawData);
+                if (file is TrapFile)
+                    return SkyFileCrc.VerifyTrapChecksums(file.RawData, sectionBase);
+                if (file is CreationCrystalFile)
+                    return SkyFileCrc.VerifyCyosChecksums(file.RawData, sectionBase);
+
                 var type4Base = SkyFileLayout.ResolveType4Base(file.RawData);
                 return SkyFileCrc.VerifyNfcChecksums(file.RawData, sectionBase, type4Base);
             }

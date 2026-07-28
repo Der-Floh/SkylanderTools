@@ -48,6 +48,7 @@ public sealed class VirtualFigureStore(ISkyFileFactory factory, ISkyFileSerializ
         SkyObjectType.Vehicle => factory.CreateVehicle(characterId, variant),
         SkyObjectType.Trap => factory.CreateTrap(characterId, variant),
         SkyObjectType.Item => factory.CreateItem(characterId, variant),
+        SkyObjectType.CreationCrystal => factory.CreateCreationCrystal(characterId, variant),
         _ => throw new NotSupportedException($"Generating a figure of type {entry.Type} is not supported."),
     };
 

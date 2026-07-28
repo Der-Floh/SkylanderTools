@@ -24,4 +24,9 @@ public interface ISkyFileFactory
     /// <param name="characterId">The physical NFC character id.</param>
     /// <param name="variant">The variant id.</param>
     TrapFile CreateTrap(ushort characterId, ushort variant);
+
+    /// <summary>Creates a blank Creation Crystal (Imaginators) file.</summary>
+    /// <param name="characterId">The physical NFC character id.</param>
+    /// <param name="variant">The variant id.</param>
+    CreationCrystalFile CreateCreationCrystal(ushort characterId, ushort variant);
 }

@@ -68,6 +68,67 @@ internal static class SkyFileCrc
         BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(type4Base - 2), ComputeType4(data, type4Base));
     }
 
+    /// <summary>Recomputes and writes a trap's three checksums (Type1, Type2, and the villain-cache
+    /// checksum) in place. Traps use a distinct 0x0A-slot region (the full 0x110-byte cache) and have no
+    /// type-4 checksum, so they don't share <see cref="UpdateNfcChecksums"/>.</summary>
+    /// <param name="data">The file's raw byte buffer.</param>
+    /// <param name="sectionBase">The offset of the active NFC section.</param>
+    internal static void UpdateTrapChecksums(byte[] data, int sectionBase)
+    {
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + 10), ComputeTrapCache(data, sectionBase));
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + 12), ComputeType2(data, sectionBase));
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + 14), ComputeType1(data, sectionBase));
+    }
+
+    /// <summary>Whether a trap's three stored checksums match their recomputed values.</summary>
+    internal static bool VerifyTrapChecksums(byte[] data, int sectionBase)
+        => BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + 10)) == ComputeTrapCache(data, sectionBase)
+        && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + 12)) == ComputeType2(data, sectionBase)
+        && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + 14)) == ComputeType1(data, sectionBase);
+
+    /// <summary>Recomputes and writes a Creation Crystal's three checksums (Type1, Type2, and the
+    /// 0x100-byte CYOS-data checksum) in place. Creation Crystals have no type-4 checksum.</summary>
+    /// <param name="data">The file's raw byte buffer.</param>
+    /// <param name="sectionBase">The offset of the active NFC section.</param>
+    internal static void UpdateCyosChecksums(byte[] data, int sectionBase)
+    {
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + 10), ComputeCyos(data, sectionBase));
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + 12), ComputeType2(data, sectionBase));
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(sectionBase + 14), ComputeType1(data, sectionBase));
+    }
+
+    /// <summary>Whether a Creation Crystal's three stored checksums match their recomputed values.</summary>
+    internal static bool VerifyCyosChecksums(byte[] data, int sectionBase)
+        => BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + 10)) == ComputeCyos(data, sectionBase)
+        && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + 12)) == ComputeType2(data, sectionBase)
+        && BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(sectionBase + 14)) == ComputeType1(data, sectionBase);
+
+    // The trap villain cache is 0x110 bytes; the CYOS data checksum covers 0x100 bytes. Both start at the
+    // active section's block 0x0D (five blocks in) and skip the sector trailer every fourth block.
+    private static ushort ComputeTrapCache(byte[] data, int sectionBase)
+        => ComputeDataRegionCrc(data, sectionBase, 0x110);
+
+    private static ushort ComputeCyos(byte[] data, int sectionBase)
+        => ComputeDataRegionCrc(data, sectionBase, 0x100);
+
+    private static ushort ComputeDataRegionCrc(byte[] data, int sectionBase, int byteCount)
+    {
+        const int mifareBlockSize = 16;
+        var block = sectionBase / mifareBlockSize + 5;
+        var buf = new byte[byteCount];
+        var written = 0;
+        while (written < byteCount)
+        {
+            if ((block - 3) % 4 != 0) // skip sector trailers
+            {
+                data.AsSpan(block * mifareBlockSize, mifareBlockSize).CopyTo(buf.AsSpan(written));
+                written += mifareBlockSize;
+            }
+            block++;
+        }
+        return Compute(buf);
+    }
+
     // Covers the section's first 16 bytes, with the checksum bytes zeroed and a 0x05 marker in their place.
     private static ushort ComputeType1(byte[] data, int sectionBase)
     {

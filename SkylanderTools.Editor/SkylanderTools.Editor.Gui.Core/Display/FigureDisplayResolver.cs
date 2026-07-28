@@ -49,6 +49,6 @@ public static class FigureDisplayResolver
         TimeOnPortalDisplay: FormatTimeOnPortal(file.TimeOnPortalSeconds),
         IsChecksumWarningVisible: !file.IsChecksumValid);
 
-    private static string FormatTimeOnPortal(ushort seconds)
+    private static string FormatTimeOnPortal(uint seconds)
         => seconds == 0 ? "No Data" : TimeSpan.FromSeconds(seconds).ToString(@"h\h\ mm\m\ ss\s");
 }

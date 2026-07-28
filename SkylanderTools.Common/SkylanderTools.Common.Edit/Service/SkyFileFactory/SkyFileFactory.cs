@@ -45,6 +45,15 @@ public sealed class SkyFileFactory(ISkylanderRepository repository) : ISkyFileFa
         return file;
     }
 
+    /// <inheritdoc/>
+    public CreationCrystalFile CreateCreationCrystal(ushort characterId, ushort variant)
+    {
+        var raw = CreateRawData(characterId, variant);
+        var file = new CreationCrystalFile(raw) { CharacterId = characterId, Variant = variant };
+        SkyFileDatabaseInfo.Attach(file, repository);
+        return file;
+    }
+
     private static byte[] CreateRawData(ushort characterId, ushort variant)
         => SkyFileLayout.BuildBlankDump(characterId, variant);
 }
