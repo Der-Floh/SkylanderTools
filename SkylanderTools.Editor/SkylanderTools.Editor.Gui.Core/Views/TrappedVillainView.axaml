@@ -12,7 +12,9 @@
         <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Villain">
             <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVillain}" HorizontalAlignment="Stretch"/>
         </views:InfoRow>
-        <CheckBox Content="Evolved" IsChecked="{Binding Villain.Evolved}"/>
+        <views:InfoRow Icon="{StaticResource UpgradesIcon}" Label="Evolved">
+            <views:YesNoBox Value="{Binding Villain.Evolved}"/>
+        </views:InfoRow>
         <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
             <TextBox Text="{Binding Villain.Nickname}" Watermark="No Nickname"/>
         </views:InfoRow>

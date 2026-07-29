@@ -41,16 +41,21 @@
         <StackPanel Grid.Column="2" Spacing="12" Margin="0,0,8,0" Background="{DynamicResource RegionColor}">
             <TextBlock Text="Cached Villains" FontSize="16" FontWeight="SemiBold"/>
 
-            <ItemsControl ItemsSource="{Binding CachedVillains}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="editors:TrappedVillainViewModel">
-                        <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
-                                CornerRadius="6" Padding="8" Margin="0,0,0,8">
-                            <views:TrappedVillainView/>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <views:InfoRow Icon="{StaticResource DatabaseIcon}" Label="Cache slot">
+                <ComboBox ItemsSource="{Binding CachedVillains}" SelectedItem="{Binding SelectedCachedVillain}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="editors:TrappedVillainViewModel">
+                            <TextBlock Text="{Binding SlotSummary}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </views:InfoRow>
+
+            <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
+                    CornerRadius="6" Padding="8">
+                <views:TrappedVillainView DataContext="{Binding SelectedCachedVillain}"/>
+            </Border>
         </StackPanel>
     </Grid>
 

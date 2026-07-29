@@ -28,6 +28,19 @@ public sealed class TrapEditorViewModel : FigureEditorViewModel
     // push into the cache on save.
     private TrappedVillain _activeBaseline;
 
+    private TrappedVillainViewModel? _selectedCachedVillain;
+
+    /// <summary>The cache slot currently shown for editing (only one is displayed at a time to save space).</summary>
+    public TrappedVillainViewModel? SelectedCachedVillain
+    {
+        get => _selectedCachedVillain;
+        set
+        {
+            _selectedCachedVillain = value;
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>Creates the trap editor for <paramref name="figure"/>.</summary>
     public TrapEditorViewModel(TrapFile figure, ISkylanderRepository repository) : base(figure)
     {
@@ -41,7 +54,8 @@ public sealed class TrapEditorViewModel : FigureEditorViewModel
         Villains = [none, .. repository.GetVillains().OrderBy(v => v.DisplayName, StringComparer.OrdinalIgnoreCase)];
 
         ActiveVillain = WrapVillain(figure.ActiveVillain, hats, trinkets);
-        CachedVillains = [.. figure.CachedVillains.Select(v => WrapVillain(v, hats, trinkets))];
+        CachedVillains = [.. figure.CachedVillains.Select((v, i) => WrapVillain(v, hats, trinkets, $"Slot {i + 1}"))];
+        _selectedCachedVillain = CachedVillains.Count > 0 ? CachedVillains[0] : null;
 
         _activeBaseline = figure.ActiveVillain.Clone();
 
@@ -49,9 +63,9 @@ public sealed class TrapEditorViewModel : FigureEditorViewModel
     }
 
     private TrappedVillainViewModel WrapVillain(TrappedVillain villain,
-        IReadOnlyList<SkyHatEntry> hats, IReadOnlyList<NamedCatalogEntry> trinkets)
+        IReadOnlyList<SkyHatEntry> hats, IReadOnlyList<NamedCatalogEntry> trinkets, string? label = null)
     {
-        var vm = new TrappedVillainViewModel(villain, Villains, hats, trinkets);
+        var vm = new TrappedVillainViewModel(villain, Villains, hats, trinkets, label);
         vm.Changed += RaiseChanged;
         return vm;
     }

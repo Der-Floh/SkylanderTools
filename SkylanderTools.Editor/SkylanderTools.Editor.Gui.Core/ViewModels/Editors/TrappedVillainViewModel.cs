@@ -28,17 +28,26 @@ public sealed class TrappedVillainViewModel : ObservableObject
     /// <summary>Selectable trinkets.</summary>
     public IReadOnlyList<NamedCatalogEntry> Trinkets { get; }
 
+    /// <summary>A short label for this slot (e.g. "Slot 1"), or <see langword="null"/> for the active villain.</summary>
+    public string? Label { get; }
+
+    /// <summary>A one-line summary of this slot for the cache-slot picker (label plus current villain name).</summary>
+    public string SlotSummary => Label is null
+        ? SelectedVillain?.DisplayName ?? "None"
+        : $"{Label} — {SelectedVillain?.DisplayName ?? "None"}";
+
     /// <summary>Raised whenever any of the villain's fields change.</summary>
     public event Action? Changed;
 
     /// <summary>Wraps <paramref name="villain"/>, binding it to the shared catalog lists.</summary>
     public TrappedVillainViewModel(TrappedVillain villain, IReadOnlyList<VillainEntry> villains,
-        IReadOnlyList<SkyHatEntry> hats, IReadOnlyList<NamedCatalogEntry> trinkets)
+        IReadOnlyList<SkyHatEntry> hats, IReadOnlyList<NamedCatalogEntry> trinkets, string? label = null)
     {
         _villain = villain;
         Villains = villains;
         Hats = hats;
         Trinkets = trinkets;
+        Label = label;
         _villain.PropertyChanged += OnVillainChanged;
     }
 
@@ -79,6 +88,7 @@ public sealed class TrappedVillainViewModel : ObservableObject
         {
             case nameof(TrappedVillain.VillainId):
                 OnPropertyChanged(nameof(SelectedVillain));
+                OnPropertyChanged(nameof(SlotSummary));
                 break;
             case nameof(TrappedVillain.Hat):
                 OnPropertyChanged(nameof(SelectedHat));
