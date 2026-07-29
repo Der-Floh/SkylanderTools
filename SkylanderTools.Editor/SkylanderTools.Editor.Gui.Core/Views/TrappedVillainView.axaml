@@ -4,13 +4,32 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
+             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
+             xmlns:data="using:SkylanderTools.Common.Core.Data"
+             xmlns:catalog="using:SkylanderTools.Common.Core.Data.Catalog"
              mc:Ignorable="d" d:DesignWidth="300"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.TrappedVillainView"
              x:DataType="editors:TrappedVillainViewModel">
 
+    <UserControl.Resources>
+        <converters:VillainIconConverter x:Key="VillainIconConverter"/>
+        <converters:HatIconConverter x:Key="HatIconConverter"/>
+    </UserControl.Resources>
+
     <StackPanel Spacing="12">
         <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Villain">
-            <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVillain}" HorizontalAlignment="Stretch"/>
+            <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVillain}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="catalog:VillainEntry">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="{Binding Id, Converter={StaticResource VillainIconConverter}}"
+                                   Width="30" Height="30"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </views:InfoRow>
         <views:InfoRow Icon="{StaticResource UpgradesIcon}" Label="Evolved">
             <views:YesNoBox Value="{Binding Villain.Evolved}"/>
@@ -19,7 +38,18 @@
             <TextBox Text="{Binding Villain.Nickname}" Watermark="No Nickname"/>
         </views:InfoRow>
         <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat">
-            <ComboBox ItemsSource="{Binding Hats}" SelectedItem="{Binding SelectedHat}" HorizontalAlignment="Stretch"/>
+            <ComboBox ItemsSource="{Binding Hats}" SelectedItem="{Binding SelectedHat}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="data:SkyHatEntry">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="{Binding Id, Converter={StaticResource HatIconConverter}}"
+                                   Width="30" Height="30"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </views:InfoRow>
         <views:InfoRow Icon="{StaticResource TrinketIcon}" Label="Trinket">
             <ComboBox ItemsSource="{Binding Trinkets}" SelectedItem="{Binding SelectedTrinket}" HorizontalAlignment="Stretch"/>
