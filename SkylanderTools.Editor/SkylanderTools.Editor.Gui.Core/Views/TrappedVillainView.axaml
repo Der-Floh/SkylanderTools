@@ -14,6 +14,7 @@
     <UserControl.Resources>
         <converters:VillainIconConverter x:Key="VillainIconConverter"/>
         <converters:HatIconConverter x:Key="HatIconConverter"/>
+        <converters:TrinketIconConverter x:Key="TrinketIconConverter"/>
     </UserControl.Resources>
 
     <StackPanel Spacing="12">
@@ -52,7 +53,18 @@
             </ComboBox>
         </views:InfoRow>
         <views:InfoRow Icon="{StaticResource TrinketIcon}" Label="Trinket">
-            <ComboBox ItemsSource="{Binding Trinkets}" SelectedItem="{Binding SelectedTrinket}" HorizontalAlignment="Stretch"/>
+            <ComboBox ItemsSource="{Binding Trinkets}" SelectedItem="{Binding SelectedTrinket}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="catalog:NamedCatalogEntry">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="{Binding Id, Converter={StaticResource TrinketIconConverter}}"
+                                   Width="30" Height="30"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </views:InfoRow>
     </StackPanel>
 
