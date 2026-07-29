@@ -37,7 +37,7 @@ public partial class MainViewModel
             var isNewPath = _session.FilePath is null;
             var path = _session.FilePath ?? SkyFileSavePathResolver.BuildDownloadsSavePath(Figure);
 
-            var bytes = _serializer.Serialize(Figure, SkyFileFormat.NFC);
+            var bytes = SerializeCurrentFigure();
             // File.WriteAllBytesAsync isn't on netstandard2.0, so offload the sync write to keep the UI thread free.
             await Task.Run(() => File.WriteAllBytes(path, bytes));
             _session.FilePath = path;
@@ -173,7 +173,7 @@ public partial class MainViewModel
         IsSaving = true;
         try
         {
-            var bytes = _serializer.Serialize(Figure, SkyFileFormat.NFC);
+            var bytes = SerializeCurrentFigure();
             var result = await _portalService.WriteCurrentFigureAsync(bytes);
 
             if (!result.Success)
@@ -186,6 +186,14 @@ public partial class MainViewModel
         {
             IsSaving = false;
         }
+    }
+
+    // Lets the active editor apply any save-time transforms (e.g. a trap's cache push) to the figure
+    // right before it is serialized. PrepareForSave is idempotent, so a cancelled picker is harmless.
+    private byte[] SerializeCurrentFigure()
+    {
+        Editor?.PrepareForSave();
+        return _serializer.Serialize(Figure!, SkyFileFormat.NFC);
     }
 
     private void CommitSavedState()

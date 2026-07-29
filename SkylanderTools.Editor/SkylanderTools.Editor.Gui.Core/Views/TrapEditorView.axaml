@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
-             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
              xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.TrapEditorView"
@@ -22,19 +21,7 @@
             <views:FigureIdentityView/>
             <TextBlock Text="Trapped Villain" FontSize="16" FontWeight="SemiBold"/>
 
-            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Villain">
-                <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedActiveVillain}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
-            <CheckBox Content="Evolved" IsChecked="{Binding Figure.ActiveVillain.Evolved}"/>
-            <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
-                <TextBox Text="{Binding Figure.ActiveVillain.Nickname}" Watermark="No Nickname"/>
-            </views:InfoRow>
-            <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat">
-                <ComboBox ItemsSource="{Binding Hats}" SelectedItem="{Binding SelectedActiveVillainHat}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
-            <views:InfoRow Icon="{StaticResource TrinketIcon}" Label="Trinket">
-                <ComboBox ItemsSource="{Binding Trinkets}" SelectedItem="{Binding SelectedActiveVillainTrinket}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
+            <views:TrappedVillainView DataContext="{Binding ActiveVillain}"/>
 
             <TextBlock Text="Trap Info" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
             <CheckBox Content="Has pre-trapped villain" IsChecked="{Binding Figure.HasPreTrappedVillain}"/>
@@ -54,29 +41,12 @@
         <StackPanel Grid.Column="2" Spacing="12" Margin="0,0,8,0" Background="{DynamicResource RegionColor}">
             <TextBlock Text="Cached Villains" FontSize="16" FontWeight="SemiBold"/>
 
-            <ItemsControl ItemsSource="{Binding Figure.CachedVillains}">
+            <ItemsControl ItemsSource="{Binding CachedVillains}">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="figures:TrappedVillain">
+                    <DataTemplate x:DataType="editors:TrappedVillainViewModel">
                         <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
                                 CornerRadius="6" Padding="8" Margin="0,0,0,8">
-                            <StackPanel Spacing="6">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <TextBlock Grid.Column="0" Text="ID" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <NumericUpDown Grid.Column="1"
-                                                   Value="{Binding VillainId, Converter={StaticResource NumericToDecimalConverter}}"
-                                                   Minimum="0" Maximum="255"/>
-                                    <CheckBox Grid.Column="2" Content="Evolved" IsChecked="{Binding Evolved}" Margin="8,0,0,0"/>
-                                </Grid>
-                                <TextBox Text="{Binding Nickname}" Watermark="No Nickname"/>
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                    <NumericUpDown Grid.Column="0"
-                                                   Value="{Binding Hat, Converter={StaticResource NumericToDecimalConverter}}"
-                                                   Minimum="0" Maximum="255" Watermark="Hat"/>
-                                    <NumericUpDown Grid.Column="1"
-                                                   Value="{Binding Trinket, Converter={StaticResource NumericToDecimalConverter}}"
-                                                   Minimum="0" Maximum="255" Watermark="Trinket"/>
-                                </Grid>
-                            </StackPanel>
+                            <views:TrappedVillainView/>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

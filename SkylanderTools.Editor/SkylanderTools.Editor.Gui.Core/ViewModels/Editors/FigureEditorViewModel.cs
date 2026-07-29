@@ -36,4 +36,8 @@ public abstract partial class FigureEditorViewModel : ObservableObject
 
     /// <summary>Signals that the figure was mutated.</summary>
     protected void RaiseChanged() => Changed?.Invoke();
+
+    /// <summary>Applies any deferred, save-time transforms to the figure just before it is serialized.
+    /// The default does nothing; overrides must be idempotent (a save may be retried).</summary>
+    public virtual void PrepareForSave() { }
 }

@@ -32,6 +32,32 @@ public sealed partial class TrapFile : SkyFile
 
     internal TrapFile(byte[] rawData) : base(rawData) { }
 
+    /// <summary>Applies the game's villain-swap behaviour: the just-replaced villain is pushed onto the
+    /// front of the cache (shifting the rest down and dropping the oldest), and the unique-capture count
+    /// grows when the now-current villain has never been in this trap before.</summary>
+    /// <param name="previousActive">The villain that occupied the active slot before it was replaced.</param>
+    public void ApplyVillainSwap(TrappedVillain previousActive)
+    {
+        if (previousActive is null)
+            throw new ArgumentNullException(nameof(previousActive));
+
+        var seenBefore = new HashSet<byte>(CachedVillains
+            .Select(v => v.VillainId)
+            .Append(previousActive.VillainId)
+            .Where(id => id != 0));
+
+        if (previousActive.VillainId != 0)
+        {
+            for (var i = CachedVillainCount - 1; i > 0; i--)
+                CachedVillains[i].CopyFrom(CachedVillains[i - 1]);
+            CachedVillains[0].CopyFrom(previousActive);
+        }
+
+        var newId = ActiveVillain.VillainId;
+        if (newId != 0 && !seenBefore.Contains(newId) && UniqueVillainsCaptured < byte.MaxValue)
+            UniqueVillainsCaptured++;
+    }
+
     /// <inheritdoc/>
     public override SkyFile Clone()
     {

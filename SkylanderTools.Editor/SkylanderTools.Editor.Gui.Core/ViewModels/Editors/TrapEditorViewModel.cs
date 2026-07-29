@@ -8,20 +8,25 @@ using SkylanderTools.Common.Core.Repository;
 namespace SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
 /// <summary>Editor panel for a trap: the currently-trapped villain plus the cache of previously-trapped
-/// villains.</summary>
+/// villains, all sharing one villain form.</summary>
 public sealed class TrapEditorViewModel : FigureEditorViewModel
 {
     /// <summary>The strongly-typed figure under edit.</summary>
     public TrapFile Figure { get; }
 
-    /// <summary>Selectable hats for the trapped villain (Trap Team and earlier), with a "No Hat" option.</summary>
-    public IReadOnlyList<SkyHatEntry> Hats { get; }
-
-    /// <summary>Selectable trinkets for the trapped villain.</summary>
-    public IReadOnlyList<NamedCatalogEntry> Trinkets { get; }
-
-    /// <summary>Selectable trappable villains, with an empty "None" option first.</summary>
+    /// <summary>Selectable villains, with an empty "None" option first (shared by every villain slot and
+    /// the variant-villain picker).</summary>
     public IReadOnlyList<VillainEntry> Villains { get; }
+
+    /// <summary>The currently-trapped villain.</summary>
+    public TrappedVillainViewModel ActiveVillain { get; }
+
+    /// <summary>The cache of previously-trapped villains (most-recent first).</summary>
+    public IReadOnlyList<TrappedVillainViewModel> CachedVillains { get; }
+
+    // The active villain as of load / last save; used to detect an id change and to know which villain to
+    // push into the cache on save.
+    private TrappedVillain _activeBaseline;
 
     /// <summary>Creates the trap editor for <paramref name="figure"/>.</summary>
     public TrapEditorViewModel(TrapFile figure, ISkylanderRepository repository) : base(figure)
@@ -29,23 +34,26 @@ public sealed class TrapEditorViewModel : FigureEditorViewModel
         Figure = figure;
 
         var noHat = new SkyHatEntry { Id = 0, DisplayName = "No Hat" };
-        Hats = [noHat, .. repository.GetAllHatEntries(SkylanderGame.TrapTeam)];
-        Trinkets = repository.GetTrinkets();
+        IReadOnlyList<SkyHatEntry> hats = [noHat, .. repository.GetAllHatEntries(SkylanderGame.TrapTeam)];
+        var trinkets = repository.GetTrinkets();
 
         var none = new VillainEntry { Id = 0, DisplayName = "None" };
         Villains = [none, .. repository.GetVillains().OrderBy(v => v.DisplayName, StringComparer.OrdinalIgnoreCase)];
 
+        ActiveVillain = WrapVillain(figure.ActiveVillain, hats, trinkets);
+        CachedVillains = [.. figure.CachedVillains.Select(v => WrapVillain(v, hats, trinkets))];
+
+        _activeBaseline = figure.ActiveVillain.Clone();
+
         figure.PropertyChanged += OnMutated;
-        figure.ActiveVillain.PropertyChanged += OnActiveVillainChanged;
-        foreach (var villain in figure.CachedVillains)
-            villain.PropertyChanged += OnMutated;
     }
 
-    /// <summary>The currently-trapped villain.</summary>
-    public VillainEntry? SelectedActiveVillain
+    private TrappedVillainViewModel WrapVillain(TrappedVillain villain,
+        IReadOnlyList<SkyHatEntry> hats, IReadOnlyList<NamedCatalogEntry> trinkets)
     {
-        get => FindVillain(Figure.ActiveVillain.VillainId);
-        set { if (value is not null) Figure.ActiveVillain.VillainId = (byte)(value.Id ?? 0); }
+        var vm = new TrappedVillainViewModel(villain, Villains, hats, trinkets);
+        vm.Changed += RaiseChanged;
+        return vm;
     }
 
     /// <summary>The trap's variant villain (loaded when the primary villain slot is empty).</summary>
@@ -65,55 +73,14 @@ public sealed class TrapEditorViewModel : FigureEditorViewModel
         return Villains.Count > 0 ? Villains[0] : null;
     }
 
-    /// <summary>The hat equipped on the currently-trapped villain.</summary>
-    public SkyHatEntry? SelectedActiveVillainHat
+    /// <inheritdoc/>
+    public override void PrepareForSave()
     {
-        get => FindHat(Figure.ActiveVillain.Hat);
-        set { if (value is not null) Figure.ActiveVillain.Hat = (byte)(value.Id ?? 0); }
-    }
+        if (Figure.ActiveVillain.VillainId == _activeBaseline.VillainId)
+            return;
 
-    /// <summary>The trinket equipped on the currently-trapped villain.</summary>
-    public NamedCatalogEntry? SelectedActiveVillainTrinket
-    {
-        get => FindTrinket(Figure.ActiveVillain.Trinket);
-        set { if (value is not null) Figure.ActiveVillain.Trinket = (byte)value.Id; }
-    }
-
-    private SkyHatEntry? FindHat(byte id)
-    {
-        foreach (var hat in Hats)
-        {
-            if (hat.Id == id)
-                return hat;
-        }
-        return Hats.Count > 0 ? Hats[0] : null;
-    }
-
-    private NamedCatalogEntry? FindTrinket(byte id)
-    {
-        foreach (var trinket in Trinkets)
-        {
-            if (trinket.Id == id)
-                return trinket;
-        }
-        return null;
-    }
-
-    private void OnActiveVillainChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(TrappedVillain.Hat):
-                OnPropertyChanged(nameof(SelectedActiveVillainHat));
-                break;
-            case nameof(TrappedVillain.Trinket):
-                OnPropertyChanged(nameof(SelectedActiveVillainTrinket));
-                break;
-            case nameof(TrappedVillain.VillainId):
-                OnPropertyChanged(nameof(SelectedActiveVillain));
-                break;
-        }
-        RaiseChanged();
+        Figure.ApplyVillainSwap(_activeBaseline);
+        _activeBaseline = Figure.ActiveVillain.Clone();
     }
 
     private void OnMutated(object? sender, PropertyChangedEventArgs e)

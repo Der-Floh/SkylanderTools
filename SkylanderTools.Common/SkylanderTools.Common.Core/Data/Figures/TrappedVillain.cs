@@ -38,4 +38,15 @@ public sealed partial class TrappedVillain : ObservableObject
         Trinket = Trinket,
         Nickname = Nickname,
     };
+
+    /// <summary>Overwrites this villain's fields with another's, in place (raising change notifications
+    /// so bound views refresh).</summary>
+    public void CopyFrom(TrappedVillain source)
+    {
+        VillainId = source.VillainId;
+        Evolved = source.Evolved;
+        Hat = source.Hat;
+        Trinket = source.Trinket;
+        Nickname = source.Nickname;
+    }
 }

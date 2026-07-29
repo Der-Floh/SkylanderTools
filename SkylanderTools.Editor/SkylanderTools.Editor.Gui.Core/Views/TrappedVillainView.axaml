@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
+             xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
+             mc:Ignorable="d" d:DesignWidth="300"
+             x:Class="SkylanderTools.Editor.Gui.Core.Views.TrappedVillainView"
+             x:DataType="editors:TrappedVillainViewModel">
+
+    <StackPanel Spacing="12">
+        <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Villain">
+            <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVillain}" HorizontalAlignment="Stretch"/>
+        </views:InfoRow>
+        <CheckBox Content="Evolved" IsChecked="{Binding Villain.Evolved}"/>
+        <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
+            <TextBox Text="{Binding Villain.Nickname}" Watermark="No Nickname"/>
+        </views:InfoRow>
+        <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat">
+            <ComboBox ItemsSource="{Binding Hats}" SelectedItem="{Binding SelectedHat}" HorizontalAlignment="Stretch"/>
+        </views:InfoRow>
+        <views:InfoRow Icon="{StaticResource TrinketIcon}" Label="Trinket">
+            <ComboBox ItemsSource="{Binding Trinkets}" SelectedItem="{Binding SelectedTrinket}" HorizontalAlignment="Stretch"/>
+        </views:InfoRow>
+    </StackPanel>
+
+</UserControl>
