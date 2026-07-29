@@ -11,16 +11,17 @@ public sealed partial class TrapFile : SkyFile
     /// <summary>The number of cached (previously-trapped) villain slots on a trap.</summary>
     public const int CachedVillainCount = 5;
 
-    /// <summary>Whether this trap ships with a pre-trapped variant villain (not required to load one).</summary>
-    [ObservableProperty]
-    public partial bool HasPreTrappedVillain { get; set; }
+    /// <summary>Whether this trap ships with a pre-trapped villain. Derived from <see cref="VariantVillainId"/>:
+    /// a trap has a pre-trapped villain exactly when it has a default villain.</summary>
+    public bool HasPreTrappedVillain => VariantVillainId != 0;
 
     /// <summary>The number of unique villains that have been captured in this trap.</summary>
     [ObservableProperty]
     public partial byte UniqueVillainsCaptured { get; set; }
 
-    /// <summary>The villain id to load as this trap's variant.</summary>
+    /// <summary>The default ("variant") villain this trap loads when its active slot is empty.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPreTrappedVillain))]
     public partial byte VariantVillainId { get; set; }
 
     /// <summary>The currently-trapped villain.</summary>

@@ -289,7 +289,7 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
     {
         var sectionBase = SkyFileLayout.ResolveSectionBase(data);
 
-        file.HasPreTrappedVillain = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapPreTrappedStructOffset)] != 0;
+        // HasPreTrappedVillain is derived from VariantVillainId, so byte 0x00 is not read back separately.
         file.UniqueVillainsCaptured = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapUniqueCountStructOffset)];
         file.VariantVillainId = data[SkyFileLayout.StructToPhysical(sectionBase, SkyFileLayout.TrapVariantVillainStructOffset)];
 

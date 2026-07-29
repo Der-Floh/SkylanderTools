@@ -5,6 +5,7 @@
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
              xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
+             xmlns:catalog="using:SkylanderTools.Common.Core.Data.Catalog"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.TrapEditorView"
              x:Name="Root"
@@ -12,6 +13,7 @@
 
     <UserControl.Resources>
         <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
+        <converters:VillainIconConverter x:Key="VillainIconConverter"/>
     </UserControl.Resources>
 
     <Grid ColumnDefinitions="*,Auto,*" Margin="12">
@@ -24,13 +26,26 @@
             <views:TrappedVillainView DataContext="{Binding ActiveVillain}"/>
 
             <TextBlock Text="Trap Info" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
-            <CheckBox Content="Has pre-trapped villain" IsChecked="{Binding Figure.HasPreTrappedVillain}"/>
+            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Default Villain">
+                <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVariantVillain}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="catalog:VillainEntry">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Image Source="{Binding Id, Converter={StaticResource VillainIconConverter}}"
+                                       Width="30" Height="30"
+                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Pre-trapped villain">
+                <views:YesNoBox Value="{Binding Figure.HasPreTrappedVillain}" IsEnabled="False"/>
+            </views:InfoRow>
             <views:InfoRow Icon="{StaticResource DatabaseIcon}" Label="Unique villains captured">
                 <NumericUpDown Value="{Binding Figure.UniqueVillainsCaptured, Converter={StaticResource NumericToDecimalConverter}}"
                                Minimum="0" Maximum="255"/>
-            </views:InfoRow>
-            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Variant villain">
-                <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVariantVillain}" HorizontalAlignment="Stretch"/>
             </views:InfoRow>
         </StackPanel>
 

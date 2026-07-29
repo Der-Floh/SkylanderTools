@@ -13,9 +13,8 @@ public class TrapVillainTests
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankTrapFile(serializer);
-        file.HasPreTrappedVillain = true;
         file.UniqueVillainsCaptured = 3;
-        file.VariantVillainId = 0x11;
+        file.VariantVillainId = 0x11; // makes HasPreTrappedVillain derive to true
         file.ActiveVillain.VillainId = 0x2A;
         file.ActiveVillain.Evolved = true;
         file.ActiveVillain.Hat = 12;
