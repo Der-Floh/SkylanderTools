@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Extensions;
 
 namespace SkylanderTools.Common.Core.Data.Figures;
 
@@ -25,6 +26,12 @@ public partial class SkyFile : ObservableObject, ICloneable
     /// <summary>The catalog group (all variants sharing this file's physical id), if found.</summary>
     [ObservableProperty]
     public partial SkyObject? Group { get; set; }
+
+    /// <summary>How this figure exists in the real world, taken from its catalog <see cref="Entry"/> (defaults to <see cref="SkyExistence.Physical"/> when unmatched).</summary>
+    public SkyExistence Existence => Entry?.Existence ?? SkyExistence.Physical;
+
+    /// <summary>Whether this figure can be placed on a portal and played.</summary>
+    public bool IsPlayable => Existence.IsPlayable;
 
     /// <summary>The figure's web code, derived from its identity bytes, or "N/A" if unset.</summary>
     public string WebCode => ComputeWebCode(RawData);

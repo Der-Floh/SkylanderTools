@@ -37,6 +37,10 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
     [ObservableProperty]
     public partial ObservableCollection<string> Variants { get; set; } = [];
 
+    /// <summary>How this entry exists in the real world (physical figure, prototype, digital-only, or placeholder). Defaults to <see cref="SkyExistence.Physical"/>.</summary>
+    [ObservableProperty]
+    public partial SkyExistence Existence { get; set; } = SkyExistence.Physical;
+
     /// <summary>The broad object category this entry belongs to.</summary>
     public abstract SkyObjectType Type { get; }
 

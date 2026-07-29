@@ -9,6 +9,7 @@ using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Extensions;
 using SkylanderTools.Common.Core.Repository;
 
 namespace VirtualSkylanderPortal.Gui.Core.ViewModels;
@@ -80,7 +81,7 @@ public sealed partial class SkylanderListViewModel(ISkylanderRepository reposito
             .ToList();
 
         _currentGameEntries = [.. allEntries
-            .Where(e => e.Id is not null && e.VariantId is not null)
+            .Where(e => e.Id is not null && e.VariantId is not null && e.Existence.IsPlayable)
             .GroupBy(e => e.Id!.Value)
             .Select(CreateGroup)
             .OrderBy(o => o.CurrentVariant.Type)

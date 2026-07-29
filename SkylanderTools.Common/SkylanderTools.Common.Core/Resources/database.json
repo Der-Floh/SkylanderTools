@@ -5485,6 +5485,26 @@
                     "subType": null
                 },
                 {
+                    "id": 1999,
+                    "variantId": "0x0000",
+                    "displayName": "Template",
+                    "baseName": "Template",
+                    "element": null,
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Placeholder"
+                },
+                {
+                    "id": 2999,
+                    "variantId": "0x0000",
+                    "displayName": "Template",
+                    "baseName": "Template",
+                    "element": null,
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Placeholder"
+                },
+                {
                     "id": 3400,
                     "variantId": "0x4100",
                     "displayName": "Fiesta",
@@ -5855,6 +5875,146 @@
                     "element": "Life",
                     "variants": [],
                     "subType": null
+                },
+                {
+                    "id": 3440,
+                    "variantId": "0x0000",
+                    "displayName": "Chef Pepper Jack",
+                    "baseName": "Chef Pepper Jack",
+                    "element": "Fire",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3441,
+                    "variantId": "0x0000",
+                    "displayName": "Stratosfear",
+                    "baseName": "Stratosfear",
+                    "element": "Air",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3442,
+                    "variantId": "0x0000",
+                    "displayName": "Cap'n Cluck",
+                    "baseName": "Cap'n Cluck",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3443,
+                    "variantId": "0x0000",
+                    "displayName": "Wolfgang",
+                    "baseName": "Wolfgang",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3450,
+                    "variantId": "0x0000",
+                    "displayName": "Glumshanks",
+                    "baseName": "Glumshanks",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3451,
+                    "variantId": "0x0000",
+                    "displayName": "Dragon Hunter",
+                    "baseName": "Dragon Hunter",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3452,
+                    "variantId": "0x0000",
+                    "displayName": "Moneybone",
+                    "baseName": "Moneybone",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3453,
+                    "variantId": "0x0000",
+                    "displayName": "Chompy Mage",
+                    "baseName": "Chompy Mage",
+                    "element": "Life",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3460,
+                    "variantId": "0x0000",
+                    "displayName": "Mesmeralda",
+                    "baseName": "Mesmeralda",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3461,
+                    "variantId": "0x0000",
+                    "displayName": "Captain Frightbeard",
+                    "baseName": "Captain Frightbeard",
+                    "element": "Water",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3462,
+                    "variantId": "0x0000",
+                    "displayName": "Golden Queen",
+                    "baseName": "Golden Queen",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3463,
+                    "variantId": "0x0000",
+                    "displayName": "Spellslamzer",
+                    "baseName": "Spellslamzer",
+                    "element": "Magic",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3467,
+                    "variantId": "0x0000",
+                    "displayName": "Kaos",
+                    "baseName": "Kaos",
+                    "element": "Magic",
+                    "variants": [],
+                    "subType": "Villain",
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3999,
+                    "variantId": "0x0000",
+                    "displayName": "TemplateLegacy",
+                    "baseName": "TemplateLegacy",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Placeholder"
                 }
             ],
             "items": [
@@ -6218,6 +6378,226 @@
                     "element": "Life",
                     "variants": [],
                     "subType": null
+                },
+                {
+                    "id": 3470,
+                    "variantId": "0x0000",
+                    "displayName": "Toaster Bomber",
+                    "baseName": "Toaster Bomber",
+                    "element": "Fire",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3471,
+                    "variantId": "0x0000",
+                    "displayName": "Storm Striker",
+                    "baseName": "Storm Striker",
+                    "element": "Air",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3472,
+                    "variantId": "0x0000",
+                    "displayName": "Sky Scrambler",
+                    "baseName": "Sky Scrambler",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3473,
+                    "variantId": "0x0000",
+                    "displayName": "Sub Woofer",
+                    "baseName": "Sub Woofer",
+                    "element": "Undead",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3474,
+                    "variantId": "0x0000",
+                    "displayName": "Threat Rocket",
+                    "baseName": "Threat Rocket",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3480,
+                    "variantId": "0x0000",
+                    "displayName": "Steam Roller",
+                    "baseName": "Steam Roller",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3481,
+                    "variantId": "0x0000",
+                    "displayName": "Scale Biter",
+                    "baseName": "Scale Biter",
+                    "element": "Magic",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3482,
+                    "variantId": "0x0000",
+                    "displayName": "Spirit Dragster",
+                    "baseName": "Spirit Dragster",
+                    "element": "Undead",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3483,
+                    "variantId": "0x0000",
+                    "displayName": "Chompy Buster",
+                    "baseName": "Chompy Buster",
+                    "element": "Life",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3490,
+                    "variantId": "0x0000",
+                    "displayName": "Wave Singer",
+                    "baseName": "Wave Singer",
+                    "element": "Magic",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3491,
+                    "variantId": "0x0000",
+                    "displayName": "The Lil' Phantom Tide",
+                    "baseName": "The Lil' Phantom Tide",
+                    "element": "Water",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3492,
+                    "variantId": "0x0000",
+                    "displayName": "Glitter Glider",
+                    "baseName": "Glitter Glider",
+                    "element": "Earth",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3493,
+                    "variantId": "0x0000",
+                    "displayName": "Rune Slider",
+                    "baseName": "Rune Slider",
+                    "element": "Magic",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 3497,
+                    "variantId": "0x0000",
+                    "displayName": "Doom Jet",
+                    "baseName": "Doom Jet",
+                    "element": null,
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Digital"
+                },
+                {
+                    "id": 4500,
+                    "variantId": "0x0000",
+                    "displayName": "Fusion",
+                    "baseName": "Fusion",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Prototype"
+                },
+                {
+                    "id": 4501,
+                    "variantId": "0x0000",
+                    "displayName": "Synergy",
+                    "baseName": "Synergy",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Prototype"
+                },
+                {
+                    "id": 4502,
+                    "variantId": "0x0000",
+                    "displayName": "Unity",
+                    "baseName": "Unity",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Prototype"
+                },
+                {
+                    "id": 4503,
+                    "variantId": "0x0000",
+                    "displayName": "BlueFalcon_Base",
+                    "baseName": "BlueFalcon_Base",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Prototype"
+                },
+                {
+                    "id": 4999,
+                    "variantId": "0x0000",
+                    "displayName": "TemplateVehicle",
+                    "baseName": "TemplateVehicle",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Placeholder"
+                },
+                {
+                    "id": 5999,
+                    "variantId": "0x0000",
+                    "displayName": "TemplateLandVehicle",
+                    "baseName": "TemplateLandVehicle",
+                    "element": "Tech",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Placeholder"
+                },
+                {
+                    "id": 6999,
+                    "variantId": "0x0000",
+                    "displayName": "TemplateAirVehicle",
+                    "baseName": "TemplateAirVehicle",
+                    "element": "Air",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Placeholder"
+                },
+                {
+                    "id": 7999,
+                    "variantId": "0x0000",
+                    "displayName": "TemplateSeaVehicle",
+                    "baseName": "TemplateSeaVehicle",
+                    "element": "Water",
+                    "variants": [],
+                    "subType": null,
+                    "existence": "Placeholder"
                 }
             ],
             "vehicleCosmetics": {
