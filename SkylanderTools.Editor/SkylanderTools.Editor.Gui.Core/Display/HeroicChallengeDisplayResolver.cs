@@ -25,13 +25,13 @@ public static class HeroicChallengeDisplayResolver
     /// <param name="repository">The catalog used to resolve challenge names and icons.</param>
     public static IReadOnlyList<HeroicChallengeRow> Resolve(ulong heroicChallenges, ISkylanderRepository repository)
     {
-        var challenges = repository.Games.SelectMany(g => g.HeroicChallenges).ToArray();
-        return [.. challenges.Select((challenge, index) =>
+        var challenges = repository.Games.SelectMany(g => g.HeroicChallenges).OrderBy(c => c.Bit);
+        return [.. challenges.Select(challenge =>
         {
-            var entry = repository.FindEntry((ushort)challenge.Value);
+            var entry = repository.FindEntry((ushort)challenge.Id);
             var iconPath = SkyAssets.ResolveIconPath(entry);
-            var isComplete = (heroicChallenges & (1UL << index)) != 0;
-            return new HeroicChallengeRow(challenge.Key, iconPath, isComplete, index);
+            var isComplete = (heroicChallenges & (1UL << challenge.Bit)) != 0;
+            return new HeroicChallengeRow(challenge.ToString(), iconPath, isComplete, challenge.Bit);
         })];
     }
 }

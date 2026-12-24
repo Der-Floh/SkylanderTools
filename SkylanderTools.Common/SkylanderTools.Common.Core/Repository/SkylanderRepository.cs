@@ -158,6 +158,9 @@ public sealed class SkylanderRepository : ISkylanderRepository
             }
         }
 
+        foreach (var variants in variantsByCharacter.Values)
+            AssignPhysicalIcons(variants);
+
         // Default group per character merges its variants across all games (deduped by variant id).
         var groups = new Dictionary<ushort, SkyObject>();
         foreach (var pair in variantsByCharacter)
@@ -170,6 +173,19 @@ public sealed class SkylanderRepository : ISkylanderRepository
         return new CatalogIndices(variantsByCharacter, groups, entriesByType, allHats, games);
     }
 
+    private static void AssignPhysicalIcons(IReadOnlyList<SkyObjectEntry> variants)
+    {
+        foreach (var physical in variants.Where(e => e.Existence is SkyExistence.Physical))
+        {
+            var counterparts = variants.Where(e => e.Existence is SkyExistence.Normal && e.Game == physical.Game).ToList();
+            var counterpart = counterparts.FirstOrDefault(e => e.VariantId == physical.VariantId)
+                ?? counterparts.FirstOrDefault(e => GetVariantFlags(e) == GetVariantFlags(physical));
+            physical.IconVariantId = counterpart?.VariantId;
+        }
+    }
+
+    private static int? GetVariantFlags(SkyObjectEntry entry) => TryParseVariantId(entry.VariantId) >> 8;
+
     private static List<SkyObjectEntry> DedupeAndOrderVariants(IEnumerable<SkyObjectEntry> entries)
         => [.. entries
             .GroupBy(e => e.VariantId)
@@ -180,7 +196,7 @@ public sealed class SkylanderRepository : ISkylanderRepository
     {
         var assembly = typeof(SkylanderRepository).Assembly;
         var resourceName = assembly.GetManifestResourceNames()
-            .Single(name => name.EndsWith("database.json", StringComparison.OrdinalIgnoreCase));
+            .Single(name => name.EndsWith("database.jsonc", StringComparison.OrdinalIgnoreCase));
 
         using var stream = assembly.GetManifestResourceStream(resourceName)
             ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' not found.");

@@ -47,7 +47,7 @@ public class VariantLookupTests
         var file = serializer.Deserialize(raw);
 
         // Assert
-        Assert.Equal("Legendary Grim Creeper", file.Entry?.DisplayName);
+        Assert.Equal("Legendary LightCore Grim Creeper", file.Entry?.DisplayName);
         Assert.Contains("Legendary", file.Entry!.Variants);
     }
 

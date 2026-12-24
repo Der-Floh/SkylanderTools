@@ -13,7 +13,7 @@ public static class SkylanderGameExtensions
 
     extension(SkylanderGame game)
     {
-        /// <summary>The game's title, exactly as it appears in database.json.</summary>
+        /// <summary>The game's title, exactly as it appears in database.jsonc.</summary>
         public string DisplayName => DisplayNameCache.GetOrAdd(game, ResolveDisplayName);
     }
 

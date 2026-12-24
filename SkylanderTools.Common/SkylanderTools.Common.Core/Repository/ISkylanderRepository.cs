@@ -3,7 +3,7 @@ using SkylanderTools.Common.Core.Data.Catalog;
 
 namespace SkylanderTools.Common.Core.Repository;
 
-/// <summary>Read-only access to the embedded Skylanders catalog (database.json).</summary>
+/// <summary>Read-only access to the embedded Skylanders catalog (database.jsonc).</summary>
 public interface ISkylanderRepository
 {
     /// <summary>Every game's catalog data, in release order.</summary>

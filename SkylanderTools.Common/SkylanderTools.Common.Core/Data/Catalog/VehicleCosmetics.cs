@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace SkylanderTools.Common.Core.Data.Catalog;
 
 /// <summary>The catalog of selectable vehicle cosmetics for SuperChargers, grouped by cosmetic type, as
-/// deserialized from the <c>vehicleCosmetics</c> key in database.json.</summary>
+/// deserialized from the <c>vehicleCosmetics</c> key in database.jsonc.</summary>
 public sealed partial class VehicleCosmetics : ObservableObject
 {
     /// <summary>Available vehicle decorations.</summary>

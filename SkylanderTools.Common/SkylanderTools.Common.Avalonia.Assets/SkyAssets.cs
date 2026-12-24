@@ -21,9 +21,7 @@ public static class SkyAssets
     /// <summary>The avares path of a catalog entry's figure icon, or <see langword="null"/> if the entry
     /// has no id/variant to resolve one from.</summary>
     public static string? ResolveIconPath(SkyObjectEntry? entry)
-        => entry?.Id is null || entry.VariantId is null
-            ? null
-            : $"{BaseUri}{entry.Type}/{entry.Id}_{entry.VariantId}.png";
+        => entry?.IconFileName is { } fileName ? $"{BaseUri}{entry.Type}/{fileName}" : null;
 
     /// <summary>The avares path of an element's symbol icon.</summary>
     public static string ResolveElementIconPath(SkylanderElement element)

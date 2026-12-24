@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resources/database.json" />
+    <EmbeddedResource Include="Resources/database.jsonc" />
   </ItemGroup>
 
 </Project>

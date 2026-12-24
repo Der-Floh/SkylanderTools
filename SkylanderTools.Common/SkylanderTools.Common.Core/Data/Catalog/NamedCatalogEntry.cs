@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace SkylanderTools.Common.Core.Data.Catalog;
 
 /// <summary>A simple selectable catalog value - a stored id paired with a display name. Used for the
-/// flat lookup lists in database.json (vehicle cosmetics, trinkets, battle classes, …).</summary>
+/// flat lookup lists in database.jsonc (vehicle cosmetics, trinkets, battle classes, …).</summary>
 public sealed partial class NamedCatalogEntry : ObservableObject
 {
     /// <summary>The value stored on the figure for this entry.</summary>

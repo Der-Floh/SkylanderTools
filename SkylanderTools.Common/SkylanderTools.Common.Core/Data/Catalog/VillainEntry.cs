@@ -18,7 +18,7 @@ public sealed partial class VillainEntry : ObservableObject
     [ObservableProperty]
     public partial string? DisplayName { get; set; }
 
-    /// <summary>The villain's element, or <see langword="null"/> for elementless villains (e.g. Kaos).</summary>
+    /// <summary>The villain's element.</summary>
     [ObservableProperty]
     public partial SkylanderElement? Element { get; set; }
 

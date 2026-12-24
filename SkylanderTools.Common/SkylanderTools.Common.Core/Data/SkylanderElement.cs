@@ -35,4 +35,7 @@ public enum SkylanderElement
 
     /// <summary>The Dark element.</summary>
     Dark,
+
+    /// <summary>The Kaos element.</summary>
+    Kaos,
 }

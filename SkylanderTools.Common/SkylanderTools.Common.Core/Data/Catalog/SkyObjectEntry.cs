@@ -41,6 +41,13 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
     [ObservableProperty]
     public partial SkyExistence Existence { get; set; } = SkyExistence.Normal;
 
+    /// <summary>The variant id whose artwork shows this entry. Differs from <see cref="VariantId"/> only for
+    /// <see cref="SkyExistence.Physical"/> figures, which look like their normal counterpart in-game.</summary>
+    public string? IconVariantId { get => field ?? VariantId; internal set; }
+
+    /// <summary>The file name of this entry's artwork, or <see langword="null"/> if it lacks an id/variant.</summary>
+    public string? IconFileName => Id is null || VariantId is null ? null : $"{Id}_{IconVariantId}.png";
+
     /// <summary>The broad object category this entry belongs to.</summary>
     public abstract SkyObjectType Type { get; }
 

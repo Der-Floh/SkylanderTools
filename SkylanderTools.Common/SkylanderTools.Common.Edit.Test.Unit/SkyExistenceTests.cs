@@ -12,21 +12,22 @@ namespace SkylanderTools.Common.Edit.Tests;
 
 public class SkyExistenceTests
 {
-    private const ushort PhysicalCharacterId = 100;   // Jet-Vac
+    private const ushort NormalCharacterId = 100;   // Jet-Vac
     private const ushort DigitalCharacterId = 3440;    // Chef Pepper Jack (in-game-only Superchargers racer)
 
     [Theory]
     [InlineData(SkyExistence.Normal, true)]
+    [InlineData(SkyExistence.Physical, false)]
     [InlineData(SkyExistence.Prototype, false)]
     [InlineData(SkyExistence.Digital, false)]
     [InlineData(SkyExistence.Placeholder, false)]
-    public void IsPlayable_IsTrueOnlyForPhysical(SkyExistence existence, bool expected)
+    public void IsPlayable_IsTrueOnlyForNormal(SkyExistence existence, bool expected)
         => Assert.Equal(expected, existence.IsPlayable);
 
     [Fact]
-    public void CatalogEntry_DefaultsToPhysical_WhenExistenceOmitted()
+    public void CatalogEntry_DefaultsToNormal_WhenExistenceOmitted()
     {
-        var entry = SkyFileTestHelper.CreateRepository().FindEntry(PhysicalCharacterId);
+        var entry = SkyFileTestHelper.CreateRepository().FindEntry(NormalCharacterId);
 
         Assert.NotNull(entry);
         Assert.Equal(SkyExistence.Normal, entry!.Existence);
@@ -47,7 +48,7 @@ public class SkyExistenceTests
     {
         var serializer = SkyFileTestHelper.CreateSerializer();
 
-        Assert.True(Deserialize(serializer, PhysicalCharacterId).IsPlayable);
+        Assert.True(Deserialize(serializer, NormalCharacterId).IsPlayable);
         Assert.False(Deserialize(serializer, DigitalCharacterId).IsPlayable);
         Assert.Equal(SkyExistence.Digital, Deserialize(serializer, DigitalCharacterId).Existence);
     }
