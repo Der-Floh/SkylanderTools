@@ -16,7 +16,7 @@ public class SkyExistenceTests
     private const ushort DigitalCharacterId = 3440;    // Chef Pepper Jack (in-game-only Superchargers racer)
 
     [Theory]
-    [InlineData(SkyExistence.Physical, true)]
+    [InlineData(SkyExistence.Normal, true)]
     [InlineData(SkyExistence.Prototype, false)]
     [InlineData(SkyExistence.Digital, false)]
     [InlineData(SkyExistence.Placeholder, false)]
@@ -29,7 +29,7 @@ public class SkyExistenceTests
         var entry = SkyFileTestHelper.CreateRepository().FindEntry(PhysicalCharacterId);
 
         Assert.NotNull(entry);
-        Assert.Equal(SkyExistence.Physical, entry!.Existence);
+        Assert.Equal(SkyExistence.Normal, entry!.Existence);
     }
 
     [Fact]

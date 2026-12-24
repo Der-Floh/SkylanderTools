@@ -8,6 +8,6 @@ public static class SkyExistenceExtensions
     extension(SkyExistence existence)
     {
         /// <summary>Whether an entry with this existence can be placed on a portal and played.</summary>
-        public bool IsPlayable => existence is SkyExistence.Physical;
+        public bool IsPlayable => existence is SkyExistence.Normal;
     }
 }

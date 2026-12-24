@@ -27,8 +27,8 @@ public partial class SkyFile : ObservableObject, ICloneable
     [ObservableProperty]
     public partial SkyObject? Group { get; set; }
 
-    /// <summary>How this figure exists in the real world, taken from its catalog <see cref="Entry"/> (defaults to <see cref="SkyExistence.Physical"/> when unmatched).</summary>
-    public SkyExistence Existence => Entry?.Existence ?? SkyExistence.Physical;
+    /// <summary>How this figure exists in the real world, taken from its catalog <see cref="Entry"/> (defaults to <see cref="SkyExistence.Normal"/> when unmatched).</summary>
+    public SkyExistence Existence => Entry?.Existence ?? SkyExistence.Normal;
 
     /// <summary>Whether this figure can be placed on a portal and played.</summary>
     public bool IsPlayable => Existence.IsPlayable;

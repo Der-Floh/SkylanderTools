@@ -7,10 +7,13 @@ namespace SkylanderTools.Common.Core.Data.Catalog;
 public enum SkyExistence
 {
     /// <summary>A physically released, scannable NFC figure.</summary>
-    Physical,
+    Normal,
 
     /// <summary>An unreleased prototype or internal figure with no retail tag.</summary>
     Prototype,
+
+    /// <summary>A physically released, scannable NFC figure with no in-game skin/representation.</summary>
+    Physical,
 
     /// <summary>A toy that only ever existed in-game/digitally and was never manufactured.</summary>
     Digital,
