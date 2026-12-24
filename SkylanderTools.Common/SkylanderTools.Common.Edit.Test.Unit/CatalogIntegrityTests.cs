@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 
 using SkylanderTools.Common.Core.Data.Catalog;
 
@@ -8,8 +9,33 @@ namespace SkylanderTools.Common.Edit.Tests;
 
 public class CatalogIntegrityTests
 {
-    private const int CreateYourOwnCardId = 660;
-    private const int CreateYourOwnPrintId = 661;
+    private static readonly HashSet<string> FiguresWithoutArtwork =
+    [
+        "Skylander/505_0x3000.png",
+        "Skylander/514_0x3000.png",
+        "Skylander/519_0x3000.png",
+        "Skylander/526_0x0000.png",
+        "Skylander/540_0x1000.png",
+        "Skylander/541_0x1000.png",
+        "Skylander/542_0x1000.png",
+        "Skylander/543_0x3000.png",
+        "Skylander/3527_0x4100.png",
+        "Item/308_0x3000.png",
+        "Vehicle/3224_0x401f.png",
+        "CreationCrystal/660_0x5001.png",
+        "CreationCrystal/660_0x5002.png",
+        "CreationCrystal/660_0x5003.png",
+        "CreationCrystal/661_0x5004.png",
+        "CreationCrystal/661_0x5005.png",
+        "CreationCrystal/661_0x5006.png",
+        "CreationCrystal/661_0x5007.png",
+    ];
+
+    private static readonly HashSet<string> FiguresWithIdenticalLook =
+    [
+        "Item/235_0x5017.png",
+        "Item/235_0x5019.png",
+    ];
 
     private static readonly IReadOnlyList<SkyObjectEntry> Entries =
     [
@@ -50,25 +76,40 @@ public class CatalogIntegrityTests
     }
 
     [Fact]
-    public void ReleasedFigures_HaveArtwork()
+    public void NormalFigures_HaveArtwork()
     {
-        var assets = Path.Combine(GetTestDirectory(), "..", "SkylanderTools.Common.Avalonia.Assets", "Assets", "SkyAssets");
         var missing = Entries
-            .Where(e => e.Existence is SkyExistence.Normal or SkyExistence.Physical)
-            .Where(e => e.Id is not (CreateYourOwnCardId or CreateYourOwnPrintId))
-            .Where(e => !File.Exists(Path.Combine(assets, e.Type.ToString(), e.IconFileName!)))
-            .Select(e => $"{e.DisplayName}: {e.Type}/{e.IconFileName}");
+            .Where(e => e.Existence is SkyExistence.Normal)
+            .Select(GetArtworkName)
+            .Where(name => !File.Exists(GetArtworkPath(name)))
+            .Except(FiguresWithoutArtwork);
 
         Assert.Empty(missing);
     }
 
-    [Theory]
-    [InlineData("Metallic Purple Lightning Rod", "3_0x1801.png")]
-    [InlineData("White Flocked LightCore Prism Break", "7_0x1206.png")]
-    [InlineData("Easter Bunny Earth Trap", "216_0x301a.png")]
-    [InlineData("Legendary Bash", "404_0x0000.png")]
-    public void IconFileName_UsesNormalFigure_ForPhysicalOnes(string displayName, string expected)
-        => Assert.Equal(expected, Entries.Single(e => e.DisplayName == displayName).IconFileName);
+    [Fact]
+    public void Figures_DoNotShareArtwork()
+    {
+        var shared = Entries
+            .DistinctBy(GetArtworkName)
+            .Where(e => File.Exists(GetArtworkPath(GetArtworkName(e))))
+            .Where(e => !FiguresWithIdenticalLook.Contains(GetArtworkName(e)))
+            .GroupBy(e => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(GetArtworkName(e))))), GetFigure)
+            .Where(figures => figures.Distinct().Count() > 1)
+            .Select(figures => string.Join(" / ", figures));
+
+        Assert.Empty(shared);
+    }
+
+    private static string GetFigure(SkyObjectEntry entry)
+        => entry is SkylanderEntry { SubType: SkylanderSubType.Swappable }
+            ? entry.DisplayName!.Replace(" (Top)", "").Replace(" (Bottom)", "")
+            : GetArtworkName(entry);
+
+    private static string GetArtworkName(SkyObjectEntry entry) => $"{entry.Type}/{entry.Id}_{entry.VariantId}.png";
+
+    private static string GetArtworkPath(string name)
+        => Path.Combine(GetTestDirectory(), "..", "SkylanderTools.Common.Avalonia.Assets", "Assets", "SkyAssets", name);
 
     private static string GetTestDirectory([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
 }

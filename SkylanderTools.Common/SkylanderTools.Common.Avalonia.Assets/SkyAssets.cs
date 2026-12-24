@@ -18,10 +18,16 @@ public static class SkyAssets
     /// <summary>The avares path of the blank placeholder SVG to show when a type/subtype has no icon yet.</summary>
     public const string FallbackSvgIconUri = BaseUri + "_MiscIcons/BlankSymbol.svg";
 
-    /// <summary>The avares path of a catalog entry's figure icon, or <see langword="null"/> if the entry
-    /// has no id/variant to resolve one from.</summary>
+    /// <summary>The avares path of a catalog entry's figure icon, falling back to the blank placeholder if
+    /// it has no artwork, or <see langword="null"/> if the entry has no id/variant to resolve one from.</summary>
     public static string? ResolveIconPath(SkyObjectEntry? entry)
-        => entry?.IconFileName is { } fileName ? $"{BaseUri}{entry.Type}/{fileName}" : null;
+    {
+        if (entry?.Id is null || entry.VariantId is null)
+            return null;
+
+        var candidate = $"{BaseUri}{entry.Type}/{entry.Id}_{entry.VariantId}.png";
+        return AssetLoader.Exists(new Uri(candidate)) ? candidate : FallbackIconUri;
+    }
 
     /// <summary>The avares path of an element's symbol icon.</summary>
     public static string ResolveElementIconPath(SkylanderElement element)

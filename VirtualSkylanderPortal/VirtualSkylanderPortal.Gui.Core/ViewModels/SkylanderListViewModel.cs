@@ -171,7 +171,7 @@ public sealed partial class SkylanderListViewModel(ISkylanderRepository reposito
             .Select(x => x.variant)
             .FirstOrDefault();
 
-        return series ?? ordered[0];
+        return series ?? ordered.FirstOrDefault(v => v.Variants.Count == 0) ?? ordered[0];
     }
 
     private static int SeriesNumber(SkyObjectEntry entry)

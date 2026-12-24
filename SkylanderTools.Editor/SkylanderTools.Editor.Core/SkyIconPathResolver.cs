@@ -10,5 +10,7 @@ public static class SkyIconPathResolver
     /// <summary>Returns the SkyAssets-relative icon path for <paramref name="entry"/>, or
     /// <see langword="null"/> if it lacks an id/variant.</summary>
     public static string? ResolveRelativePath(SkyObjectEntry? entry)
-        => entry?.IconFileName is { } fileName ? $"{entry.Type}/{fileName}" : null;
+        => entry?.Id is null || entry.VariantId is null
+            ? null
+            : $"{entry.Type}/{entry.Id}_{entry.VariantId}.png";
 }
