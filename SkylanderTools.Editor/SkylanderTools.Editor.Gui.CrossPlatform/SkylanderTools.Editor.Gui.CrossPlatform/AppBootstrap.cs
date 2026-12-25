@@ -1,5 +1,7 @@
 using Avalonia;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using SkylanderTools.Editor.Gui.Core;
 
 namespace SkylanderTools.Editor.Gui.CrossPlatform;
@@ -9,8 +11,9 @@ namespace SkylanderTools.Editor.Gui.CrossPlatform;
 public static class AppBootstrap
 {
     /// <summary>Configures the Avalonia app builder shared by the cross-platform heads.</summary>
-    public static AppBuilder Configure()
-        => AppBuilder.Configure<App>()
+    /// <param name="configurePlatformServices">Registers the services that only the head's platform offers.</param>
+    public static AppBuilder Configure(Action<IServiceCollection>? configurePlatformServices = null)
+        => AppBuilder.Configure(() => new App(configurePlatformServices))
             .WithInterFont()
             .LogToTrace();
 }

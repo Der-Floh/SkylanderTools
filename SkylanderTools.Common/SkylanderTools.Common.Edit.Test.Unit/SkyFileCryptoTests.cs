@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Edit.Crypto;
 
 using Xunit;
@@ -14,6 +15,8 @@ public class SkyFileCryptoTests
         return data;
     }
 
+    private static byte[] GetBlock(byte[] data, int block) => data.AsSpan(block * 16, 16).ToArray();
+
     [Fact]
     public void EncryptThenDecrypt_RestoresOriginalBytes()
     {
@@ -22,53 +25,68 @@ public class SkyFileCryptoTests
         var data = (byte[])original.Clone();
 
         // Act
-        SkyFileCrypto.Encrypt(data);
-        SkyFileCrypto.Decrypt(data);
+        SkyFileCrypto.Encrypt(data, default);
+        SkyFileCrypto.Decrypt(data, default);
 
         // Assert
         Assert.Equal(original, data);
     }
 
     [Fact]
-    public void Encrypt_ChangesANonSkippedBlock()
+    public void Encrypt_TransformsEveryDataBlock_AndNothingElse()
     {
-        // Arrange: block 8 is not a header/trailer block, so it must actually be transformed.
+        // Arrange: real traps prove that the last block of each save area (34 and 62) is encrypted as well.
         var original = BuildFilledBuffer();
         var data = (byte[])original.Clone();
-        const int block8Offset = 8 * 16;
 
         // Act
-        SkyFileCrypto.Encrypt(data);
+        SkyFileCrypto.Encrypt(data, default);
 
         // Assert
-        Assert.NotEqual(original.AsSpan(block8Offset, 16).ToArray(), data.AsSpan(block8Offset, 16).ToArray());
+        for (var block = 0; block < 64; block++)
+        {
+            var isDataBlock = block >= 8 && block % 4 != 3;
+            Assert.Equal(isDataBlock, !GetBlock(original, block).SequenceEqual(GetBlock(data, block)));
+        }
     }
 
-    [Theory]
-    [InlineData(0)]   // header block
-    [InlineData(7)]   // last header block
-    [InlineData(3)]   // first trailer block
-    [InlineData(34)]  // fixed plaintext block
-    [InlineData(62)]  // fixed plaintext block
-    public void Encrypt_LeavesSkippedBlocksAsPlaintext(int blockIndex)
+    [Fact]
+    public void BlankBlocks_StayBlank_InBothDirections()
+    {
+        // Arrange: a tag block that was never written holds zeros, which games don't decrypt.
+        var data = BuildFilledBuffer();
+        data.AsSpan(16 * 16, 16).Clear();
+        var blankBlocks = BlankBlocks.Find(data);
+
+        // Act & Assert
+        SkyFileCrypto.Decrypt(data, blankBlocks);
+        Assert.Equal(new byte[16], GetBlock(data, 16));
+        SkyFileCrypto.Encrypt(data, blankBlocks);
+        Assert.Equal(new byte[16], GetBlock(data, 16));
+    }
+
+    [Fact]
+    public void BlankBlock_IsEncrypted_OnceItHoldsData()
     {
         // Arrange
-        var original = BuildFilledBuffer();
-        var data = (byte[])original.Clone();
-        var offset = blockIndex * 16;
+        var data = BuildFilledBuffer();
+        data.AsSpan(16 * 16, 16).Clear();
+        var blankBlocks = BlankBlocks.Find(data);
+        data[16 * 16] = 1;
+        var plain = GetBlock(data, 16);
 
         // Act
-        SkyFileCrypto.Encrypt(data);
+        SkyFileCrypto.Encrypt(data, blankBlocks);
 
         // Assert
-        Assert.Equal(original.AsSpan(offset, 16).ToArray(), data.AsSpan(offset, 16).ToArray());
+        Assert.NotEqual(plain, GetBlock(data, 16));
     }
 
     [Fact]
     public void ComputeMd5_KnownVector_MatchesRfc1321CheckValue()
     {
         // Arrange: RFC 1321's published MD5("abc") test vector.
-        var input = System.Text.Encoding.ASCII.GetBytes("abc");
+        var input = "abc"u8.ToArray();
 
         // Act
         var hash = SkyFileCrypto.ComputeMd5(input);
@@ -89,20 +107,6 @@ public class SkyFileCryptoTests
 
         // Assert
         Assert.Equal("69c4e0d86a7b0430d8cdb78070b4c55a", Convert.ToHexString(ciphertext).ToLowerInvariant());
-    }
-
-    [Fact]
-    public void TransformAesBlock_EncryptThenDecrypt_RestoresOriginalBlock()
-    {
-        // Arrange
-        var key = SkyFileCrypto.ComputeMd5(BuildFilledBuffer());
-        var original = BuildFilledBuffer().AsSpan(0, 16).ToArray();
-
-        // Act
-        var encrypted = SkyFileCrypto.TransformAesBlock(key, original, encrypt: true);
-        var decrypted = SkyFileCrypto.TransformAesBlock(key, encrypted, encrypt: false);
-
-        // Assert
-        Assert.Equal(original, decrypted);
+        Assert.Equal(plaintext, SkyFileCrypto.TransformAesBlock(key, ciphertext, encrypt: false));
     }
 }

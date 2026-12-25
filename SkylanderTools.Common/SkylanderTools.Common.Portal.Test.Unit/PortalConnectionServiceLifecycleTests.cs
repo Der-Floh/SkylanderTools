@@ -5,84 +5,153 @@ using Xunit;
 
 namespace SkylanderTools.Common.Portal.Test.Unit;
 
-// PollLoopAsync runs its first PollOnce() synchronously, before its first `await Task.Delay(...)`,
-// so Start() deterministically performs exactly one poll tick before returning - no real waiting needed.
 public class PortalConnectionServiceLifecycleTests
 {
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
     [Fact]
-    public void Start_PerformsOnePollTickSynchronously()
+    public async Task Start_ReportsTheFirstResult_FromABackgroundThread()
     {
-        // Arrange
-        var protocol = new FakePortalProtocolClient { ConnectSucceeds = false };
-        var service = new PortalConnectionService(protocol);
+        // Arrange: looking for a portal takes long enough to freeze a window that does it itself.
+        var service = new PortalConnectionService(new FakePortalProtocolClient { ConnectSucceeds = false });
+        var reported = new TaskCompletionSource<(bool IsConnected, int ThreadId)>();
+        service.ConnectionChanged += (_, connected) => reported.TrySetResult((connected, Environment.CurrentManagedThreadId));
+        var callingThread = Environment.CurrentManagedThreadId;
 
         // Act
         service.Start();
-        service.Stop();
+        var result = await reported.Task.WaitAsync(Timeout);
+        await service.StopAsync();
 
         // Assert
-        Assert.Contains(nameof(FakePortalProtocolClient.Connect), protocol.Calls);
+        Assert.False(result.IsConnected);
+        Assert.NotEqual(callingThread, result.ThreadId);
     }
 
     [Fact]
-    public void Start_CalledTwice_DoesNotStartASecondLoop()
+    public async Task Start_CalledTwice_DoesNotStartASecondLoop()
     {
         // Arrange
         var protocol = new FakePortalProtocolClient { ConnectSucceeds = false };
         var service = new PortalConnectionService(protocol);
-        service.Start();
-        var callsAfterFirstStart = protocol.Calls.Count(c => c == nameof(FakePortalProtocolClient.Connect));
 
-        // Act
+        // Act: one loop polls every 250 ms, so two of them would connect twice as often.
         service.Start();
-        service.Stop();
+        service.Start();
+        await Task.Delay(100);
+        await service.StopAsync();
 
-        // Assert: a second loop would have added another synchronous Connect() call.
-        Assert.Equal(callsAfterFirstStart, protocol.Calls.Count(c => c == nameof(FakePortalProtocolClient.Connect)));
+        // Assert
+        Assert.Single(protocol.Calls, call => call == nameof(FakePortalProtocolClient.Connect));
     }
 
     [Fact]
-    public void Stop_DisconnectsAndReportsNotConnected()
+    public async Task StopAsync_ReleasesThePortal_WithoutReportingALostConnection()
     {
         // Arrange
         var protocol = new FakePortalProtocolClient { ConnectSucceeds = true };
         var service = new PortalConnectionService(protocol);
         var connectionStates = new List<bool>();
-        service.ConnectionChanged += (_, connected) => connectionStates.Add(connected);
+        var connected = new TaskCompletionSource();
+        service.ConnectionChanged += (_, isConnected) =>
+        {
+            connectionStates.Add(isConnected);
+            connected.TrySetResult();
+        };
         service.Start();
+        await connected.Task.WaitAsync(Timeout);
 
         // Act
-        service.Stop();
+        await service.StopAsync();
 
         // Assert
         Assert.False(service.IsConnected);
-        Assert.Contains(nameof(FakePortalProtocolClient.Disconnect), protocol.Calls);
-        Assert.Contains(false, connectionStates);
+        Assert.False(protocol.IsOpen);
+        Assert.Equal([true], connectionStates);
     }
 
     [Fact]
-    public void Stop_NeverStarted_DoesNotThrow()
+    public async Task StartAfterStop_ReportsTheConnectionAgain()
     {
-        // Arrange
-        var protocol = new FakePortalProtocolClient();
-        var service = new PortalConnectionService(protocol);
+        // Arrange: a repeated attempt without a portal has to be answered again.
+        var service = new PortalConnectionService(new FakePortalProtocolClient { ConnectSucceeds = false });
+        var reports = 0;
+        var reported = new SemaphoreSlim(0);
+        service.ConnectionChanged += (_, _) =>
+        {
+            Interlocked.Increment(ref reports);
+            reported.Release();
+        };
 
-        // Act & Assert
-        service.Stop();
-        Assert.False(service.IsConnected);
-    }
-
-    [Fact]
-    public void Stop_CalledTwice_DoesNotThrow()
-    {
-        // Arrange
-        var protocol = new FakePortalProtocolClient();
-        var service = new PortalConnectionService(protocol);
+        // Act
         service.Start();
-        service.Stop();
+        Assert.True(await reported.WaitAsync(Timeout));
+        await service.StopAsync();
+        service.Start();
+        Assert.True(await reported.WaitAsync(Timeout));
+        await service.StopAsync();
+
+        // Assert
+        Assert.Equal(2, reports);
+    }
+
+    [Fact]
+    public async Task StopAsync_WaitsForARunningWrite()
+    {
+        // Arrange
+        var finishWriting = new ManualResetEventSlim();
+        var (service, protocol) = await StartWithFigureAsync(finishWriting);
+
+        // Act
+        var write = await StartWriteAsync(service, protocol);
+        var stop = service.StopAsync();
+        var wasOpenDuringTheWrite = protocol.IsOpen;
+        finishWriting.Set();
+        var result = await write.WaitAsync(Timeout);
+        await stop.WaitAsync(Timeout);
+
+        // Assert
+        Assert.True(wasOpenDuringTheWrite);
+        Assert.True(result.Success);
+        Assert.False(protocol.IsOpen);
+    }
+
+    [Fact]
+    public async Task Dispose_WhileStopStillWaitsForAWrite_WaitsAsWell()
+    {
+        // Arrange: saving, switching Portal Mode off and closing the window right away.
+        var finishWriting = new ManualResetEventSlim();
+        var (service, protocol) = await StartWithFigureAsync(finishWriting);
+        var write = await StartWriteAsync(service, protocol);
+
+        // Act
+        _ = service.StopAsync();
+        var dispose = Task.Run(service.Dispose);
+        await Task.Delay(100);
+        var wasOpenDuringTheWrite = protocol.IsOpen;
+        var wasDisposedDuringTheWrite = protocol.Calls.Contains(nameof(FakePortalProtocolClient.Dispose));
+        finishWriting.Set();
+        await write.WaitAsync(Timeout);
+        await dispose.WaitAsync(Timeout);
+
+        // Assert
+        Assert.True(wasOpenDuringTheWrite);
+        Assert.False(wasDisposedDuringTheWrite);
+        Assert.Contains(nameof(FakePortalProtocolClient.Dispose), protocol.Calls);
+    }
+
+    [Fact]
+    public async Task StopAsync_NeverStartedOrCalledTwice_DoesNothing()
+    {
+        // Arrange
+        var service = new PortalConnectionService(new FakePortalProtocolClient());
 
         // Act & Assert
-        service.Stop();
+        await service.StopAsync();
+        service.Start();
+        await service.StopAsync();
+        await service.StopAsync();
+        Assert.False(service.IsConnected);
     }
 
     [Fact]
@@ -102,24 +171,10 @@ public class PortalConnectionServiceLifecycleTests
     }
 
     [Fact]
-    public async Task WriteCurrentFigureAsync_ProtocolThrows_PropagatesTheException()
+    public async Task WriteCurrentFigureAsync_PortalIsUnplugged_ReturnsAFailure()
     {
         // Arrange
-        var protocol = new FakePortalProtocolClient { TryWriteFullDumpThrows = new PortalIOException("Simulated write failure.") };
-        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
-        protocol.EnqueueDump(new byte[1024]);
-        var service = new PortalConnectionService(protocol);
-        service.PollOnce();
-
-        // Act & Assert
-        await Assert.ThrowsAsync<PortalIOException>(() => service.WriteCurrentFigureAsync(new byte[1024]));
-    }
-
-    [Fact]
-    public async Task WriteCurrentFigureAsync_ProtocolReturnsFailure_ReturnsTheSameFailureResult()
-    {
-        // Arrange
-        var protocol = new FakePortalProtocolClient { TryWriteFullDumpResult = new PortalWriteResult(false, "verify failed") };
+        var protocol = new FakePortalProtocolClient { WriteDumpThrows = new PortalIOException("Simulated write failure.") };
         protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
         protocol.EnqueueDump(new byte[1024]);
         var service = new PortalConnectionService(protocol);
@@ -130,7 +185,7 @@ public class PortalConnectionServiceLifecycleTests
 
         // Assert
         Assert.False(result.Success);
-        Assert.Equal("verify failed", result.FailureReason);
+        Assert.Equal("Simulated write failure.", result.FailureReason);
     }
 
     [Fact]
@@ -173,5 +228,25 @@ public class PortalConnectionServiceLifecycleTests
 
         // Assert
         Assert.True(service.IsSupported);
+    }
+
+    private static async Task<(PortalConnectionService Service, FakePortalProtocolClient Protocol)> StartWithFigureAsync(ManualResetEventSlim finishWriting)
+    {
+        var protocol = new FakePortalProtocolClient { OnWrite = () => finishWriting.Wait(Timeout) };
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
+        var service = new PortalConnectionService(protocol);
+        var figureRead = new TaskCompletionSource();
+        service.FigureChanged += (_, _) => figureRead.TrySetResult();
+        service.Start();
+        await figureRead.Task.WaitAsync(Timeout);
+        return (service, protocol);
+    }
+
+    private static async Task<Task<PortalWriteResult>> StartWriteAsync(PortalConnectionService service, FakePortalProtocolClient protocol)
+    {
+        var write = service.WriteCurrentFigureAsync(new byte[1024]);
+        while (!protocol.Calls.Contains(nameof(FakePortalProtocolClient.WriteDump)))
+            await Task.Delay(5);
+        return write;
     }
 }

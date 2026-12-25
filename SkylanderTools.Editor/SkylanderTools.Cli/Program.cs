@@ -3,8 +3,6 @@ using System.CommandLine.Parsing;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-using SkylanderTools.Editor.Core;
-
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
@@ -32,7 +30,7 @@ internal sealed class Program
         ("BaseName", "BaseName", new Option<bool>("--basename", "-b") { Description = "Print the figure's stable catalog base name" }),
         ("Variant", "Variant", new Option<bool>("--variant", "-r") { Description = "Print the figure's raw variant id" }),
         ("Series", "Entry.Game", new Option<bool>("--series", "-s") { Description = "Print the figure's game/series (raw enum name)" }),
-        ("Element", "Element", new Option<bool>("--element", "-e") { Description = "Print the figure's element (raw enum name)" }),
+        ("Element", "Entry.Element", new Option<bool>("--element", "-e") { Description = "Print the figure's element (raw enum name)" }),
         ("Nickname", "Nickname", new Option<bool>("--nickname", "-n") { Description = "Print the figure's nickname" }),
         ("WebCode", "WebCode", new Option<bool>("--webcode", "-w") { Description = "Print the figure's web code" }),
     ];
@@ -80,20 +78,11 @@ internal sealed class Program
             return 1;
         }
 
-        SkylanderFile file;
+        SkyFile file;
         try
         {
-            var bytes = File.ReadAllBytes(filePath);
-            ISkylanderRepository repository = new SkylanderRepository();
-            var serializer = new SkyFileSerializer(repository);
-
-            if (serializer.Deserialize(bytes) is not SkylanderFile skylanderFile)
-            {
-                Console.Error.WriteLine("This file type has no editable stats (not a Skylander figure).");
-                return 3;
-            }
-
-            file = skylanderFile;
+            var serializer = new SkyFileSerializer(new SkylanderRepository());
+            file = serializer.Deserialize(File.ReadAllBytes(filePath));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -224,15 +213,14 @@ internal sealed class Program
         return 0;
     }
 
-    private static (bool Success, byte[]? Bytes, string? Error) TryLoadIcon(SkylanderFile file)
+    private static (bool Success, byte[]? Bytes, string? Error) TryLoadIcon(SkyFile file)
     {
-        var relativePath = SkyIconPathResolver.ResolveRelativePath(file.Entry);
-        if (relativePath is null)
-            return (false, null, "Cannot resolve an icon: the figure's catalog entry has no known id/variant.");
+        if (file.Entry is not { } entry)
+            return (false, null, $"Cannot resolve an icon: the catalog doesn't know a figure with the id {file.CharacterId}.");
 
-        using var stream = OpenSkyAssetStream($"SkyAssets/{relativePath}");
+        using var stream = OpenSkyAssetStream($"SkyAssets/{entry.IconPath}");
         if (stream is null)
-            return (false, null, $"Icon asset not found: SkyAssets/{relativePath}");
+            return (false, null, $"Icon asset not found: SkyAssets/{entry.IconPath}");
 
         using var memory = new MemoryStream();
         stream.CopyTo(memory);

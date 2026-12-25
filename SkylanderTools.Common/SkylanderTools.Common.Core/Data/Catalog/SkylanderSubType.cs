@@ -15,9 +15,6 @@ public enum SkylanderSubType
     /// <summary>A small Mini figure.</summary>
     Mini,
 
-    /// <summary>An Imaginators Creation Crystal with a customizable battle class.</summary>
-    CreationCrystal,
-
     /// <summary>A capturable villain figure.</summary>
     Villain,
 

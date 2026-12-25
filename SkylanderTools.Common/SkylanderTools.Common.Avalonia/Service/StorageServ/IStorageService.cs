@@ -2,35 +2,25 @@ using Avalonia.Platform.Storage;
 
 namespace SkylanderTools.Common.Avalonia.Service.StorageServ;
 
-/// <summary>Wraps the active top-level's <see cref="IStorageProvider"/> so view models can open
-/// file/folder pickers and resolve files without depending on a window directly.</summary>
+/// <summary>Opens file pickers and resolves files without depending on a window directly.</summary>
 public interface IStorageService
 {
-    /// <summary>The underlying Avalonia storage provider for the active top-level.</summary>
-    IStorageProvider StorageProvider { get; }
-
-    /// <summary>Whether the platform can show an open-file picker.</summary>
-    bool CanOpenFiles { get; }
-
-    /// <summary>Whether the platform can show an open-folder picker.</summary>
-    bool CanOpenFolders { get; }
-
-    /// <summary>Whether the platform can show a save-file picker.</summary>
-    bool CanSaveFiles { get; }
-
-    /// <summary>Shows an open-file picker and returns the selected files.</summary>
+    /// <summary>Shows an open-file picker for a single file.</summary>
     /// <param name="options">The picker configuration.</param>
-    Task<IReadOnlyList<IStorageFile>> OpenFilePickerAsync(FilePickerOpenOptions options);
+    /// <returns>The selected file, or <see langword="null"/> if the user cancelled.</returns>
+    Task<IStorageFile?> PickFileAsync(FilePickerOpenOptions options);
 
-    /// <summary>Shows an open-folder picker and returns the selected folders.</summary>
+    /// <summary>Shows a save-file picker.</summary>
     /// <param name="options">The picker configuration.</param>
-    Task<IReadOnlyList<IStorageFolder>> OpenFolderPickerAsync(FolderPickerOpenOptions options);
+    /// <returns>The chosen file, or <see langword="null"/> if the user cancelled.</returns>
+    Task<IStorageFile?> PickSaveFileAsync(FilePickerSaveOptions options);
 
-    /// <summary>Shows a save-file picker and returns the chosen file, or <see langword="null"/> if cancelled.</summary>
-    /// <param name="options">The picker configuration.</param>
-    Task<IStorageFile?> SaveFilePickerAsync(FilePickerSaveOptions options);
+    /// <summary>Resolves a file from its path.</summary>
+    /// <param name="path">The absolute or relative path.</param>
+    /// <returns>The file, or <see langword="null"/> if it doesn't exist.</returns>
+    Task<IStorageFile?> GetFileAsync(string path);
 
-    /// <summary>Resolves a storage file from an absolute path, or <see langword="null"/> if unavailable.</summary>
-    /// <param name="absolutePath">The absolute file-system path.</param>
-    Task<IStorageFile?> TryGetFileFromPathAsync(string absolutePath);
+    /// <summary>Finds the user's downloads folder.</summary>
+    /// <returns>The absolute path of the folder.</returns>
+    Task<string> GetDownloadsFolderAsync();
 }

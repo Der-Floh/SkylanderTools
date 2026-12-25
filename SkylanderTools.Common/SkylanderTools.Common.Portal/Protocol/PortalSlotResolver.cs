@@ -19,10 +19,13 @@ internal static class PortalSlotResolver
     {
         for (var slot = 0; slot < SlotsInLowByte; slot++)
         {
-            var slotState = (presenceMask >> (slot * 2)) & 0b11;
-            if ((slotState & 0b01) != 0)
+            if (IsPresent(presenceMask, slot))
                 return slot;
         }
         return null;
     }
+
+    public static bool IsPresent(byte presenceMask, int slot) => ((presenceMask >> (slot * 2)) & 0b01) != 0;
+
+    public static bool IsJustAdded(byte presenceMask, int slot) => ((presenceMask >> (slot * 2)) & 0b11) == 0b11;
 }

@@ -1,0 +1,36 @@
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
+
+namespace SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
+
+/// <summary>Prepares the catalog for the editor: names, pictures and dropdown choices.</summary>
+public interface IFigureCatalogService
+{
+    /// <summary>Describes the identity of a loaded figure.</summary>
+    /// <param name="file">The loaded figure.</param>
+    FigureInfo GetInfo(SkyFile file);
+
+    /// <summary>Gets the hats a figure can wear, starting with "No Hat".</summary>
+    /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
+    IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null);
+
+    /// <summary>Gets the trinkets a figure can wear.</summary>
+    IReadOnlyList<FigureOption> GetTrinkets();
+
+    /// <summary>Gets the villains a trap can hold by name, starting with "None".</summary>
+    IReadOnlyList<FigureOption> GetVillains();
+
+    /// <summary>Gets the battle classes of Imaginators.</summary>
+    IReadOnlyList<FigureOption> GetBattleClasses();
+
+    /// <summary>Gets the choices for the looks of a vehicle.</summary>
+    VehicleOptions GetVehicleOptions();
+
+    /// <summary>Gets every Heroic Challenge, in the order of their completion bits.</summary>
+    IReadOnlyList<HeroicChallengeInfo> GetHeroicChallenges();
+
+    /// <summary>Gets the upgrades a figure offers.</summary>
+    /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
+    UpgradeTreeShape GetUpgradeTreeShape(SkyObjectEntry? entry);
+}

@@ -75,7 +75,6 @@
     <ROW Component="HarfBuzzSharp.dll" ComponentId="{B4FB6055-FE4C-4D65-B98C-489A553E6202}" Directory_="APPDIR" Attributes="256" KeyPath="HarfBuzzSharp.dll"/>
     <ROW Component="HidSharp.dll" ComponentId="{CDA74F0D-434F-4EA8-A675-7C91C2A778CC}" Directory_="APPDIR" Attributes="256" KeyPath="HidSharp.dll"/>
     <ROW Component="IndexRange.dll" ComponentId="{47D9CD9B-E161-48AF-B752-763CD5E234F6}" Directory_="APPDIR" Attributes="0" KeyPath="IndexRange.dll"/>
-    <ROW Component="KellermanSoftware.CompareNETObjects.dll" ComponentId="{8C944489-9189-4F19-BBEC-3AB10D878C58}" Directory_="APPDIR" Attributes="256" KeyPath="KellermanSoftware.CompareNETObjects.dll"/>
     <ROW Component="LibUsbDotNet.dll" ComponentId="{D6F58740-C9D9-4CCD-8E93-61CBD545323A}" Directory_="APPDIR" Attributes="256" KeyPath="LibUsbDotNet.dll"/>
     <ROW Component="MicroCom.Runtime.dll" ComponentId="{4C321535-2CC4-48A4-BDE6-6BA93AAC2E51}" Directory_="APPDIR" Attributes="256" KeyPath="MicroCom.Runtime.dll"/>
     <ROW Component="Microsoft.Bcl.Memory.dll" ComponentId="{F9DD68BB-6243-48A3-A325-D7975DAF418E}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Bcl.Memory.dll"/>
@@ -108,7 +107,6 @@
     <ROW Component="SkylanderTools.Common.Portal.HidUsb.dll" ComponentId="{70B8BCFF-56BE-4A94-94E5-CC72834F747F}" Directory_="APPDIR" Attributes="256" KeyPath="SkylanderTools.Common.Portal.HidUsb.dll"/>
     <ROW Component="SkylanderTools.Common.Portal.LibUsb.dll" ComponentId="{57D4466F-327C-4CB7-95E2-F452EB406923}" Directory_="APPDIR" Attributes="256" KeyPath="SkylanderTools.Common.Portal.LibUsb.dll"/>
     <ROW Component="SkylanderTools.Common.Portal.dll" ComponentId="{1248D7BE-A810-4D81-B331-8805C61C1717}" Directory_="APPDIR" Attributes="256" KeyPath="SkylanderTools.Common.Portal.dll"/>
-    <ROW Component="SkylanderTools.Editor.Core.dll" ComponentId="{3551FE4E-112E-49AA-90FB-D0972DEBE709}" Directory_="APPDIR" Attributes="256" KeyPath="SkylanderTools.Editor.Core.dll"/>
     <ROW Component="SkylanderTools.Editor.Gui.Core.dll" ComponentId="{24C7EFDB-D80E-4E6E-9120-59B315E9DF9B}" Directory_="APPDIR" Attributes="256" KeyPath="SkylanderTools.Editor.Gui.Core.dll"/>
     <ROW Component="SkylanderTools.Editor.Gui.CrossPla_1_tform.Desktop.dll" ComponentId="{DE52540A-53B7-4635-851D-E29B62F56976}" Directory_="APPDIR" Attributes="256" KeyPath="SkylanderTools.Editor.Gui.CrossPlatform.Desktop.dll"/>
     <ROW Component="SkylanderTools.Editor.Gui.CrossPla_2_tform.Desktop.exe" ComponentId="{6F52A715-5480-4F33-9490-B966BD0A2C63}" Directory_="APPDIR" Attributes="256" KeyPath="SkylanderTools.Editor.Gui.CrossPlatform.Desktop.exe"/>
@@ -354,7 +352,6 @@
     <ROW File="hostfxr.dll" Component_="hostfxr.dll" FileName="hostfxr.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\hostfxr.dll" SelfReg="false"/>
     <ROW File="hostpolicy.dll" Component_="hostpolicy.dll" FileName="HOSTPO~1.DLL|hostpolicy.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\hostpolicy.dll" SelfReg="false"/>
     <ROW File="IndexRange.dll" Component_="IndexRange.dll" FileName="INDEXR~1.DLL|IndexRange.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\IndexRange.dll" SelfReg="false"/>
-    <ROW File="KellermanSoftware.CompareNETObjects.dll" Component_="KellermanSoftware.CompareNETObjects.dll" FileName="KELLER~1.DLL|KellermanSoftware.Compare-NET-Objects.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\KellermanSoftware.Compare-NET-Objects.dll" SelfReg="false"/>
     <ROW File="libHarfBuzzSharp.dll" Component_="libHarfBuzzSharp.dll" FileName="LIBHAR~1.DLL|libHarfBuzzSharp.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\libHarfBuzzSharp.dll" SelfReg="false"/>
     <ROW File="libSkiaSharp.dll" Component_="libSkiaSharp.dll" FileName="LIBSKI~1.DLL|libSkiaSharp.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\libSkiaSharp.dll" SelfReg="false"/>
     <ROW File="LibUsbDotNet.dll" Component_="LibUsbDotNet.dll" FileName="LIBUSB~1.DLL|LibUsbDotNet.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\LibUsbDotNet.dll" SelfReg="false"/>
@@ -395,7 +392,6 @@
     <ROW File="SkylanderTools.Common.Portal.dll" Component_="SkylanderTools.Common.Portal.dll" FileName="SKYLAN~5.DLL|SkylanderTools.Common.Portal.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\SkylanderTools.Common.Portal.dll" SelfReg="false"/>
     <ROW File="SkylanderTools.Common.Portal.HidUsb.dll" Component_="SkylanderTools.Common.Portal.HidUsb.dll" FileName="SKYLAN~6.DLL|SkylanderTools.Common.Portal.HidUsb.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\SkylanderTools.Common.Portal.HidUsb.dll" SelfReg="false"/>
     <ROW File="SkylanderTools.Common.Portal.LibUsb.dll" Component_="SkylanderTools.Common.Portal.LibUsb.dll" FileName="SKYLAN~7.DLL|SkylanderTools.Common.Portal.LibUsb.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\SkylanderTools.Common.Portal.LibUsb.dll" SelfReg="false"/>
-    <ROW File="SkylanderTools.Editor.Core.dll" Component_="SkylanderTools.Editor.Core.dll" FileName="SKYLAN~8.DLL|SkylanderTools.Editor.Core.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\SkylanderTools.Editor.Core.dll" SelfReg="false"/>
     <ROW File="SkylanderTools.Editor.Gui.Core.dll" Component_="SkylanderTools.Editor.Gui.Core.dll" FileName="SKYLAN~9.DLL|SkylanderTools.Editor.Gui.Core.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\SkylanderTools.Editor.Gui.Core.dll" SelfReg="false"/>
     <ROW File="SkylanderTools.Editor.Gui.CrossPlatform.Desktop.deps.json" Component_="SkylanderTools.Editor.Gui.CrossPlatform.Desktop.deps.json" FileName="SKYLAN~1.JSO|SkylanderTools.Editor.Gui.CrossPlatform.Desktop.deps.json" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\SkylanderTools.Editor.Gui.CrossPlatform.Desktop.deps.json" SelfReg="false"/>
     <ROW File="SkylanderTools.Editor.Gui.CrossPlatform.Desktop.dll" Component_="SkylanderTools.Editor.Gui.CrossPla_1_tform.Desktop.dll" FileName="SKYLA~10.DLL|SkylanderTools.Editor.Gui.CrossPlatform.Desktop.dll" Version="65535.65535.65535.65535" Attributes="0" SourcePath="..\bin\Publish\win-x64\SkylanderTools.Editor.Gui.CrossPlatform.Desktop.dll" SelfReg="false"/>
@@ -749,7 +745,6 @@
     <ROW Feature_="MainFeature" Component_="hostfxr.dll"/>
     <ROW Feature_="MainFeature" Component_="hostpolicy.dll"/>
     <ROW Feature_="MainFeature" Component_="IndexRange.dll"/>
-    <ROW Feature_="MainFeature" Component_="KellermanSoftware.CompareNETObjects.dll"/>
     <ROW Feature_="MainFeature" Component_="libHarfBuzzSharp.dll"/>
     <ROW Feature_="MainFeature" Component_="libSkiaSharp.dll"/>
     <ROW Feature_="MainFeature" Component_="LibUsbDotNet.dll"/>
@@ -790,7 +785,6 @@
     <ROW Feature_="MainFeature" Component_="SkylanderTools.Common.Portal.dll"/>
     <ROW Feature_="MainFeature" Component_="SkylanderTools.Common.Portal.HidUsb.dll"/>
     <ROW Feature_="MainFeature" Component_="SkylanderTools.Common.Portal.LibUsb.dll"/>
-    <ROW Feature_="MainFeature" Component_="SkylanderTools.Editor.Core.dll"/>
     <ROW Feature_="MainFeature" Component_="SkylanderTools.Editor.Gui.Core.dll"/>
     <ROW Feature_="MainFeature" Component_="SkylanderTools.Editor.Gui.CrossPlatform.Desktop.deps.json"/>
     <ROW Feature_="MainFeature" Component_="SkylanderTools.Editor.Gui.CrossPla_1_tform.Desktop.dll"/>

@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 using SkylanderTools.Common.Portal.Protocol;
 
 namespace SkylanderTools.Common.Portal.Test.Unit.Fakes;
@@ -6,10 +8,11 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 {
     private readonly Queue<PortalStatus> _statuses = new();
     private readonly Queue<byte[]> _dumps = new();
+    private readonly ConcurrentQueue<string> _calls = new();
 
-    public bool ConnectSucceeds { get; init; } = true;
+    public bool ConnectSucceeds { get; set; } = true;
     public bool IsOpen { get; private set; }
-    public List<string> Calls { get; } = [];
+    public IReadOnlyCollection<string> Calls => _calls;
 
     /// <summary>Number of leading <see cref="ReadFullDump"/> calls that throw before one succeeds,
     /// simulating a figure whose NFC read hasn't settled right after placement.</summary>
@@ -19,11 +22,17 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
     /// status, simulating a genuine I/O failure (e.g. the device being physically unplugged).</summary>
     public PortalIOException? PollStatusThrows { get; set; }
 
-    /// <summary>When set, <see cref="TryWriteFullDump"/> throws this instead of returning a result.</summary>
-    public PortalIOException? TryWriteFullDumpThrows { get; set; }
+    /// <summary>When set, <see cref="WriteDump"/> throws this instead of returning a result.</summary>
+    public PortalIOException? WriteDumpThrows { get; set; }
 
-    /// <summary>Overrides <see cref="TryWriteFullDump"/>'s default always-succeeds result.</summary>
-    public PortalWriteResult? TryWriteFullDumpResult { get; set; }
+    /// <summary>Whether a failing <see cref="WriteDump"/> also closes the device, like an unplugged portal.</summary>
+    public bool ClosesOnWriteFailure { get; init; }
+
+    /// <summary>What <see cref="ReadIdentity"/> returns, or null while the figure can't be read.</summary>
+    public byte[]? Identity { get; set; }
+
+    /// <summary>Runs while <see cref="WriteDump"/> is in progress.</summary>
+    public Action? OnWrite { get; init; }
 
     public void EnqueueStatus(PortalStatus status) => _statuses.Enqueue(status);
 
@@ -31,22 +40,22 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 
     public bool Connect()
     {
-        Calls.Add(nameof(Connect));
+        _calls.Enqueue(nameof(Connect));
         IsOpen = ConnectSucceeds;
         return ConnectSucceeds;
     }
 
     public void Disconnect()
     {
-        Calls.Add(nameof(Disconnect));
+        _calls.Enqueue(nameof(Disconnect));
         IsOpen = false;
     }
 
-    public void SendWakeHandshake() => Calls.Add(nameof(SendWakeHandshake));
+    public void SendWakeHandshake() => _calls.Enqueue(nameof(SendWakeHandshake));
 
     public PortalStatus PollStatus()
     {
-        Calls.Add(nameof(PollStatus));
+        _calls.Enqueue(nameof(PollStatus));
         if (PollStatusThrows is { } ex)
         {
             PollStatusThrows = null;
@@ -55,9 +64,11 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
         return _statuses.Count > 0 ? _statuses.Dequeue() : new PortalStatus(PortalState.Unknown, 0);
     }
 
+    public byte[]? ReadIdentity(int slotZeroBased) => Identity;
+
     public byte[] ReadFullDump(int slotZeroBased)
     {
-        Calls.Add(nameof(ReadFullDump));
+        _calls.Enqueue(nameof(ReadFullDump));
         if (ReadFullDumpFailuresBeforeSuccess > 0)
         {
             ReadFullDumpFailuresBeforeSuccess--;
@@ -66,15 +77,19 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
         return _dumps.Count > 0 ? _dumps.Dequeue() : new byte[1024];
     }
 
-    public PortalWriteResult TryWriteFullDump(int slotZeroBased, byte[] desiredDump, PortalWriteTiming? timingOverride = null)
+    public PortalWriteResult WriteDump(int slotZeroBased, byte[] dump, PortalWriteTiming? timingOverride = null)
     {
-        Calls.Add(nameof(TryWriteFullDump));
-        if (TryWriteFullDumpThrows is { } ex)
+        _calls.Enqueue(nameof(WriteDump));
+        OnWrite?.Invoke();
+        if (WriteDumpThrows is { } ex)
+        {
+            IsOpen = !ClosesOnWriteFailure;
             throw ex;
-        return TryWriteFullDumpResult ?? new PortalWriteResult(true, null);
+        }
+        return new PortalWriteResult(true, null);
     }
 
-    public void SetColor(byte r, byte g, byte b) => Calls.Add(nameof(SetColor));
+    public void SetColor(byte r, byte g, byte b) => _calls.Enqueue(nameof(SetColor));
 
-    public void Dispose() => Calls.Add(nameof(Dispose));
+    public void Dispose() => _calls.Enqueue(nameof(Dispose));
 }

@@ -1,0 +1,58 @@
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Extensions;
+
+using VirtualSkylanderPortal.Core;
+
+using Xunit;
+
+namespace VirtualSkylanderPortal.Tests;
+
+public class FigureServiceTests
+{
+    [Fact]
+    public void GetFigures_ListsEveryPlayableFigureOnce()
+    {
+        var expected = TestCatalog.Repository.Games
+            .SelectMany(game => game.Entries)
+            .Where(entry => entry.Id is not null && entry.VariantNumber is not null && entry.Existence.IsPlayable)
+            .Select(entry => (entry.Game, entry.Id, entry.VariantNumber));
+
+        var actual = TestCatalog.Figures.Games
+            .SelectMany(game => TestCatalog.Figures.GetFigures(game.Game))
+            .SelectMany(group => group.Variants)
+            .Select(variant => (variant.Entry!.Game, variant.Entry.Id, variant.Entry.VariantNumber));
+
+        Assert.Equal(expected.Order(), actual.Order());
+    }
+
+    [Fact]
+    public void GetFigures_PutsTheVariantsOfACharacterTogether()
+    {
+        var groups = TestCatalog.Figures.GetFigures(SkylanderGame.TrapTeam);
+
+        Assert.Contains(groups, group => group.Variants.Count > 1);
+        Assert.All(groups, group => Assert.Single(group.Variants.Select(variant => variant.Entry!.Id).Distinct()));
+        Assert.All(groups, group => Assert.Contains(group.DefaultVariant, group.Variants));
+    }
+
+    [Fact]
+    public void GetFigures_ShowsTheLatestSeriesFirst()
+    {
+        var groups = TestCatalog.Figures.GetFigures(SkylanderGame.Giants)
+            .Where(group => group.Variants.Any(variant => variant.Entry!.Variants.Contains("Series 2")))
+            .ToList();
+
+        Assert.NotEmpty(groups);
+        Assert.All(groups, group => Assert.Contains("Series 2", group.DefaultVariant.Entry!.Variants));
+    }
+
+    [Fact]
+    public void Describe_NamesAnUnknownFigureByItsId()
+    {
+        var item = TestCatalog.Figures.Describe(new LoadedFigure(0, 9999, 0));
+
+        Assert.Null(item.Entry);
+        Assert.Contains("9999", item.Name);
+        Assert.NotEmpty(item.IconPath);
+    }
+}

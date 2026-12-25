@@ -1,6 +1,6 @@
 namespace SkylanderTools.Common.Core.Data.Figures;
 
-/// <summary>Maps a Skylander's experience total to its level.</summary>
+/// <summary>Maps an experience total to its level.</summary>
 /// <remarks>
 /// The threshold table's level 24 entry (306100) is an interpolated placeholder, not an
 /// authoritative value: the real game/tool data has level 24's threshold (203300) lower than
@@ -23,16 +23,35 @@ public static class SkylanderLevels
         222200, 248400, 276100, 306100, 336000, 368200, 401900, 437100, 473800, 512000,
     ];
 
+    /// <summary>The most experience Spyro's Adventure stores on a figure (levels 1-10).</summary>
+    public const uint SpyrosAdventureExperienceCap = 33000;
+
+    /// <summary>The most experience Giants stores on a figure made for SWAP Force or later (levels 10-15).</summary>
+    public const uint GiantsExperienceCap = 63500;
+
+    /// <summary>The most experience Giants stores on its own and Spyro's Adventure figures, and the one that
+    /// vehicle levels are based on.</summary>
+    public const uint EarlyFigureGiantsExperienceCap = 65535;
+
+    private const int YearCodeShift = 12;
+    private const int SwapForceYearCode = 2;
+
+    /// <summary>The most experience Giants stores on a figure, which depends on the game it was made for.</summary>
+    /// <param name="variant">The figure's variant id, whose top four bits are the year code.</param>
+    public static uint GetGiantsExperienceCap(ushort variant)
+        => variant >> YearCodeShift < SwapForceYearCode ? EarlyFigureGiantsExperienceCap : GiantsExperienceCap;
+
     /// <summary>Computes the level corresponding to an experience total.</summary>
-    /// <param name="experience">The Skylander's current experience total.</param>
-    /// <returns>The Skylander's level, from 1 to <see cref="MaxLevel"/>.</returns>
-    public static int GetLevel(uint experience)
+    /// <param name="experience">The current experience total.</param>
+    /// <param name="giantsExperienceCap">The figure's cap for the Giants share of its experience. A higher cap
+    /// moves every level above 15 up by the difference.</param>
+    /// <returns>The level, from 1 to <see cref="MaxLevel"/>.</returns>
+    public static int GetLevel(uint experience, uint giantsExperienceCap = GiantsExperienceCap)
     {
-        for (var i = 1; i < Thresholds.Length; i++)
-        {
-            if (experience < Thresholds[i])
-                return i;
-        }
-        return Thresholds.Length;
+        const uint sharedLevelsEnd = SpyrosAdventureExperienceCap + GiantsExperienceCap;
+        if (experience > sharedLevelsEnd)
+            experience = Math.Max(sharedLevelsEnd, experience - (giantsExperienceCap - GiantsExperienceCap));
+
+        return Array.FindLastIndex(Thresholds, threshold => experience >= threshold) + 1;
     }
 }

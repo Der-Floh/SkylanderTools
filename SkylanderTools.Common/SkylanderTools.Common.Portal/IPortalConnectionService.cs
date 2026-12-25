@@ -18,28 +18,17 @@ public interface IPortalConnectionService : IDisposable
     /// support entirely (e.g. the browser build, which has no USB access at all).</summary>
     bool IsSupported { get; }
 
-    /// <summary>Starts the background poll loop. Idempotent - a no-op if already started.</summary>
+    /// <summary>Starts looking for a portal and watching its figures in the background. The first result is
+    /// always reported, even if it is "not connected". Does nothing if already started.</summary>
     void Start();
 
-    /// <summary>Stops the poll loop and closes the device. Idempotent.</summary>
-    void Stop();
-
-    /// <summary>
-    /// Forces the next poll tick to re-report whatever figure and connection state the portal
-    /// currently has, even if it matches what was last reported. The poll loop keeps running (and
-    /// tracking state) regardless of whether a consumer is currently listening to
-    /// <see cref="FigureChanged"/> or <see cref="ConnectionChanged"/> - call this when such a
-    /// consumer starts listening again (e.g. a repeated "try to use the portal" attempt), so it gets
-    /// a fresh evaluation instead of silence because nothing changed from the service's own
-    /// perspective.
-    /// </summary>
-    void Resync();
+    /// <summary>Stops watching and releases the portal, so that other programs can use it again. Waits for a
+    /// running write to finish. Does nothing if not started.</summary>
+    Task StopAsync();
 
     /// <summary>
     /// Raised when the connection is established or lost. Fires on the poll thread - marshal to the
-    /// UI thread yourself. Always fires at least once for the very first evaluation (even if that
-    /// result is "not connected"), so a consumer can detect "no portal was ever found" rather than
-    /// only detecting transitions away from a prior connected state.
+    /// UI thread yourself.
     /// </summary>
     event EventHandler<bool>? ConnectionChanged;
 
@@ -50,5 +39,6 @@ public interface IPortalConnectionService : IDisposable
     /// <param name="dump">The 1024-byte figure dump to write.</param>
     /// <param name="timing">Timing for this write, or null to use the service's configured timing.</param>
     /// <param name="cancellationToken">Cancels waiting for the device lock.</param>
+    /// <returns>The outcome, which is a failure when the portal is unplugged during the write.</returns>
     Task<PortalWriteResult> WriteCurrentFigureAsync(byte[] dump, PortalWriteTiming? timing = null, CancellationToken cancellationToken = default);
 }

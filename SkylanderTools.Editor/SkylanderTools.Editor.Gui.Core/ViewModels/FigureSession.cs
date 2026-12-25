@@ -1,53 +1,59 @@
-using Avalonia.Platform.Storage;
-
-using KellermanSoftware.CompareNetObjects;
-
 using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
+using SkylanderTools.Editor.Gui.Core.Service.FigureFileServ;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels;
 
-/// <summary>Owns the identity of a figure-editing session - the source path/handle it was loaded from and
-/// the saved-state baseline used to detect unsaved changes. Keeps that persistence bookkeeping out of
-/// <see cref="MainViewModel"/>, which owns the live figure and its notifications.</summary>
-internal sealed class FigureSession
+/// <summary>Remembers where the open figure came from and how it was last saved.</summary>
+internal sealed class FigureSession : IDisposable
 {
-    private static readonly CompareLogic ChangeComparer = new(new ComparisonConfig
+    private readonly ISkyFileSerializer _serializer;
+    private SkyFile _savedFigure;
+    private byte[] _savedContent;
+    private FigureLocation? _location;
+
+    /// <summary>Where the figure was loaded from or saved to, or <see langword="null"/> if it isn't a file.</summary>
+    public FigureLocation? Location
     {
-        ComparePrivateProperties = false,
-        ComparePrivateFields = false,
-        MembersToIgnore = [nameof(SkylanderFile.Entry), nameof(SkylanderFile.Group)],
-    });
-
-    /// <summary>The local filesystem path the figure was loaded from, or null (browser / from portal).</summary>
-    public string? FilePath { get; set; }
-
-    /// <summary>The storage handle the figure was loaded from, kept alive so a later save can write straight
-    /// back to it instead of prompting a new picker.</summary>
-    public IStorageFile? StorageFile { get; private set; }
-
-    /// <summary>The last-saved snapshot the live figure is diffed against, or null when nothing is loaded.</summary>
-    public SkylanderFile? Baseline { get; private set; }
-
-    /// <summary>Replaces the tracked storage handle, disposing the previous one unless it's the same handle.</summary>
-    public void SetStorageFile(IStorageFile? file)
-    {
-        if (!ReferenceEquals(StorageFile, file))
-            StorageFile?.Dispose();
-        StorageFile = file;
+        get => _location;
+        set
+        {
+            if (!ReferenceEquals(_location?.File, value?.File))
+                _location?.File?.Dispose();
+            _location = value;
+        }
     }
 
-    /// <summary>Snapshots <paramref name="figure"/> as the new saved-state baseline.</summary>
-    public void CaptureBaseline(SkylanderFile figure) => Baseline = (SkylanderFile)figure.Clone();
-
-    /// <summary>Forgets the current session - path, handle, and baseline.</summary>
-    public void Clear()
+    /// <summary>Starts with a figure that was just loaded.</summary>
+    /// <param name="serializer">Tells whether an edit changes the saved bytes.</param>
+    /// <param name="figure">The loaded figure.</param>
+    /// <param name="location">Where the figure was loaded from, or <see langword="null"/> if it isn't a file.</param>
+    public FigureSession(ISkyFileSerializer serializer, SkyFile figure, FigureLocation? location)
     {
-        FilePath = null;
-        SetStorageFile(null);
-        Baseline = null;
+        _serializer = serializer;
+        _savedFigure = figure.Clone();
+        _savedContent = GetContent(figure);
+        _location = location;
     }
 
-    /// <summary>Whether <paramref name="figure"/> differs from the saved-state baseline.</summary>
-    public bool HasChanges(SkylanderFile? figure)
-        => Baseline is not null && figure is not null && !ChangeComparer.Compare(Baseline, figure).AreEqual;
+    /// <summary>Remembers a successful save.</summary>
+    /// <param name="snapshot">The state of the figure that was saved.</param>
+    /// <param name="dump">The bytes it was saved as.</param>
+    public void MarkSaved(SkyFile snapshot, byte[] dump)
+    {
+        _serializer.ContinueFrom(snapshot, dump);
+        _savedFigure = snapshot;
+        _savedContent = GetContent(snapshot);
+    }
+
+    /// <summary>Whether <paramref name="figure"/> differs from its saved state.</summary>
+    public bool HasChanges(SkyFile figure) => !GetContent(figure).AsSpan().SequenceEqual(_savedContent);
+
+    /// <summary>Creates a copy of the figure as it was last saved.</summary>
+    public SkyFile RestoreSaved() => _savedFigure.Clone();
+
+    /// <inheritdoc/>
+    public void Dispose() => Location = null;
+
+    private byte[] GetContent(SkyFile figure) => _serializer.Serialize(figure, SkyFileFormat.Plain);
 }

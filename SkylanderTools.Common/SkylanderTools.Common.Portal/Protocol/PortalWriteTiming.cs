@@ -1,14 +1,14 @@
 namespace SkylanderTools.Common.Portal.Protocol;
 
-/// <summary>Tunable timing for <see cref="IPortalProtocolClient.TryWriteFullDump"/>'s pipelined write.
+/// <summary>Tunable timing for <see cref="IPortalProtocolClient.WriteDump"/>'s pipelined write.
 /// Defaults are conservative-but-fast for a wired portal - lower them to speed writes up, raise them if
 /// the portal starts dropping writes (a rising <see cref="PortalWriteResult.BlocksRewritten"/> count).</summary>
 public sealed record PortalWriteTiming
 {
     /// <summary>Delay between consecutive block writes in the batch pass. Paces to just above the portal's
     /// ~22ms command cadence: measured on a wired portal, 35ms is the lowest pacing with zero dropped
-    /// writes (and thus the fastest overall, ~2.7s) - below it the NFC engine is overrun and most blocks
-    /// fall to the slow per-block rewrite path.</summary>
+    /// writes (and thus the fastest overall) - below it the NFC engine is overrun and most blocks fall to
+    /// the slow per-block rewrite path.</summary>
     public int WritePacingMilliseconds { get; init; } = 35;
 
     /// <summary>One settle after the final batch write, before the verify pass reads blocks back - only

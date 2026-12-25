@@ -13,19 +13,24 @@ internal interface IPortalProtocolClient : IDisposable
 
     PortalStatus PollStatus();
 
+    /// <summary>Reads the block that tells figures apart, or null if the figure can't be read right now.</summary>
+    /// <param name="slotZeroBased">The zero-based portal slot to read.</param>
+    byte[]? ReadIdentity(int slotZeroBased);
+
     /// <summary>Reads all 64 pages for the given slot and concatenates them into a 1024-byte dump.</summary>
     byte[] ReadFullDump(int slotZeroBased);
 
     /// <summary>
-    /// Writes a 1024-byte dump back to the given slot, skipping identity/trailer pages. Fires all writes
-    /// in one batch (so each block's settle overlaps the writes after it), then reads them back to verify,
-    /// rewriting only the mismatches. Aborts before writing anything if the portal's current block 0 no
-    /// longer matches <paramref name="desiredDump"/>'s block 0 (the figure changed mid-edit).
+    /// Writes a 1024-byte dump back to the figure on the given slot, skipping identity/trailer pages and
+    /// everything that is already stored. The older copy of the save data stays usable until the new one is
+    /// complete, so an interrupted write never breaks the figure.
     /// </summary>
     /// <param name="slotZeroBased">The zero-based portal slot to write to.</param>
-    /// <param name="desiredDump">The 1024-byte dump to write.</param>
+    /// <param name="dump">The 1024-byte dump to write.</param>
     /// <param name="timingOverride">Timing for this write, or null to use the client's configured timing.</param>
-    PortalWriteResult TryWriteFullDump(int slotZeroBased, byte[] desiredDump, PortalWriteTiming? timingOverride = null);
+    /// <exception cref="PortalIOException">The figure isn't completely written, for example because it was
+    /// taken off or swapped. The message tells why.</exception>
+    PortalWriteResult WriteDump(int slotZeroBased, byte[] dump, PortalWriteTiming? timingOverride = null);
 
     void SetColor(byte r, byte g, byte b);
 }

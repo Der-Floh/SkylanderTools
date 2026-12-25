@@ -1,310 +1,152 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 
-using SkylanderTools.Common.Avalonia.Mvvm;
-using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Avalonia.Assets;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
-using SkylanderTools.Common.Core.Data.Catalog;
-using SkylanderTools.Common.Core.Repository;
+
+using VirtualSkylanderPortal.Gui.Core.Service.FigureServ;
 
 namespace VirtualSkylanderPortal.Gui.Core.ViewModels;
 
-public sealed partial class SkylanderListViewModel : ViewModelBase
+/// <summary>The figures of a game, with filters, a search and a selection for controllers.</summary>
+/// <param name="figureService">Provides the figures.</param>
+/// <param name="assetService">Provides the symbols of the filters.</param>
+/// <param name="portal">The panel that figures are placed on.</param>
+public sealed partial class SkylanderListViewModel(IFigureService figureService, ISkyAssetService assetService, SkylanderPortalViewModel portal) : ObservableObject
 {
-    private readonly ISkylanderRepository _repository;
-    private readonly SkylanderPortalViewModel _portalViewModel;
-    private IReadOnlyList<SkyObject> _currentGameEntries = [];
+    private IReadOnlyList<SkylanderItemViewModel> _items = [];
 
-    /// <summary>The element filter chips.</summary>
-    public ObservableCollection<FilterTag> ElementTags { get; } = [];
+    /// <summary>The filters by element, by type and by subtype.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<FilterGroup> FilterGroups { get; private set; } = [];
 
-    /// <summary>The figure-type filter chips.</summary>
-    public ObservableCollection<TypeFilterTag> TypeTags { get; } = [];
+    /// <summary>The cards that match the filters and the search.</summary>
+    public ObservableCollection<SkylanderItemViewModel> VisibleItems { get; } = [];
 
-    /// <summary>The subtype filter chips (only for types with 2+ subtypes).</summary>
-    public ObservableCollection<SubTypeFilterTag> SubTypeTags { get; } = [];
-
-    /// <summary>The figures currently shown after applying all filters and search.</summary>
-    public ObservableCollection<SkyObject> FilteredSkylanders { get; } = [];
-
-    /// <summary>The current search text.</summary>
+    /// <summary>The text to search for.</summary>
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
-    /// <summary>The "showing N of M" summary text.</summary>
+    /// <summary>How many cards are visible, as text.</summary>
     [ObservableProperty]
-    public partial string ShowingText { get; set; } = string.Empty;
+    public partial string Summary { get; private set; } = string.Empty;
 
-    /// <summary>Whether the grid is currently being driven by a controller.</summary>
+    /// <summary>The card that is selected with a controller, or <see langword="null"/> while none is in use.</summary>
     [ObservableProperty]
-    public partial bool IsControllerNavigating { get; set; }
+    public partial SkylanderItemViewModel? HighlightedItem { get; private set; }
 
-    /// <summary>The controller-highlighted index into <see cref="FilteredSkylanders"/>.</summary>
-    [ObservableProperty]
-    public partial int ControllerSelectedIndex { get; set; }
+    /// <summary>How many cards fit next to each other. Set by the view.</summary>
+    public int ColumnCount { get; set; } = 1;
 
-    /// <summary>How many figures fit per row - set by the view so controller up/down moves a full row.</summary>
-    public int ColumnCount { get; set; } = 4;
-
-    /// <summary>The figure the controller currently highlights, if any.</summary>
-    public SkyObject? ControllerSelectedSkylander =>
-        IsControllerNavigating && ControllerSelectedIndex >= 0 && ControllerSelectedIndex < FilteredSkylanders.Count
-            ? FilteredSkylanders[ControllerSelectedIndex]
-            : null;
-
-    /// <summary>Creates the figure-list view model over the catalog and portal view model.</summary>
-    public SkylanderListViewModel(ISkylanderRepository repository, SkylanderPortalViewModel portalViewModel, INotificationService notificationService)
-        : base(notificationService)
+    /// <summary>Shows the figures of <paramref name="game"/>.</summary>
+    public void Load(SkylanderGame game)
     {
-        _repository = repository;
-        _portalViewModel = portalViewModel;
+        var isNavigating = HighlightedItem is not null;
+        _items = [.. figureService.GetFigures(game).Select(group => new SkylanderItemViewModel(group, portal.AddAsync))];
+
+        FilterGroups = [CreateElementFilters(), CreateTypeFilters(), CreateSubTypeFilters()];
+        foreach (var tag in FilterGroups.SelectMany(group => group.Tags))
+            tag.PropertyChanged += (_, _) => Refresh();
+
+        HighlightedItem = null;
+        Refresh();
+        if (isNavigating)
+            StartNavigation();
     }
 
-    /// <summary>Loads and groups all figure types for <paramref name="game"/>, rebuilding the filter chips.</summary>
-    public void LoadForGame(SkyObjectGameData game)
+    /// <summary>Selects the first card, so that a controller can take over.</summary>
+    /// <returns>Whether there is a card to select.</returns>
+    public bool StartNavigation()
     {
-        ClearFilterTags();
-        LoadAndGroupEntries(game);
-        BuildElementTags();
-        BuildTypeTags();
-        BuildSubTypeTags();
-        RefreshFilter();
+        HighlightedItem = VisibleItems.FirstOrDefault();
+        return HighlightedItem is not null;
     }
 
-    private void ClearFilterTags()
+    /// <summary>Ends the use of a controller.</summary>
+    public void StopNavigation() => HighlightedItem = null;
+
+    /// <summary>Moves the selection of the controller by whole columns or rows.</summary>
+    /// <param name="action">The direction.</param>
+    public void MoveHighlight(ControllerAction action)
     {
-        ClearTags(ElementTags);
-        ClearTags(TypeTags);
-        ClearTags(SubTypeTags);
-    }
-
-    private void LoadAndGroupEntries(SkyObjectGameData game)
-    {
-        var allEntries = ((SkyObjectType[])Enum.GetValues(typeof(SkyObjectType)))
-            .SelectMany(type => _repository.GetSkyFile(type, game.Game))
-            .ToList();
-
-        _currentGameEntries = [.. allEntries
-            .Where(e => e.Id is not null && e.VariantId is not null)
-            .GroupBy(e => e.Id!.Value)
-            .Select(CreateGroup)
-            .OrderBy(o => o.CurrentVariant.Type)
-            .ThenBy(o => o.CurrentVariant.Element?.ToString(), StringComparer.OrdinalIgnoreCase)
-            .ThenBy(o => o.CurrentVariant.Id)];
-    }
-
-    private void BuildElementTags()
-    {
-        foreach (var element in _currentGameEntries
-            .Select(s => s.CurrentVariant.Element)
-            .OfType<SkylanderElement>()
-            .Distinct()
-            .OrderBy(e => e.ToString()))
-        {
-            AddTag(ElementTags, new FilterTag(element));
-        }
-    }
-
-    private void BuildTypeTags()
-    {
-        foreach (var type in _currentGameEntries
-            .Select(s => s.CurrentVariant.Type)
-            .Distinct()
-            .OrderBy(t => t))
-        {
-            AddTag(TypeTags, new TypeFilterTag(type));
-        }
-    }
-
-    private void BuildSubTypeTags()
-    {
-        foreach (var group in _currentGameEntries.GroupBy(s => s.CurrentVariant.Type))
-        {
-            var subTypeTags = group
-                .Select(s => s.CurrentVariant.SubTypeTag)
-                .OfType<string>()
-                .Distinct()
-                .OrderBy(s => s, StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-            var hasOrdinary = group.Any(s => s.CurrentVariant.SubTypeTag is null);
-            var categoryCount = subTypeTags.Count + (hasOrdinary ? 1 : 0);
-            if (categoryCount < 2)
-                continue;
-
-            // The ordinary figures get their own chip (labelled by their type) so they can be
-            // filtered out independently of the named subtypes.
-            if (hasOrdinary)
-                AddTag(SubTypeTags, new SubTypeFilterTag(group.Key));
-
-            foreach (var subTypeTag in subTypeTags)
-                AddTag(SubTypeTags, new SubTypeFilterTag(group.Key, subTypeTag));
-        }
-    }
-
-    private void AddTag<T>(ObservableCollection<T> tags, T tag) where T : INotifyPropertyChanged
-    {
-        tag.PropertyChanged += OnTagPropertyChanged;
-        tags.Add(tag);
-    }
-
-    private void ClearTags<T>(ObservableCollection<T> tags) where T : INotifyPropertyChanged
-    {
-        foreach (var tag in tags)
-            tag.PropertyChanged -= OnTagPropertyChanged;
-        tags.Clear();
-    }
-
-    // Groups a character's variants and picks the default one to display up front.
-    private static SkyObject CreateGroup(IEnumerable<SkyObjectEntry> variants)
-    {
-        var ordered = variants.OrderBy(e => e.VariantId, StringComparer.OrdinalIgnoreCase).ToList();
-        var group = new SkyObject(ordered);
-        group.SelectVariant(PickDefaultVariant(ordered));
-        return group;
-    }
-
-    // Prefer a "Series N" reissue (e.g. Series 2 Prism Break) - its variant id is higher than special
-    // variants like LightCore, so plain id ordering would otherwise default to the wrong figure.
-    private static SkyObjectEntry PickDefaultVariant(IReadOnlyList<SkyObjectEntry> ordered)
-    {
-        var series = ordered
-            .Select(v => (variant: v, series: SeriesNumber(v)))
-            .Where(x => x.series > 0)
-            .OrderByDescending(x => x.series)
-            .Select(x => x.variant)
-            .FirstOrDefault();
-
-        return series ?? ordered[0];
-    }
-
-    private static int SeriesNumber(SkyObjectEntry entry)
-    {
-        const string prefix = "Series ";
-        foreach (var tag in entry.Variants)
-        {
-            if (tag.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && int.TryParse(tag.Substring(prefix.Length), out var number))
-            {
-                return number;
-            }
-        }
-        return 0;
-    }
-
-    partial void OnSearchTextChanged(string value) => RefreshFilter();
-
-    private void OnTagPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(FilterTag.IsEnabled))
-            RefreshFilter();
-    }
-
-    private void RefreshFilter()
-    {
-        var enabledElements = new HashSet<SkylanderElement>(
-            ElementTags.Where(t => t.IsEnabled).Select(t => t.Element));
-
-        var enabledTypes = new HashSet<SkyObjectType>(
-            TypeTags.Where(t => t.IsEnabled).Select(t => t.Type));
-
-        var trackedSubTypeTypes = new HashSet<SkyObjectType>(SubTypeTags.Select(t => t.Type));
-        var enabledSubTypes = new HashSet<(SkyObjectType Type, string? SubTypeTag)>(
-            SubTypeTags.Where(t => t.IsEnabled).Select(t => (t.Type, t.SubTypeTag)));
-
-        var search = SearchText.Trim();
-
-        var filtered = _currentGameEntries
-            .Where(s => s.CurrentVariant.Element is null || enabledElements.Contains(s.CurrentVariant.Element.Value))
-            .Where(s => enabledTypes.Contains(s.CurrentVariant.Type))
-            .Where(s =>
-            {
-                var variant = s.CurrentVariant;
-                return !trackedSubTypeTypes.Contains(variant.Type)
-                    || enabledSubTypes.Contains((variant.Type, variant.SubTypeTag));
-            })
-            .Where(s => string.IsNullOrEmpty(search) ||
-                        (s.CurrentVariant.DisplayName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false))
-            .ToList();
-
-        FilteredSkylanders.Clear();
-        foreach (var skylander in filtered)
-            FilteredSkylanders.Add(skylander);
-
-        // The highlight indexes into the filtered list, so keep it in range as the filter narrows.
-        if (FilteredSkylanders.Count == 0)
-            IsControllerNavigating = false;
-        else if (ControllerSelectedIndex >= FilteredSkylanders.Count)
-            ControllerSelectedIndex = FilteredSkylanders.Count - 1;
-
-        ShowingText = $"Showing {filtered.Count} of {_currentGameEntries.Count} Skylanders";
-    }
-
-    [RelayCommand]
-    private void AddToPortal(SkyObject? skylander)
-    {
-        if (skylander is null || !_portalViewModel.CanAddSkylander(skylander))
-            return;
-        _portalViewModel.PlaceInSlot(skylander);
-    }
-
-    /// <summary>Starts controller navigation on the first figure. Returns whether there was anything
-    /// to select.</summary>
-    public bool EnterControllerMode()
-    {
-        if (FilteredSkylanders.Count == 0)
-            return false;
-
-        ControllerSelectedIndex = 0;
-        IsControllerNavigating = true;
-        return true;
-    }
-
-    /// <summary>Ends controller navigation.</summary>
-    public void ExitControllerMode() => IsControllerNavigating = false;
-
-    /// <summary>Moves the controller highlight in the given direction, clamped to the grid.</summary>
-    public void MoveControllerSelection(ControllerNavDirection direction)
-    {
-        if (!IsControllerNavigating || FilteredSkylanders.Count == 0)
+        if (HighlightedItem is null)
             return;
 
-        var columns = Math.Max(1, ColumnCount);
-        var next = direction switch
+        var offset = action switch
         {
-            ControllerNavDirection.Left => ControllerSelectedIndex - 1,
-            ControllerNavDirection.Right => ControllerSelectedIndex + 1,
-            ControllerNavDirection.Up => ControllerSelectedIndex - columns,
-            ControllerNavDirection.Down => ControllerSelectedIndex + columns,
-            _ => ControllerSelectedIndex,
+            ControllerAction.MoveLeft => -1,
+            ControllerAction.MoveRight => 1,
+            ControllerAction.MoveUp => -ColumnCount,
+            ControllerAction.MoveDown => ColumnCount,
+            _ => 0,
         };
-
-        ControllerSelectedIndex = Math.Max(0, Math.Min(next, FilteredSkylanders.Count - 1));
+        var index = VisibleItems.IndexOf(HighlightedItem) + offset;
+        if (index >= 0)
+            HighlightedItem = VisibleItems[Math.Min(index, VisibleItems.Count - 1)];
     }
 
-    /// <summary>Cycles the highlighted figure to its next variant.</summary>
-    public void CycleControllerSelectionVariant()
-    {
-        if (ControllerSelectedSkylander is not { } group || group.Variants.Count <= 1)
-            return;
+    /// <summary>Places the selected figure on the portal, or removes it if it is already there.</summary>
+    public Task ToggleHighlightedAsync()
+        => HighlightedItem is { } item ? portal.ToggleAsync(item.Entry) : Task.CompletedTask;
 
-        var currentIndex = group.Variants.IndexOf(group.CurrentVariant);
-        group.SelectVariant(group.Variants[(currentIndex + 1) % group.Variants.Count]);
+    private FilterGroup CreateElementFilters()
+        => new([.. _items.Select(item => item.Entry.Element).OfType<SkylanderElement>().Distinct()
+            .OrderBy(element => element.ToString())
+            .Select(element => new FilterTagViewModel(element.ToString(), assetService.GetElementIcon(element), true, entry => entry.Element == element))]);
+
+    private FilterGroup CreateTypeFilters()
+        => new([.. _items.Select(item => item.Entry.Type).Distinct()
+            .OrderBy(type => type)
+            .Select(type => new FilterTagViewModel(type.ToString(), assetService.GetTypeIcon(type), false, entry => entry.Type == type))]);
+
+    // Only types with several kinds of figures are split up. Figures without a subtype are named after their type.
+    private FilterGroup CreateSubTypeFilters()
+        => new([.. _items.Select(item => (item.Entry.Type, SubType: item.Entry.SubTypeTag)).Distinct()
+            .GroupBy(kind => kind.Type)
+            .Where(kinds => kinds.Count() > 1)
+            .SelectMany(kinds => kinds.OrderBy(kind => kind.SubType, StringComparer.OrdinalIgnoreCase))
+            .Select(kind => new FilterTagViewModel(
+                kind.SubType ?? kind.Type.ToString(),
+                kind.SubType is null ? assetService.GetTypeIcon(kind.Type) : assetService.GetSubTypeIcon(kind.SubType),
+                false,
+                entry => entry.Type == kind.Type && entry.SubTypeTag == kind.SubType))]);
+
+    private void Refresh()
+    {
+        var search = SearchText.Trim();
+        var matches = _items
+            .Where(item => item.Search(search))
+            .Where(item => !FilterGroups.SelectMany(group => group.Tags).Any(tag => tag.Hides(item.Entry)))
+            .ToList();
+
+        ShowOnly(matches);
+        if (HighlightedItem is not null && !matches.Contains(HighlightedItem))
+            StartNavigation();
+        Summary = $"Showing {matches.Count} of {_items.Count} Skylanders";
     }
 
-    /// <summary>Places the highlighted figure on the portal, or removes it if it's already there.</summary>
-    public void ConfirmControllerSelection()
+    // Cards that stay visible are kept, because creating all of them again for every typed letter is slow.
+    private void ShowOnly(IReadOnlyList<SkylanderItemViewModel> items)
     {
-        if (ControllerSelectedSkylander is not { } group)
-            return;
+        foreach (var item in VisibleItems.Except(items).ToList())
+            VisibleItems.Remove(item);
 
-        var occupiedSlot = _portalViewModel.PortalSlots.FirstOrDefault(s => s.SkyObject == group);
-        if (occupiedSlot is not null)
-            _portalViewModel.RemoveSkylanderCommand.Execute(occupiedSlot);
-        else if (_portalViewModel.CanAddSkylander(group))
-            _portalViewModel.PlaceInSlot(group);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (i == VisibleItems.Count || VisibleItems[i] != items[i])
+                VisibleItems.Insert(i, items[i]);
+        }
+    }
+
+    partial void OnSearchTextChanged(string value) => Refresh();
+
+    partial void OnHighlightedItemChanged(SkylanderItemViewModel? oldValue, SkylanderItemViewModel? newValue)
+    {
+        if (oldValue is not null)
+            oldValue.IsHighlighted = false;
+        if (newValue is not null)
+            newValue.IsHighlighted = true;
     }
 }

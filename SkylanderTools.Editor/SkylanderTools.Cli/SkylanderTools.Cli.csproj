@@ -21,7 +21,6 @@
   <ItemGroup>
     <ProjectReference Include="../../SkylanderTools.Common/SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
     <ProjectReference Include="../../SkylanderTools.Common/SkylanderTools.Common.Edit/SkylanderTools.Common.Edit.csproj" />
-    <ProjectReference Include="../SkylanderTools.Editor.Core/SkylanderTools.Editor.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

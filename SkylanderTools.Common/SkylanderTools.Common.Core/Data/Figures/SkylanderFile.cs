@@ -4,16 +4,14 @@ namespace SkylanderTools.Common.Core.Data.Figures;
 
 /// <summary>An in-memory model of a Skylander figure's `.sky` save file.</summary>
 /// <remarks>
-/// The account-wide quest counters (<see cref="MonsterMasherProgress"/> through
-/// <see cref="BadguyBasherProgress"/>, plus <see cref="ArenaArtistComplete"/> and
-/// <see cref="HeroicChallengerComplete"/>) are distinct from <see cref="HeroicChallenges"/> - they
-/// track global progress, not per-figure completion. The same packed block that stores them also
-/// holds a per-character "unique quest" counter (e.g. Fire's "Bombadier" vs Water's "Waterfall"),
-/// whose exact bit formula is element-dependent and overlapping in the underlying analysis, so it
-/// is deliberately not implemented here pending re-verification against a real dump.
+/// Giants and SWAP Force each keep their quests in their own packed block. Both blocks end with counters
+/// for element-specific and individual quests, which are not modelled here and survive a save untouched.
 /// </remarks>
 public sealed partial class SkylanderFile : SkyFile
 {
+    /// <summary>The most characters a nickname can have.</summary>
+    public const int MaxNicknameLength = 16;
+
     /// <summary>Total experience earned.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Level))]
@@ -25,7 +23,7 @@ public sealed partial class SkylanderFile : SkyFile
 
     /// <summary>Total time spent on the portal, in seconds.</summary>
     [ObservableProperty]
-    public partial ushort TimeOnPortalSeconds { get; set; }
+    public partial uint TimeOnPortalSeconds { get; set; }
 
     /// <summary>The catalog id of the hat currently equipped.</summary>
     [ObservableProperty]
@@ -35,7 +33,8 @@ public sealed partial class SkylanderFile : SkyFile
     [ObservableProperty]
     public partial SkylanderSkillPath SkillPath { get; set; }
 
-    /// <summary>Bitmask of purchased upgrades; see <see cref="UpgradesPurchasedCount"/> for the popcount.</summary>
+    /// <summary>Bitmask of purchased upgrades: bits 0-3 are the base upgrades, bits 4-6 the upgrades of the
+    /// selected path, and bit 7 is the Soul Gem ability.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UpgradesPurchasedCount))]
     public partial byte UpgradesPurchased { get; set; }
@@ -48,8 +47,7 @@ public sealed partial class SkylanderFile : SkyFile
     [ObservableProperty]
     public partial ushort HeroPoints { get; set; }
 
-    /// <summary>Heroic Challenges completed, as a 50-bit mask.</summary>
-    /// <remarks>The low 32 bits live at sectionBase+0x56, the remaining 18 at type4Base+0x12..+0x14 (only the low 2 bits of +0x14 belong to this field).</remarks>
+    /// <summary>Heroic Challenges completed, as a 56-bit mask (32 Spyro's Adventure + 24 Giants).</summary>
     [ObservableProperty]
     public partial ulong HeroicChallenges { get; set; }
 
@@ -61,51 +59,102 @@ public sealed partial class SkylanderFile : SkyFile
     [ObservableProperty]
     public partial DateTime? LastPlayed { get; set; }
 
-    /// <summary>Account-wide "Monster Masher" quest progress, out of 1000 (10-bit). Also the real tool's raw "No. Killed" enemy count.</summary>
+    /// <summary>Giants "Monster Masher" quest progress, out of 1000. Also the number of enemies defeated.</summary>
     [ObservableProperty]
     public partial ushort MonsterMasherProgress { get; set; }
 
-    /// <summary>Account-wide "Battle Champ" quest progress, out of 10 (4-bit).</summary>
+    /// <summary>Giants "Battle Champ" quest progress, out of 10.</summary>
     [ObservableProperty]
     public partial byte BattleChampProgress { get; set; }
 
-    /// <summary>Account-wide "Chow Hound" quest progress, out of 50 (6-bit).</summary>
+    /// <summary>Giants "Chow Hound" quest progress, out of 50.</summary>
     [ObservableProperty]
     public partial byte ChowHoundProgress { get; set; }
 
-    /// <summary>Account-wide "Elementalist" quest progress, out of 7500 (13-bit).</summary>
-    [ObservableProperty]
-    public partial ushort ElementalistProgress { get; set; }
-
-    /// <summary>Account-wide "Badguy Basher" quest progress, out of 1000 (12-bit, stored in its own dedicated bytes).</summary>
-    [ObservableProperty]
-    public partial ushort BadguyBasherProgress { get; set; }
-
-    /// <summary>Whether the account-wide "Arena Artist" quest has been completed.</summary>
-    [ObservableProperty]
-    public partial bool ArenaArtistComplete { get; set; }
-
-    /// <summary>Whether the account-wide "Heroic Challenger" quest has been completed.</summary>
+    /// <summary>Whether the Giants "Heroic Challenger" quest has been completed.</summary>
     [ObservableProperty]
     public partial bool HeroicChallengerComplete { get; set; }
 
-    /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
-    public int Level => SkylanderLevels.GetLevel(Experience);
+    /// <summary>Whether the Giants "Arena Artist" quest has been completed.</summary>
+    [ObservableProperty]
+    public partial bool ArenaArtistComplete { get; set; }
 
-    /// <summary>The number of upgrade slots unlocked in <see cref="UpgradesPurchased"/>.</summary>
-    public int UpgradesPurchasedCount
-    {
-        get
-        {
-            var count = 0;
-            for (var mask = UpgradesPurchased; mask != 0; mask >>= 1)
-            {
-                if ((mask & 1) != 0)
-                    count++;
-            }
-            return count;
-        }
-    }
+    /// <summary>Giants "Elementalist" quest progress, out of 7500.</summary>
+    [ObservableProperty]
+    public partial ushort ElementalistProgress { get; set; }
+
+    /// <summary>SWAP Force "Badguy Basher" quest progress, out of 1000.</summary>
+    [ObservableProperty]
+    public partial ushort BadguyBasherProgress { get; set; }
+
+    /// <summary>SWAP Force "Fruit Frontiersman" quest progress, out of 15.</summary>
+    [ObservableProperty]
+    public partial byte FruitFrontiersmanProgress { get; set; }
+
+    /// <summary>Whether the SWAP Force "Flawless Challenger" quest has been completed.</summary>
+    [ObservableProperty]
+    public partial bool FlawlessChallengerComplete { get; set; }
+
+    /// <summary>SWAP Force "True Gladiator" quest progress, out of 10.</summary>
+    [ObservableProperty]
+    public partial byte TrueGladiatorProgress { get; set; }
+
+    /// <summary>Whether the SWAP Force "Totally Maxed Out" quest has been completed.</summary>
+    [ObservableProperty]
+    public partial bool TotallyMaxedOutComplete { get; set; }
+
+    /// <summary>SWAP Force "Elementalist" quest progress, out of 7500.</summary>
+    [ObservableProperty]
+    public partial ushort SwapForceElementalistProgress { get; set; }
+
+    /// <summary>Bitfield of platforms this figure has been used on, in the 2011 (SSA-era) games.</summary>
+    [ObservableProperty]
+    public partial byte PlatformFlags2011 { get; set; }
+
+    /// <summary>Bitfield of platforms this figure has been used on, in the 2013+ (SSF-era) games.</summary>
+    [ObservableProperty]
+    public partial byte PlatformFlags2013 { get; set; }
+
+    /// <summary>The owner id stored by Spyro's Adventure and Giants (later games track ownership account-side).</summary>
+    [ObservableProperty]
+    public partial ulong OwnerId { get; set; }
+
+    /// <summary>Whether the figure's Wow Pow (or Sensei Sky-Chi) upgrade has been purchased.</summary>
+    [ObservableProperty]
+    public partial bool WowPowPurchased { get; set; }
+
+    /// <summary>Retained upgrades on the non-selected path (3-bit), kept when reposing/switching path.</summary>
+    [ObservableProperty]
+    public partial byte AlternatePathUpgrades { get; set; }
+
+    /// <summary>Swap Force accolade rank (0-3).</summary>
+    [ObservableProperty]
+    public partial byte AccoladeRankSwapForce { get; set; }
+
+    /// <summary>Giants accolade rank (0-3).</summary>
+    [ObservableProperty]
+    public partial byte AccoladeRankGiants { get; set; }
+
+    /// <summary>The equipped trinket id (Swap Force onward).</summary>
+    [ObservableProperty]
+    public partial byte Trinket { get; set; }
+
+    /// <summary>Packed Imaginators "battlegrounds" flags (Portal Master Level, ability slots/levels).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PortalMasterLevel), nameof(AbilitySlotCount))]
+    public partial uint BattlegroundsFlags { get; set; }
+
+    /// <summary>The Portal Master Level decoded from <see cref="BattlegroundsFlags"/>.</summary>
+    public int PortalMasterLevel => (int)((BattlegroundsFlags >> 20) & 0x3F);
+
+    /// <summary>The number of ability slots decoded from <see cref="BattlegroundsFlags"/>.</summary>
+    public int AbilitySlotCount => (int)(((BattlegroundsFlags >> 18) & 0x03) + 1);
+
+    /// <summary>The number of upgrades that are set in <see cref="UpgradesPurchased"/>.</summary>
+    public int UpgradesPurchasedCount => BitCounter.Count(UpgradesPurchased);
+
+    /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
+    public int Level => SkylanderLevels.GetLevel(Experience, SkylanderLevels.GetGiantsExperienceCap(Variant));
 
     internal SkylanderFile(byte[] rawData) : base(rawData) { }
 }

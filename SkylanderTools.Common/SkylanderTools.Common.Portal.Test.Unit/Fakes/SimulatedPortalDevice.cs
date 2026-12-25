@@ -7,7 +7,16 @@ namespace SkylanderTools.Common.Portal.Test.Unit.Fakes;
 /// </summary>
 internal sealed class SimulatedPortalDevice(int slotZeroBased = 0)
 {
-    public byte[] Data { get; } = new byte[1024];
+    // A real portal needs more than a second until it can talk to a new figure.
+    private const int CommandsUntilFigureIsReady = 12;
+
+    private readonly Dictionary<int, int> _writeCounts = [];
+    private int _reads;
+    private int _writes;
+    private int _commandsSinceSwap;
+
+    /// <summary>The content of the figure on the portal.</summary>
+    public byte[] Data { get; private set; } = new byte[1024];
 
     /// <summary>Pages that silently fail to persist a write, to simulate a verify-mismatch failure.</summary>
     public HashSet<int> StuckPages { get; } = [];
@@ -16,21 +25,56 @@ internal sealed class SimulatedPortalDevice(int slotZeroBased = 0)
     /// block that needs one rewrite before it takes.</summary>
     public HashSet<int> FailFirstWritePages { get; } = [];
 
-    private readonly Dictionary<int, int> _writeCounts = [];
+    /// <summary>After how many writes the figure is taken off, or null to leave it on the portal.</summary>
+    public int? TakenOffAfterWrites { get; init; }
+
+    /// <summary>After how many writes <see cref="NextFigure"/> takes the place of the figure.</summary>
+    public int? SwappedAfterWrites { get; init; }
+
+    /// <summary>After how many reads <see cref="NextFigure"/> takes the place of the figure.</summary>
+    public int? SwappedAfterReads { get; init; }
+
+    /// <summary>The figure that is put on the portal next.</summary>
+    public byte[]? NextFigure { get; init; }
+
+    private bool IsTakenOff => _writes > TakenOffAfterWrites;
+
+    private bool IsSettling => ReferenceEquals(Data, NextFigure) && _commandsSinceSwap <= CommandsUntilFigureIsReady;
 
     public byte[]? HandleWrite(byte[] report)
     {
-        var command = report[1];
-        return command switch
+        SwapIfDue();
+        return report[1] switch
         {
             0x51 => HandleRead(report),
+            0x53 => HandleStatus(),
             0x57 => HandleWriteCommand(report),
             _ => null,
         };
     }
 
-    private byte[] HandleRead(byte[] report)
+    private void SwapIfDue()
     {
+        if (ReferenceEquals(Data, NextFigure))
+            _commandsSinceSwap++;
+        else if (NextFigure is not null && (_writes > SwappedAfterWrites || _reads > SwappedAfterReads))
+            Data = NextFigure;
+    }
+
+    private byte[] HandleStatus()
+    {
+        var response = new byte[33];
+        response[1] = 0x53;
+        response[2] = (byte)(IsTakenOff ? 0 : 1 << (slotZeroBased * 2));
+        return response;
+    }
+
+    private byte[]? HandleRead(byte[] report)
+    {
+        _reads++;
+        if (IsTakenOff || IsSettling)
+            return null;
+
         var page = report[3];
         var response = new byte[33];
         response[1] = 0x51;
@@ -45,8 +89,9 @@ internal sealed class SimulatedPortalDevice(int slotZeroBased = 0)
         int page = report[3];
         var priorWrites = _writeCounts.TryGetValue(page, out var count) ? count : 0;
         _writeCounts[page] = priorWrites + 1;
+        _writes++;
 
-        var dropWrite = StuckPages.Contains(page) || (FailFirstWritePages.Contains(page) && priorWrites == 0);
+        var dropWrite = IsTakenOff || IsSettling || StuckPages.Contains(page) || (FailFirstWritePages.Contains(page) && priorWrites == 0);
         if (!dropWrite)
             Array.Copy(report, 4, Data, page * 16, 16);
 

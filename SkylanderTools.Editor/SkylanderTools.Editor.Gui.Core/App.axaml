@@ -1,8 +1,11 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:catalog="using:SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ"
+             xmlns:cconv="using:SkylanderTools.Common.Avalonia.Converters"
              xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
+             xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
+             xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
              x:Class="SkylanderTools.Editor.Gui.Core.App"
-             xmlns:local="using:SkylanderTools.Editor.Gui.Core"
              RequestedThemeVariant="Default">
 
     <Application.Resources>
@@ -11,11 +14,36 @@
                 <ResourceInclude Source="/Accents/Themes.axaml"/>
                 <ResourceInclude Source="/Accents/Icons.axaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <converters:IconPathToWindowIconConverter x:Key="IconPathToWindowIconConverter"/>
-            <converters:DisplayNameToTitleConverter x:Key="DisplayNameToTitleConverter"/>
+            <cconv:AssetPathToBitmapConverter x:Key="AssetPathToBitmapConverter"/>
+            <converters:DurationConverter x:Key="DurationConverter"/>
+            <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
         </ResourceDictionary>
         <ControlTheme x:Key="ToggleButtonAsButton" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type Button}}"/>
     </Application.Resources>
+
+    <Application.DataTemplates>
+        <views:FreshDataTemplate DataType="editors:OptionSelectorViewModel">
+            <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="catalog:FigureOption">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Image Source="{Binding IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
+                                   IsVisible="{Binding IconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   Width="30" Height="30"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </views:FreshDataTemplate>
+        <DataTemplate DataType="editors:TimestampViewModel">
+            <WrapPanel ItemSpacing="8" LineSpacing="4">
+                <DatePicker SelectedDate="{Binding Date}"/>
+                <TimePicker SelectedTime="{Binding Time}"/>
+            </WrapPanel>
+        </DataTemplate>
+    </Application.DataTemplates>
 
     <Application.Styles>
         <FluentTheme>

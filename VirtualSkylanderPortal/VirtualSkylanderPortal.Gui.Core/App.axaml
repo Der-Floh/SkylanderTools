@@ -1,12 +1,8 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mvvm="using:SkylanderTools.Common.Avalonia.Mvvm"
+             xmlns:cconv="using:SkylanderTools.Common.Avalonia.Converters"
              x:Class="VirtualSkylanderPortal.Gui.Core.App"
              RequestedThemeVariant="Default">
-
-    <Application.DataTemplates>
-        <mvvm:ViewLocator/>
-    </Application.DataTemplates>
 
     <Application.Resources>
         <ResourceDictionary>
@@ -14,6 +10,7 @@
                 <ResourceInclude Source="/Accents/Themes.axaml"/>
                 <ResourceInclude Source="/Accents/Icons.axaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <cconv:AssetPathToBitmapConverter x:Key="AssetPathToBitmapConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 

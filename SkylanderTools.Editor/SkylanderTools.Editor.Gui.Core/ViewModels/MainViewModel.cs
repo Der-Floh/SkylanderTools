@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Avalonia.Platform.Storage;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,324 +6,210 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
+using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
-using SkylanderTools.Common.Avalonia.Service.StorageServ;
-
-using SkylanderTools.Editor.Gui.Core.Constants;
-using SkylanderTools.Editor.Gui.Core.Display;
-using SkylanderTools.Editor.Gui.Core.Utilities;
-
-using SkylanderTools.Common.Core.Data;
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
-
 using SkylanderTools.Common.Portal;
+using SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
+using SkylanderTools.Editor.Gui.Core.Service.FigureFileServ;
+using SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels;
 
-// Split across MainViewModel.cs, MainViewModel.PortalMode.cs, and MainViewModel.Save.cs by concern - same partial class.
-public partial class MainViewModel : ViewModelBase
+/// <summary>The editor's main view model: loads a figure from a file or a physical portal, hosts the panel
+/// that edits it and saves it again.</summary>
+public sealed partial class MainViewModel : ViewModelBase
 {
-    private static readonly FilePickerFileType SkyFilePickerType = new("Skylander Files")
-    {
-        Patterns = [.. SupportedFileExtensions.All.Select(ext => $"*{ext}")]
-    };
+    private const string AppTitle = "Skylander Editor";
 
     private readonly ISkyFileSerializer _serializer;
-    private readonly ISkylanderRepository _repository;
-    private readonly IStorageService _storageService;
-    private readonly INotificationService _notificationService;
+    private readonly IFigureFileService _fileService;
+    private readonly IFigureCatalogService _catalog;
+    private readonly IFigureEditorFactory _editorFactory;
+    private readonly ILauncherService _launcher;
     private readonly IPortalConnectionService _portalService;
-    private readonly ILogger<MainViewModel> _logger;
-    private readonly FigureSession _session = new();
+    private FigureSession? _session;
 
+    /// <summary>The loaded figure.</summary>
     [ObservableProperty]
-    public partial IReadOnlyList<SkyHatEntry> Hats { get; set; } = [];
+    [NotifyPropertyChangedFor(nameof(HasFigure))]
+    public partial SkyFile? Figure { get; private set; }
 
+    /// <summary>The identity of the loaded figure.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasQuests))]
-    public partial IReadOnlyList<QuestDisplayRow> Quests { get; set; } = [];
+    [NotifyPropertyChangedFor(nameof(Title))]
+    public partial FigureInfo? Info { get; private set; }
 
+    /// <summary>The panel that edits the loaded figure, or <see langword="null"/> if it has nothing to edit.</summary>
     [ObservableProperty]
-    public partial IReadOnlyList<HeroicChallengeRow> HeroicChallengeRows { get; set; } = [];
+    public partial FigureEditorViewModel? Editor { get; private set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFile), nameof(CanEdit), nameof(HasChanges), nameof(FirstPlayedDate), nameof(FirstPlayedTime), nameof(LastPlayedDate), nameof(LastPlayedTime))]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
-    public partial SkylanderFile? Figure { get; set; }
-
-    [ObservableProperty]
-    public partial FigureDisplayInfo? Info { get; set; }
-
-    [ObservableProperty]
-    public partial SkyHatEntry? SelectedHat { get; set; }
-
-    [ObservableProperty]
-    public partial ObservableObject? UpgradeSection { get; set; }
-
+    /// <summary>Whether values that are normally read-only can be edited.</summary>
     [ObservableProperty]
     public partial bool IsAdvancedEditMode { get; set; }
 
-    /// <summary>Whether a figure file is loaded.</summary>
-    public bool HasFile => Figure is not null;
+    /// <summary>Whether a figure is loaded.</summary>
+    public bool HasFigure => Figure is not null;
 
-    /// <summary>Whether the loaded figure can be edited.</summary>
-    public bool CanEdit => HasFile;
+    /// <summary>Whether the figure differs from its last saved state.</summary>
+    public bool HasChanges => Figure is not null && _session?.HasChanges(Figure) == true;
 
-    /// <summary>Whether the loaded figure has any quests.</summary>
-    public bool HasQuests => Quests.Count != 0;
+    /// <summary>The title of the window.</summary>
+    public string Title => Info is null ? AppTitle : $"{AppTitle} - {Info.Name}";
 
-    /// <summary>Whether the figure differs from its last-saved state.</summary>
-    public bool HasChanges => _session.HasChanges(Figure);
+    private bool CanPickFile => !IsPortalMode;
 
-    /// <summary>The date component of the figure's first-played timestamp.</summary>
-    public DateTimeOffset? FirstPlayedDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure?.FirstPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.FirstPlayed = DateTimeOffsetSplit.WithDate(Figure.FirstPlayed, value);
-        }
-    }
-
-    /// <summary>The time component of the figure's first-played timestamp.</summary>
-    public TimeSpan? FirstPlayedTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure?.FirstPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.FirstPlayed = DateTimeOffsetSplit.WithTime(Figure.FirstPlayed, value);
-        }
-    }
-
-    /// <summary>The date component of the figure's last-played timestamp.</summary>
-    public DateTimeOffset? LastPlayedDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure?.LastPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.LastPlayed = DateTimeOffsetSplit.WithDate(Figure.LastPlayed, value);
-        }
-    }
-
-    /// <summary>The time component of the figure's last-played timestamp.</summary>
-    public TimeSpan? LastPlayedTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure?.LastPlayed);
-        set
-        {
-            if (Figure is not null)
-                Figure.LastPlayed = DateTimeOffsetSplit.WithTime(Figure.LastPlayed, value);
-        }
-    }
-
-    /// <summary>Design-time constructor - real usage always goes through DI.</summary>
-    public MainViewModel() : this(null!, null!, null!, null!, null!, null!) { }
-
-    /// <summary>Creates the editor's main view model from its injected services.</summary>
-    public MainViewModel(ISkyFileSerializer serializer, ISkylanderRepository repository, IStorageService storageService,
-        INotificationService notificationService, IPortalConnectionService portalService, ILogger<MainViewModel> logger) : base(notificationService)
+    /// <summary>Creates the view model.</summary>
+    public MainViewModel(
+        ISkyFileSerializer serializer,
+        IFigureFileService fileService,
+        IFigureCatalogService catalog,
+        IFigureEditorFactory editorFactory,
+        ILauncherService launcher,
+        IPortalConnectionService portalService,
+        INotificationService notificationService,
+        ILogger<MainViewModel> logger) : base(notificationService, logger)
     {
         _serializer = serializer;
-        _repository = repository;
-        _storageService = storageService;
-        _notificationService = notificationService;
+        _fileService = fileService;
+        _catalog = catalog;
+        _editorFactory = editorFactory;
+        _launcher = launcher;
         _portalService = portalService;
-        _logger = logger;
 
-        // Guarded for the design-time constructor above, which passes null! for portalService.
-        portalService?.FigureChanged += OnPortalFigureChanged;
-        portalService?.ConnectionChanged += OnPortalConnectionChanged;
+        _portalService.FigureChanged += OnPortalFigureChanged;
+        _portalService.ConnectionChanged += OnPortalConnectionChanged;
     }
 
-    /// <summary>Loads a file's bytes via <see cref="IStorageFile"/> rather than <see cref="System.IO.File"/>
-    /// and a raw path - the one read path that works uniformly on desktop and in the browser, where
-    /// picked/dropped files have no real OS filesystem path.</summary>
-    public async Task LoadFileAsync(IStorageFile file)
+    /// <summary>Loads the figure file at <paramref name="path"/>.</summary>
+    public Task OpenAsync(string path)
+        => RunGuardedAsync(async () => Open(await _fileService.ReadAsync(path)));
+
+    /// <summary>Loads a figure file that was dropped onto the window.</summary>
+    public Task OpenAsync(IStorageFile file) => RunGuardedAsync(async () =>
     {
         if (IsPortalMode)
-        {
-            _notificationService.ShowWarning("Portal Mode is active - disable it to load a file manually.");
-            return;
-        }
+            Notifications.ShowWarning("Portal Mode is active - disable it to load a file manually.");
+        else
+            Open(await _fileService.ReadAsync(file));
+    });
 
-        try
-        {
-            using var stream = await file.OpenReadAsync();
-            using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer);
-            LoadFile(buffer.ToArray(), TryGetLocalPath(file), file);
-        }
-        catch (Exception ex)
-        {
-            _notificationService.ShowError($"Failed to load file: {ex.Message}");
-        }
-    }
+    /// <summary>Whether a file with this name can be loaded.</summary>
+    public bool CanOpen(string fileName) => _fileService.IsFigureFile(fileName);
 
-    private void LoadFile(byte[] data, string? sourcePath, IStorageFile? storageFile)
+    [RelayCommand(CanExecute = nameof(CanPickFile))]
+    private Task PickFile() => RunGuardedAsync(async () =>
     {
-        _session.FilePath = sourcePath;
-        _session.SetStorageFile(storageFile);
+        if (await _fileService.PickAsync() is { } file)
+            Open(file);
+    }, browserFireAndForget: true);
 
-        var skyFile = _serializer.Deserialize(data);
-
-        if (skyFile is not SkylanderFile file)
-        {
-            _notificationService.ShowWarning("This file type cannot be edited (no stats).");
-            return;
-        }
-
-        _session.CaptureBaseline(file);
-        ApplyFigure(file);
-    }
-
-    // file.Path is only a real OS path (a file:// URI) on desktop - in the browser it's a virtual/blob
-    // path, so .LocalPath would throw. Fall back to no known path there.
-    private static string? TryGetLocalPath(IStorageFile file)
-        => file.Path is { IsAbsoluteUri: true, IsFile: true } path ? path.LocalPath : null;
-
-    private bool _isApplyingFigure;
-
-    private void ApplyFigure(SkylanderFile file)
+    [RelayCommand(CanExecute = nameof(HasChanges))]
+    private void Reset()
     {
-        _isApplyingFigure = true;
-        try
-        {
-            var previousGame = Figure?.Entry?.Game;
-
-            Figure?.PropertyChanged -= OnFigurePropertyChanged;
-            Figure = file;
-            Figure.PropertyChanged += OnFigurePropertyChanged;
-
-            var entry = file.Entry;
-            Info = FigureDisplayResolver.Resolve(entry, file);
-
-            // Only rebuild the Hats collection when the game actually changes
-            if (Hats.Count == 0 || previousGame != entry?.Game)
-            {
-                var noHat = new SkyHatEntry { Id = 0, DisplayName = "No Hat" };
-                Hats = [noHat, .. _repository.GetAllHatEntries(entry?.Game)];
-            }
-
-            SelectedHat = Hats.FirstOrDefault(h => h.Id == file.HatEquipId) ?? Hats[0];
-
-            Quests = QuestDisplayResolver.Resolve(entry, file);
-            HeroicChallengeRows = HeroicChallengeDisplayResolver.Resolve(file.HeroicChallenges, _repository);
-
-            if (UpgradeSection is UpgradeTreeViewModel oldTree)
-                oldTree.Changed -= OnUpgradeSectionChanged;
-
-            if (entry is SkylanderEntry { SubType: SkylanderSubType.CreationCrystal })
-            {
-                UpgradeSection = new CreationCrystalViewModel();
-            }
-            else
-            {
-                var tree = new UpgradeTreeViewModel(UpgradeTreeConfig.Resolve(entry, _repository));
-                tree.Load(file.UpgradesPurchased, file.SkillPath);
-                tree.Changed += OnUpgradeSectionChanged;
-                UpgradeSection = tree;
-            }
-
-            OnPropertyChanged(nameof(HasFile));
-            OnPropertyChanged(nameof(CanEdit));
-            NotifyChangeState();
-        }
-        finally
-        {
-            _isApplyingFigure = false;
-        }
+        if (_session is not null)
+            Show(_session.RestoreSaved());
     }
 
-    private void NotifyChangeState()
+    [RelayCommand(CanExecute = nameof(HasChanges))]
+    private Task Save() => RunGuardedAsync(SaveAsync, browserFireAndForget: true);
+
+    private void Open(FigureFile file) => Open(file.Dump, file.Location);
+
+    private void Open(byte[] dump, FigureLocation? location)
+    {
+        var figure = _serializer.Deserialize(dump);
+        _session?.Dispose();
+        _session = new FigureSession(_serializer, figure, location);
+        Show(figure);
+    }
+
+    private void Show(SkyFile figure)
+    {
+        if (Editor is not null)
+            Editor.Changed -= UpdateChangeState;
+
+        Figure = figure;
+        Info = _catalog.GetInfo(figure);
+        Editor = _editorFactory.Create(figure);
+
+        if (Editor is not null)
+        {
+            Editor.IsAdvancedEditMode = IsAdvancedEditMode;
+            Editor.Changed += UpdateChangeState;
+        }
+        UpdateChangeState();
+    }
+
+    private void Close()
+    {
+        _session?.Dispose();
+        _session = null;
+        Figure = null;
+        Info = null;
+        Editor = null;
+        UpdateChangeState();
+    }
+
+    private Task SaveAsync()
+    {
+        // Editing goes on while a save is running, so only the state from its start counts as saved.
+        var snapshot = Editor?.CreateSnapshot() ?? Figure!.Clone();
+        return IsPortalMode ? SaveToPortalAsync(_session!, snapshot) : SaveToFileAsync(_session!, snapshot);
+    }
+
+    private async Task SaveToFileAsync(FigureSession session, SkyFile snapshot)
+    {
+        var isNewFile = session.Location is null;
+        var dump = _serializer.Serialize(snapshot);
+
+        var location = await _fileService.SaveAsync(dump, session.Location, GetFileName(snapshot));
+        if (location is null)
+            return;
+
+        session.Location = location;
+        MarkSaved(session, snapshot, dump);
+
+        if (isNewFile && location.LocalPath is { } path)
+            Notifications.ShowSuccess($"Saved to {path}", "Save Success", () => _launcher.RevealFileAsync(path));
+        else
+            Notifications.ShowSuccess($"Saved {location.Name}", "Save Success");
+    }
+
+    private void MarkSaved(FigureSession session, SkyFile snapshot, byte[] dump)
+    {
+        session.MarkSaved(snapshot, dump);
+        if (session != _session || Figure is null)
+            return; // another figure was opened in the meantime
+
+        _serializer.ContinueFrom(Figure, dump);
+        Editor?.HandleSaved(snapshot);
+        Info = _catalog.GetInfo(Figure);
+        UpdateChangeState();
+    }
+
+    private void UpdateChangeState()
     {
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
         ResetCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnSelectedHatChanged(SkyHatEntry? value)
+    partial void OnIsAdvancedEditModeChanged(bool value)
     {
-        if (!_isApplyingFigure && Figure is not null)
-            Figure.HatEquipId = (ushort)(value?.Id ?? 0);
+        if (Editor is not null)
+            Editor.IsAdvancedEditMode = value;
     }
 
-    private void OnFigurePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private string GetFileName(SkyFile figure)
     {
-        if (Figure is not null)
-            Info = FigureDisplayResolver.Resolve(Figure.Entry, Figure);
-
-        switch (e.PropertyName)
+        var nickname = figure switch
         {
-            case nameof(SkylanderFile.FirstPlayed):
-                OnPropertyChanged(nameof(FirstPlayedDate));
-                OnPropertyChanged(nameof(FirstPlayedTime));
-                break;
-            case nameof(SkylanderFile.LastPlayed):
-                OnPropertyChanged(nameof(LastPlayedDate));
-                OnPropertyChanged(nameof(LastPlayedTime));
-                break;
-        }
-
-        NotifyChangeState();
+            SkylanderFile skylander => skylander.Nickname,
+            CreationCrystalFile crystal => crystal.Nickname,
+            _ => null,
+        };
+        return string.IsNullOrWhiteSpace(nickname) ? _catalog.GetInfo(figure).Name : nickname!;
     }
-
-    private void OnUpgradeSectionChanged()
-    {
-        if (Figure is not null && UpgradeSection is UpgradeTreeViewModel tree)
-        {
-            Figure.SkillPath = tree.SelectedSkillPath;
-            Figure.UpgradesPurchased = tree.UpgradesPurchased;
-        }
-
-        NotifyChangeState();
-    }
-
-    [RelayCommand]
-    private void ToggleHeroicChallenge(HeroicChallengeRow row)
-    {
-        if (Figure is null)
-            return;
-
-        Figure.HeroicChallenges ^= 1UL << row.BitIndex;
-        HeroicChallengeRows = HeroicChallengeDisplayResolver.Resolve(Figure.HeroicChallenges, _repository);
-    }
-
-    private bool CanPickFile => !IsPortalMode;
-
-    [RelayCommand(CanExecute = nameof(CanPickFile))]
-    private Task PickFile() => RunGuardedAsync(async () =>
-    {
-        if (!_storageService.CanOpenFiles)
-            throw new InvalidOperationException("Storage provider does not support opening files.");
-
-        var files = await _storageService.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Pick Skylander File",
-            AllowMultiple = false,
-            FileTypeFilter = [SkyFilePickerType, FilePickerFileTypes.All],
-            SuggestedFileType = SkyFilePickerType
-        });
-
-        if (files.Count == 0)
-            return;
-
-        await LoadFileAsync(files[0]);
-    }, browserFireAndForget: true);
-
-    [RelayCommand(CanExecute = nameof(HasChanges))]
-    private Task Reset() => RunGuardedAsync(() =>
-    {
-        if (_session.Baseline is null)
-            return Task.CompletedTask;
-
-        ApplyFigure((SkylanderFile)_session.Baseline.Clone());
-        return Task.CompletedTask;
-    });
 }

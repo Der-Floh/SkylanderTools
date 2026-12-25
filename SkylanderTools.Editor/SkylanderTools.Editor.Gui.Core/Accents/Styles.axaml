@@ -40,4 +40,17 @@
 		<Setter Property="Background" Value="{DynamicResource AccentColorHighlight}"/>
 	</Style>
 
+	<!-- Every number on a figure is a whole one. -->
+	<Style Selector="NumericUpDown">
+		<Setter Property="ParsingNumberStyle" Value="Integer"/>
+	</Style>
+
+	<!-- Notifications -->
+	<Style Selector="WindowNotificationManager">
+		<Setter Property="FontSize" Value="20"/>
+	</Style>
+	<Style Selector="NotificationCard.clickable">
+		<Setter Property="Cursor" Value="Hand"/>
+	</Style>
+
 </Styles>

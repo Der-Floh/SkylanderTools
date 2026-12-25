@@ -32,6 +32,18 @@ public class SkylanderLevelsTests
         Assert.Equal(expectedLevel, level);
     }
 
+    [Theory]
+    [InlineData(33000u, 10)]
+    [InlineData(96500u, 15)]
+    [InlineData(113700u, 15)]
+    [InlineData(115735u, 16)]
+    [InlineData(134435u, 17)]
+    [InlineData(154635u, 18)]
+    [InlineData(176335u, 19)]
+    [InlineData(199535u, 20)]
+    public void GetLevel_FigureOfTheFirstTwoGames_NeedsMoreExperienceAboveLevelFifteen(uint experience, int expectedLevel)
+        => Assert.Equal(expectedLevel, SkylanderLevels.GetLevel(experience, SkylanderLevels.GetGiantsExperienceCap(variant: 0x1801)));
+
     [Fact]
     public void GetLevel_IsMonotonicallyNonDecreasing_AcrossEveryLevelBoundary()
     {

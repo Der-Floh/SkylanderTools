@@ -2,12 +2,15 @@ using SkylanderTools.Common.Core.Data.Catalog;
 
 namespace VirtualSkylanderPortal.Gui.Core.Service.FigureStoreServ;
 
-/// <summary>Materializes catalog entries into real <c>.sky</c> files on disk so a virtual portal
-/// backend (which needs a file path) can load them. Files are cached and reused so the emulator can
-/// persist figure progress back to them.</summary>
+/// <summary>Keeps one <c>.sky</c> file per catalog entry on disk. The files are never replaced, since
+/// emulators save the progress of the figures in them.</summary>
 public interface IVirtualFigureStore
 {
-    /// <summary>Returns the path to a persistent <c>.sky</c> file for <paramref name="entry"/>, generating
-    /// it from the catalog on first use.</summary>
+    /// <summary>Returns the path of the file for <paramref name="entry"/>, creating it on first use.</summary>
+    /// <param name="entry">The figure's catalog entry.</param>
     string GetOrCreateFile(SkyObjectEntry entry);
+
+    /// <summary>Whether an emulator has loaded the file for <paramref name="entry"/>.</summary>
+    /// <param name="entry">The figure's catalog entry.</param>
+    bool IsInUse(SkyObjectEntry entry);
 }

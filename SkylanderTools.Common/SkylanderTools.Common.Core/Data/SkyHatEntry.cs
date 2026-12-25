@@ -19,9 +19,4 @@ public sealed partial class SkyHatEntry : ObservableObject, ISkyCatalogEntry
     /// <inheritdoc/>
     [ObservableProperty]
     public partial SkylanderGame? Game { get; set; }
-
-    /// <summary>Creates a copy of this entry.</summary>
-    public SkyHatEntry Clone() => (SkyHatEntry)MemberwiseClone();
-
-    object ICloneable.Clone() => Clone();
 }

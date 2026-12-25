@@ -1,69 +1,110 @@
-using System.Buffers.Binary;
-
 using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Crypto;
-using SkylanderTools.Common.Edit.Service;
+using SkylanderTools.Common.Edit.Format;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 namespace SkylanderTools.Common.Edit.Tests;
 
-/// Shared round-trip helpers for byte-array-level testing (no portal hardware exists in this repo).
+/// Shared helpers for byte-level testing (no portal hardware exists in this repo).
 internal static class SkyFileTestHelper
 {
-    // Mirrors SkyFileSerializer.cs's private constants - these tests pin the byte format, not its internals.
-    internal const int SectionABase = 128;
-    internal const int SectionAVersionByte = 137;
-    internal const int SectionBVersionByte = 585;
-    internal const int SectionAType4Base = 274;
+    // Unlikely to exist in the embedded catalog, so the serializer falls back to a Skylander.
+    private const ushort UnknownCharacterId = 60000;
 
-    // Hat slot offsets, matching ReadHat/WriteHat in SkyFileSerializer.cs.
-    internal const int HatSlotSsaOffset = SectionABase + 20;
-    internal const int HatSlotSgOffset = SectionAType4Base + 3;
-    internal const int HatSlotSfOffset = SectionAType4Base + 10;
-    internal const int HatSlotScOffset = SectionAType4Base + 12;
+    private const int SequenceOffset = 0x09;
+    private const int ExtensionOffset = 0x70;
+    private const int ExtensionLength = 0x40;
+    private const int ExtensionSequenceOffset = 0x72;
 
-    // HeroicChallenges' high-bits byte, matching WriteHeroicChallenges/ReadHeroicChallenges.
-    internal const int HeroicChallengesHighByteOffset = SectionAType4Base + 0x14;
-
-    // Quest block bytes, matching ReadQuests/WriteQuests.
-    internal const int QuestByteCOffset = SectionAType4Base + 0x17;
-    internal const int QuestByteEOffset = SectionAType4Base + 0x19;
-
-    // Nickname's two 16-byte halves, matching ReadNickname/WriteNickname - not contiguous, since
-    // sectionBase+0x30..+0x3F is the sector's (unwritable) trailer block.
-    internal const int NicknameFirstHalfOffset = SectionABase + 0x20;
-    internal const int NicknameSecondHalfOffset = SectionABase + 0x40;
-
-    // Unlikely to exist in the embedded catalog, so ResolveType falls back to Skylander.
-    private const ushort TestCharacterId = 60000;
+    // Real catalog ids of other kinds of figures (Jet Stream / Biter's Bane / Magic Creation Crystal).
+    internal const ushort VehicleCharacterId = 3220;
+    internal const ushort TrapCharacterId = 210;
+    internal const ushort CreationCrystalCharacterId = 680;
 
     internal static ISkylanderRepository CreateRepository() => new SkylanderRepository();
 
     internal static ISkyFileSerializer CreateSerializer() => new SkyFileSerializer(CreateRepository());
 
-    internal static SkylanderFile CreateBlankSkylanderFile(ISkyFileSerializer serializer)
+    internal static SkylanderFile CreateBlankSkylanderFile(ISkyFileSerializer serializer, ushort variant = 0)
+        => (SkylanderFile)CreateBlankFile(serializer, UnknownCharacterId, variant);
+
+    internal static VehicleFile CreateBlankVehicleFile(ISkyFileSerializer serializer)
+        => (VehicleFile)CreateBlankFile(serializer, VehicleCharacterId);
+
+    internal static TrapFile CreateBlankTrapFile(ISkyFileSerializer serializer)
+        => (TrapFile)CreateBlankFile(serializer, TrapCharacterId);
+
+    internal static CreationCrystalFile CreateBlankCreationCrystalFile(ISkyFileSerializer serializer)
+        => (CreationCrystalFile)CreateBlankFile(serializer, CreationCrystalCharacterId);
+
+    private static SkyFile CreateBlankFile(ISkyFileSerializer serializer, ushort characterId, ushort variant = 0)
+        => serializer.Deserialize(SkyFileHeader.BuildBlankDump(characterId, variant));
+
+    internal static TFile RoundTrip<TFile>(ISkyFileSerializer serializer, TFile file) where TFile : SkyFile
+        => (TFile)serializer.Deserialize(serializer.Serialize(file));
+
+    /// Decrypts a dump the way the serializer does, so tests can look at the stored bytes.
+    internal static byte[] Decrypt(byte[] dump)
     {
-        var raw = new byte[SkyFile.FileSize];
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), TestCharacterId);
-        return (SkylanderFile)serializer.Deserialize(raw);
+        var decrypted = (byte[])dump.Clone();
+        SkyFileCrypto.Decrypt(decrypted, BlankBlocks.Find(dump));
+        return decrypted;
     }
 
-    internal static SkylanderFile RoundTrip(ISkyFileSerializer serializer, SkylanderFile file)
+    /// The first save area of a decrypted dump, addressed by the offsets of the format notes.
+    internal static SaveArea FirstArea(byte[] decrypted) => SaveArea.First(decrypted);
+
+    /// The save data of a figure as a game reads it: the copy of each region that was written last.
+    internal static SaveArea LatestArea(byte[] dump)
     {
-        var serialized = serializer.Serialize(file, SkyFileFormat.NFC);
-        return (SkylanderFile)serializer.Deserialize(serialized);
+        var decrypted = Decrypt(dump);
+        var (first, second) = (SaveArea.First(decrypted), SaveArea.Second(decrypted));
+        if (second[SequenceOffset] > first[SequenceOffset])
+            first.WriteBytes(0, second.ReadBytes(0, ExtensionOffset));
+        if (second[ExtensionSequenceOffset] > first[ExtensionSequenceOffset])
+            first.WriteBytes(ExtensionOffset, second.ReadBytes(ExtensionOffset, ExtensionLength));
+        return first;
     }
 
-    /// Serializes the file, then decrypts, applies a raw-byte mutation to the plaintext that the
-    /// normal Write* methods can't produce (e.g. simulating stale multi-slot data from a real
-    /// game write), re-encrypts, and returns the mutated bytes ready for Deserialize.
-    internal static byte[] SerializeThenMutatePlaintext(ISkyFileSerializer serializer, SkylanderFile file, Action<byte[]> mutate)
+    /// Serializes the file, changes its decrypted bytes in a way the app itself never would (e.g. leftovers
+    /// of a real game), and encrypts it again.
+    internal static byte[] SerializeThenMutate(ISkyFileSerializer serializer, SkyFile file, Action<SaveArea> mutate)
     {
-        var serialized = serializer.Serialize(file, SkyFileFormat.NFC);
-        SkyFileCrypto.Decrypt(serialized);
-        mutate(serialized);
-        SkyFileCrypto.Encrypt(serialized);
-        return serialized;
+        var dump = serializer.Serialize(file);
+        var decrypted = Decrypt(dump);
+        mutate(FirstArea(decrypted));
+        return Encrypt(decrypted, dump);
+    }
+
+    /// Encrypts a changed dump, leaving the blocks blank that were blank in the original.
+    internal static byte[] Encrypt(byte[] decrypted, byte[] originalDump)
+    {
+        var encrypted = (byte[])decrypted.Clone();
+        SkyFileCrypto.Encrypt(encrypted, BlankBlocks.Find(originalDump));
+        return encrypted;
+    }
+
+    /// Encrypts a dump in which only the given part of one save area was ever written.
+    internal static byte[] EncryptArea(byte[] decrypted, SaveArea area, int length)
+    {
+        var blankBlocks = new BlankBlocks(ulong.MaxValue);
+        for (var offset = 0; offset < length; offset += MifareBlocks.Size)
+            blankBlocks = blankBlocks.With(area.BlockAt(offset), isBlank: false);
+
+        var encrypted = (byte[])decrypted.Clone();
+        SkyFileCrypto.Encrypt(encrypted, blankBlocks);
+        return encrypted;
+    }
+
+    /// Recalculates every checksum, as a game does when it saves.
+    internal static void UpdateChecksums(SaveArea area, SaveLayout layout)
+    {
+        if (layout.HasExtension)
+            area.WriteUInt16(0x70, Crc16.Compute([0x06, 0x01, .. area.ReadBytes(0x72, 0x3E)]));
+        area.WriteUInt16(0x0A, Crc16.Compute([.. area.ReadBytes(0x40, layout.ContentLength), .. new byte[layout.ContentPadding]]));
+        area.WriteUInt16(0x0C, Crc16.Compute(area.ReadBytes(0x10, 0x30)));
+        area.WriteUInt16(0x0E, Crc16.Compute([.. area.ReadBytes(0, 0x0E), 0x05, 0x00]));
     }
 }

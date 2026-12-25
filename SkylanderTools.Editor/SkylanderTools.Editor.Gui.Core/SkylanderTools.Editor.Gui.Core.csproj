@@ -18,10 +18,9 @@
   <!-- Version-agnostic packages: same version valid on both target frameworks. -->
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="CompareNETObjects" Version="4.84.0" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.9" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
   </ItemGroup>
 
   <!-- netstandard2.0 feeds the net48 Windows shell: Avalonia 11 (last version supporting netstandard). -->
@@ -36,8 +35,7 @@
     </PackageReference>
     <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="11.3.9.5" />
     <!-- Polyfills modern C#/BCL for netstandard2.0; net10.0 already provides these natively. -->
-    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-    <PackageReference Include="PolySharp" Version="1.16.0">
+    <PackageReference Include="Meziantou.Polyfill" Version="1.0.177">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -57,6 +55,5 @@
     <ProjectReference Include="../../SkylanderTools.Common/SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
     <ProjectReference Include="../../SkylanderTools.Common/SkylanderTools.Common.Edit/SkylanderTools.Common.Edit.csproj" />
     <ProjectReference Include="../../SkylanderTools.Common/SkylanderTools.Common.Portal/SkylanderTools.Common.Portal.csproj" />
-    <ProjectReference Include="../SkylanderTools.Editor.Core/SkylanderTools.Editor.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- Without these lists, the package adds every missing API to every netstandard2.0 library, about 900 KB each. -->
+  <PropertyGroup>
+    <MeziantouPolyfill_IncludedPolyfills>T:System.Index|T:System.Range|T:System.Runtime.CompilerServices.|T:System.Diagnostics.CodeAnalysis.|M:System.IO.</MeziantouPolyfill_IncludedPolyfills>
+    <MeziantouPolyfill_ExcludedPolyfills>T:System.Runtime.CompilerServices.DefaultInterpolatedStringHandler</MeziantouPolyfill_ExcludedPolyfills>
+  </PropertyGroup>
+
+</Project>

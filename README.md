@@ -5,7 +5,7 @@ A toolset for working with Skylanders figures: edit their save data, read and wr
 > [!IMPORTANT]
 > - There is no Release yet the repo is currently WIP
 > - Both apps are working though you need to build them yourself
-> - RPCS3 does not contain the VirtualPortal IPC see PR [here](https://github.com/RPCS3/rpcs3/pull/18960)
+> - The Virtual Skylander Portal needs an RPCS3 build from October 10, 2026 or later, which is when its portal server was [added](https://github.com/RPCS3/rpcs3/pull/18960)
 
 The repository ships **two applications**:
 
@@ -71,7 +71,10 @@ In RPCS3 in the menubar open `Manage -> Network Services -> Skylanders Portal IP
 
 ### Use the Virtual Portal
 
-Have RPCS3 running and start **Virtual Skylander Portal**. It should connect to RPCS3. Then drag figures onto the on-screen slots (or use a controller) to place them on the emulated portal.
+Have RPCS3 running and start **Virtual Skylander Portal**. It should connect to RPCS3 and show the figures that are already on the emulated portal. Then drag figures onto the on-screen slots (or use a controller) to place them on it.
+
+> [!NOTE]
+> On Linux, use the AppImage of RPCS3. The Flatpak runs in a sandbox that hides the portal server from other programs.
 
 ## Security & Code Signing
 
@@ -111,7 +114,7 @@ Requires the .NET 10 SDK. The build is orchestrated with [NUKE](https://nuke.bui
 ./build.sh Compile      # or build.cmd / build.ps1 on Windows
 ```
 
-`Publish` produces self-contained apps; `Package` builds the Windows installers (needs Advanced Installer) and Linux packages (needs [PupNet](https://github.com/kuiperzone/PupNet-Deploy)). See [`build/Build.cs`](build/Build.cs).
+`Test` runs the unit tests; `Publish` produces self-contained apps; `Package` builds the Windows installers (needs Advanced Installer) and Linux packages (needs [PupNet](https://github.com/kuiperzone/PupNet-Deploy)). See [`build/Build.cs`](build/Build.cs).
 
 ## Disclaimer
 
@@ -122,8 +125,6 @@ This is an unofficial, fan-made project. It is **not** affiliated with, endorsed
 Free code signing for this open-source project is generously provided by the [SignPath Foundation](https://signpath.org), with code signing infrastructure by [SignPath.io](https://signpath.io).
 
 The USB portal wire protocol was validated against [RPCS3](https://github.com/RPCS3/rpcs3)'s `sky_portal` emulation and the Skylanders reverse-engineering community.
-
-I
 
 ### Found a bug or have an idea? Open an [Issue](https://github.com/Der-Floh/SkylanderTools/issues/new) or browse [all Issues](https://github.com/Der-Floh/SkylanderTools/issues)
 

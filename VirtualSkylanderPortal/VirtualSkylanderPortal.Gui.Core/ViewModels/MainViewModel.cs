@@ -1,162 +1,123 @@
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-
-using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-using SkylanderTools.Common.Avalonia.Mvvm;
+using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data.Catalog;
-using SkylanderTools.Common.Core.Repository;
 
-using VirtualSkylanderPortal.Gui.Core.Service.PortalServ;
+using VirtualSkylanderPortal.Gui.Core.Service.FigureServ;
 
 namespace VirtualSkylanderPortal.Gui.Core.ViewModels;
 
-/// <summary>Root view model: hosts the figure list and portal view models, drives game selection, and
-/// bridges controller input to the UI.</summary>
-public sealed partial class MainViewModel : ViewModelBase, IDisposable
+/// <summary>The app's main view model: hosts the figures and the portal, and translates controller input.</summary>
+public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly INotificationService _notificationService;
-    private readonly IVirtualPortalService _portalService;
     private readonly ITopLevelProvider _topLevelProvider;
+    private readonly ILauncherService _launcher;
     private readonly IReadOnlyList<IControllerService> _controllerServices;
 
-    /// <summary>The figure list/browser view model.</summary>
-    public SkylanderListViewModel SkylanderListViewModel { get; }
+    /// <summary>The figures to choose from.</summary>
+    public SkylanderListViewModel Figures { get; }
 
-    /// <summary>The portal-slots view model.</summary>
-    public SkylanderPortalViewModel SkylanderPortalViewModel { get; }
+    /// <summary>The portal the figures are placed on.</summary>
+    public SkylanderPortalViewModel Portal { get; }
 
-    /// <summary>The games available to browse.</summary>
-    public ObservableCollection<SkyObjectGameData> PossibleGames { get; } = [];
+    /// <summary>The games to choose from.</summary>
+    public IReadOnlyList<SkyObjectGameData> Games { get; }
 
-    /// <summary>The currently selected game.</summary>
+    /// <summary>The game whose figures are shown.</summary>
     [ObservableProperty]
-    public partial SkyObjectGameData? SelectedGame { get; set; }
+    public partial SkyObjectGameData SelectedGame { get; set; }
 
-    /// <summary>Creates the root view model and subscribes to controller input.</summary>
+    /// <summary>Creates the view model.</summary>
     public MainViewModel(
-        INotificationService notificationService,
-        ISkylanderRepository repository,
-        IVirtualPortalService portalService,
-        ITopLevelProvider topLevelProvider,
+        IFigureService figureService,
+        SkylanderListViewModel figures,
+        SkylanderPortalViewModel portal,
         IEnumerable<IControllerService> controllerServices,
-        SkylanderListViewModel skylanderListViewModel,
-        SkylanderPortalViewModel skylanderPortalViewModel)
-        : base(notificationService)
+        INotificationService notificationService,
+        ITopLevelProvider topLevelProvider,
+        ILauncherService launcher)
     {
         _notificationService = notificationService;
-        _portalService = portalService;
         _topLevelProvider = topLevelProvider;
+        _launcher = launcher;
         _controllerServices = [.. controllerServices];
-        SkylanderListViewModel = skylanderListViewModel;
-        SkylanderPortalViewModel = skylanderPortalViewModel;
-
-        foreach (var game in repository.Games)
-            PossibleGames.Add(game);
-
-        SelectedGame = PossibleGames.Count > 0 ? PossibleGames[0] : null;
-
-        _ = RunGuardedAsync(_portalService.CheckConnectionAsync);
+        Figures = figures;
+        Portal = portal;
+        Games = figureService.Games;
+        SelectedGame = Games[0];
 
         foreach (var controller in _controllerServices)
         {
-            controller.PortalModeRequested += OnPortalModeRequested;
-            controller.PortalModeExited += OnPortalModeExited;
-            controller.NavigationMoved += OnNavigationMoved;
-            controller.SelectionConfirmed += OnSelectionConfirmed;
-            controller.NextVariantRequested += OnNextVariantRequested;
-            controller.PreviousGameRequested += OnPreviousGameRequested;
-            controller.NextGameRequested += OnNextGameRequested;
-
-            if (!controller.IsAvailable)
-                NotifyControllerUnavailable(controller);
+            controller.ActionPerformed += OnControllerAction;
+            if (controller.UnavailableReason is { } reason)
+                ReportUnavailableController(reason, controller.UnavailableActionUrl);
         }
-    }
-
-    private void NotifyControllerUnavailable(IControllerService controller)
-    {
-        var actionUrl = controller.UnavailableActionUrl;
-        _notificationService.ShowNotification(new Notification
-        {
-            Type = NotificationType.Warning,
-            Title = "Controller support unavailable",
-            Message = controller.UnavailableReason ?? "A controller backend failed to initialise.",
-            OnClick = actionUrl is null ? null : () => Process.Start(new ProcessStartInfo(actionUrl) { UseShellExecute = true }),
-        });
-    }
-
-    partial void OnSelectedGameChanged(SkyObjectGameData? value)
-    {
-        if (value is null)
-            return;
-
-        var wasNavigating = SkylanderListViewModel.IsControllerNavigating;
-        SkylanderListViewModel.ExitControllerMode();
-
-        SkylanderPortalViewModel.ClearPortal();
-        SkylanderListViewModel.LoadForGame(value);
-
-        if (wasNavigating)
-            SkylanderListViewModel.EnterControllerMode();
-    }
-
-    private static void OnUiThread(Action action) => Dispatcher.UIThread.Post(action);
-
-    private void OnPortalModeRequested(object? sender, EventArgs e) => OnUiThread(() =>
-    {
-        if (SkylanderListViewModel.IsControllerNavigating)
-        {
-            SkylanderListViewModel.ExitControllerMode();
-            return;
-        }
-
-        if (SkylanderListViewModel.EnterControllerMode())
-            _topLevelProvider.ActivateMainWindow();
-    });
-
-    private void OnPortalModeExited(object? sender, EventArgs e)
-        => OnUiThread(SkylanderListViewModel.ExitControllerMode);
-
-    private void OnNavigationMoved(object? sender, ControllerNavDirection direction)
-        => OnUiThread(() => SkylanderListViewModel.MoveControllerSelection(direction));
-
-    private void OnSelectionConfirmed(object? sender, EventArgs e)
-        => OnUiThread(SkylanderListViewModel.ConfirmControllerSelection);
-
-    private void OnNextVariantRequested(object? sender, EventArgs e)
-        => OnUiThread(SkylanderListViewModel.CycleControllerSelectionVariant);
-
-    private void OnPreviousGameRequested(object? sender, EventArgs e) => OnUiThread(() => CycleGame(-1));
-
-    private void OnNextGameRequested(object? sender, EventArgs e) => OnUiThread(() => CycleGame(1));
-
-    private void CycleGame(int offset)
-    {
-        if (!SkylanderListViewModel.IsControllerNavigating || PossibleGames.Count == 0)
-            return;
-
-        var index = SelectedGame is null ? 0 : PossibleGames.IndexOf(SelectedGame);
-        SelectedGame = PossibleGames[((index + offset) % PossibleGames.Count + PossibleGames.Count) % PossibleGames.Count];
     }
 
     /// <inheritdoc/>
     public void Dispose()
     {
         foreach (var controller in _controllerServices)
+            controller.ActionPerformed -= OnControllerAction;
+    }
+
+    partial void OnSelectedGameChanged(SkyObjectGameData oldValue, SkyObjectGameData newValue)
+    {
+        Figures.Load(newValue.Game);
+
+        // Figures of another game would only confuse the emulated one. At the start there is no other game yet.
+        if (oldValue is not null)
+            _ = Portal.RemoveGameAsync(oldValue.Game);
+    }
+
+    private void ReportUnavailableController(string reason, string? helpUrl)
+        => _notificationService.ShowWarning(reason, "Controller support unavailable",
+            helpUrl is null ? null : () => _launcher.OpenUrlAsync(helpUrl));
+
+    private void OnControllerAction(object? sender, ControllerAction action)
+        => Dispatcher.UIThread.Post(() => Handle(action));
+
+    private void Handle(ControllerAction action)
+    {
+        if (Figures.HighlightedItem is not { } item)
         {
-            controller.PortalModeRequested -= OnPortalModeRequested;
-            controller.PortalModeExited -= OnPortalModeExited;
-            controller.NavigationMoved -= OnNavigationMoved;
-            controller.SelectionConfirmed -= OnSelectionConfirmed;
-            controller.NextVariantRequested -= OnNextVariantRequested;
-            controller.PreviousGameRequested -= OnPreviousGameRequested;
-            controller.NextGameRequested -= OnNextGameRequested;
+            if (action == ControllerAction.TogglePortalMode && Figures.StartNavigation())
+                _topLevelProvider.ActivateMainWindow();
+            return;
         }
+
+        switch (action)
+        {
+            case ControllerAction.TogglePortalMode or ControllerAction.ExitPortalMode:
+                Figures.StopNavigation();
+                break;
+            case ControllerAction.Confirm:
+                _ = Figures.ToggleHighlightedAsync();
+                break;
+            case ControllerAction.NextVariant:
+                item.ChooseNextVariant();
+                break;
+            case ControllerAction.PreviousGame:
+                SelectGame(offset: -1);
+                break;
+            case ControllerAction.NextGame:
+                SelectGame(offset: 1);
+                break;
+            default:
+                Figures.MoveHighlight(action);
+                break;
+        }
+    }
+
+    private void SelectGame(int offset)
+    {
+        var index = Games.ToList().IndexOf(SelectedGame) + offset;
+        SelectedGame = Games[(index + Games.Count) % Games.Count];
     }
 }

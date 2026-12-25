@@ -23,4 +23,13 @@
 		<Setter Property="Cursor" Value="Hand"/>
 	</Style>
 
+	<!-- Notifications, below the slots of the portal -->
+	<Style Selector="WindowNotificationManager">
+		<Setter Property="Position" Value="BottomRight"/>
+		<Setter Property="FontSize" Value="16"/>
+	</Style>
+	<Style Selector="NotificationCard.clickable">
+		<Setter Property="Cursor" Value="Hand"/>
+	</Style>
+
 </Styles>

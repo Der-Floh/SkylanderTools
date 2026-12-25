@@ -113,6 +113,8 @@ class Build : NukeBuild
     [
         RootDirectory / "SkylanderTools.Common" / "SkylanderTools.Common.Edit.Test.Unit" / "SkylanderTools.Common.Edit.Test.Unit.csproj",
         RootDirectory / "SkylanderTools.Common" / "SkylanderTools.Common.Portal.Test.Unit" / "SkylanderTools.Common.Portal.Test.Unit.csproj",
+        RootDirectory / "SkylanderTools.Editor" / "SkylanderTools.Editor.Test.Unit" / "SkylanderTools.Editor.Test.Unit.csproj",
+        RootDirectory / "VirtualSkylanderPortal" / "VirtualSkylanderPortal.Test.Unit" / "VirtualSkylanderPortal.Test.Unit.csproj",
     ];
 
     Target Test => _ => _
