@@ -5,6 +5,8 @@ using Avalonia.Controls.Notifications;
 #if NETSTANDARD2_0
 using Avalonia.Data.Core.Plugins;
 #endif
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -46,6 +48,7 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
     private void Start()
     {
         DisableDuplicateValidation();
+        KeepDropdownSelections();
         var services = BuildServices();
         ReportUnexpectedErrors(services);
 
@@ -93,15 +96,21 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
             notifications.ShowError(e.Exception.Message);
             e.Handled = true;
         };
+        // Avalonia has harmless ones as well, for example without a D-Bus session on Linux.
         TaskScheduler.UnobservedTaskException += (_, e) =>
         {
             logger.LogError(e.Exception, "Unexpected error in a background task");
-            notifications.ShowError(e.Exception.GetBaseException().Message);
             e.SetObserved();
         };
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             logger.LogCritical(e.ExceptionObject as Exception, "The app is closing because of an unexpected error");
     }
+
+    // Since Avalonia 12, a Ctrl+click on the selected entry of a dropdown empties it.
+    private static void KeepDropdownSelections()
+        => InputElement.PointerReleasedEvent.AddClassHandler<ComboBoxItem>(
+            (item, e) => e.Handled |= item.IsSelected && e.KeyModifiers != KeyModifiers.None,
+            RoutingStrategies.Tunnel);
 
     private static void DisableDuplicateValidation()
     {

@@ -18,7 +18,11 @@ public sealed class TopLevelProvider : ITopLevelProvider
     /// <inheritdoc/>
     public void ActivateMainWindow()
     {
-        if (_topLevel is Window window)
-            window.Activate();
+        if (_topLevel is not Window window)
+            return;
+
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+        window.Activate();
     }
 }

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 using Microsoft.Extensions.Logging;
 
 using SDL3;
@@ -12,6 +14,9 @@ public sealed class Sdl3ControllerService : IControllerService
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(16);
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(1);
+
+    // Wireless gamepads connect when a button is pressed, which isn't meant for the app.
+    private static readonly TimeSpan IgnoredTimeAfterConnecting = TimeSpan.FromMilliseconds(500);
 
     private static readonly IReadOnlyDictionary<SDL.GamepadButton, ControllerAction> ButtonActions = new Dictionary<SDL.GamepadButton, ControllerAction>
     {
@@ -152,9 +157,7 @@ public sealed class Sdl3ControllerService : IControllerService
         if (handle == IntPtr.Zero)
             return;
 
-        var gamepad = new Gamepad(handle);
-        ReadPressed(gamepad);
-        _gamepads[id] = gamepad;
+        _gamepads[id] = new Gamepad(handle);
         _logger.LogInformation("Gamepad connected: {Id}", id);
     }
 
@@ -169,7 +172,11 @@ public sealed class Sdl3ControllerService : IControllerService
 
     private void Poll(Gamepad gamepad)
     {
-        foreach (var action in ReadPressed(gamepad))
+        var actions = ReadPressed(gamepad);
+        if (gamepad.TimeSinceConnecting.Elapsed < IgnoredTimeAfterConnecting)
+            return;
+
+        foreach (var action in actions)
             ActionPerformed?.Invoke(this, action);
     }
 
@@ -202,6 +209,8 @@ public sealed class Sdl3ControllerService : IControllerService
 
     private sealed record Gamepad(IntPtr Handle)
     {
+        public Stopwatch TimeSinceConnecting { get; } = Stopwatch.StartNew();
+
         public HashSet<SDL.GamepadButton> PressedButtons { get; } = [];
 
         public HashSet<(SDL.GamepadAxis Axis, bool IsPositive)> PressedDirections { get; } = [];
