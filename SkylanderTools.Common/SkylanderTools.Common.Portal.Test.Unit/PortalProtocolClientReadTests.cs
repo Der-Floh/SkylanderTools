@@ -195,6 +195,20 @@ public class PortalProtocolClientReadTests
         Assert.Equal(device.Data, dump);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(30)]
+    [InlineData(63)]
+    public void ReadFullDump_FigureSwappedInBetween_Throws(int swappedAfterReads)
+    {
+        // Arrange
+        var device = new SimulatedPortalDevice { SwappedAfterReads = swappedAfterReads, NextFigure = [.. Enumerable.Repeat((byte)0xEE, 1024)] };
+        var client = new PortalProtocolClient(new FakePortalDeviceTransport { Responder = device.HandleWrite });
+
+        // Act & Assert
+        Assert.Throws<PortalIOException>(() => client.ReadFullDump(slotZeroBased: 0));
+    }
+
     [Fact]
     public void ReadFullDump_APageNeverReplies_Throws()
     {

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Portal.Transport;
 
@@ -77,7 +75,7 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
         return latest with { PresenceMask = (byte)(latest.PresenceMask | changes) };
     }
 
-    public byte[]? ReadIdentity(int slotZeroBased) => ReadBlock(slotZeroBased, 0);
+    public byte[]? ReadIdentity(int slotZeroBased) => ReadBlock(slotZeroBased, MifareBlocks.Identity);
 
     public byte[] ReadFullDump(int slotZeroBased)
     {
@@ -88,69 +86,19 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
                 ?? throw new PortalIOException($"Failed to read page {page} from the portal.");
             Array.Copy(block, 0, dump, page * MifareBlocks.Size, MifareBlocks.Size);
         }
+
+        // Without this check, a figure that was swapped in the meantime would leave a mix of both.
+        if (ReadIdentity(slotZeroBased) is not { } identity || !dump.AsSpan(0, MifareBlocks.Size).SequenceEqual(identity))
+            throw new PortalIOException("The figure changed while it was read.");
         return dump;
     }
 
-    public PortalWriteResult TryWriteFullDump(int slotZeroBased, byte[] desiredDump, PortalWriteTiming? timingOverride = null)
+    public PortalWriteResult WriteDump(int slotZeroBased, byte[] dump, PortalWriteTiming? timingOverride = null)
     {
-        var timing = timingOverride ?? _timing;
+        if (dump.Length != DumpSize)
+            throw new ArgumentException($"Dump must be exactly {DumpSize} bytes.", nameof(dump));
 
-        if (desiredDump.Length != DumpSize)
-            throw new ArgumentException($"Dump must be exactly {DumpSize} bytes.", nameof(desiredDump));
-
-        var currentBlock0 = ReadBlock(slotZeroBased, 0);
-        if (currentBlock0 is null)
-            return new PortalWriteResult(false, "Could not read block 0 for the pre-write safety check.");
-
-        if (!currentBlock0.AsSpan(0, 4).SequenceEqual(desiredDump.AsSpan(0, 4)))
-            return new PortalWriteResult(false, "The figure on the portal changed since editing started - write aborted.");
-
-        var stopwatch = Stopwatch.StartNew();
-
-        var pending = Enumerable.Range(0, MifareBlocks.Count).Where(MifareBlocks.IsWritable).ToList();
-
-        // Pass 1: fire every write back-to-back so each block's settle overlaps the writes after it,
-        // instead of paying a full settle per block. The last write still needs one settle window.
-        foreach (var page in pending)
-        {
-            WriteBlock(slotZeroBased, page, desiredDump.AsSpan(page * MifareBlocks.Size, MifareBlocks.Size).ToArray());
-            SleepIfPositive(timing.WritePacingMilliseconds);
-        }
-        SleepIfPositive(timing.PostWriteSettleMilliseconds);
-
-        // Passes 2..N: read each pending block back; rewrite only the mismatches, this time with a real
-        // per-block settle. Converges in one pass when the batch landed cleanly.
-        var verifyPasses = 0;
-        var blocksRewritten = 0;
-        for (var pass = 0; pass < timing.MaxVerifyPasses && pending.Count > 0; pass++)
-        {
-            verifyPasses++;
-            var stillPending = new List<int>();
-            foreach (var page in pending)
-            {
-                var payload = desiredDump.AsSpan(page * MifareBlocks.Size, MifareBlocks.Size).ToArray();
-                var readback = ReadBlock(slotZeroBased, page);
-                if (readback is not null && readback.AsSpan().SequenceEqual(payload))
-                    continue;
-
-                blocksRewritten++;
-                if (WriteBlockWithVerify(slotZeroBased, page, payload, timing))
-                    continue;
-
-                if (IsFigureGone(slotZeroBased))
-                    return new PortalWriteResult(false, "The figure was taken off before it was completely written.",
-                        stopwatch.ElapsedMilliseconds, verifyPasses, blocksRewritten);
-                stillPending.Add(page);
-            }
-            pending = stillPending;
-        }
-
-        stopwatch.Stop();
-
-        return pending.Count > 0
-            ? new PortalWriteResult(false, $"Write verification failed at page {pending[0]} after {verifyPasses} verify passes.",
-                stopwatch.ElapsedMilliseconds, verifyPasses, blocksRewritten)
-            : new PortalWriteResult(true, null, stopwatch.ElapsedMilliseconds, verifyPasses, blocksRewritten);
+        return new FigureWriter(this, slotZeroBased, dump, timingOverride ?? _timing).Write();
     }
 
     public void SetColor(byte r, byte g, byte b)
@@ -162,7 +110,8 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
         }
     }
 
-    private byte[]? ReadBlock(int slotZeroBased, int pageIndex)
+    /// <summary>Reads one block, or returns null if the figure can't be read right now.</summary>
+    public byte[]? ReadBlock(int slotZeroBased, int pageIndex)
     {
         for (var send = 0; send < ReadBlockSendAttempts; send++)
         {
@@ -181,33 +130,15 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
         return null;
     }
 
-    private void WriteBlock(int slotZeroBased, int pageIndex, byte[] payload)
+    /// <summary>Sends one block without waiting until it is stored.</summary>
+    public void WriteBlock(int slotZeroBased, int pageIndex, byte[] payload)
         => transport.Write(PortalCommandBuilder.BuildWriteBlock(slotZeroBased, pageIndex, payload));
 
-    private bool WriteBlockWithVerify(int slotZeroBased, int pageIndex, byte[] payload, PortalWriteTiming timing)
-    {
-        for (var attempt = 0; attempt < timing.WriteVerifyAttempts; attempt++)
-        {
-            WriteBlock(slotZeroBased, pageIndex, payload);
-            SleepIfPositive(timing.BlockRewriteSettleMilliseconds);
-
-            var readback = ReadBlock(slotZeroBased, pageIndex);
-            if (readback is not null && readback.AsSpan().SequenceEqual(payload))
-                return true;
-        }
-        return false;
-    }
-
-    private bool IsFigureGone(int slotZeroBased)
+    /// <summary>Whether the portal reports the slot as empty.</summary>
+    public bool IsFigureGone(int slotZeroBased)
     {
         var status = PollStatus();
         return status.State == PortalState.Normal && !PortalSlotResolver.IsPresent(status.PresenceMask, slotZeroBased);
-    }
-
-    private static void SleepIfPositive(int milliseconds)
-    {
-        if (milliseconds > 0)
-            Thread.Sleep(milliseconds);
     }
 
     public void Dispose() => transport.Dispose();

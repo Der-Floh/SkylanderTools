@@ -10,7 +10,7 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
     private readonly Queue<byte[]> _dumps = new();
     private readonly ConcurrentQueue<string> _calls = new();
 
-    public bool ConnectSucceeds { get; init; } = true;
+    public bool ConnectSucceeds { get; set; } = true;
     public bool IsOpen { get; private set; }
     public IReadOnlyCollection<string> Calls => _calls;
 
@@ -22,16 +22,16 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
     /// status, simulating a genuine I/O failure (e.g. the device being physically unplugged).</summary>
     public PortalIOException? PollStatusThrows { get; set; }
 
-    /// <summary>When set, <see cref="TryWriteFullDump"/> throws this instead of returning a result.</summary>
-    public PortalIOException? TryWriteFullDumpThrows { get; set; }
+    /// <summary>When set, <see cref="WriteDump"/> throws this instead of returning a result.</summary>
+    public PortalIOException? WriteDumpThrows { get; set; }
 
-    /// <summary>Overrides <see cref="TryWriteFullDump"/>'s default always-succeeds result.</summary>
-    public PortalWriteResult? TryWriteFullDumpResult { get; set; }
+    /// <summary>Whether a failing <see cref="WriteDump"/> also closes the device, like an unplugged portal.</summary>
+    public bool ClosesOnWriteFailure { get; init; }
 
     /// <summary>What <see cref="ReadIdentity"/> returns, or null while the figure can't be read.</summary>
     public byte[]? Identity { get; set; }
 
-    /// <summary>Runs while <see cref="TryWriteFullDump"/> is in progress.</summary>
+    /// <summary>Runs while <see cref="WriteDump"/> is in progress.</summary>
     public Action? OnWrite { get; init; }
 
     public void EnqueueStatus(PortalStatus status) => _statuses.Enqueue(status);
@@ -77,13 +77,16 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
         return _dumps.Count > 0 ? _dumps.Dequeue() : new byte[1024];
     }
 
-    public PortalWriteResult TryWriteFullDump(int slotZeroBased, byte[] desiredDump, PortalWriteTiming? timingOverride = null)
+    public PortalWriteResult WriteDump(int slotZeroBased, byte[] dump, PortalWriteTiming? timingOverride = null)
     {
-        _calls.Enqueue(nameof(TryWriteFullDump));
+        _calls.Enqueue(nameof(WriteDump));
         OnWrite?.Invoke();
-        if (TryWriteFullDumpThrows is { } ex)
+        if (WriteDumpThrows is { } ex)
+        {
+            IsOpen = !ClosesOnWriteFailure;
             throw ex;
-        return TryWriteFullDumpResult ?? new PortalWriteResult(true, null);
+        }
+        return new PortalWriteResult(true, null);
     }
 
     public void SetColor(byte r, byte g, byte b) => _calls.Enqueue(nameof(SetColor));

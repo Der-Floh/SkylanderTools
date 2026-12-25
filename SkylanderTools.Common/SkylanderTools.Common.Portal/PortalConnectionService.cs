@@ -67,13 +67,11 @@ public sealed class PortalConnectionService : IPortalConnectionService
     /// <inheritdoc/>
     public async Task StopAsync()
     {
-        if (_polling is not { } polling)
-            return;
-
+        using var polling = _polling;
         _polling = null;
-        polling.Cancel();
+        polling?.Cancel();
 
-        // Holding the lock means no poll or write is running, so a figure is never left half written.
+        // Holding the lock means no poll or write is running, so a write is never cut off.
         await _deviceLock.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -83,7 +81,6 @@ public sealed class PortalConnectionService : IPortalConnectionService
         finally
         {
             _deviceLock.Release();
-            polling.Dispose();
         }
     }
 
@@ -132,76 +129,88 @@ public sealed class PortalConnectionService : IPortalConnectionService
             if (ct.IsCancellationRequested)
                 return; // stopped while this tick was starting - don't open the device again
 
-            if (!_protocol.IsOpen)
-            {
-                if (!_protocol.Connect())
-                {
-                    SetConnected(false);
-                    return;
-                }
-                _lastSlot = null; // fresh connection - re-detect whatever is on the portal from scratch
-                SetConnected(true);
-            }
-
-            var status = _protocol.PollStatus();
-            switch (status.State)
-            {
-                case PortalState.Asleep:
-                    _protocol.SendWakeHandshake();
-                    return;
-                case PortalState.Unknown:
-                    // Only leftover command replies or a read timeout - skip this tick, not a disconnect.
-                    return;
-            }
-
-            var slot = PortalSlotResolver.Resolve(status.PresenceMask);
-            if (slot == _lastSlot && !IsReplaced(status))
-                return;
-
-            if (slot is null)
-            {
-                _lastSlot = null;
-                _isFigurePresent = false;
-                FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(null));
-                return;
-            }
-
-            // Commit _lastSlot only after the dump actually reads, so a failed read right after
-            // placement gets retried next tick instead of being latched as already handled.
-            try
-            {
-                var dump = _protocol.ReadFullDump(slot.Value);
-                _lastSlot = slot;
-                _lastIdentity = [.. dump.Take(MifareBlocks.Size)];
-                _mayBeReplaced = false;
-                _isFigurePresent = true;
-                FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(dump));
-            }
-            catch (PortalIOException)
-            {
-                // Expected for ~1-2s after placement while the NFC read settles - Debug, not Warning.
-                _logger?.LogDebug("Figure detected but not ready to read yet; retrying next tick.");
-            }
+            if (EnsureConnected())
+                UpdateFigure();
         }
         catch (PortalIOException ex)
         {
             _logger?.LogWarning(ex, "Portal poll failed; will retry.");
-
-            // A genuine I/O failure means the shown figure is no longer trustworthy - clear it like
-            // a normal removal instead of leaving it displayed.
-            if (_lastSlot is not null)
-            {
-                _lastSlot = null;
-                _isFigurePresent = false;
-                FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(null));
-            }
-
-            SetConnected(false);
+            HandleLostConnection();
         }
         finally
         {
             _deviceLock.Release();
         }
+    }
+
+    private bool EnsureConnected()
+    {
+        if (_protocol.IsOpen)
+            return true;
+
+        if (!_protocol.Connect())
+        {
+            HandleLostConnection();
+            return false;
+        }
+
+        _mayBeReplaced = true;
+        SetConnected(true);
+        return true;
+    }
+
+    // Without a connection, the shown figure is no longer trustworthy - clear it like a normal removal.
+    private void HandleLostConnection()
+    {
+        ForgetFigure();
+        SetConnected(false);
+    }
+
+    private void UpdateFigure()
+    {
+        var status = _protocol.PollStatus();
+        if (status.State == PortalState.Asleep)
+            _protocol.SendWakeHandshake();
+        if (status.State != PortalState.Normal)
+            return; // asleep, leftover command replies or a read timeout - skip this tick, not a disconnect
+
+        if (PortalSlotResolver.Resolve(status.PresenceMask) is not { } slot)
+            ForgetFigure();
+        else if (slot != _lastSlot || IsReplaced(status))
+            ReadFigure(slot);
+    }
+
+    private void ForgetFigure()
+    {
+        if (_lastSlot is null)
+            return;
+
+        _lastSlot = null;
+        _isFigurePresent = false;
+        FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(null));
+    }
+
+    // Commits _lastSlot only after the dump actually reads, so a failed read right after placement gets
+    // retried next tick instead of being latched as already handled.
+    private void ReadFigure(int slot)
+    {
+        byte[] dump;
+        try
+        {
+            dump = _protocol.ReadFullDump(slot);
+        }
+        catch (PortalIOException)
+        {
+            // Expected for ~1-2s after placement while the NFC read settles - Debug, not Warning.
+            _logger?.LogDebug("Figure detected but not ready to read yet; retrying next tick.");
+            return;
+        }
+
+        _lastSlot = slot;
+        _lastIdentity = [.. dump.Take(MifareBlocks.Size)];
+        _mayBeReplaced = false;
+        _isFigurePresent = true;
+        FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(dump));
     }
 
     // A figure that is swapped between two polls never looks absent, but the new one is marked as just added.
@@ -229,10 +238,12 @@ public sealed class PortalConnectionService : IPortalConnectionService
             if (_lastSlot is not { } slot)
                 return new PortalWriteResult(false, "No figure is currently present on the portal.");
 
-            var result = await Task.Run(() => _protocol.TryWriteFullDump(slot, dump, timing), cancellationToken).ConfigureAwait(false);
+            // The write also consumes the portal's marks for just added figures.
+            _mayBeReplaced = true;
+            var result = await Task.Run(() => _protocol.WriteDump(slot, dump, timing), cancellationToken).ConfigureAwait(false);
             _logger?.LogInformation(
-                "Portal write {Outcome} in {Elapsed}ms ({Passes} verify passes, {Rewritten} blocks rewritten).",
-                result.Success ? "succeeded" : "failed", result.ElapsedMilliseconds, result.VerifyPasses, result.BlocksRewritten);
+                "Portal write succeeded in {Elapsed}ms ({Written} blocks written, {Rewritten} rewritten).",
+                result.ElapsedMilliseconds, result.BlocksWritten, result.BlocksRewritten);
             return result;
         }
         catch (PortalIOException ex)

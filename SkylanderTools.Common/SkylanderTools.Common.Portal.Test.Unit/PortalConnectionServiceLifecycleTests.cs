@@ -98,27 +98,12 @@ public class PortalConnectionServiceLifecycleTests
     [Fact]
     public async Task StopAsync_WaitsForARunningWrite()
     {
-        // Arrange: cutting off a write would leave a half written figure behind.
-        var writing = new ManualResetEventSlim();
+        // Arrange
         var finishWriting = new ManualResetEventSlim();
-        var protocol = new FakePortalProtocolClient
-        {
-            OnWrite = () =>
-            {
-                writing.Set();
-                finishWriting.Wait(Timeout);
-            },
-        };
-        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
-        var service = new PortalConnectionService(protocol);
-        var figureRead = new TaskCompletionSource();
-        service.FigureChanged += (_, _) => figureRead.TrySetResult();
-        service.Start();
-        await figureRead.Task.WaitAsync(Timeout);
+        var (service, protocol) = await StartWithFigureAsync(finishWriting);
 
         // Act
-        var write = service.WriteCurrentFigureAsync(new byte[1024]);
-        Assert.True(writing.Wait(Timeout));
+        var write = await StartWriteAsync(service, protocol);
         var stop = service.StopAsync();
         var wasOpenDuringTheWrite = protocol.IsOpen;
         finishWriting.Set();
@@ -129,6 +114,30 @@ public class PortalConnectionServiceLifecycleTests
         Assert.True(wasOpenDuringTheWrite);
         Assert.True(result.Success);
         Assert.False(protocol.IsOpen);
+    }
+
+    [Fact]
+    public async Task Dispose_WhileStopStillWaitsForAWrite_WaitsAsWell()
+    {
+        // Arrange: saving, switching Portal Mode off and closing the window right away.
+        var finishWriting = new ManualResetEventSlim();
+        var (service, protocol) = await StartWithFigureAsync(finishWriting);
+        var write = await StartWriteAsync(service, protocol);
+
+        // Act
+        _ = service.StopAsync();
+        var dispose = Task.Run(service.Dispose);
+        await Task.Delay(100);
+        var wasOpenDuringTheWrite = protocol.IsOpen;
+        var wasDisposedDuringTheWrite = protocol.Calls.Contains(nameof(FakePortalProtocolClient.Dispose));
+        finishWriting.Set();
+        await write.WaitAsync(Timeout);
+        await dispose.WaitAsync(Timeout);
+
+        // Assert
+        Assert.True(wasOpenDuringTheWrite);
+        Assert.False(wasDisposedDuringTheWrite);
+        Assert.Contains(nameof(FakePortalProtocolClient.Dispose), protocol.Calls);
     }
 
     [Fact]
@@ -165,7 +174,7 @@ public class PortalConnectionServiceLifecycleTests
     public async Task WriteCurrentFigureAsync_PortalIsUnplugged_ReturnsAFailure()
     {
         // Arrange
-        var protocol = new FakePortalProtocolClient { TryWriteFullDumpThrows = new PortalIOException("Simulated write failure.") };
+        var protocol = new FakePortalProtocolClient { WriteDumpThrows = new PortalIOException("Simulated write failure.") };
         protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
         protocol.EnqueueDump(new byte[1024]);
         var service = new PortalConnectionService(protocol);
@@ -177,24 +186,6 @@ public class PortalConnectionServiceLifecycleTests
         // Assert
         Assert.False(result.Success);
         Assert.Equal("Simulated write failure.", result.FailureReason);
-    }
-
-    [Fact]
-    public async Task WriteCurrentFigureAsync_ProtocolReturnsFailure_ReturnsTheSameFailureResult()
-    {
-        // Arrange
-        var protocol = new FakePortalProtocolClient { TryWriteFullDumpResult = new PortalWriteResult(false, "verify failed") };
-        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
-        protocol.EnqueueDump(new byte[1024]);
-        var service = new PortalConnectionService(protocol);
-        service.PollOnce();
-
-        // Act
-        var result = await service.WriteCurrentFigureAsync(new byte[1024]);
-
-        // Assert
-        Assert.False(result.Success);
-        Assert.Equal("verify failed", result.FailureReason);
     }
 
     [Fact]
@@ -237,5 +228,25 @@ public class PortalConnectionServiceLifecycleTests
 
         // Assert
         Assert.True(service.IsSupported);
+    }
+
+    private static async Task<(PortalConnectionService Service, FakePortalProtocolClient Protocol)> StartWithFigureAsync(ManualResetEventSlim finishWriting)
+    {
+        var protocol = new FakePortalProtocolClient { OnWrite = () => finishWriting.Wait(Timeout) };
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
+        var service = new PortalConnectionService(protocol);
+        var figureRead = new TaskCompletionSource();
+        service.FigureChanged += (_, _) => figureRead.TrySetResult();
+        service.Start();
+        await figureRead.Task.WaitAsync(Timeout);
+        return (service, protocol);
+    }
+
+    private static async Task<Task<PortalWriteResult>> StartWriteAsync(PortalConnectionService service, FakePortalProtocolClient protocol)
+    {
+        var write = service.WriteCurrentFigureAsync(new byte[1024]);
+        while (!protocol.Calls.Contains(nameof(FakePortalProtocolClient.WriteDump)))
+            await Task.Delay(5);
+        return write;
     }
 }
