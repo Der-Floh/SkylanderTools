@@ -13,6 +13,23 @@
     <Description>Browser host for the SkylanderTools Editor.</Description>
   </PropertyGroup>
 
+  <!-- The pictures make up most of the app, so they stay beside it and are downloaded when they are shown. -->
+  <ItemGroup>
+    <SkyPicture Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Assets\Assets\SkyAssets\**\*.webp" />
+    <Content Include="@(SkyPicture)" Link="wwwroot\pictures\%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="EmbedPictureNames" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup>
+      <PictureNamesFile>$(IntermediateOutputPath)pictures.txt</PictureNamesFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <SkyPictureName Include="@(SkyPicture->'%(RecursiveDir)%(Filename)%(Extension)'->Replace('\', '/'))" />
+      <EmbeddedResource Include="$(PictureNamesFile)" LogicalName="pictures.txt" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(PictureNamesFile)" Lines="@(SkyPictureName)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="Avalonia.Browser" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly" />

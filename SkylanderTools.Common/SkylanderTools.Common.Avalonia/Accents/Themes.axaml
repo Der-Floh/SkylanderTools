@@ -2,6 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <FontFamily x:Key="AppFontFamily">Roboto, Segoe UI, Helvetica Neue, Noto Sans, fonts:Inter#Inter</FontFamily>
+    <!-- The Material 3 library puts the names in quotes, which Avalonia doesn't understand. -->
+    <StaticResource x:Key="Md3FontFamilyPlain" ResourceKey="AppFontFamily"/>
+    <StaticResource x:Key="Md3FontFamilyBrand" ResourceKey="AppFontFamily"/>
 
     <Color x:Key="ElementColor.Air">#87c2db</Color>
     <Color x:Key="ElementColor.Dark">#082b55</Color>

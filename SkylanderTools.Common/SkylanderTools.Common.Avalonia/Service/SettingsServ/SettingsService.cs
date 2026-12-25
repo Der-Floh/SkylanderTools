@@ -9,8 +9,9 @@ public sealed class SettingsService(ISettingsRepository repository, ILogger<Sett
 {
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
 
-    private CancellationTokenSource? _pendingSave;
-    private Task _lastSave = Task.CompletedTask;
+    private readonly SemaphoreSlim _saving = new(1, 1);
+    private CancellationTokenSource _delay = new();
+    private bool _isStored = true;
 
     public AppSettings Current { get; private set; } = new();
 
@@ -30,26 +31,21 @@ public sealed class SettingsService(ISettingsRepository repository, ILogger<Sett
     {
         ArgumentNullException.ThrowIfNull(change);
         change(Current);
+        _isStored = false;
 
-        _pendingSave?.Cancel();
-        _pendingSave = new CancellationTokenSource();
-        _lastSave = SaveLaterAsync(_lastSave, _pendingSave.Token);
+        _delay.Cancel();
+        _delay = new CancellationTokenSource();
+        _ = SaveLaterAsync(_delay.Token);
     }
 
     public async Task FlushAsync(CancellationToken cancellationToken = default)
     {
-        if (_pendingSave is null)
-            return;
-
-        await _pendingSave.CancelAsync().ConfigureAwait(false);
-        _pendingSave = null;
-        await _lastSave.ConfigureAwait(false);
+        _delay.Cancel();
         await SaveAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task SaveLaterAsync(Task previousSave, CancellationToken cancellationToken)
+    private async Task SaveLaterAsync(CancellationToken cancellationToken)
     {
-        await previousSave.ConfigureAwait(false);
         try
         {
             await Task.Delay(SaveDelay, cancellationToken).ConfigureAwait(false);
@@ -63,13 +59,22 @@ public sealed class SettingsService(ISettingsRepository repository, ILogger<Sett
 
     private async Task SaveAsync(CancellationToken cancellationToken)
     {
+        await _saving.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (_isStored)
+                return;
+
+            _isStored = true;
             await repository.SaveAsync(Current, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             logger.LogWarning(ex, "The settings could not be stored");
+        }
+        finally
+        {
+            _saving.Release();
         }
     }
 }

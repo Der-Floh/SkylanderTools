@@ -1,13 +1,18 @@
 import { dotnet } from './_framework/dotnet.js'
 
-const is_browser = typeof window != "undefined";
-if (!is_browser) throw new Error(`Expected to be running in a browser`);
+const { getConfig, getAssemblyExports, runMain } = await dotnet.create();
+const { mainAssemblyName } = getConfig();
+const app = (await getAssemblyExports(mainAssemblyName)).SkylanderTools.Editor.Browser.Program;
 
-const dotnetRuntime = await dotnet
-    .withDiagnosticTracing(false)
-    .withApplicationArgumentsFromQuery()
-    .create();
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden')
+        app.FlushSettingsAsync();
+});
 
-const config = dotnetRuntime.getConfig();
+// Makes the browser ask whether to leave the page.
+addEventListener('beforeunload', event => {
+    if (app.HasUnsavedChanges())
+        event.preventDefault();
+});
 
-await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);
+await runMain(mainAssemblyName, [location.href]);

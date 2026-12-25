@@ -1,54 +1,93 @@
-﻿/* HTML styles for the splash screen */
-.avalonia-splash {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    background: white;
-    font-family: 'Outfit', sans-serif;
-    justify-content: center;
-    align-items: center;
-    display: flex;
-    pointer-events: none;
-}
-
-/* Light theme styles */
-@media (prefers-color-scheme: light) {
-    .avalonia-splash {
-        background: white;
-    }
-
-    .avalonia-splash h2 {
-        color: #1b2a4e;
-    }
-
-    .avalonia-splash a {
-        color: #0D6EFD;
-    }
+/* The loading screen, in the colours of the app's light and dark theme. */
+:root {
+    --surface: #f4fafa;
+    --on-surface: #161d1d;
+    --on-surface-variant: #3f4949;
+    --primary: #00696e;
+    --track: #cce8e9;
 }
 
 @media (prefers-color-scheme: dark) {
-    .avalonia-splash {
-        background: #1b2a4e;
-    }
-
-    .avalonia-splash h2 {
-        color: white;
-    }
-
-    .avalonia-splash a {
-        color: white;
+    :root {
+        --surface: #0e1415;
+        --on-surface: #dde4e4;
+        --on-surface-variant: #bec8c9;
+        --primary: #80d4da;
+        --track: #324b4d;
     }
 }
 
-.avalonia-splash h2 {
+body {
+    margin: 0;
+    overflow: hidden;
+}
+
+.avalonia-splash {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: 'Inter', 'Segoe UI', 'Roboto', sans-serif;
+    pointer-events: none;
+}
+
+.avalonia-splash h1 {
+    margin: 1.25rem 0 0;
+    font-size: 1.75rem;
     font-weight: 400;
-    font-size: 1.5rem;
 }
 
-.avalonia-splash a {
-    text-decoration: none;
-    font-size: 2.5rem;
-    display: block;   
+.avalonia-splash p {
+    margin: 0.5rem 0 1.5rem;
+    color: var(--on-surface-variant);
+}
+
+/* Browsers move this off the main thread, so it goes on while .NET starts. */
+.splash-progress {
+    position: relative;
+    width: 200px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+    overflow: hidden;
+}
+
+.splash-progress::before {
+    content: '';
+    position: absolute;
+    width: 40%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--primary);
+    animation: splash-progress 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes splash-progress {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .splash-progress::before {
+        width: 100%;
+        animation: splash-fade 2.4s ease-in-out infinite;
+    }
+}
+
+@keyframes splash-fade {
+    50% {
+        opacity: 0.4;
+    }
 }
 
 .avalonia-splash.splash-close {

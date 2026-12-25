@@ -54,6 +54,18 @@ public sealed class AppContainerTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Messages_UseTheFontOfTheApp()
+    {
+        _services.GetRequiredService<INotificationService>().ShowSuccess("The figure is saved.");
+
+        var window = Show(new Border());
+
+        var message = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "The figure is saved.");
+        Assert.Equal(window.FindResource("AppFontFamily"), message.FontFamily);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void Notice_ShowsItsButtonsAndClosesWithThem()
     {
         var window = Show(new Border());

@@ -25,6 +25,12 @@ namespace SkylanderTools.Common.Avalonia.Mvvm;
 /// <param name="configurePlatformServices">Registers the services that only the current platform offers.</param>
 public abstract class SkyApplication(Action<IServiceCollection>? configurePlatformServices) : Application
 {
+    /// <summary>The services of the running app, or <see langword="null"/> in the designer.</summary>
+    protected IServiceProvider? Services { get; private set; }
+
+    /// <summary>Stores changed settings right away, for a page that may be closed at any moment.</summary>
+    public Task FlushSettingsAsync() => Services?.GetRequiredService<ISettingsService>().FlushAsync() ?? Task.CompletedTask;
+
     /// <inheritdoc/>
     public override void OnFrameworkInitializationCompleted()
     {
@@ -50,6 +56,7 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
     {
         KeepDropdownSelections();
         var services = BuildServices();
+        Services = services;
         ReportUnexpectedErrors(services);
         PictureCache.Store = services.GetService<IPictureStore>();
 
