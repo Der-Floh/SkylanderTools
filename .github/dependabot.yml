@@ -1,0 +1,36 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: deps
+    groups:
+      # The versions of the graphics libraries have to match those that Avalonia and the SVG images were built with.
+      avalonia:
+        patterns:
+          - Avalonia
+          - Avalonia.*
+          - HarfBuzzSharp.*
+          - Material3.Avalonia
+          - Svg.Controls.*
+      microsoft-extensions:
+        patterns:
+          - Microsoft.Extensions.*
+      tests:
+        patterns:
+          - Microsoft.NET.Test.Sdk
+          - xunit.*

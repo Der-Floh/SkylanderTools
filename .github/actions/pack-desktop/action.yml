@@ -1,0 +1,57 @@
+name: Pack Desktop App
+description: Compiles one of the desktop apps for one runtime and packs it for a release
+
+inputs:
+  app:
+    description: Package name of the app, which its projects and folders are named after (e.g. VirtualSkylanderPortal)
+    required: true
+  runtime:
+    description: Runtime identifier to build for (e.g. win-x64)
+    required: true
+  version:
+    description: Version number stamped into the app (without v prefix)
+    required: true
+
+outputs:
+  setup-path:
+    description: Absolute path of the installer. Empty for Linux
+    value: ${{ steps.pack.outputs.setup-path }}
+  # Windows installs update themselves from the Portable zip, so vpk's update feed (the full packages and the releases, RELEASES and
+  # assets files) stays out.
+  files:
+    description: Absolute paths of the files to release, one per line
+    value: |
+      ${{ steps.pack.outputs.setup-path }}
+      ${{ steps.pack.outputs.portable-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Publish
+      id: publish
+      uses: ./.github/actions/publish-native
+      with:
+        project-path: ${{ inputs.app }}/${{ inputs.app }}.Desktop/${{ inputs.app }}.Desktop.csproj
+        runtime: ${{ inputs.runtime }}
+        version: ${{ inputs.version }}
+
+    # vpk makes the AppImage with it.
+    - name: Install squashfs-tools
+      if: startsWith(inputs.runtime, 'linux-')
+      shell: bash
+      run: command -v mksquashfs || { sudo apt-get update && sudo apt-get install --yes squashfs-tools; }
+
+    - name: Pack
+      id: pack
+      uses: Der-Floh/Der-Floh/.github/actions/velopack-pack@v1
+      with:
+        project-path: ${{ inputs.app }}/${{ inputs.app }}.Desktop/${{ inputs.app }}.Desktop.csproj
+        publish-dir: ${{ steps.publish.outputs.dir }}
+        runtime: ${{ inputs.runtime }}
+        version: ${{ inputs.version }}
+        author: Der_Floh
+        package-name: ${{ inputs.app }}
+        splash-image: ${{ inputs.app }}/${{ inputs.app }}/Assets/icon-x256.png
+        icon: ${{ inputs.app }}/${{ inputs.app }}/Assets/icon-x256.png
+        categories: Utility
+        output-dir: artifacts

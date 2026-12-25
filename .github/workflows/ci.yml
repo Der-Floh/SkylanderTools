@@ -1,5 +1,7 @@
 name: CI
 
+# Pushes run only for main, so a pull request runs once. Pull requests leave out the web build, which the push to main after the merge
+# runs, except for Dependabot's: these merge by themselves, and some updates break nothing but the web version.
 on:
   push:
     branches: [main]
@@ -35,5 +37,105 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      # The solution also holds the web version, which only builds with the wasm-tools.
       - name: Test
-        run: dotnet test SkylanderTools.slnx -c Release -clp:ForceConsoleColor
+        shell: bash
+        run: |
+          status=0
+          while IFS= read -r project; do
+            dotnet test "$project" -c Release -clp:ForceConsoleColor || status=1
+          done < <(git ls-files '*.Tests.csproj')
+          exit $status
+
+  browser:
+    name: Publish web
+    if: github.event_name == 'push' || github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Install wasm-tools
+        run: dotnet workload install wasm-tools
+
+      - name: Publish
+        run: dotnet publish SkylanderTools.Editor/SkylanderTools.Editor.Browser -c Release -o publish-output -clp:ForceConsoleColor
+
+      - name: Check the pictures were published beside the app
+        run: test -f publish-output/wwwroot/pictures/Placeholder.webp
+
+  aot:
+    name: AOT ${{ matrix.runtime }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runtime: win-x64, runner: windows-latest }
+          - { runtime: win-arm64, runner: windows-latest }
+          - { runtime: linux-x64, runner: ubuntu-latest }
+          - { runtime: linux-arm64, runner: ubuntu-24.04-arm }
+
+    env:
+      PREVIEW_VERSION: 0.0.1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish the editor
+        id: editor
+        uses: ./.github/actions/publish-native
+        with:
+          project-path: SkylanderTools.Editor/SkylanderTools.Editor.Desktop/SkylanderTools.Editor.Desktop.csproj
+          runtime: ${{ matrix.runtime }}
+          version: ${{ env.PREVIEW_VERSION }}
+
+      - name: Publish the virtual portal
+        id: portal
+        uses: ./.github/actions/publish-native
+        with:
+          project-path: VirtualSkylanderPortal/VirtualSkylanderPortal.Desktop/VirtualSkylanderPortal.Desktop.csproj
+          runtime: ${{ matrix.runtime }}
+          version: ${{ env.PREVIEW_VERSION }}
+
+      - name: Publish the command line
+        id: cli
+        uses: ./.github/actions/publish-native
+        with:
+          project-path: SkylanderTools.Editor/SkylanderTools.Cli/SkylanderTools.Cli.csproj
+          runtime: ${{ matrix.runtime }}
+          version: ${{ env.PREVIEW_VERSION }}
+
+      - name: Check that everything starts
+        if: endsWith(matrix.runtime, '-x64')
+        shell: bash
+        env:
+          EDITOR: ${{ steps.editor.outputs.dir }}/SkylanderTools.Editor.Desktop
+          PORTAL: ${{ steps.portal.outputs.dir }}/VirtualSkylanderPortal.Desktop
+          CLI: ${{ steps.cli.outputs.dir }}/skylandertools-cli
+        run: |
+          "$CLI" --version
+          display=()
+          [[ "$RUNNER_OS" == "Linux" ]] && display=(xvfb-run --auto-servernum)
+          "${display[@]}" pwsh .github/scripts/check-start.ps1 "$EDITOR"
+          "${display[@]}" pwsh .github/scripts/check-start.ps1 "$PORTAL"
+
+  automerge:
+    needs: [test, browser, aot]
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Der-Floh/Der-Floh/.github/workflows/dependabot-automerge.yml@v1

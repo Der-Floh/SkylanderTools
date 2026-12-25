@@ -1,0 +1,287 @@
+name: Publish Release
+
+# Every target uploads its own files, so that one without a runner does not hold up the others. Started by hand, this is a
+# trial that builds and checks every target without uploading anything.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  TAG: ${{ github.event.release.tag_name || 'v0.0.1' }}
+  # vpk still needs .NET 10.
+  DOTNET_VERSIONS: |
+    10.0.x
+    11.0.x
+
+jobs:
+  win-x64:
+    name: ${{ matrix.app }} win-x64
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [SkylanderTools.Editor, VirtualSkylanderPortal]
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Pack
+        id: pack
+        uses: ./.github/actions/pack-desktop
+        with:
+          app: ${{ matrix.app }}
+          runtime: win-x64
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Verify installer
+        uses: Der-Floh/Der-Floh/.github/actions/verify-velopack@v1
+        with:
+          setup-path: ${{ steps.pack.outputs.setup-path }}
+          package-name: ${{ matrix.app }}
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.pack.outputs.files }}
+
+  pack-win-arm64:
+    name: Pack ${{ matrix.app }} win-arm64
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [SkylanderTools.Editor, VirtualSkylanderPortal]
+
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Pack
+        id: pack
+        uses: ./.github/actions/pack-desktop
+        with:
+          app: ${{ matrix.app }}
+          runtime: win-arm64
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Hand over to an ARM64 runner
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.app }}-win-arm64
+          path: ${{ steps.pack.outputs.files }}
+          if-no-files-found: error
+          retention-days: 3
+
+  win-arm64:
+    name: ${{ matrix.app }} win-arm64
+    needs: pack-win-arm64
+    runs-on: windows-11-arm
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [SkylanderTools.Editor, VirtualSkylanderPortal]
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.app }}-win-arm64
+          path: artifacts
+
+      - name: Verify installer
+        uses: Der-Floh/Der-Floh/.github/actions/verify-velopack@v1
+        with:
+          setup-path: artifacts/${{ matrix.app }}-win-arm64-Setup.exe
+          package-name: ${{ matrix.app }}
+          version: ${{ needs.pack-win-arm64.outputs.version }}
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ./artifacts/*
+
+  linux:
+    name: ${{ matrix.app }} ${{ matrix.runtime }}
+    runs-on: ${{ matrix.runtime == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [SkylanderTools.Editor, VirtualSkylanderPortal]
+        runtime: [linux-x64, linux-arm64]
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
+
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Pack
+        id: pack
+        uses: ./.github/actions/pack-desktop
+        with:
+          app: ${{ matrix.app }}
+          runtime: ${{ matrix.runtime }}
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.pack.outputs.files }}
+
+  cli:
+    name: Command line ${{ matrix.runtime }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runtime: win-x64, runner: windows-latest }
+          - { runtime: win-arm64, runner: windows-latest }
+          - { runtime: linux-x64, runner: ubuntu-latest }
+          - { runtime: linux-arm64, runner: ubuntu-24.04-arm }
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    env:
+      CLI_NAME: skylandertools-cli
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Publish
+        id: publish
+        uses: ./.github/actions/publish-native
+        with:
+          project-path: SkylanderTools.Editor/SkylanderTools.Cli/SkylanderTools.Cli.csproj
+          runtime: ${{ matrix.runtime }}
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Zip
+        id: zip
+        if: runner.os == 'Windows'
+        uses: Der-Floh/Der-Floh/.github/actions/zip@v1
+        with:
+          path: ${{ steps.publish.outputs.dir }}
+          archive: artifacts/${{ env.CLI_NAME }}-${{ matrix.runtime }}.zip
+          folder-name: ${{ env.CLI_NAME }}
+
+      - name: Tar
+        id: tar
+        if: runner.os == 'Linux'
+        uses: Der-Floh/Der-Floh/.github/actions/tar@v1
+        with:
+          path: ${{ steps.publish.outputs.dir }}
+          archive: artifacts/${{ env.CLI_NAME }}-${{ matrix.runtime }}.tar.gz
+          folder-name: ${{ env.CLI_NAME }}
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.zip.outputs.archive-path || steps.tar.outputs.archive-path }}
+
+  winget:
+    name: WinGet ${{ matrix.app }}
+    needs: [win-x64, win-arm64]
+    if: github.event_name == 'release' && !github.event.release.prerelease
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [SkylanderTools.Editor, VirtualSkylanderPortal]
+
+    permissions:
+      contents: read
+
+    uses: Der-Floh/Der-Floh/.github/workflows/app-publish-winget.yml@v1
+    with:
+      tag: ${{ github.event.release.tag_name }}
+      author: Der_Floh
+      package-name: ${{ matrix.app }}
+      runtimes: '["win-x64", "win-arm64"]'
+    secrets:
+      WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_CREATE_GITHUB_TOKEN }}

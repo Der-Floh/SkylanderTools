@@ -1,0 +1,53 @@
+name: Publish Native Program
+description: Compiles a project ahead of time for one runtime, for Linux in a container that keeps it running on older distributions
+
+inputs:
+  project-path:
+    description: Project to publish. Needs a publish profile named release
+    required: true
+  runtime:
+    description: Runtime identifier to publish for (e.g. win-x64). Linux needs a runner of the same architecture
+    required: true
+  version:
+    description: Version number stamped into the program (without v prefix)
+    required: true
+
+outputs:
+  dir:
+    description: Absolute path of the folder the program was published into
+    value: ${{ steps.windows.outputs.dir || steps.linux.outputs.dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Choose a folder
+      id: folder
+      shell: pwsh
+      env:
+        PROJECT_PATH: ${{ inputs.project-path }}
+        RUNTIME: ${{ inputs.runtime }}
+      run: |
+        "dir=$([IO.Path]::Combine($env:RUNNER_TEMP, 'publish', [IO.Path]::GetFileNameWithoutExtension($env:PROJECT_PATH), $env:RUNTIME))" >> $env:GITHUB_OUTPUT
+
+    - name: Publish for Windows
+      id: windows
+      if: startsWith(inputs.runtime, 'win-')
+      uses: Der-Floh/Der-Floh/.github/actions/dotnet-publish@v1
+      with:
+        project-path: ${{ inputs.project-path }}
+        runtime: ${{ inputs.runtime }}
+        version: ${{ inputs.version }}
+        publish-profile: release
+        output-dir: ${{ steps.folder.outputs.dir }}
+
+    - name: Publish for Linux
+      id: linux
+      if: startsWith(inputs.runtime, 'linux-')
+      shell: bash
+      env:
+        PROJECT_PATH: ${{ inputs.project-path }}
+        VERSION: ${{ inputs.version }}
+        OUTPUT_DIR: ${{ steps.folder.outputs.dir }}
+      run: |
+        bash .github/scripts/publish-manylinux.sh "$PROJECT_PATH" "$VERSION" "$OUTPUT_DIR"
+        echo "dir=$OUTPUT_DIR" >> "$GITHUB_OUTPUT"
