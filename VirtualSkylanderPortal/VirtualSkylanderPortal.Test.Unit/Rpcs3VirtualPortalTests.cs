@@ -38,6 +38,20 @@ public class Rpcs3VirtualPortalTests
     }
 
     [Fact]
+    public async Task ReplacingAFigure_GivesTheGameTimeToNotice()
+    {
+        using var server = new FakeRpcs3Server(useUnixSocket: false, "ok\n");
+        var portal = new Rpcs3VirtualPortal(server.EndPoint, Timeout);
+        await portal.RemoveAsync(3);
+        var watch = Stopwatch.StartNew();
+
+        await portal.PlaceAsync("/figures/Bash.sky", 3);
+
+        Assert.InRange(watch.ElapsedMilliseconds, 150, 5000);
+        Assert.Equal(["remove 3", "load 3 /figures/Bash.sky"], server.Commands);
+    }
+
+    [Fact]
     public async Task GetFigures_ReturnsOnlyTheOccupiedSlots()
     {
         using var server = new FakeRpcs3Server(useUnixSocket: false,

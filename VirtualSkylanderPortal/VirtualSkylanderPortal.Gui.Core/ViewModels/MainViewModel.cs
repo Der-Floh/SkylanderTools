@@ -73,7 +73,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         // Figures of another game would only confuse the emulated one. At the start there is no other game yet.
         if (oldValue is not null)
-            _ = Portal.ClearAsync();
+            _ = Portal.RemoveGameAsync(oldValue.Game);
     }
 
     private void ReportUnavailableController(string reason, string? helpUrl)

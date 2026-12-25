@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Core;
@@ -73,12 +74,14 @@ public sealed class SkylanderPortalViewModel : ViewModelBase
         _ => Task.CompletedTask,
     };
 
-    /// <summary>Removes every figure. While there are none, a missing emulator isn't worth a message.</summary>
-    public Task ClearAsync() => RunGuardedAsync(async () =>
+    /// <summary>Removes the figures of a game that the app has placed. While the portal is empty, a missing
+    /// emulator isn't worth a message.</summary>
+    /// <param name="game">The game the figures were made for.</param>
+    public Task RemoveGameAsync(SkylanderGame game) => RunGuardedAsync(async () =>
     {
         try
         {
-            Show(await _portalService.ClearAsync());
+            Show(await _portalService.RemoveGameAsync(game));
         }
         catch (VirtualPortalException) when (!Slots.Any(slot => slot.IsOccupied)) { }
     });

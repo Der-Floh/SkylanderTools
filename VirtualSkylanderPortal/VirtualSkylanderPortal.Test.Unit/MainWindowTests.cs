@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -62,6 +63,42 @@ public sealed class MainWindowTests(UiSession ui)
     });
 
     [Fact]
+    public Task ASecondFinger_DoesNotDisturbTheDrag() => RunAsync(window =>
+    {
+        ViewModel(window).Figures.VisibleItems[0].AddToPortalCommand.Execute(null);
+        ViewModel(window).Figures.VisibleItems[1].AddToPortalCommand.Execute(null);
+        var (first, second) = (CreateFinger(), CreateFinger());
+        var (slot, otherSlot) = (GetSlots(window)[0], GetSlots(window)[1]);
+        var outside = Center(window, GetCards(window)[0]);
+
+        Touch(window, InputElement.PointerPressedEvent, slot, first, Center(window, slot));
+        Touch(window, InputElement.PointerMovedEvent, slot, first, outside);
+        Touch(window, InputElement.PointerPressedEvent, otherSlot, second, Center(window, otherSlot));
+        Touch(window, InputElement.PointerReleasedEvent, otherSlot, second, Center(window, otherSlot));
+        Assert.Contains("dragged", slot.Classes);
+        Touch(window, InputElement.PointerReleasedEvent, slot, first, outside);
+
+        Assert.Equal("1:1/0", _portal.Content);
+        Assert.DoesNotContain("dragged", slot.Classes);
+    });
+
+    [Fact]
+    public Task ARightClickWhileDragging_DoesNotDropTheFigure() => RunAsync(window =>
+    {
+        var card = Center(window, GetCards(window)[0]);
+        var slot = Center(window, GetSlots(window)[2]);
+
+        window.MouseDown(card, MouseButton.Left);
+        window.MouseMove(slot, RawInputModifiers.LeftMouseButton);
+        window.MouseDown(slot, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+        window.MouseUp(slot, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+        Assert.Empty(_portal.Content);
+        window.MouseUp(slot, MouseButton.Left);
+
+        Assert.Equal("2:0/0", _portal.Content);
+    });
+
+    [Fact]
     public Task ClickingACard_DoesNotDragIt() => RunAsync(window =>
     {
         var card = Center(window, GetCards(window)[0]);
@@ -109,15 +146,32 @@ public sealed class MainWindowTests(UiSession ui)
     });
 
     [Fact]
-    public Task ChangingTheGame_ClearsThePortal() => RunAsync(window =>
+    public Task ChangingTheGame_RemovesTheFiguresOfTheOldOne() => RunAsync(window =>
     {
+        _portal.Load(3, 1, 0);
         ViewModel(window).Figures.VisibleItems[0].AddToPortalCommand.Execute(null);
 
         Perform(ControllerAction.TogglePortalMode);
         Perform(ControllerAction.PreviousGame);
 
         Assert.Equal(SkylanderGame.Imaginators, ViewModel(window).SelectedGame.Game);
-        Assert.Empty(_portal.Content);
+        Assert.Equal("3:1/0", _portal.Content);
+    });
+
+    [Fact]
+    public Task CtrlClickOnTheSelectedGame_KeepsIt() => RunAsync(window =>
+    {
+        var games = window.GetVisualDescendants().OfType<ComboBox>().Single();
+        games.IsDropDownOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        var selected = window.GetVisualDescendants().OfType<ComboBoxItem>().Single(item => item.IsSelected);
+
+        window.MouseDown(Center(window, selected), MouseButton.Left, RawInputModifiers.Control);
+        window.MouseUp(Center(window, selected), MouseButton.Left, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(ViewModel(window).Games[0], games.SelectedItem);
+        Assert.Equal(ViewModel(window).Games[0], ViewModel(window).SelectedGame);
     });
 
     [Fact]
@@ -142,7 +196,7 @@ public sealed class MainWindowTests(UiSession ui)
             .AddCommonAvaloniaServices()
             .AddVirtualPortalGuiCore()
             .AddSingleton<IVirtualPortal>(_portal)
-            .AddSingleton<IVirtualFigureStore, FakeFigureStore>()
+            .AddSingleton<IVirtualFigureStore>(new FakeFigureStore(_portal))
             .AddSingleton<INotificationService, FakeNotificationService>()
             .AddSingleton<IControllerService>(_controller)
             .BuildServiceProvider();
@@ -159,6 +213,21 @@ public sealed class MainWindowTests(UiSession ui)
     {
         _controller.Perform(action);
         Dispatcher.UIThread.RunJobs();
+    }
+
+    private static Pointer CreateFinger() => new(Pointer.GetNextFreeId(), PointerType.Touch, isPrimary: false);
+
+    private static void Touch(MainWindow window, RoutedEvent routedEvent, Control target, Pointer finger, Point position)
+    {
+        var isDown = routedEvent != InputElement.PointerReleasedEvent;
+        var properties = new PointerPointProperties(
+            isDown ? RawInputModifiers.LeftMouseButton : RawInputModifiers.None,
+            isDown ? PointerUpdateKind.LeftButtonPressed : PointerUpdateKind.LeftButtonReleased);
+        target.RaiseEvent(routedEvent == InputElement.PointerPressedEvent
+            ? new PointerPressedEventArgs(target, finger, window, position, 0, properties, KeyModifiers.None)
+            : isDown
+                ? new PointerEventArgs(routedEvent, target, finger, window, position, 0, properties, KeyModifiers.None)
+                : new PointerReleasedEventArgs(target, finger, window, position, 0, properties, KeyModifiers.None, MouseButton.Left));
     }
 
     private static MainViewModel ViewModel(MainWindow window) => (MainViewModel)window.DataContext!;

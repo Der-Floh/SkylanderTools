@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 
+using SkylanderTools.Common.Core.Data;
+
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Gui.Core.Service.PortalServ;
 using VirtualSkylanderPortal.Gui.Core.ViewModels;
@@ -17,7 +19,7 @@ public class SkylanderPortalViewModelTests
 
     public SkylanderPortalViewModelTests()
         => _viewModel = new SkylanderPortalViewModel(
-            new VirtualPortalService(new VirtualPortalSelector([_portal]), new FakeFigureStore()),
+            new VirtualPortalService(new VirtualPortalSelector([_portal]), new FakeFigureStore(_portal), TestCatalog.Repository),
             TestCatalog.Figures,
             _notifications,
             NullLogger<SkylanderPortalViewModel>.Instance);
@@ -138,16 +140,28 @@ public class SkylanderPortalViewModelTests
     }
 
     [Fact]
-    public async Task Clear_WithoutAPortal_OnlyReportsAFailureIfThereWereFigures()
+    public async Task Drop_OfAFigureFromAnotherFile_ExplainsWhyItStays()
+    {
+        _portal.Load(0, 4, 0);
+        await _viewModel.RefreshAsync();
+
+        await _viewModel.DropAsync(_viewModel.Slots[0], _viewModel.Slots[1]);
+
+        Assert.Equal("Error: Bash was loaded from another file, so it can only be moved in Fake.", _notifications.Messages[^1]);
+        Assert.Equal(["Bash", null, null, null], ShownNames);
+    }
+
+    [Fact]
+    public async Task RemoveGame_WithoutAPortal_OnlyReportsAFailureIfThereWereFigures()
     {
         _portal.IsOnline = false;
-        await _viewModel.ClearAsync();
+        await _viewModel.RemoveGameAsync(SkylanderGame.SpyrosAdventure);
         Assert.Empty(_notifications.Messages);
 
         _portal.IsOnline = true;
         await _viewModel.AddAsync(TestCatalog.Bash);
         _portal.IsOnline = false;
-        await _viewModel.ClearAsync();
+        await _viewModel.RemoveGameAsync(SkylanderGame.SpyrosAdventure);
         Assert.Single(_notifications.Messages);
     }
 

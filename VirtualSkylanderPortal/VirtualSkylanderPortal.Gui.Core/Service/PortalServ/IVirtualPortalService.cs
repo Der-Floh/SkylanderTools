@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Core;
@@ -25,7 +26,7 @@ public interface IVirtualPortalService
     Task<PortalState> AddAsync(SkyObjectEntry entry);
 
     /// <summary>Places a figure on a certain slot, replacing the figure there. A figure that is already on
-    /// another slot is moved.</summary>
+    /// another slot is moved, unless it was loaded from a file that doesn't belong to the app.</summary>
     /// <param name="entry">The figure's catalog entry.</param>
     /// <param name="slot">The zero-based slot.</param>
     Task<PortalState> PlaceAsync(SkyObjectEntry entry, int slot);
@@ -38,6 +39,8 @@ public interface IVirtualPortalService
     /// <param name="slot">The zero-based slot.</param>
     Task<PortalState> RemoveAsync(int slot);
 
-    /// <summary>Removes every figure.</summary>
-    Task<PortalState> ClearAsync();
+    /// <summary>Removes the figures of one game that the app has placed. Figures that were loaded from other
+    /// files are left alone.</summary>
+    /// <param name="game">The game the figures were made for.</param>
+    Task<PortalState> RemoveGameAsync(SkylanderGame game);
 }

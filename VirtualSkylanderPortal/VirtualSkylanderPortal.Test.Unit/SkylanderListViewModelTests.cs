@@ -19,7 +19,7 @@ public class SkylanderListViewModelTests
 
     public SkylanderListViewModelTests()
     {
-        var service = new VirtualPortalService(new VirtualPortalSelector([_portal]), new FakeFigureStore());
+        var service = new VirtualPortalService(new VirtualPortalSelector([_portal]), new FakeFigureStore(_portal), TestCatalog.Repository);
         var portal = new SkylanderPortalViewModel(service, TestCatalog.Figures, new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
         _list = new SkylanderListViewModel(TestCatalog.Figures, new FakeAssetService(), portal) { ColumnCount = 4 };
         _list.Load(SkylanderGame.SpyrosAdventure);

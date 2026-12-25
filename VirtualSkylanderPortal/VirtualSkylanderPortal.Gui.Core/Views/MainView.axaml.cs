@@ -16,6 +16,7 @@ public sealed partial class MainView : UserControl
     private const string DraggedClass = "dragged";
     private const string DropTargetClass = "dropTarget";
 
+    private IPointer? _pointer;
     private Point _pressPosition;
     private ContentPresenter? _source;
     private ContentPresenter? _target;
@@ -30,9 +31,10 @@ public sealed partial class MainView : UserControl
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (DragPreview.IsVisible || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
+        _pointer = e.Pointer;
         _pressPosition = e.GetPosition(this);
         _source = FindContainer<IFigureSource>(e.Source);
     }
@@ -41,7 +43,7 @@ public sealed partial class MainView : UserControl
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_source?.Content is not IFigureSource { Figure: { } figure })
+        if (e.Pointer != _pointer || _source?.Content is not IFigureSource { Figure: { } figure })
             return;
 
         var position = e.GetPosition(this);
@@ -60,6 +62,9 @@ public sealed partial class MainView : UserControl
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        if (e.Pointer != _pointer)
+            return;
+
         if (DragPreview.IsVisible && _source?.Content is IFigureSource source && DataContext is MainViewModel viewModel)
             _ = viewModel.Portal.DropAsync(source, _target?.Content as PortalSlotViewModel);
         EndDrag();
@@ -69,7 +74,8 @@ public sealed partial class MainView : UserControl
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        EndDrag();
+        if (e.Pointer == _pointer)
+            EndDrag();
     }
 
     private void EndDrag()
@@ -77,6 +83,7 @@ public sealed partial class MainView : UserControl
         SetTarget(null);
         _source?.Classes.Set(DraggedClass, false);
         _source = null;
+        _pointer = null;
         DragPreview.IsVisible = false;
     }
 

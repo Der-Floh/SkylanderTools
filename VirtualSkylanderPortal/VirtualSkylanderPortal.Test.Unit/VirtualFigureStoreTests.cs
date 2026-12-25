@@ -71,6 +71,22 @@ public sealed class VirtualFigureStoreTests : IDisposable
     }
 
     [Fact]
+    public void IsInUse_TellsWhetherAnEmulatorHasLoadedTheFile()
+    {
+        Assert.False(_store.IsInUse(TestCatalog.Bash));
+
+        var path = _store.GetOrCreateFile(TestCatalog.Bash);
+        Assert.False(_store.IsInUse(TestCatalog.Bash));
+
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.True(_store.IsInUse(TestCatalog.Bash));
+        Assert.False(_store.IsInUse(TestCatalog.Bash));
+    }
+
+    [Fact]
+    public void DefaultFolder_IsAbsolute() => Assert.True(Path.IsPathRooted(VirtualFigureStoreOptions.Default.Folder));
+
+    [Fact]
     public void GetOrCreateFile_RefusesAnEntryWithoutId()
         => Assert.Throws<InvalidOperationException>(() => _store.GetOrCreateFile(new SkylanderEntry { BaseName = "Nobody" }));
 }

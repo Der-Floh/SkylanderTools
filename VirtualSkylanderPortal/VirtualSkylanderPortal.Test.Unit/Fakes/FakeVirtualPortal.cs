@@ -18,8 +18,11 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
 
     public string? NextFailure { get; set; }
 
+    public Dictionary<int, string> OpenFiles { get; } = [];
+
     public string Content => string.Join(" ", _figures.Values.Select(figure => $"{figure.Slot}:{figure.CharacterId}/{figure.Variant}"));
 
+    /// <summary>Loads a figure like somebody does it in the emulator, from a file the app doesn't know.</summary>
     public void Load(int slot, ushort characterId, ushort variant)
         => _figures.Add(slot, new LoadedFigure(slot, characterId, variant));
 
@@ -39,6 +42,7 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
 
         var (characterId, variant) = FakeFigureStore.Parse(skyFilePath);
         Load(slot, characterId, variant);
+        OpenFiles.Add(slot, skyFilePath);
     }
 
     public async Task RemoveAsync(int slot, CancellationToken cancellationToken = default)
@@ -46,6 +50,7 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
         await AnswerAsync();
         if (!_figures.Remove(slot))
             throw new VirtualPortalException("slot empty");
+        OpenFiles.Remove(slot);
     }
 
     private async Task AnswerAsync(bool canFail = true)

@@ -13,7 +13,7 @@ public sealed record VirtualFigureStoreOptions(string Folder)
 {
     /// <summary>The folder in the user's local application data.</summary>
     public static VirtualFigureStoreOptions Default { get; } = new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
         "VirtualSkylanderPortal",
         "Figures"));
 }
@@ -33,7 +33,7 @@ public sealed class VirtualFigureStore(
     /// <inheritdoc/>
     public string GetOrCreateFile(SkyObjectEntry entry)
     {
-        var path = Path.Combine(options.Folder, entry.SkyFilePath);
+        var path = GetPath(entry);
         if (IsComplete(path))
             return path;
 
@@ -45,6 +45,27 @@ public sealed class VirtualFigureStore(
         logger.LogDebug("Created the figure file of {Name} at {Path}", entry.DisplayName, path);
         return path;
     }
+
+    /// <inheritdoc/>
+    public bool IsInUse(SkyObjectEntry entry)
+    {
+        var path = GetPath(entry);
+        if (!File.Exists(path))
+            return false;
+
+        try
+        {
+            // Emulators save to the file, so they keep it open and don't let anyone else write to it.
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            return false;
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
+
+    private string GetPath(SkyObjectEntry entry) => Path.Combine(options.Folder, entry.SkyFilePath);
 
     private static bool IsComplete(string path)
         => new FileInfo(path) is { Exists: true, Length: SkyFile.FileSize };
