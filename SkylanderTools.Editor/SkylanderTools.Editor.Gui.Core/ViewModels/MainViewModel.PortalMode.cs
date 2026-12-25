@@ -33,7 +33,6 @@ public sealed partial class MainViewModel
             return;
         }
 
-        Close();
         _wasPortalConnected = false;
         _portalService.Start();
     }
@@ -68,6 +67,9 @@ public sealed partial class MainViewModel
 
         if (isConnected)
         {
+            // Without a portal, the figure that is already open stays open.
+            if (!_wasPortalConnected)
+                Close();
             _wasPortalConnected = true;
         }
         else if (_wasPortalConnected)

@@ -143,7 +143,7 @@ public sealed class MainViewModelTests : ILauncherService
     public Task PortalMode_ShowsTheFigureOnThePortal() => _ui.RunAsync(async () =>
     {
         await _viewModel.OpenAsync("trap.sky");
-        _viewModel.IsPortalMode = true;
+        ConnectPortal();
         Assert.False(_viewModel.HasFigure);
         Assert.False(_viewModel.PickFileCommand.CanExecute(null));
 
@@ -161,7 +161,7 @@ public sealed class MainViewModelTests : ILauncherService
     [Fact]
     public Task PortalMode_SavesToThePortal() => _ui.RunAsync(async () =>
     {
-        _viewModel.IsPortalMode = true;
+        ConnectPortal();
         PlaceOnPortal(TestFigures.CreateDump(TestFigures.Spyro));
         Skylander.Gold = 99;
 
@@ -176,7 +176,7 @@ public sealed class MainViewModelTests : ILauncherService
     public Task PortalMode_KeepsTheChangesIfWritingFails() => _ui.RunAsync(async () =>
     {
         _portal.WriteResult = new PortalWriteResult(false, "The figure was removed.");
-        _viewModel.IsPortalMode = true;
+        ConnectPortal();
         PlaceOnPortal(TestFigures.CreateDump(TestFigures.Spyro));
         Skylander.Gold = 99;
 
@@ -187,8 +187,10 @@ public sealed class MainViewModelTests : ILauncherService
     });
 
     [Fact]
-    public Task PortalMode_EndsWithoutAPortal() => _ui.RunAsync(() =>
+    public Task PortalMode_WithoutAPortal_EndsAndKeepsTheOpenFigure() => _ui.RunAsync(async () =>
     {
+        await _viewModel.OpenAsync("spyro.sky");
+        Skylander.Gold = 99;
         _viewModel.IsPortalMode = true;
 
         _portal.Connect(false);
@@ -196,8 +198,16 @@ public sealed class MainViewModelTests : ILauncherService
 
         Assert.False(_viewModel.IsPortalMode);
         Assert.Single(_notifications.Messages);
-        return Task.CompletedTask;
+        Assert.Equal(99, Skylander.Gold);
+        Assert.True(_viewModel.HasChanges);
     });
+
+    private void ConnectPortal()
+    {
+        _viewModel.IsPortalMode = true;
+        _portal.Connect(true);
+        Dispatcher.UIThread.RunJobs();
+    }
 
     private void PlaceOnPortal(byte[]? dump)
     {
