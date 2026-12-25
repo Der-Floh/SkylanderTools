@@ -46,7 +46,7 @@ public partial class SkyFile : ObservableObject
     public SkyFileFormat Format { get; internal set; } = SkyFileFormat.NFC;
 
     /// <summary>The file's raw, decrypted, exactly-<see cref="FileSize"/>-byte buffer.</summary>
-    internal byte[] RawData { get; private set; }
+    internal byte[] RawData { get; set; }
 
     /// <summary>The blocks of the original dump that were never written.</summary>
     internal BlankBlocks BlankBlocks { get; set; }

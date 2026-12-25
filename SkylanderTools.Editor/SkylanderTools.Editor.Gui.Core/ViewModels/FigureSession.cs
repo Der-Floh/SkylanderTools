@@ -4,12 +4,12 @@ using SkylanderTools.Editor.Gui.Core.Service.FigureFileServ;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels;
 
-/// <summary>Remembers where the loaded figure came from and how it was last saved.</summary>
-/// <param name="serializer">Tells whether an edit changes the saved bytes.</param>
-internal sealed class FigureSession(ISkyFileSerializer serializer)
+/// <summary>Remembers where the open figure came from and how it was last saved.</summary>
+internal sealed class FigureSession : IDisposable
 {
-    private SkyFile? _savedFigure;
-    private byte[] _savedDump = [];
+    private readonly ISkyFileSerializer _serializer;
+    private SkyFile _savedFigure;
+    private byte[] _savedContent;
     private FigureLocation? _location;
 
     /// <summary>Where the figure was loaded from or saved to, or <see langword="null"/> if it isn't a file.</summary>
@@ -24,26 +24,36 @@ internal sealed class FigureSession(ISkyFileSerializer serializer)
         }
     }
 
-    /// <summary>Remembers the current state of <paramref name="figure"/> as the saved one.</summary>
-    public void MarkSaved(SkyFile figure)
+    /// <summary>Starts with a figure that was just loaded.</summary>
+    /// <param name="serializer">Tells whether an edit changes the saved bytes.</param>
+    /// <param name="figure">The loaded figure.</param>
+    /// <param name="location">Where the figure was loaded from, or <see langword="null"/> if it isn't a file.</param>
+    public FigureSession(ISkyFileSerializer serializer, SkyFile figure, FigureLocation? location)
     {
+        _serializer = serializer;
         _savedFigure = figure.Clone();
-        _savedDump = GetContent(figure);
+        _savedContent = GetContent(figure);
+        _location = location;
     }
 
-    /// <summary>Forgets the figure.</summary>
-    public void Clear()
+    /// <summary>Remembers a successful save.</summary>
+    /// <param name="snapshot">The state of the figure that was saved.</param>
+    /// <param name="dump">The bytes it was saved as.</param>
+    public void MarkSaved(SkyFile snapshot, byte[] dump)
     {
-        Location = null;
-        _savedFigure = null;
+        _serializer.ContinueFrom(snapshot, dump);
+        _savedFigure = snapshot;
+        _savedContent = GetContent(snapshot);
     }
 
-    /// <summary>Whether saving <paramref name="figure"/> would change the file.</summary>
-    public bool HasChanges(SkyFile? figure)
-        => figure is not null && _savedFigure is not null && !GetContent(figure).AsSpan().SequenceEqual(_savedDump);
+    /// <summary>Whether <paramref name="figure"/> differs from its saved state.</summary>
+    public bool HasChanges(SkyFile figure) => !GetContent(figure).AsSpan().SequenceEqual(_savedContent);
 
     /// <summary>Creates a copy of the figure as it was last saved.</summary>
-    public SkyFile? RestoreSaved() => _savedFigure?.Clone();
+    public SkyFile RestoreSaved() => _savedFigure.Clone();
 
-    private byte[] GetContent(SkyFile figure) => serializer.Serialize(figure, SkyFileFormat.Plain);
+    /// <inheritdoc/>
+    public void Dispose() => Location = null;
+
+    private byte[] GetContent(SkyFile figure) => _serializer.Serialize(figure, SkyFileFormat.Plain);
 }

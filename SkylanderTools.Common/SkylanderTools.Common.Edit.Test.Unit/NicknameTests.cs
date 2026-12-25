@@ -135,7 +135,7 @@ public class NicknameTests
         loaded.Nickname = "test";
 
         // Act
-        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(loaded)));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(loaded));
 
         // Assert
         for (var i = 8; i < 16; i++)
@@ -153,7 +153,7 @@ public class NicknameTests
         loaded.Nickname = "hot test"; // shortened back to exactly the first half
 
         // Act
-        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(loaded)));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(loaded));
 
         // Assert
         for (var i = 0; i < 16; i++)
@@ -172,7 +172,7 @@ public class NicknameTests
         loaded.Nickname = null;
 
         // Act
-        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(loaded)));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(loaded));
 
         // Assert
         for (var i = 0; i < 16; i++)

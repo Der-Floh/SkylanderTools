@@ -37,4 +37,10 @@ public interface ISkyFileSerializer
     /// <param name="format">The output encoding, or <see langword="null"/> to keep the one the file was read in.</param>
     /// <param name="cancellationToken">A token to cancel the write.</param>
     Task SerializeAsync(SkyFile file, Stream stream, SkyFileFormat? format = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Has to be called after a file was saved and stays in use. Makes the next save build on this one,
+    /// so that it goes to the other copy of the save data again. The values of the file stay as they are.</summary>
+    /// <param name="file">The file that was saved.</param>
+    /// <param name="dump">The bytes it was saved as.</param>
+    void ContinueFrom(SkyFile file, byte[] dump);
 }

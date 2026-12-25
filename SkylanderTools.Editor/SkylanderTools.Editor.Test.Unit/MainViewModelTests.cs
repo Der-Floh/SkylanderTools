@@ -94,6 +94,57 @@ public sealed class MainViewModelTests : ILauncherService
     }
 
     [Fact]
+    public async Task Save_BuildsOnTheLastOne_SoItNeverOverwritesIt()
+    {
+        await _viewModel.OpenAsync("spyro.sky");
+        var dumps = new List<byte[]>();
+        for (ushort gold = 1; gold <= 3; gold++)
+        {
+            Skylander.Gold = gold;
+            await _viewModel.SaveCommand.ExecuteAsync(null);
+            dumps.Add(_files.Files["spyro.sky"]);
+        }
+
+        const int secondCopy = 0x24 * 16;
+        Assert.Equal(dumps[0].Take(secondCopy), dumps[1].Take(secondCopy));
+        Assert.Equal(dumps[1].Skip(secondCopy), dumps[2].Skip(secondCopy));
+        Assert.Equal(3, Read("spyro.sky").Gold);
+    }
+
+    [Fact]
+    public async Task Save_WhileAnotherFigureIsOpened_DoesNotAffectThatOne()
+    {
+        await _viewModel.OpenAsync("spyro.sky");
+        Skylander.Gold = 5;
+        _files.BeforeSaving = () => _viewModel.OpenAsync("trap.sky");
+
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(5, Read("spyro.sky").Gold);
+        Assert.IsType<TrapFile>(_viewModel.Figure);
+        Assert.False(_viewModel.HasChanges);
+    }
+
+    [Fact]
+    public async Task Save_OfACorruptedFigure_RepairsItForGood()
+    {
+        await _viewModel.OpenAsync("spyro.sky");
+        Skylander.Gold = 5;
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+        _files.Files["spyro.sky"][0x0A * 16] ^= 0xFF;
+        await _viewModel.OpenAsync("spyro.sky");
+        Assert.True(_viewModel.Info?.IsCorrupted);
+
+        Skylander.Gold = 6;
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+        Skylander.Gold = 7;
+        _viewModel.ResetCommand.Execute(null);
+
+        Assert.False(_viewModel.Info?.IsCorrupted);
+        Assert.Equal(6, Read("spyro.sky").Gold);
+    }
+
+    [Fact]
     public async Task UndoingAnEdit_LeavesNothingToSave()
     {
         await _viewModel.OpenAsync("spyro.sky");
@@ -137,6 +188,40 @@ public sealed class MainViewModelTests : ILauncherService
         Assert.Equal(2, saved.ActiveVillain.VillainId);
         Assert.Equal([1, 0, 0, 0, 0], saved.CachedVillains.Select(villain => (int)villain.VillainId));
         Assert.Equal(2, saved.UniqueVillainsCaptured);
+    }
+
+    [Fact]
+    public async Task ReplacedVillain_StaysOutOfTheCacheIfTheSaveFails()
+    {
+        await _viewModel.OpenAsync("trap.sky");
+        var trap = Assert.IsType<TrapFile>(_viewModel.Figure);
+        trap.ActiveVillain.VillainId = 1;
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+
+        trap.ActiveVillain.VillainId = 2;
+        _files.BeforeSaving = () => throw new IOException("Disk full");
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+        trap.ActiveVillain.VillainId = 1;
+
+        Assert.Equal("Error: Disk full", _notifications.Messages[^1]);
+        Assert.False(_viewModel.HasChanges);
+        Assert.All(trap.CachedVillains, villain => Assert.Equal(0, villain.VillainId));
+    }
+
+    [Fact]
+    public async Task ReplacedVillain_IsCachedTheWayItWasLastSaved()
+    {
+        await _viewModel.OpenAsync("trap.sky");
+        var trap = Assert.IsType<TrapFile>(_viewModel.Figure);
+        trap.ActiveVillain.VillainId = 1;
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+        trap.ActiveVillain.Evolved = true;
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+
+        trap.ActiveVillain.VillainId = 2;
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+
+        Assert.True(trap.CachedVillains[0].Evolved);
     }
 
     [Fact]

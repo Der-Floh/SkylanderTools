@@ -48,13 +48,24 @@ public sealed partial class TrapEditorViewModel : FigureEditorViewModel
             villain.PropertyChanged += (_, _) => RaiseChanged();
     }
 
-    /// <summary>Moves a villain that was replaced into the cache, like the game does.</summary>
-    public override void PrepareForSave()
+    /// <inheritdoc/>
+    /// <remarks>A villain that was replaced moves into the cache, like in the game.</remarks>
+    public override SkyFile CreateSnapshot()
     {
-        if (Figure.ActiveVillain.VillainId == _savedVillain.VillainId)
-            return;
-
-        Figure.ApplyVillainSwap(_savedVillain);
-        _savedVillain = Figure.ActiveVillain.Clone();
+        var snapshot = (TrapFile)Figure.Clone();
+        if (IsReplacedBy(snapshot.ActiveVillain))
+            snapshot.ApplyVillainSwap(_savedVillain);
+        return snapshot;
     }
+
+    /// <inheritdoc/>
+    public override void HandleSaved(SkyFile snapshot)
+    {
+        var villain = ((TrapFile)snapshot).ActiveVillain;
+        if (IsReplacedBy(villain))
+            Figure.ApplyVillainSwap(_savedVillain);
+        _savedVillain = villain.Clone();
+    }
+
+    private bool IsReplacedBy(TrappedVillain villain) => villain.VillainId != _savedVillain.VillainId;
 }

@@ -51,7 +51,7 @@ internal sealed class TrapCodec() : FigureCodec<TrapFile>(SaveLayout.Trap, data 
     private static void ReadVillain(SaveArea area, int offset, TrappedVillain villain)
     {
         villain.VillainId = area[offset + VillainIdOffset];
-        villain.Evolved = area[offset + VillainEvolvedOffset] != 0;
+        villain.Evolved = IsEvolved(area, offset);
         villain.Hat = area[offset + VillainHatOffset];
         villain.Trinket = area[offset + VillainTrinketOffset];
         villain.Nickname = area.ReadText(offset + VillainNicknameOffset, VillainNicknameLength, Encoding.Unicode);
@@ -60,11 +60,14 @@ internal sealed class TrapCodec() : FigureCodec<TrapFile>(SaveLayout.Trap, data 
     private static void WriteVillain(TrappedVillain villain, SaveArea area, int offset)
     {
         area[offset + VillainIdOffset] = villain.VillainId;
-        area[offset + VillainEvolvedOffset] = ToByte(villain.Evolved);
+        if (IsEvolved(area, offset) != villain.Evolved)
+            area[offset + VillainEvolvedOffset] = ToByte(villain.Evolved);
         area[offset + VillainHatOffset] = villain.Hat;
         area[offset + VillainTrinketOffset] = villain.Trinket;
         area.WriteText(offset + VillainNicknameOffset, VillainNicknameLength, Encoding.Unicode, villain.Nickname);
     }
+
+    private static bool IsEvolved(SaveArea area, int offset) => area[offset + VillainEvolvedOffset] != 0;
 
     private static byte ToByte(bool value) => (byte)(value ? 1 : 0);
 }

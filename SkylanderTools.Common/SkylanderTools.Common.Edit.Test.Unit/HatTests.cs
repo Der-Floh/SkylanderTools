@@ -99,7 +99,7 @@ public class HatTests
         reloaded.Gold = 1;
 
         // Act
-        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(reloaded)));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(reloaded));
 
         // Assert
         Assert.Equal((38, 38, 38), (resaved[SpyrosAdventureSlot], resaved[GiantsSlot], resaved[SwapForceSlot]));
@@ -116,7 +116,7 @@ public class HatTests
         file.HatEquipId = 60;
 
         // Act
-        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(file)));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(file));
 
         // Assert
         Assert.Equal((0, 60, 0, 0), (resaved[SpyrosAdventureSlot], resaved[GiantsSlot], resaved[SwapForceSlot], resaved[SuperChargersSlot]));

@@ -116,9 +116,9 @@ public class QuestTests
 
         // Act: saving an edit must preserve those same bits.
         roundTripped.ChowHoundProgress = 6;
-        var resaved = SkyFileTestHelper.Decrypt(serializer.Serialize(roundTripped));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(roundTripped));
 
         // Assert
-        Assert.Equal(0xF8, SkyFileTestHelper.FirstArea(resaved)[0x8B] & 0xF8);
+        Assert.Equal(0xF8, resaved[0x8B] & 0xF8);
     }
 }

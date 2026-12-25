@@ -29,7 +29,7 @@ public sealed partial class MainViewModel : ViewModelBase
     private readonly IFigureEditorFactory _editorFactory;
     private readonly ILauncherService _launcher;
     private readonly IPortalConnectionService _portalService;
-    private readonly FigureSession _session;
+    private FigureSession? _session;
 
     /// <summary>The loaded figure.</summary>
     [ObservableProperty]
@@ -53,7 +53,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool HasFigure => Figure is not null;
 
     /// <summary>Whether the figure differs from its last saved state.</summary>
-    public bool HasChanges => _session.HasChanges(Figure);
+    public bool HasChanges => Figure is not null && _session?.HasChanges(Figure) == true;
 
     /// <summary>The title of the window.</summary>
     public string Title => Info is null ? AppTitle : $"{AppTitle} - {Info.Name}";
@@ -77,7 +77,6 @@ public sealed partial class MainViewModel : ViewModelBase
         _editorFactory = editorFactory;
         _launcher = launcher;
         _portalService = portalService;
-        _session = new FigureSession(serializer);
 
         _portalService.FigureChanged += OnPortalFigureChanged;
         _portalService.ConnectionChanged += OnPortalConnectionChanged;
@@ -85,7 +84,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Loads the figure file at <paramref name="path"/>.</summary>
     public Task OpenAsync(string path)
-        => RunGuardedAsync(async () => Load(await _fileService.ReadAsync(path)));
+        => RunGuardedAsync(async () => Open(await _fileService.ReadAsync(path)));
 
     /// <summary>Loads a figure file that was dropped onto the window.</summary>
     public Task OpenAsync(IStorageFile file) => RunGuardedAsync(async () =>
@@ -93,7 +92,7 @@ public sealed partial class MainViewModel : ViewModelBase
         if (IsPortalMode)
             Notifications.ShowWarning("Portal Mode is active - disable it to load a file manually.");
         else
-            Load(await _fileService.ReadAsync(file));
+            Open(await _fileService.ReadAsync(file));
     });
 
     /// <summary>Whether a file with this name can be loaded.</summary>
@@ -103,24 +102,26 @@ public sealed partial class MainViewModel : ViewModelBase
     private Task PickFile() => RunGuardedAsync(async () =>
     {
         if (await _fileService.PickAsync() is { } file)
-            Load(file);
+            Open(file);
     }, browserFireAndForget: true);
 
     [RelayCommand(CanExecute = nameof(HasChanges))]
     private void Reset()
     {
-        if (_session.RestoreSaved() is { } figure)
-            Show(figure);
+        if (_session is not null)
+            Show(_session.RestoreSaved());
     }
 
     [RelayCommand(CanExecute = nameof(HasChanges))]
-    private Task Save() => RunGuardedAsync(IsPortalMode ? SaveToPortalAsync : SaveToFileAsync, browserFireAndForget: true);
+    private Task Save() => RunGuardedAsync(SaveAsync, browserFireAndForget: true);
 
-    private void Load(FigureFile file)
+    private void Open(FigureFile file) => Open(file.Dump, file.Location);
+
+    private void Open(byte[] dump, FigureLocation? location)
     {
-        var figure = _serializer.Deserialize(file.Dump);
-        _session.Location = file.Location;
-        _session.MarkSaved(figure);
+        var figure = _serializer.Deserialize(dump);
+        _session?.Dispose();
+        _session = new FigureSession(_serializer, figure, location);
         Show(figure);
     }
 
@@ -143,24 +144,32 @@ public sealed partial class MainViewModel : ViewModelBase
 
     private void Close()
     {
-        _session.Clear();
+        _session?.Dispose();
+        _session = null;
         Figure = null;
         Info = null;
         Editor = null;
         UpdateChangeState();
     }
 
-    private async Task SaveToFileAsync()
+    private Task SaveAsync()
     {
-        var figure = TakeSnapshot();
-        var isNewFile = _session.Location is null;
+        // Editing goes on while a save is running, so only the state from its start counts as saved.
+        var snapshot = Editor?.CreateSnapshot() ?? Figure!.Clone();
+        return IsPortalMode ? SaveToPortalAsync(_session!, snapshot) : SaveToFileAsync(_session!, snapshot);
+    }
 
-        var location = await _fileService.SaveAsync(_serializer.Serialize(figure), _session.Location, GetFileName(figure));
+    private async Task SaveToFileAsync(FigureSession session, SkyFile snapshot)
+    {
+        var isNewFile = session.Location is null;
+        var dump = _serializer.Serialize(snapshot);
+
+        var location = await _fileService.SaveAsync(dump, session.Location, GetFileName(snapshot));
         if (location is null)
             return;
 
-        _session.Location = location;
-        MarkSaved(figure);
+        session.Location = location;
+        MarkSaved(session, snapshot, dump);
 
         if (isNewFile && location.LocalPath is { } path)
             Notifications.ShowSuccess($"Saved to {path}", "Save Success", () => _launcher.RevealFileAsync(path));
@@ -168,18 +177,15 @@ public sealed partial class MainViewModel : ViewModelBase
             Notifications.ShowSuccess($"Saved {location.Name}", "Save Success");
     }
 
-    // Editing goes on while a save is running, so only the state from its start counts as saved.
-    private SkyFile TakeSnapshot()
+    private void MarkSaved(FigureSession session, SkyFile snapshot, byte[] dump)
     {
-        Editor?.PrepareForSave();
-        return Figure!.Clone();
-    }
+        session.MarkSaved(snapshot, dump);
+        if (session != _session || Figure is null)
+            return; // another figure was opened in the meantime
 
-    private void MarkSaved(SkyFile figure)
-    {
-        _session.MarkSaved(figure);
-        if (Info is not null)
-            Info = Info with { IsCorrupted = false };
+        _serializer.ContinueFrom(Figure, dump);
+        Editor?.HandleSaved(snapshot);
+        Info = _catalog.GetInfo(Figure);
         UpdateChangeState();
     }
 

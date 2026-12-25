@@ -49,15 +49,9 @@ public sealed partial class MainViewModel
             return;
 
         if (dump is null)
-        {
             Close();
-            return;
-        }
-
-        var figure = _serializer.Deserialize(dump);
-        _session.Location = null;
-        _session.MarkSaved(figure);
-        Show(figure);
+        else
+            Open(dump, location: null);
     }
 
     private void HandlePortalConnection(bool isConnected)
@@ -83,18 +77,17 @@ public sealed partial class MainViewModel
         }
     }
 
-    private async Task SaveToPortalAsync()
+    private async Task SaveToPortalAsync(FigureSession session, SkyFile snapshot)
     {
-        var figure = TakeSnapshot();
-        var result = await _portalService.WriteCurrentFigureAsync(_serializer.Serialize(figure, SkyFileFormat.NFC));
-
+        var dump = _serializer.Serialize(snapshot, SkyFileFormat.NFC);
+        var result = await _portalService.WriteCurrentFigureAsync(dump);
         if (!result.Success)
         {
             Notifications.ShowError(result.FailureReason ?? "The figure could not be written.");
             return;
         }
 
-        MarkSaved(figure);
+        MarkSaved(session, snapshot, dump);
         Notifications.ShowSuccess($"Figure written to the portal in {result.ElapsedMilliseconds / 1000.0:0.0}s.", "Save Success");
     }
 }

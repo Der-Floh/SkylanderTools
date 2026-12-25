@@ -10,15 +10,24 @@ namespace SkylanderTools.Common.Edit.Format;
 /// <param name="firstBlock">The block the copy starts at.</param>
 internal sealed class SaveArea(byte[] data, int firstBlock)
 {
+    private const int FirstCopy = 0x08;
+    private const int SecondCopy = 0x24;
+
     private const int DataBytesPerSector = 0x30;
     private const int BytesPerSector = 0x40;
     private const int UInt24Size = 3;
 
     /// <summary>The first copy of the save data.</summary>
-    public static SaveArea First(byte[] data) => new(data, 0x08);
+    public static SaveArea First(byte[] data) => new(data, FirstCopy);
 
     /// <summary>The second copy of the save data.</summary>
-    public static SaveArea Second(byte[] data) => new(data, 0x24);
+    public static SaveArea Second(byte[] data) => new(data, SecondCopy);
+
+    /// <summary>The other copy in the same dump.</summary>
+    public SaveArea OtherCopy => new(data, firstBlock == FirstCopy ? SecondCopy : FirstCopy);
+
+    /// <summary>The same copy in another dump.</summary>
+    public SaveArea In(byte[] otherData) => new(otherData, firstBlock);
 
     /// <summary>The save data byte at <paramref name="offset"/>.</summary>
     public byte this[int offset]

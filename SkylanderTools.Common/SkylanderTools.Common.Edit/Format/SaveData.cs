@@ -3,8 +3,9 @@ using SkylanderTools.Common.Edit.Crypto;
 
 namespace SkylanderTools.Common.Edit.Format;
 
-/// <summary>A figure's save data. The tag keeps two copies of each region, of which games use the one that
-/// was written last.</summary>
+/// <summary>A figure's save data. The tag keeps two copies of each region. Games use the copy that was written
+/// last, or the other one if its checksums are wrong, and always save to the copy they don't use. An
+/// interrupted save therefore never destroys the last good one.</summary>
 /// <remarks>Spyro's Adventure only knows the main region and leaves whatever another game stored in the
 /// extension region. A marker in the main region tells whether the extension region belongs to it.</remarks>
 internal sealed class SaveData
@@ -31,11 +32,11 @@ internal sealed class SaveData
     private readonly SaveLayout _layout;
     private BlankBlocks _blankBlocks;
 
-    /// <summary>The latest copy of the main region. All zeros while the figure doesn't use it.</summary>
-    public SaveArea Main { get; }
+    /// <summary>The main region in use. All zeros while the figure doesn't use it.</summary>
+    public SaveArea Main { get; private set; }
 
-    /// <summary>The latest copy of the extension region. All zeros while the figure doesn't use it.</summary>
-    public SaveArea Extension { get; }
+    /// <summary>The extension region in use. All zeros while the figure doesn't use it.</summary>
+    public SaveArea Extension { get; private set; }
 
     /// <summary>Whether a game or this app ever saved to the figure.</summary>
     public bool IsUsed { get; private set; }
@@ -53,10 +54,10 @@ internal sealed class SaveData
         _blankBlocks = blankBlocks;
         _layout = layout;
 
-        Main = FindLatest(data, blankBlocks, SequenceOffset);
+        Main = FindCurrent(SequenceOffset, IsMainValid);
         IsUsed = !blankBlocks.Contains(Main.BlockAt(SequenceOffset));
 
-        Extension = FindLatest(data, blankBlocks, ExtensionSequenceOffset);
+        Extension = FindCurrent(ExtensionSequenceOffset, IsExtensionValid);
         IsExtensionUsed = layout.HasExtension && IsUsed
             && !blankBlocks.Contains(Extension.BlockAt(ExtensionSequenceOffset))
             && (Main[ExtensionMarkerOffset] & ExtensionMarker) != 0;
@@ -79,66 +80,92 @@ internal sealed class SaveData
 
     /// <summary>Whether every checksum of the regions in use matches their content.</summary>
     public bool HasValidChecksums()
-        => (!IsUsed
-                || (Main.ReadUInt16(ContentChecksumOffset) == ComputeContentChecksum()
-                    && Main.ReadUInt16(DetailsChecksumOffset) == ComputeDetailsChecksum(Main)
-                    && Main.ReadUInt16(HeaderChecksumOffset) == ComputeHeaderChecksum(Main)))
-            && (!IsExtensionUsed
-                || Extension.ReadUInt16(ExtensionChecksumOffset) == ComputeExtensionChecksum());
+        => (!IsUsed || IsMainValid(Main)) && (!IsExtensionUsed || IsExtensionValid(Extension));
 
-    /// <summary>Finishes the edits: starts using regions that received their first data and updates the
-    /// checksums. Regions without data stay as they were.</summary>
+    /// <summary>Finishes the edits like a game that saves: every changed region goes to the copy that isn't in
+    /// use, and regions that received their first data are set up. Everything else stays as it was.</summary>
     /// <returns>The blocks that are still blank.</returns>
     public BlankBlocks Commit()
     {
         var hasExtensionData = _layout.HasExtension && HasData(Extension, ExtensionOffset, ExtensionLength);
         var isFirstSave = !IsUsed && (hasExtensionData || HasData(Main, 0, _layout.MainLength));
 
+        // The first save sets up both regions, like in every game since Giants.
+        var isFirstExtensionSave = _layout.HasExtension && !IsExtensionUsed && (isFirstSave || hasExtensionData);
+        if (isFirstExtensionSave)
+        {
+            Main[ExtensionMarkerOffset] |= ExtensionMarker;
+            StartRegion(Extension, ExtensionOffset, ExtensionLength, ExtensionSequenceOffset);
+            IsExtensionUsed = true;
+        }
+        else if (IsExtensionUsed && NeedsSave(Extension, ExtensionOffset, ExtensionLength, IsExtensionValid))
+        {
+            Extension = SwitchCopy(Extension, ExtensionOffset, ExtensionLength, ExtensionSequenceOffset);
+        }
+
         if (isFirstSave)
         {
             StartRegion(Main, 0, _layout.MainLength, SequenceOffset);
             IsUsed = true;
         }
-
-        // The first save sets up both regions, like in every game since Giants.
-        if (_layout.HasExtension && !IsExtensionUsed && (isFirstSave || hasExtensionData))
+        else if (IsUsed && NeedsSave(Main, 0, _layout.MainLength, IsMainValid))
         {
-            StartRegion(Extension, ExtensionOffset, ExtensionLength, ExtensionSequenceOffset);
-            Main[ExtensionMarkerOffset] |= ExtensionMarker;
-            IsExtensionUsed = true;
+            Main = SwitchCopy(Main, 0, _layout.MainLength, SequenceOffset);
         }
 
-        if (IsUsed)
-            UpdateChecksums();
-
+        UpdateChecksums();
         ReplaceUnusedRegions(_originalData);
         return _blankBlocks;
     }
 
+    private bool NeedsSave(SaveArea area, int offset, int length, Func<SaveArea, bool> isValid)
+        => !isValid(area) || !area.ReadBytes(offset, length).SequenceEqual(area.In(_originalData).ReadBytes(offset, length));
+
+    private SaveArea SwitchCopy(SaveArea current, int offset, int length, int sequenceOffset)
+    {
+        var target = current.OtherCopy;
+        target.WriteBytes(offset, current.ReadBytes(offset, length));
+        target[sequenceOffset]++;
+        MarkBlocks(target, offset, length, isBlank: false);
+
+        current.WriteBytes(offset, current.In(_originalData).ReadBytes(offset, length));
+        return target;
+    }
+
     private void StartRegion(SaveArea area, int offset, int length, int sequenceOffset)
     {
-        MarkBlocks(SaveArea.First(_data), offset, length, isBlank: true);
-        MarkBlocks(SaveArea.Second(_data), offset, length, isBlank: true);
         MarkBlocks(area, offset, length, isBlank: false);
+        MarkBlocks(area.OtherCopy, offset, length, isBlank: true);
         area[sequenceOffset] = InitialSequence;
     }
 
+    // Regions that didn't change have valid checksums, which this leaves alone.
     private void UpdateChecksums()
     {
         if (IsExtensionUsed)
-            Extension.WriteUInt16(ExtensionChecksumOffset, ComputeExtensionChecksum());
+            Extension.WriteUInt16(ExtensionChecksumOffset, ComputeExtensionChecksum(Extension));
+        if (!IsUsed)
+            return;
 
         // The header checksum covers the other two, so it has to come last.
-        Main.WriteUInt16(ContentChecksumOffset, ComputeContentChecksum());
+        Main.WriteUInt16(ContentChecksumOffset, ComputeContentChecksum(Main));
         Main.WriteUInt16(DetailsChecksumOffset, ComputeDetailsChecksum(Main));
         Main.WriteUInt16(HeaderChecksumOffset, ComputeHeaderChecksum(Main));
     }
 
-    private ushort ComputeContentChecksum()
-        => Crc16.Compute([.. Main.ReadBytes(ContentOffset, _layout.ContentLength), .. new byte[_layout.ContentPadding]]);
+    private bool IsMainValid(SaveArea area)
+        => area.ReadUInt16(ContentChecksumOffset) == ComputeContentChecksum(area)
+            && area.ReadUInt16(DetailsChecksumOffset) == ComputeDetailsChecksum(area)
+            && area.ReadUInt16(HeaderChecksumOffset) == ComputeHeaderChecksum(area);
 
-    private ushort ComputeExtensionChecksum()
-        => Crc16.Compute([0x06, 0x01, .. Extension.ReadBytes(ExtensionSequenceOffset, ExtensionLength - sizeof(ushort))]);
+    private static bool IsExtensionValid(SaveArea area)
+        => area.ReadUInt16(ExtensionChecksumOffset) == ComputeExtensionChecksum(area);
+
+    private ushort ComputeContentChecksum(SaveArea area)
+        => Crc16.Compute([.. area.ReadBytes(ContentOffset, _layout.ContentLength), .. new byte[_layout.ContentPadding]]);
+
+    private static ushort ComputeExtensionChecksum(SaveArea area)
+        => Crc16.Compute([0x06, 0x01, .. area.ReadBytes(ExtensionSequenceOffset, ExtensionLength - sizeof(ushort))]);
 
     private static ushort ComputeDetailsChecksum(SaveArea area)
         => Crc16.Compute(area.ReadBytes(DetailsOffset, DetailsLength));
@@ -169,15 +196,18 @@ internal sealed class SaveData
     private static bool HasData(SaveArea area, int offset, int length)
         => area.ReadBytes(offset, length).Any(value => value != 0);
 
-    private static SaveArea FindLatest(byte[] data, BlankBlocks blankBlocks, int sequenceOffset)
+    private SaveArea FindCurrent(int sequenceOffset, Func<SaveArea, bool> isValid)
     {
-        var first = SaveArea.First(data);
-        var second = SaveArea.Second(data);
+        var first = SaveArea.First(_data);
+        var second = SaveArea.Second(_data);
 
-        var isFirstBlank = blankBlocks.Contains(first.BlockAt(sequenceOffset));
-        var isSecondBlank = blankBlocks.Contains(second.BlockAt(sequenceOffset));
+        var isFirstBlank = _blankBlocks.Contains(first.BlockAt(sequenceOffset));
+        var isSecondBlank = _blankBlocks.Contains(second.BlockAt(sequenceOffset));
         if (isFirstBlank != isSecondBlank)
             return isFirstBlank ? second : first;
+
+        if (isValid(first) != isValid(second))
+            return isValid(first) ? first : second;
 
         return IsNewer(second[sequenceOffset], first[sequenceOffset]) ? second : first;
     }

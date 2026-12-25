@@ -50,9 +50,9 @@ public class ExtendedStatsTests
         var mutated = SkyFileTestHelper.SerializeThenMutate(serializer, file, area => area[0x77] |= 0b0001_1001); // Flags2 bits 8,11,12
         var reloaded = (SkylanderFile)serializer.Deserialize(mutated);
         reloaded.AccoladeRankGiants = 1;
-        var resaved = SkyFileTestHelper.Decrypt(serializer.Serialize(reloaded));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(reloaded));
 
         // Assert: the high-byte element-collection bits are still present after a full save cycle.
-        Assert.Equal(0b0001_1001, SkyFileTestHelper.FirstArea(resaved)[0x77] & 0b0001_1001);
+        Assert.Equal(0b0001_1001, resaved[0x77] & 0b0001_1001);
     }
 }

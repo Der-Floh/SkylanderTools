@@ -90,7 +90,7 @@ public class PlayedTimestampsAndTimeOnPortalTests
         // Assert: the odd value isn't a date, but it is none of our business to erase it.
         Assert.Null(roundTripped.FirstPlayed);
         roundTripped.Gold = 1;
-        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(roundTripped)));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(roundTripped));
         Assert.Equal((30, 2), (resaved[0x52], resaved[0x53]));
     }
 }

@@ -86,6 +86,14 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
         await stream.WriteAsync(data, 0, data.Length, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <inheritdoc/>
+    public void ContinueFrom(SkyFile file, byte[] dump)
+    {
+        var saved = Deserialize(dump);
+        file.RawData = saved.RawData;
+        file.BlankBlocks = saved.BlankBlocks;
+    }
+
     private SkyFile CreateFile(byte[] decrypted)
     {
         var characterId = SkyFileHeader.ReadCharacterId(decrypted);

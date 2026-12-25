@@ -73,7 +73,7 @@ public class ExperienceTests
         file.Experience = 120000;
 
         // Act
-        var area = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(file)));
+        var area = SkyFileTestHelper.LatestArea(serializer.Serialize(file));
 
         // Assert
         Assert.Equal(first, area.ReadUInt24(0x00));
@@ -97,7 +97,7 @@ public class ExperienceTests
         reloaded.Gold = 1;
 
         // Act
-        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(reloaded)));
+        var resaved = SkyFileTestHelper.LatestArea(serializer.Serialize(reloaded));
 
         // Assert
         Assert.Equal(40000u, reloaded.Experience);
