@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="48"
+             x:Class="SkylanderTools.Editor.Views.AdvancedModeBannerView"
+             x:DataType="editors:AdvancedModeViewModel"
+             IsVisible="{Binding IsOn}">
+
+    <Border Classes="banner active">
+        <DockPanel>
+            <shared:SvgIcon Source="{StaticResource AdvancedIcon}"/>
+            <Button Classes="text" DockPanel.Dock="Right" Content="Turn off" Command="{Binding TurnOffCommand}"/>
+            <TextBlock Text="Advanced mode is on. You can now change values that the game normally counts by itself."/>
+        </DockPanel>
+    </Border>
+
+</UserControl>

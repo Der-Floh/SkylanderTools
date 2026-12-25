@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:SkylanderTools.Common.Avalonia.Controls">
+
+    <controls:SvgIconSource x:Key="BackIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/arrow_back.svg"/>
+    <controls:SvgIconSource x:Key="CheckIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/check.svg"/>
+    <controls:SvgIconSource x:Key="CloseIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/close.svg"/>
+    <controls:SvgIconSource x:Key="ExpandIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/keyboard_arrow_down.svg"/>
+    <controls:SvgIconSource x:Key="ForwardIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/chevron_right.svg"/>
+    <controls:SvgIconSource x:Key="InfoIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/info.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/info_filled.svg"/>
+    <controls:SvgIconSource x:Key="PortalIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Symbols/Portal.svg"/>
+    <controls:SvgIconSource x:Key="SettingsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/settings.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/settings_filled.svg"/>
+
+</ResourceDictionary>

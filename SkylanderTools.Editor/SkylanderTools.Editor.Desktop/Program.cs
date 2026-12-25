@@ -2,29 +2,30 @@ using Avalonia;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using SkylanderTools.Common.Avalonia.Assets;
+using SkylanderTools.Common.Avalonia.Extensions;
+using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Portal.HidUsb;
 using SkylanderTools.Common.Portal.LibUsb;
 using SkylanderTools.Common.Portal.Transport;
 
 namespace SkylanderTools.Editor.Desktop;
 
-internal sealed class Program
+internal static class Program
 {
-    // Don't use Avalonia or SynchronizationContext-reliant APIs before BuildAvaloniaApp runs -
-    // nothing is initialised yet.
+    // Avalonia APIs can only be used once the app is running, not here.
     [STAThread]
-    public static void Main(string[] args)
-        => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
-    // Avalonia configuration, don't remove; also used by the visual designer.
+    // The designer looks for this method by its name.
     public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure(() => new App(AddUsbDrivers))
+        => AppBuilder.Configure(() => new App(AddDesktopServices))
             .UsePlatformDetect()
-            .WithInterFont()
-            .LogToTrace();
+            .UseSkyDefaults();
 
-    private static void AddUsbDrivers(IServiceCollection services)
+    private static void AddDesktopServices(IServiceCollection services)
     {
+        services.AddSingleton<IPictureStore, EmbeddedPictureStore>();
         services.AddSingleton<IPortalDeviceTransport, HidPortalDeviceTransport>();
         services.AddSingleton<IPortalDeviceTransport, LibUsbPortalDeviceTransport>();
     }

@@ -12,13 +12,11 @@ public sealed class HeroicChallengeViewModel(SkylanderFile figure, HeroicChallen
 {
     private readonly ulong _mask = 1UL << challenge.Bit;
 
-    /// <summary>The name of the challenge.</summary>
     public string Name => challenge.Name;
 
     /// <summary>The picture of the figure that unlocks the challenge.</summary>
-    public string IconPath => challenge.IconPath;
+    public string Picture => challenge.Picture;
 
-    /// <summary>Whether the challenge is completed.</summary>
     public bool IsComplete
     {
         get => (figure.HeroicChallenges & _mask) != 0;
@@ -29,10 +27,6 @@ public sealed class HeroicChallengeViewModel(SkylanderFile figure, HeroicChallen
 
             figure.HeroicChallenges ^= _mask;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(Status));
         }
     }
-
-    /// <summary>The completion as text.</summary>
-    public string Status => IsComplete ? "Complete" : "Incomplete";
 }

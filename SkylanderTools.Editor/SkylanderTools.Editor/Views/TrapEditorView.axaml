@@ -2,55 +2,71 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:views="using:SkylanderTools.Editor.Views"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="SkylanderTools.Editor.Views.TrapEditorView"
              x:DataType="editors:TrapEditorViewModel">
 
-    <Grid ColumnDefinitions="*,Auto,*" Margin="12">
-
-        <!-- Active villain -->
-        <StackPanel Grid.Column="0" Spacing="12" Background="{DynamicResource RegionColor}">
-            <views:FigureIdentityView/>
-            <TextBlock Text="Trapped Villain" FontSize="16" FontWeight="SemiBold"/>
-
-            <views:TrappedVillainView DataContext="{Binding ActiveVillain}"/>
-        </StackPanel>
-
-        <GridSplitter Grid.Column="1" Width="2" ResizeDirection="Columns" Margin="10,0" ResizeBehavior="PreviousAndNext"
-                      Background="{DynamicResource BorderColor}"/>
-
-        <!-- Cached villains -->
-        <StackPanel Grid.Column="2" Spacing="12" Margin="0,0,8,0" Background="{DynamicResource RegionColor}">
-            <TextBlock Text="Cached Villains" FontSize="16" FontWeight="SemiBold"/>
-
-            <views:InfoRow Icon="{StaticResource DatabaseIcon}" Label="Cache slot">
-                <ComboBox ItemsSource="{Binding CachedVillains}" SelectedItem="{Binding SelectedCachedVillain}"
-                          HorizontalAlignment="Stretch">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="editors:TrappedVillainViewModel">
-                            <TextBlock Text="{Binding Summary}"/>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </views:InfoRow>
-
-            <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1"
-                    CornerRadius="6" Padding="8">
-                <views:TrappedVillainView DataContext="{Binding SelectedCachedVillain}"/>
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Trapped villain"/>
+                    <DockPanel Classes="villain">
+                        <Panel Classes="face">
+                            <shared:SvgIcon Source="{StaticResource VillainIcon}" IsVisible="{Binding ActiveVillain.Type.Selected.Picture, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}"/>
+                            <shared:AssetImage Picture="{Binding ActiveVillain.Type.Selected.Picture}"/>
+                        </Panel>
+                        <views:TrappedVillainView DataContext="{Binding ActiveVillain}"/>
+                    </DockPanel>
+                </StackPanel>
             </Border>
 
-            <TextBlock Text="Trap Info" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
-            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Default Villain" Content="{Binding DefaultVillain}"/>
-            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Pre-trapped villain">
-                <views:YesNoBox Value="{Binding Figure.HasPreTrappedVillain}" IsEnabled="False"/>
-            </views:InfoRow>
-            <views:InfoRow Icon="{StaticResource DatabaseIcon}" Label="Unique villains captured">
-                <NumericUpDown Value="{Binding Figure.UniqueVillainsCaptured, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="255"/>
-            </views:InfoRow>
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <DockPanel Classes="header">
+                        <TextBlock Classes="damp" Text="The trap remembers the last five"/>
+                        <TextBlock Classes="card-title" Text="Earlier villains"/>
+                    </DockPanel>
+                    <ListBox Classes="slots" ItemsSource="{Binding CachedVillains}" SelectedItem="{Binding SelectedCachedVillain}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="editors:TrappedVillainViewModel">
+                                <StackPanel Spacing="4">
+                                    <Panel Classes="face small">
+                                        <shared:SvgIcon Source="{StaticResource VillainIcon}" IsVisible="{Binding Type.Selected.Picture, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}"/>
+                                        <shared:AssetImage Picture="{Binding Type.Selected.Picture}"/>
+                                    </Panel>
+                                    <TextBlock Text="{Binding Type.Selected.Name}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <ContentControl Content="{Binding SelectedCachedVillain}" HorizontalContentAlignment="Stretch">
+                        <ContentControl.ContentTemplate>
+                            <views:FreshDataTemplate DataType="editors:TrappedVillainViewModel">
+                                <views:TrappedVillainView/>
+                            </views:FreshDataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Trap"/>
+                    <shared:TilePanel Classes="columns-3">
+                        <shared:LabeledField Label="Default villain" Content="{Binding DefaultVillain}"/>
+                        <shared:LabeledField Label="Different villains caught">
+                            <NumericUpDown Value="{Binding Figure.UniqueVillainsCaptured, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="255"/>
+                        </shared:LabeledField>
+                        <controls:Fact Label="Pre-trapped villain" Icon="{StaticResource VillainIcon}" Content="{Binding PreTrappedVillain}"/>
+                    </shared:TilePanel>
+                </StackPanel>
+            </Border>
         </StackPanel>
-    </Grid>
+    </ScrollViewer>
 
 </UserControl>

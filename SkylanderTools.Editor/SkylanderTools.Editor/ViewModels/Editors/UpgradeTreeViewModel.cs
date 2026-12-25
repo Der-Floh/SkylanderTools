@@ -2,6 +2,7 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
@@ -18,36 +19,6 @@ public sealed class UpgradeTreeViewModel : ObservableObject
     private readonly IReadOnlyList<UpgradeSlotViewModel> _slots;
     private readonly int _purchasableCount;
 
-    /// <summary>The selectable paths.</summary>
-    public IReadOnlyList<SkylanderSkillPath> SkillPaths { get; } =
-        [SkylanderSkillPath.None, SkylanderSkillPath.PathA, SkylanderSkillPath.PathB];
-
-    /// <summary>The upgrades that don't depend on a path.</summary>
-    public IReadOnlyList<UpgradeSlotViewModel> BaseUpgrades { get; }
-
-    /// <summary>The upgrades of path A.</summary>
-    public IReadOnlyList<UpgradeSlotViewModel> PathAUpgrades { get; }
-
-    /// <summary>The upgrades of path B.</summary>
-    public IReadOnlyList<UpgradeSlotViewModel> PathBUpgrades { get; }
-
-    /// <summary>The Soul Gem ability.</summary>
-    public UpgradeSlotViewModel SoulGem { get; }
-
-    /// <summary>The Wow Pow or Sky-Chi, or <see langword="null"/> if the figure has neither.</summary>
-    public UpgradeSlotViewModel? ExtraAbility { get; }
-
-    /// <summary>The path the figure is on, or <see langword="null"/> if it holds a value that doesn't exist.</summary>
-    public SkylanderSkillPath? SelectedSkillPath
-    {
-        get => SkillPaths.Contains(_figure.SkillPath) ? _figure.SkillPath : null;
-        set => _figure.SkillPath = value ?? _figure.SkillPath;
-    }
-
-    /// <summary>How many of the figure's upgrades are purchased, as text.</summary>
-    public string Summary => $"{_slots.Count(slot => slot.IsUnlocked)} / {_purchasableCount} upgrades purchased";
-
-    /// <summary>Creates the upgrade tree of a figure.</summary>
     /// <param name="figure">The figure under edit.</param>
     /// <param name="shape">The upgrades this kind of figure offers.</param>
     public UpgradeTreeViewModel(SkylanderFile figure, UpgradeTreeShape shape)
@@ -55,22 +26,51 @@ public sealed class UpgradeTreeViewModel : ObservableObject
         _figure = figure;
 
         BaseUpgrades = [.. Enumerable.Range(0, BaseUpgradeCount).Select(bit => new UpgradeSlotViewModel(
-            $"{bit + 1}", $"Upgrade {bit + 1}", bit == BaseUpgradeCount - 1, () => HasUpgrade(bit), () => ToggleUpgrade(bit)))];
+            $"{bit + 1}", $"Upgrade {bit + 1}", isFirst: bit == 0, () => HasUpgrade(bit), () => ToggleUpgrade(bit)))];
         PathAUpgrades = CreatePath(SkylanderSkillPath.PathA, "A", shape.PathLength);
         PathBUpgrades = CreatePath(SkylanderSkillPath.PathB, "B", shape.PathLength);
-        SoulGem = new("SG", "Soul Gem", isLast: true, () => HasUpgrade(SoulGemBit), () => ToggleUpgrade(SoulGemBit));
-        ExtraAbility = shape.ExtraAbility is { } ability
-            ? new(ability.Abbreviation, ability.Name, isLast: true, () => figure.WowPowPurchased, () => figure.WowPowPurchased = !figure.WowPowPurchased)
-            : null;
 
-        _slots = [.. BaseUpgrades, .. PathAUpgrades, .. PathBUpgrades, SoulGem, .. ExtraAbility is null ? [] : new[] { ExtraAbility }];
+        var soulGem = new UpgradeSlotViewModel("Soul Gem", "Soul Gem", isFirst: true, () => HasUpgrade(SoulGemBit), () => ToggleUpgrade(SoulGemBit));
+        FinalUpgrades = shape.ExtraAbility is { } ability
+            ? [soulGem, new(ability.Name, ability.Name, isFirst: false, () => figure.WowPowPurchased, () => figure.WowPowPurchased = !figure.WowPowPurchased)]
+            : [soulGem];
+
+        _slots = [.. BaseUpgrades, .. PathAUpgrades, .. PathBUpgrades, .. FinalUpgrades];
         _purchasableCount = _slots.Count - shape.PathLength;
         figure.PropertyChanged += OnFigureChanged;
     }
 
+    /// <summary>The selectable paths.</summary>
+    public IReadOnlyList<Choice<SkylanderSkillPath>> SkillPaths { get; } =
+        [new("None", SkylanderSkillPath.None), new("Path A", SkylanderSkillPath.PathA), new("Path B", SkylanderSkillPath.PathB)];
+
+    /// <summary>The upgrades that don't depend on a path.</summary>
+    public IReadOnlyList<UpgradeSlotViewModel> BaseUpgrades { get; }
+
+    public IReadOnlyList<UpgradeSlotViewModel> PathAUpgrades { get; }
+
+    public IReadOnlyList<UpgradeSlotViewModel> PathBUpgrades { get; }
+
+    /// <summary>The Soul Gem, and the Wow Pow or Sky-Chi if the figure has one of them.</summary>
+    public IReadOnlyList<UpgradeSlotViewModel> FinalUpgrades { get; }
+
+    public bool IsOnPathA => _figure.SkillPath == SkylanderSkillPath.PathA;
+
+    public bool IsOnPathB => _figure.SkillPath == SkylanderSkillPath.PathB;
+
+    /// <summary>The path the figure is on, or <see langword="null"/> if it holds a value that doesn't exist.</summary>
+    public Choice<SkylanderSkillPath>? SelectedSkillPath
+    {
+        get => SkillPaths.FirstOrDefault(path => path.Value == _figure.SkillPath);
+        set => _figure.SkillPath = value?.Value ?? _figure.SkillPath;
+    }
+
+    /// <summary>How many of the figure's upgrades are bought, as text.</summary>
+    public string Summary => $"{_slots.Count(slot => slot.IsUnlocked)} of {_purchasableCount} bought";
+
     private IReadOnlyList<UpgradeSlotViewModel> CreatePath(SkylanderSkillPath path, string suffix, int length)
         => [.. Enumerable.Range(BaseUpgradeCount, length).Select(bit => new UpgradeSlotViewModel(
-            $"{bit + 1}{suffix}", $"Upgrade {bit + 1}", bit == BaseUpgradeCount + length - 1,
+            $"{bit + 1}{suffix}", $"Upgrade {bit + 1}", isFirst: bit == BaseUpgradeCount,
             () => _figure.SkillPath == path && HasUpgrade(bit),
             () => TogglePathUpgrade(path, bit)))];
 
@@ -95,6 +95,8 @@ public sealed class UpgradeTreeViewModel : ObservableObject
         foreach (var slot in _slots)
             slot.Refresh();
         OnPropertyChanged(nameof(SelectedSkillPath));
+        OnPropertyChanged(nameof(IsOnPathA));
+        OnPropertyChanged(nameof(IsOnPathB));
         OnPropertyChanged(nameof(Summary));
     }
 }

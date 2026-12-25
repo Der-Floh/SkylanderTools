@@ -1,13 +1,17 @@
-using Avalonia.Controls;
+using SkylanderTools.Common.Avalonia.Service.SettingsServ;
+using SkylanderTools.Common.Avalonia.Views;
+
+using VirtualSkylanderPortal.ViewModels;
 
 namespace VirtualSkylanderPortal.Views;
 
 /// <summary>The app's window.</summary>
-public sealed partial class MainWindow : Window
+public sealed partial class MainWindow : AppWindow
 {
-    /// <summary>Creates the window.</summary>
-    public MainWindow()
+    public MainWindow(MainViewModel viewModel, ISettingsService settings) : base(settings)
     {
+        DataContext = viewModel;
         InitializeComponent();
+        RestorePlacement();
     }
 }

@@ -1,14 +1,25 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
+using SkylanderTools.Common.Avalonia.Data;
+using SkylanderTools.Common.Avalonia.Repository.AppDataRepo;
+using SkylanderTools.Common.Avalonia.Repository.SettingsRepo;
+using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
+using SkylanderTools.Common.Avalonia.Service.ClipboardServ;
+using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Service.LauncherServ;
+using SkylanderTools.Common.Avalonia.Service.LifetimeServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Avalonia.Service.SettingsServ;
+using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
 using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
+using SkylanderTools.Common.Avalonia.Service.UpdateServ;
+using SkylanderTools.Common.Avalonia.ViewModels;
 
 namespace SkylanderTools.Common.Avalonia.DependencyInjection;
 
-/// <summary>Registers the cross-cutting services shared by every Avalonia app in the solution.</summary>
+/// <summary>Registers what both apps share.</summary>
 public static class ServiceCollectionExtensions
 {
 #if DEBUG
@@ -17,7 +28,8 @@ public static class ServiceCollectionExtensions
     private const LogLevel MinimumLogLevel = LogLevel.Warning;
 #endif
 
-    /// <summary>Registers logging plus the notification, storage, launcher and top-level services.</summary>
+    /// <summary>Registers the shared services and view models. The app adds its <see cref="AppInfo"/>, and the platform can
+    /// replace the storage and the update services.</summary>
     /// <param name="services">The service collection to add to.</param>
     public static IServiceCollection AddCommonAvaloniaServices(this IServiceCollection services)
     {
@@ -33,10 +45,25 @@ public static class ServiceCollectionExtensions
             builder.SetMinimumLevel(MinimumLogLevel);
         });
 
+        services.AddSingleton<IAppDataStore>(provider => FileSystemAppDataStore.CreateFor(provider.GetRequiredService<AppInfo>().PackageName));
+        services.AddSingleton<ISettingsRepository, SettingsRepository>();
+
+        services.AddSingleton<ISettingsService, SettingsService>();
+        services.AddSingleton<IAppearanceService, AppearanceService>();
         services.AddSingleton<ITopLevelProvider, TopLevelProvider>();
         services.AddSingleton<IStorageService, StorageService>();
+        services.AddSingleton<IClipboardService, ClipboardService>();
         services.AddSingleton<ILauncherService, LauncherService>();
+        services.AddSingleton<IAppLifetimeService, AppLifetimeService>();
         services.AddSingleton<INotificationService, NotificationService>();
+        services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<ISkyAssetService, SkyAssetService>();
+        services.AddSingleton<IUpdateService, NoUpdateService>();
+        services.AddSingleton<IAppInstallation, StandaloneAppInstallation>();
+        services.AddSingleton<IAppUpdater, AppUpdater>();
+
+        services.AddSingleton<UpdateViewModel>();
+        services.AddSingleton<SettingsViewModel>();
 
         return services;
     }

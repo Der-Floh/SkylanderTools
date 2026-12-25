@@ -44,6 +44,28 @@ public class SkylanderLevelsTests
     public void GetLevel_FigureOfTheFirstTwoGames_NeedsMoreExperienceAboveLevelFifteen(uint experience, int expectedLevel)
         => Assert.Equal(expectedLevel, SkylanderLevels.GetLevel(experience, SkylanderLevels.GetGiantsExperienceCap(variant: 0x1801)));
 
+    [Theory]
+    [InlineData((ushort)0x1801)]
+    [InlineData((ushort)0x2801)]
+    public void GetExperience_IsExactlyWhereTheLevelBegins(ushort variant)
+    {
+        var cap = SkylanderLevels.GetGiantsExperienceCap(variant);
+
+        for (var level = 2; level <= SkylanderLevels.MaxLevel; level++)
+        {
+            var experience = SkylanderLevels.GetExperience(level, cap);
+            Assert.Equal(level, SkylanderLevels.GetLevel(experience, cap));
+            Assert.Equal(level - 1, SkylanderLevels.GetLevel(experience - 1, cap));
+        }
+    }
+
+    [Fact]
+    public void MaxExperience_ReachesTheHighestLevelOfEveryFigure()
+    {
+        Assert.Equal(514035u, SkylanderLevels.GetExperience(SkylanderLevels.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap));
+        Assert.Equal(199535u, VehicleFile.MaxExperience);
+    }
+
     [Fact]
     public void GetLevel_IsMonotonicallyNonDecreasing_AcrossEveryLevelBoundary()
     {

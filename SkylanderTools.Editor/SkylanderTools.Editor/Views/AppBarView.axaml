@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="56"
+             x:Class="SkylanderTools.Editor.Views.AppBarView"
+             x:DataType="vm:MainViewModel">
+
+    <shared:AppBar>
+        <shared:TitleBarPanel>
+            <Image Classes="app-icon" Source="/Assets/icon-x256.png"/>
+            <TextBlock Classes="app-name" Text="{Binding AppName}"/>
+            <Button Classes="tonal" Command="{Binding Document.PickFileCommand}" ToolTip.Tip="Open a figure file" AutomationProperties.Name="Open">
+                <StackPanel Classes="icon-label">
+                    <shared:SvgIcon Source="{StaticResource OpenIcon}"/>
+                    <TextBlock Classes="wide-only" Text="Open"/>
+                </StackPanel>
+            </Button>
+            <m3c:FilterChip Content="Portal mode" IsChecked="{Binding Document.IsPortalMode, Mode=OneWay}" Command="{Binding Document.TogglePortalModeCommand}"
+                            IsVisible="{Binding Document.IsPortalSupported}" ToolTip.Tip="Edit the figure on a USB portal">
+                <m3c:FilterChip.Icon>
+                    <shared:SvgIcon Source="{StaticResource PortalIcon}"/>
+                </m3c:FilterChip.Icon>
+            </m3c:FilterChip>
+            <TextBlock shared:TitleBarPanel.Part="Fill" Classes="location" Text="{Binding Document.LocationText}"/>
+            <Button shared:TitleBarPanel.Part="Trailing" Classes="text" Command="{Binding Document.ResetCommand}" ToolTip.Tip="Go back to the last saved state" AutomationProperties.Name="Reset">
+                <StackPanel Classes="icon-label">
+                    <shared:SvgIcon Source="{StaticResource ResetIcon}"/>
+                    <TextBlock Classes="wide-only" Text="Reset"/>
+                </StackPanel>
+            </Button>
+            <Button shared:TitleBarPanel.Part="Trailing" Command="{Binding Document.SaveCommand}">
+                <StackPanel Classes="icon-label">
+                    <shared:SvgIcon Source="{StaticResource SaveIcon}"/>
+                    <TextBlock Text="Save"/>
+                </StackPanel>
+            </Button>
+            <Border shared:TitleBarPanel.Part="Trailing" Classes="caption-space"/>
+        </shared:TitleBarPanel>
+    </shared:AppBar>
+
+</UserControl>

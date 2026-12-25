@@ -1,0 +1,23 @@
+using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
+
+namespace SkylanderTools.Common.Avalonia.Testing;
+
+/// <summary>Names the pictures without looking them up, which only works in a running app.</summary>
+public sealed class FakeAssetService : ISkyAssetService
+{
+    public string GetFigurePicture(SkyObjectEntry? entry) => entry?.IconPath ?? "placeholder";
+
+    public string GetElementSymbol(SkylanderElement element) => element.ToString();
+
+    public string GetTypeSymbol(SkyObjectType type) => type.ToString();
+
+    public string GetSubTypeSymbol(string subType) => subType;
+
+    public string? GetHatPicture(int hatId) => null;
+
+    public string? GetTrinketPicture(int trinketId) => null;
+
+    public string? GetVillainPicture(int villainId) => null;
+}

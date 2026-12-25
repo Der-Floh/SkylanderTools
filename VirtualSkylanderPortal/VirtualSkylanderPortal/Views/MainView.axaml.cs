@@ -2,7 +2,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+
+using Material3.Avalonia.Controls;
 
 using VirtualSkylanderPortal.ViewModels;
 
@@ -14,24 +17,37 @@ public sealed partial class MainView : UserControl
 {
     private const double DragThreshold = 5;
     private const string DraggedClass = "dragged";
-    private const string DropTargetClass = "dropTarget";
+    private const string DropTargetClass = "drop-target";
 
     private IPointer? _pointer;
     private Point _pressPosition;
     private ContentPresenter? _source;
     private ContentPresenter? _target;
 
-    /// <summary>Creates the view.</summary>
     public MainView()
     {
         InitializeComponent();
+
+        // The cards are buttons, which keep these events for themselves, so the view has to see them first.
+        AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
+        AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
+        AddHandler(PointerReleasedEvent, OnReleased, RoutingStrategies.Tunnel);
     }
 
-    /// <inheritdoc/>
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
-        base.OnPointerPressed(e);
+        base.OnPointerCaptureLost(e);
+        if (e.Pointer == _pointer)
+            EndDrag();
+    }
+
+    private void OnPressed(object? sender, PointerPressedEventArgs e)
+    {
         if (DragPreview.IsVisible || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        // The small buttons on a figure are for clicks only.
+        if ((e.Source as Visual)?.FindAncestorOfType<IconButton>(includeSelf: true) is not null)
             return;
 
         _pointer = e.Pointer;
@@ -39,29 +55,26 @@ public sealed partial class MainView : UserControl
         _source = FindContainer<IFigureSource>(e.Source);
     }
 
-    /// <inheritdoc/>
-    protected override void OnPointerMoved(PointerEventArgs e)
+    private void OnMoved(object? sender, PointerEventArgs e)
     {
-        base.OnPointerMoved(e);
         if (e.Pointer != _pointer || _source?.Content is not IFigureSource { Figure: { } figure })
             return;
 
         var position = e.GetPosition(this);
-        if (!DragPreview.IsVisible && Point.Distance(position, _pressPosition) < DragThreshold)
-            return;
+        if (!DragPreview.IsVisible)
+        {
+            if (Point.Distance(position, _pressPosition) < DragThreshold)
+                return;
+            BeginDrag(figure, e.Pointer);
+        }
 
-        _source.Classes.Set(DraggedClass, true);
-        DragPreview.DataContext = figure;
-        DragPreview.IsVisible = true;
         Canvas.SetLeft(DragPreview, position.X - (DragPreview.Width / 2));
         Canvas.SetTop(DragPreview, position.Y - (DragPreview.Height / 2));
         SetTarget(FindContainer<PortalSlotViewModel>(this.InputHitTest(position)));
     }
 
-    /// <inheritdoc/>
-    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    private void OnReleased(object? sender, PointerReleasedEventArgs e)
     {
-        base.OnPointerReleased(e);
         if (e.Pointer != _pointer)
             return;
 
@@ -70,18 +83,19 @@ public sealed partial class MainView : UserControl
         EndDrag();
     }
 
-    /// <inheritdoc/>
-    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    private void BeginDrag(object figure, IPointer pointer)
     {
-        base.OnPointerCaptureLost(e);
-        if (e.Pointer == _pointer)
-            EndDrag();
+        // Taking the pointer away from the card keeps the end of the drag from counting as a click.
+        pointer.Capture(this);
+        _source?.Classes.Add(DraggedClass);
+        DragPreview.DataContext = figure;
+        DragPreview.IsVisible = true;
     }
 
     private void EndDrag()
     {
         SetTarget(null);
-        _source?.Classes.Set(DraggedClass, false);
+        _source?.Classes.Remove(DraggedClass);
         _source = null;
         _pointer = null;
         DragPreview.IsVisible = false;
@@ -89,9 +103,9 @@ public sealed partial class MainView : UserControl
 
     private void SetTarget(ContentPresenter? target)
     {
-        _target?.Classes.Set(DropTargetClass, false);
+        _target?.Classes.Remove(DropTargetClass);
         _target = target;
-        _target?.Classes.Set(DropTargetClass, true);
+        _target?.Classes.Add(DropTargetClass);
     }
 
     private static ContentPresenter? FindContainer<T>(object? hit)

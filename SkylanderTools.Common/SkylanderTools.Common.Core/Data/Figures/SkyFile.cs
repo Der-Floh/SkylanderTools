@@ -35,6 +35,9 @@ public partial class SkyFile : ObservableObject
     /// <summary>The figure's web code, derived from its trading card id, or "N/A" if it has none.</summary>
     public string WebCode => ComputeWebCode(RawData);
 
+    /// <summary>Whether the figure has a web code at all.</summary>
+    public bool HasWebCode => WebCode != MissingWebCode;
+
     /// <summary>The tag's error byte. A non-zero value marks the figure as unsupported and some games
     /// will reject it (see the spec's "Error byte" section).</summary>
     public byte ErrorByte => RawData[ErrorByteOffset];

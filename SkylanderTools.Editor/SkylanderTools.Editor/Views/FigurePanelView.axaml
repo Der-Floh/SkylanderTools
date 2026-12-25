@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="304" d:DesignHeight="700"
+             x:Class="SkylanderTools.Editor.Views.FigurePanelView"
+             x:DataType="vm:FigureDocumentViewModel">
+
+    <Grid Classes="figure-panel" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+        <Panel Classes="portrait" Classes.bare="{Binding Editor.Level, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}">
+            <Ellipse Classes="ring"/>
+            <Arc Classes="ring" StartAngle="-90" SweepAngle="{Binding Editor.Level.LevelAngle, FallbackValue=0}"/>
+            <shared:AssetImage Picture="{Binding Info.Picture}"/>
+            <Border Classes="level">
+                <TextBlock Text="{Binding Editor.Level.LevelText}"/>
+            </Border>
+        </Panel>
+
+        <StackPanel Classes="names">
+            <TextBlock Classes="page-title" Text="{Binding Info.Name}"/>
+            <TextBlock Classes="damp" Text="{Binding Info.Summary}"/>
+        </StackPanel>
+
+        <Border Grid.Row="2" Grid.ColumnSpan="2" Classes="banner warning" IsVisible="{Binding Info.IsCorrupted, FallbackValue=False}">
+            <DockPanel>
+                <shared:SvgIcon Source="{StaticResource WarningIcon}"/>
+                <TextBlock Text="This file seems to be corrupted. Some data may not be accurate."/>
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Row="3" Grid.ColumnSpan="2" Classes="identity" Content="{Binding Editor}" HorizontalContentAlignment="Stretch">
+            <ContentControl.DataTemplates>
+                <views:FreshDataTemplate DataType="editors:SkylanderEditorViewModel">
+                    <UniformGrid Classes="identity">
+                        <shared:LabeledField Label="Nickname">
+                            <TextBox Text="{Binding Figure.Nickname}" MaxLength="{x:Static figures:SkylanderFile.MaxNicknameLength}" PlaceholderText="No nickname"/>
+                        </shared:LabeledField>
+                        <shared:LabeledField Label="Hat" Content="{Binding Hat}"/>
+                    </UniformGrid>
+                </views:FreshDataTemplate>
+                <views:FreshDataTemplate DataType="editors:CreationCrystalEditorViewModel">
+                    <shared:LabeledField Label="Nickname">
+                        <TextBox Text="{Binding Figure.Nickname}" MaxLength="{x:Static figures:CreationCrystalFile.MaxNicknameLength}" PlaceholderText="No nickname"/>
+                    </shared:LabeledField>
+                </views:FreshDataTemplate>
+                <views:FreshDataTemplate DataType="editors:FigureEditorViewModel">
+                    <Panel/>
+                </views:FreshDataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+
+        <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Classes="facts">
+            <controls:Fact Label="Element" Icon="{StaticResource ElementIcon}" Symbol="{Binding Info.ElementSymbol}" Content="{Binding Info.Element, TargetNullValue=N/A}"/>
+            <controls:Fact Label="Series" Icon="{StaticResource SeriesIcon}" Content="{Binding Info.Series}"/>
+            <controls:Fact Label="Variant" Icon="{StaticResource VariantIcon}" Content="{Binding Info.Variant}"/>
+            <DockPanel>
+                <m3c:IconButton DockPanel.Dock="Right" Command="{Binding CopyWebCodeCommand}" IsVisible="{Binding HasWebCode}" ToolTip.Tip="Copy the web code">
+                    <shared:SvgIcon Source="{StaticResource CopyIcon}"/>
+                </m3c:IconButton>
+                <controls:Fact Label="Web code" Icon="{StaticResource WebCodeIcon}" Content="{Binding Figure.WebCode}"/>
+            </DockPanel>
+        </StackPanel>
+
+        <Border Grid.Row="5" Grid.ColumnSpan="2" Classes="panel-end" IsVisible="{Binding Editor.HasAdvancedMode, FallbackValue=False}">
+            <shared:SettingSwitch Content="Advanced mode" IsChecked="{Binding Editor.AdvancedMode.IsOn}" Description="Also edit what the game normally counts by itself"/>
+        </Border>
+    </Grid>
+
+</UserControl>

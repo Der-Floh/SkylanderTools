@@ -5,16 +5,17 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <inheritdoc cref="IFigureEditorFactory"/>
 /// <summary>Creates the factory.</summary>
-/// <param name="catalog">Provides the panels with names, pictures and choices.</param>
-public sealed class FigureEditorFactory(IFigureCatalogService catalog) : IFigureEditorFactory
+/// <param name="catalog">Provides the editors with names, pictures and choices.</param>
+/// <param name="advancedMode">Tells the editors whether the values the game counts by itself can be edited.</param>
+public sealed class FigureEditorFactory(IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : IFigureEditorFactory
 {
     /// <inheritdoc/>
     public FigureEditorViewModel? Create(SkyFile file) => file switch
     {
-        SkylanderFile skylander => new SkylanderEditorViewModel(skylander, catalog),
-        VehicleFile vehicle => new VehicleEditorViewModel(vehicle, catalog),
-        TrapFile trap => new TrapEditorViewModel(trap, catalog),
-        CreationCrystalFile crystal => new CreationCrystalEditorViewModel(crystal, catalog),
+        SkylanderFile skylander => new SkylanderEditorViewModel(skylander, catalog, advancedMode),
+        VehicleFile vehicle => new VehicleEditorViewModel(vehicle, catalog, advancedMode),
+        TrapFile trap => new TrapEditorViewModel(trap, catalog, advancedMode),
+        CreationCrystalFile crystal => new CreationCrystalEditorViewModel(crystal, catalog, advancedMode),
         _ => null,
     };
 }

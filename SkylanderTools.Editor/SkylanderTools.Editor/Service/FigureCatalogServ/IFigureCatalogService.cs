@@ -24,6 +24,9 @@ public interface IFigureCatalogService
     /// <summary>Gets the battle classes of Imaginators.</summary>
     IReadOnlyList<FigureOption> GetBattleClasses();
 
+    /// <summary>Gets the elements that can be stored for 3D-printed Imaginators.</summary>
+    IReadOnlyList<FigureOption> GetImaginatorElements();
+
     /// <summary>Gets the choices for the looks of a vehicle.</summary>
     VehicleOptions GetVehicleOptions();
 

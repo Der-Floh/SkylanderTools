@@ -1,10 +1,11 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:SkylanderTools.Common.Avalonia.Controls">
 
-	<!-- An image is loaded once and shared by all cards. Every Svg control loads its file again, which takes longer than the rest of a card. -->
-	<SvgImage x:Key="SettingPhotoCameraIcon" Source="/Assets/Icons/settings_photo_camera.svg" Css="{DynamicResource SvgCssEnabled}"/>
-	<x:String x:Key="AddIcon">/Assets/Icons/add.svg</x:String>
-	<x:String x:Key="RemoveIcon">/Assets/Icons/remove.svg</x:String>
-	<x:String x:Key="EditIcon">/Assets/Icons/edit.svg</x:String>
+    <controls:SvgIconSource x:Key="ConnectedIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/link.svg"/>
+    <controls:SvgIconSource x:Key="DisconnectedIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/link_off.svg"/>
+    <controls:SvgIconSource x:Key="FigureIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Symbols/Types/Skylander.svg"/>
+    <controls:SvgIconSource x:Key="SearchIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/search.svg"/>
+    <controls:SvgIconSource x:Key="VariantIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/styler.svg"/>
 
 </ResourceDictionary>

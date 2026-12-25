@@ -2,193 +2,51 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
-             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:views="using:SkylanderTools.Editor.Views"
-             xmlns:converters="using:SkylanderTools.Editor.Converters"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="SkylanderTools.Editor.Views.SkylanderEditorView"
-             x:Name="Root"
              x:DataType="editors:SkylanderEditorViewModel">
 
-    <UserControl.Resources>
-        <converters:ResourceKeyConverter x:Key="ResourceKeyConverter"/>
-    </UserControl.Resources>
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <views:AdvancedModeBannerView DataContext="{Binding AdvancedMode}"/>
 
-    <UserControl.DataTemplates>
-        <DataTemplate DataType="editors:UpgradeTreeViewModel">
-            <views:UpgradeTreeView/>
-        </DataTemplate>
-    </UserControl.DataTemplates>
-
-    <UserControl.Styles>
-        <Style Selector="Svg.rowIcon">
-            <Setter Property="Width" Value="48"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="Margin" Value="10"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Image.rowIcon">
-            <Setter Property="Width" Value="48"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="Margin" Value="10"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="Image.incomplete">
-            <Setter Property="Opacity" Value="0.4"/>
-        </Style>
-        <Style Selector="StackPanel.sectionContent">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="12,0,0,0"/>
-            <Setter Property="Spacing" Value="4"/>
-        </Style>
-    </UserControl.Styles>
-
-    <Grid ColumnDefinitions="*,Auto,2*" Margin="12">
-
-        <!-- Character -->
-        <StackPanel Grid.Column="0" Spacing="12" Background="{DynamicResource RegionColor}">
-            <TextBlock Text="Character" FontSize="16" FontWeight="SemiBold"/>
-
-            <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
-                <TextBox Text="{Binding Figure.Nickname}" MaxLength="{x:Static figures:SkylanderFile.MaxNicknameLength}" PlaceholderText="No Nickname"/>
-            </views:InfoRow>
-
-            <views:FigureIdentityView/>
-
-            <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat" Content="{Binding Hat}"/>
-
-            <!-- Heroic Challenges (universal list, spans Spyro's Adventure + Giants) -->
-            <Expander HorizontalAlignment="Stretch" IsExpanded="False" ExpandDirection="Down"
-                      Background="{DynamicResource RegionColor}" Margin="0,8,0,0">
-                <Expander.Header>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Svg Path="{StaticResource HeroicChallengesIcon}"/>
-                        <TextBlock Text="Heroic Challenges" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Expander.Header>
-                <ItemsControl ItemsSource="{Binding HeroicChallenges}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="editors:HeroicChallengeViewModel">
-                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                                <Image Grid.Column="0" Classes="rowIcon" Classes.incomplete="{Binding !IsComplete}"
-                                       Source="{Binding IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
-                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                                <StackPanel Grid.Column="1" Classes="sectionContent">
-                                    <TextBlock Text="{Binding Name}"/>
-                                    <TextBlock Text="{Binding Status}" Opacity="0.7"
-                                               IsVisible="{Binding !#Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"/>
-                                    <ToggleButton Classes="ButtonLook"
-                                                  IsChecked="{Binding IsComplete}"
-                                                  Content="{Binding Status}"
-                                                  HorizontalAlignment="Left"
-                                                  IsVisible="{Binding #Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"/>
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Expander>
-
-            <!-- Quests (Giants and SWAP Force only) -->
-            <Expander IsVisible="{Binding HasQuests}" HorizontalAlignment="Stretch"
-                      IsExpanded="False" ExpandDirection="Down" Background="{DynamicResource RegionColor}" Margin="0,8,0,0">
-                <Expander.Header>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Svg Path="{StaticResource QuestsIcon}"/>
-                        <TextBlock Text="Quests" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Expander.Header>
-                <ItemsControl ItemsSource="{Binding QuestGroups}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="editors:QuestGroupViewModel">
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                <ItemsControl ItemsSource="{Binding Quests}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="editors:QuestViewModel">
-                                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                                                <Svg Grid.Column="0" Classes="rowIcon" Path="{Binding IconKey, Converter={StaticResource ResourceKeyConverter}}"/>
-                                                <StackPanel Grid.Column="1" Classes="sectionContent">
-                                                    <TextBlock Text="{Binding Label}"/>
-                                                    <TextBlock Text="{Binding Status}" Opacity="0.7"
-                                                               IsVisible="{Binding !#Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"/>
-                                                    <StackPanel IsVisible="{Binding #Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}">
-                                                        <NumericUpDown IsVisible="{Binding IsCounter}"
-                                                                       Value="{Binding Value, Converter={StaticResource NumericToDecimalConverter}}"
-                                                                       Minimum="0" Maximum="{Binding Maximum}"/>
-                                                        <CheckBox IsVisible="{Binding !IsCounter}"
-                                                                  Content="Complete"
-                                                                  IsChecked="{Binding IsComplete}"/>
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Expander>
-        </StackPanel>
-
-        <GridSplitter Grid.Column="1" Width="2" ResizeDirection="Columns" Margin="10,0" ResizeBehavior="PreviousAndNext"
-                      Background="{DynamicResource BorderColor}"/>
-
-        <!-- Stats -->
-        <StackPanel Grid.Column="2" Spacing="12" Margin="0,0,8,0" Background="{DynamicResource RegionColor}">
-            <TextBlock Text="Stats" FontSize="16" FontWeight="SemiBold"/>
-
-            <views:InfoRow Icon="{StaticResource ExperienceIcon}">
-                <StackPanel Spacing="4">
-                    <Panel>
-                        <TextBlock Text="Experience" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                        <TextBlock Text="{Binding Figure.Level, StringFormat='Level {0}'}"
-                                   VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold"/>
-                    </Panel>
-                    <NumericUpDown Value="{Binding Figure.Experience, Converter={StaticResource NumericToDecimalConverter}}"
-                                   Minimum="0" Maximum="512000" Increment="1000"/>
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Progress"/>
+                    <shared:TilePanel Classes="columns-3">
+                        <StackPanel Classes="level-field">
+                            <shared:LabeledField Label="Experience">
+                                <NumericUpDown Value="{Binding Figure.Experience, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="{Binding Figure.MaxExperience}" Increment="1000"/>
+                            </shared:LabeledField>
+                            <ProgressBar Maximum="1" Value="{Binding Level.NextLevelShare, Mode=OneWay}"/>
+                            <TextBlock Classes="help" Text="{Binding Level.NextLevelText}"/>
+                        </StackPanel>
+                        <shared:LabeledField Label="Gold">
+                            <NumericUpDown Value="{Binding Figure.Gold, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="65000" Increment="100"/>
+                        </shared:LabeledField>
+                        <shared:LabeledField Label="Hero points">
+                            <NumericUpDown Value="{Binding Figure.HeroPoints, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="999"/>
+                        </shared:LabeledField>
+                    </shared:TilePanel>
                 </StackPanel>
-            </views:InfoRow>
+            </Border>
 
-            <views:InfoRow Icon="{StaticResource GoldIcon}" Label="Gold">
-                <NumericUpDown Value="{Binding Figure.Gold, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="65000" Increment="100"/>
-            </views:InfoRow>
+            <views:UpgradeTreeView DataContext="{Binding Upgrades}"/>
 
-            <views:InfoRow Icon="{StaticResource HeroPointsIcon}" Label="Hero Points">
-                <NumericUpDown Value="{Binding Figure.HeroPoints, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="999" Increment="1"/>
-            </views:InfoRow>
+            <shared:TilePanel Classes="columns-2">
+                <controls:PageLink Title="Heroic Challenges" Icon="{StaticResource ChallengesIcon}" Summary="{Binding Challenges.Summary}" Share="{Binding Challenges.CompletedShare}"
+                                   Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Challenges}"/>
+                <controls:PageLink Title="Quests" Icon="{StaticResource QuestsIcon}" Summary="{Binding Quests.Summary}" Share="{Binding Quests.CompletedShare}"
+                                   Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Quests}" IsVisible="{Binding Quests.HasQuests}"/>
+            </shared:TilePanel>
 
-            <!-- Skill Path / Upgrades -->
-            <ContentControl Content="{Binding Upgrades}" HorizontalContentAlignment="Stretch"/>
-
-            <views:InfoRow Icon="{StaticResource NoKilledIcon}" Label="No. Killed"
-                           IsEditing="{Binding IsAdvancedEditMode}"
-                           DisplayContent="{Binding Figure.MonsterMasherProgress}">
-                <views:InfoRow.EditContent>
-                    <NumericUpDown Value="{Binding Figure.MonsterMasherProgress, Converter={StaticResource NumericToDecimalConverter}}"
-                                   Minimum="0" Maximum="1000" Increment="1"/>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
-
-            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="First Played" IsEditing="{Binding IsAdvancedEditMode}"
-                           DisplayContent="{Binding FirstPlayed.Display}" EditContent="{Binding FirstPlayed}"/>
-
-            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Played" IsEditing="{Binding IsAdvancedEditMode}"
-                           DisplayContent="{Binding LastPlayed.Display}" EditContent="{Binding LastPlayed}"/>
-
-            <views:InfoRow Icon="{StaticResource TimeOnPortalIcon}" Label="Time on Portal"
-                           IsEditing="{Binding IsAdvancedEditMode}"
-                           DisplayContent="{Binding Figure.TimeOnPortalSeconds, Converter={StaticResource DurationConverter}}">
-                <views:InfoRow.EditContent>
-                    <NumericUpDown Value="{Binding Figure.TimeOnPortalSeconds, Converter={StaticResource NumericToDecimalConverter}}"
-                                   Minimum="0" Maximum="4294967295" Increment="60"/>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
+            <views:PlayHistoryView DataContext="{Binding History}"/>
         </StackPanel>
-    </Grid>
+    </ScrollViewer>
 
 </UserControl>

@@ -11,9 +11,13 @@ namespace VirtualSkylanderPortal.Service.FigureStoreServ;
 /// <param name="Folder">The absolute path of the folder.</param>
 public sealed record VirtualFigureStoreOptions(string Folder)
 {
-    /// <summary>The folder in the user's local application data.</summary>
+    // On Windows, the setup installs into the app's folder in the local application data, and uninstalling deletes that.
+    private static readonly Environment.SpecialFolder UserData =
+        OperatingSystem.IsWindows() ? Environment.SpecialFolder.ApplicationData : Environment.SpecialFolder.LocalApplicationData;
+
+    /// <summary>The folder in the user's application data.</summary>
     public static VirtualFigureStoreOptions Default { get; } = new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
+        Environment.GetFolderPath(UserData, Environment.SpecialFolderOption.Create),
         "VirtualSkylanderPortal",
         "Figures"));
 }

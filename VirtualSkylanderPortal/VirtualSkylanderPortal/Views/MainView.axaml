@@ -3,44 +3,80 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:figures="using:VirtualSkylanderPortal.Service.FigureServ"
-             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
              xmlns:views="using:VirtualSkylanderPortal.Views"
-             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
              x:Class="VirtualSkylanderPortal.Views.MainView"
              x:DataType="vm:MainViewModel">
 
-    <UserControl.Styles>
-        <Style Selector="ContentPresenter.dragged">
-            <Setter Property="Opacity" Value="0.35"/>
-        </Style>
-    </UserControl.Styles>
-
     <Panel>
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <views:AppBarView/>
 
-            <DockPanel Grid.Row="0" Margin="8,8,8,0">
-                <TextBlock DockPanel.Dock="Left" Text="Game:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox ItemsSource="{Binding Games}"
-                          SelectedItem="{Binding SelectedGame}"
-                          MinWidth="220"/>
+            <DockPanel Grid.Row="1">
+                <Border DockPanel.Dock="Left" Classes="rail-column">
+                    <m3c:NavigationRail Classes="rail wide" ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedItem}"/>
+                </Border>
+                <Panel>
+                    <DockPanel IsVisible="{Binding !IsSettingsOpen}">
+                        <Border Classes="side-panel">
+                            <views:SkylanderPortalView DataContext="{Binding Portal}"/>
+                        </Border>
+                        <Border Classes="page-area">
+                            <DockPanel>
+                                <shared:LabeledField DockPanel.Dock="Top" Classes="game narrow-only" Label="Game">
+                                    <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" DisplayMemberBinding="{Binding Title}"/>
+                                </shared:LabeledField>
+                                <views:SkylanderListView DataContext="{Binding Figures}"/>
+                            </DockPanel>
+                        </Border>
+                    </DockPanel>
+                    <Border Classes="page-area" IsVisible="{Binding IsSettingsOpen}" Container.Name="page" Container.Sizing="Width">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Top" Classes="text back narrow-only" Command="{Binding CloseSettingsCommand}">
+                                <StackPanel Classes="icon-label">
+                                    <shared:SvgIcon Source="{StaticResource BackIcon}"/>
+                                    <TextBlock Text="Back to the figures"/>
+                                </StackPanel>
+                            </Button>
+                            <sharedViews:SettingsView DataContext="{Binding Settings}"/>
+                        </DockPanel>
+                    </Border>
+                </Panel>
             </DockPanel>
 
-            <Grid Grid.Row="1" ColumnDefinitions="2*,Auto,1.2*">
-                <views:SkylanderListView Grid.Column="0" DataContext="{Binding Figures}"/>
-
-                <GridSplitter Grid.Column="1" Width="6" ResizeDirection="Columns"
-                              ResizeBehavior="PreviousAndNext" Background="{DynamicResource BorderColor}"/>
-
-                <views:SkylanderPortalView Grid.Column="2" DataContext="{Binding Portal}"/>
-            </Grid>
-
+            <Border Grid.Row="2" Classes="status-bar" Classes.controller="{Binding Figures.IsNavigating}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.Updates.Version}"/>
+                    <Panel>
+                        <TextBlock Text="{Binding Portal.StatusText}" IsVisible="{Binding !Figures.IsNavigating}"/>
+                        <ItemsControl ItemsSource="{Binding ControllerHints}" IsVisible="{Binding Figures.IsNavigating}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="20"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:KeyHint">
+                                    <StackPanel Classes="key-hint">
+                                        <Border>
+                                            <TextBlock Text="{Binding Key}"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Text}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Panel>
+                </DockPanel>
+            </Border>
         </Grid>
 
         <Canvas IsHitTestVisible="False">
-            <Image Name="DragPreview" x:DataType="figures:FigureItem"
-                   Source="{Binding IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
-                   RenderOptions.BitmapInterpolationMode="HighQuality"
-                   Width="64" Height="64" Opacity="0.72" IsVisible="False"/>
+            <shared:AssetImage Name="DragPreview" Classes="drag-preview" x:DataType="figures:FigureItem" Picture="{Binding Picture}" IsVisible="False"/>
         </Canvas>
     </Panel>
 

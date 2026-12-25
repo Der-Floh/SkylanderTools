@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Assets\SkylanderTools.Common.Avalonia.Assets.csproj" />
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.HidUsb\SkylanderTools.Common.Portal.HidUsb.csproj" />
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.LibUsb\SkylanderTools.Common.Portal.LibUsb.csproj" />
     <ProjectReference Include="..\SkylanderTools.Editor\SkylanderTools.Editor.csproj" />

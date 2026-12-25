@@ -2,23 +2,29 @@ using System.Globalization;
 
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
-using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
+using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.Converters;
 
-/// <summary>Turns the loaded figure into the <see cref="WindowIcon"/>, falling back to the app's icon.</summary>
+/// <summary>Turns the open figure into the <see cref="WindowIcon"/>, falling back to the app's icon.</summary>
 public sealed class FigureToWindowIconConverter : IValueConverter
 {
     private static readonly Uri AppIconUri = new("avares://SkylanderTools.Editor/Assets/icon.ico");
 
-    /// <summary>Loads the picture of the bound figure, or the app's icon while there is none.</summary>
+    public static FigureToWindowIconConverter Instance { get; } = new();
+
+    /// <summary>Creates the icon from the picture of the bound figure, or from the app's icon while there is none.</summary>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        using var stream = AssetLoader.Open(value is FigureInfo figure ? new Uri(figure.IconPath) : AppIconUri);
-        return value is FigureInfo ? new WindowIcon(new Bitmap(stream)) : new WindowIcon(stream);
+        // Apps with a window have their pictures built in, so this picture never has to be waited for.
+        if (value is FigureInfo figure && PictureCache.GetAsync(figure.Picture) is { IsCompletedSuccessfully: true, Result: { } picture })
+            return new WindowIcon(picture);
+
+        using var stream = AssetLoader.Open(AppIconUri);
+        return new WindowIcon(stream);
     }
 
     /// <summary>Not supported - this converter is one-way.</summary>

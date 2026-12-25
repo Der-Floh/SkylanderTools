@@ -2,58 +2,37 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
-             xmlns:views="using:VirtualSkylanderPortal.Views"
-             mc:Ignorable="d" d:DesignWidth="156" d:DesignHeight="180"
+             mc:Ignorable="d" d:DesignWidth="150" d:DesignHeight="180"
              x:Class="VirtualSkylanderPortal.Views.SkylanderItemView"
              x:DataType="vm:SkylanderItemViewModel">
 
-    <UserControl.Resources>
-        <ControlTheme x:Key="VariantMenuItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"
-                      x:DataType="vm:VariantViewModel">
-            <Setter Property="Header" Value="{Binding Label}"/>
-            <Setter Property="Command" Value="{Binding ChooseCommand}"/>
-        </ControlTheme>
-    </UserControl.Resources>
-
-    <UserControl.Styles>
-        <Style Selector="Border.item-card">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-        </Style>
-        <Style Selector="Border.item-card:pointerover">
-            <Setter Property="Background" Value="{DynamicResource RegionColorDamp}"/>
-        </Style>
-        <Style Selector="views|SkylanderItemView[IsHighlighted=True] Border.item-card">
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
-        </Style>
-    </UserControl.Styles>
-
-    <Border Classes="item-card" Padding="12" CornerRadius="4" Cursor="Hand">
-        <Border.ContextMenu>
-            <ContextMenu>
-                <MenuItem Header="Add to Portal" Command="{Binding AddToPortalCommand}"/>
-            </ContextMenu>
-        </Border.ContextMenu>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-            <Grid>
-                <Image Source="{Binding Figure.IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
-                       RenderOptions.BitmapInterpolationMode="MediumQuality"
-                       MaxWidth="128" MaxHeight="128" Stretch="Uniform" HorizontalAlignment="Center"/>
-                <Button HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                        MaxWidth="48" MaxHeight="48" Padding="2"
-                        IsVisible="{Binding HasVariants}"
-                        Background="{DynamicResource VariantButtonBackground}">
-                    <Button.Flyout>
-                        <MenuFlyout ItemsSource="{Binding Variants}" ItemContainerTheme="{StaticResource VariantMenuItem}"/>
-                    </Button.Flyout>
-                    <Image Source="{StaticResource SettingPhotoCameraIcon}"/>
-                </Button>
-            </Grid>
-            <TextBlock Text="{Binding Figure.Name}" TextAlignment="Center"
-                       TextWrapping="Wrap" MaxWidth="128" HorizontalAlignment="Center"/>
-        </StackPanel>
-    </Border>
+    <Panel>
+        <Button Classes="figure" Classes.placed="{Binding IsPlaced}" Classes.highlighted="{Binding IsHighlighted}" Command="{Binding ToggleCommand}"
+                AutomationProperties.Name="{Binding Entry.DisplayName}" AutomationProperties.HelpText="{Binding ToggleLabel}">
+            <Button.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{Binding ToggleLabel}" Command="{Binding ToggleCommand}"/>
+                </ContextMenu>
+            </Button.ContextMenu>
+            <StackPanel>
+                <shared:AssetImage Picture="{Binding Figure.Picture}"/>
+                <TextBlock Text="{Binding Figure.Name}"/>
+            </StackPanel>
+        </Button>
+        <Panel Classes="figure-marks">
+            <Border Classes="badge" IsVisible="{Binding IsPlaced}">
+                <shared:SvgIcon Source="{StaticResource CheckIcon}"/>
+            </Border>
+            <m3c:IconButton Classes="variants" IsVisible="{Binding HasVariants}" ToolTip.Tip="{Binding VariantHint}">
+                <m3c:IconButton.Flyout>
+                    <MenuFlyout ItemsSource="{Binding Variants}" ItemContainerTheme="{StaticResource VariantMenuItem}" Placement="BottomEdgeAlignedRight"/>
+                </m3c:IconButton.Flyout>
+                <shared:SvgIcon Source="{StaticResource VariantIcon}"/>
+            </m3c:IconButton>
+        </Panel>
+    </Panel>
 
 </UserControl>

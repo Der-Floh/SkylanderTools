@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="800"
+             x:Class="SkylanderTools.Common.Avalonia.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page narrow">
+            <TextBlock Classes="page-title" Text="Settings"/>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="section" Text="Appearance"/>
+                    <DockPanel Classes="choice">
+                        <TextBlock Text="Theme"/>
+                        <ListBox Classes="segmented" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}"/>
+                    </DockPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding HasElementColors}">
+                        <DockPanel Classes="choice">
+                            <TextBlock Text="Colours"/>
+                            <ListBox Classes="segmented" ItemsSource="{Binding Colors}" SelectedItem="{Binding SelectedColors}"/>
+                        </DockPanel>
+                        <TextBlock Classes="help" Text="“Element” colours the app like the element of the open figure."/>
+                    </StackPanel>
+                    <DockPanel Classes="choice">
+                        <TextBlock Text="Density"/>
+                        <ListBox Classes="segmented" ItemsSource="{Binding Densities}" SelectedItem="{Binding SelectedDensity}"/>
+                    </DockPanel>
+                    <DockPanel Classes="choice">
+                        <TextBlock Text="Interface size"/>
+                        <ComboBox ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" IsVisible="{Binding HasWindow}">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="section" Text="Start"/>
+                    <controls:SettingSwitch Content="Remember the size and position of the window" IsChecked="{Binding RemembersWindow}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" DataContext="{Binding Updates}">
+                <StackPanel Classes="form" x:DataType="vm:UpdateViewModel">
+                    <TextBlock Classes="section" Text="Updates"/>
+                    <TextBlock Text="{Binding VersionText}"/>
+                    <TextBlock Classes="help" Text="{Binding NoCheckReason}" IsVisible="{Binding !CanCheck}"/>
+                    <StackPanel Classes="form" IsVisible="{Binding CanCheck}">
+                        <controls:SettingSwitch Content="Tell me about new versions at start" IsChecked="{Binding CheckAtStart}"
+                                                Description="At start the app asks GitHub for the newest release."/>
+                        <controls:SettingSwitch Content="Install updates automatically" IsChecked="{Binding InstallAutomatically}" IsVisible="{Binding CanInstall}"
+                                                Description="Downloads a newer version in the background and installs it when you close the app."/>
+                        <WrapPanel Classes="actions">
+                            <Button Content="Restart now" Command="{Binding RestartCommand}" IsVisible="{Binding IsUpdateReady}"/>
+                            <Button Classes="outlined" Content="Open release" Command="{Binding OpenReleaseCommand}" IsVisible="{Binding HasNewerRelease}"/>
+                            <Button Classes="outlined" Content="Check now" Command="{Binding CheckCommand}"/>
+                            <TextBlock Classes="damp" Text="{Binding StatusText}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

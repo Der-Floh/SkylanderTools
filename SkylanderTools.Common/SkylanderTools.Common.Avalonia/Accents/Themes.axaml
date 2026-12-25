@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <FontFamily x:Key="AppFontFamily">Roboto, Segoe UI, Helvetica Neue, Noto Sans, fonts:Inter#Inter</FontFamily>
+
+    <Color x:Key="ElementColor.Air">#87c2db</Color>
+    <Color x:Key="ElementColor.Dark">#082b55</Color>
+    <Color x:Key="ElementColor.Earth">#a3401d</Color>
+    <Color x:Key="ElementColor.Fire">#e42b31</Color>
+    <Color x:Key="ElementColor.Kaos">#4c4274</Color>
+    <Color x:Key="ElementColor.Life">#30a442</Color>
+    <Color x:Key="ElementColor.Light">#f8b500</Color>
+    <Color x:Key="ElementColor.Magic">#5a2974</Color>
+    <Color x:Key="ElementColor.Tech">#ec6c11</Color>
+    <Color x:Key="ElementColor.Undead">#6c6d85</Color>
+    <Color x:Key="ElementColor.Water">#0066b0</Color>
+
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="WarningContainerColor">#ffdea2</SolidColorBrush>
+            <SolidColorBrush x:Key="OnWarningContainerColor">#5c4200</SolidColorBrush>
+            <SolidColorBrush x:Key="DisabledContainerColor">#1f181d19</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="WarningContainerColor">#5c4200</SolidColorBrush>
+            <SolidColorBrush x:Key="OnWarningContainerColor">#ffdea2</SolidColorBrush>
+            <SolidColorBrush x:Key="DisabledContainerColor">#1fdfe4dd</SolidColorBrush>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+</ResourceDictionary>

@@ -18,11 +18,8 @@ public sealed partial class VariantViewModel(FigureItem figure, Action<VariantVi
 
     /// <summary>Whether the card shows this variant.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ChooseCommand))]
     public partial bool IsShown { get; set; }
 
-    private bool CanChoose => !IsShown;
-
-    [RelayCommand(CanExecute = nameof(CanChoose))]
+    [RelayCommand]
     private void Choose() => choose(this);
 }

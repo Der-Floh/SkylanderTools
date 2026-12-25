@@ -3,114 +3,40 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
-             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
-             xmlns:converters="using:SkylanderTools.Editor.Converters"
-             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="300"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="260"
              x:Class="SkylanderTools.Editor.Views.UpgradeTreeView"
              x:DataType="editors:UpgradeTreeViewModel">
 
     <UserControl.Resources>
-        <converters:ArrowIconConverter x:Key="ArrowIconConverter"/>
+        <DataTemplate x:Key="SlotTemplate" DataType="editors:UpgradeSlotViewModel">
+            <StackPanel Orientation="Horizontal">
+                <Border Classes="connector" IsVisible="{Binding !IsFirst}"/>
+                <Button Classes="node" Classes.outlined="{Binding !IsUnlocked}" Classes.unlocked="{Binding IsUnlocked}" Content="{Binding Label}" Command="{Binding ClickCommand}"
+                        ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}"/>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
 
-    <UserControl.DataTemplates>
-        <DataTemplate DataType="editors:UpgradeSlotViewModel">
-            <Button Classes="upgradeSlot" Classes.unlocked="{Binding IsUnlocked}" Command="{Binding ClickCommand}"
-                    VerticalAlignment="Center" ToolTip.Tip="{Binding Name}">
-                <TextBlock Text="{Binding Label}"/>
-            </Button>
-        </DataTemplate>
-    </UserControl.DataTemplates>
-
-    <UserControl.Styles>
-        <Style Selector="Svg.upgradeArrow">
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Opacity" Value="0.7"/>
-        </Style>
-        <Style Selector="Button.upgradeSlot">
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Opacity" Value="0.35"/>
-        </Style>
-        <Style Selector="Button.upgradeSlot.unlocked">
-            <Setter Property="Opacity" Value="1.0"/>
-            <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
-        </Style>
-        <Style Selector="Button.upgradeSlot.unlocked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AccentColorHighlight}"/>
-        </Style>
-        <Style Selector="ItemsControl.upgradeRow">
-            <Setter Property="ItemsPanel">
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="2"/>
-                </ItemsPanelTemplate>
-            </Setter>
-        </Style>
-        <Style Selector="ItemsControl.path">
-            <Setter Property="ItemTemplate">
-                <DataTemplate DataType="editors:UpgradeSlotViewModel">
-                    <StackPanel Orientation="Horizontal" Spacing="2">
-                        <ContentControl Content="{Binding}"/>
-                        <Svg Classes="upgradeArrow" Path="{StaticResource ArrowRightAltIcon}" IsVisible="{Binding !IsLast}"/>
+    <Border Classes="card">
+        <StackPanel Classes="form">
+            <DockPanel Classes="header">
+                <TextBlock Classes="damp" Text="{Binding Summary}"/>
+                <TextBlock Classes="card-title" Text="Upgrades"/>
+            </DockPanel>
+            <ListBox Classes="segmented path" ItemsSource="{Binding SkillPaths}" SelectedItem="{Binding SelectedSkillPath}" SelectionMode="Single"/>
+            <Panel Container.Name="tree" Container.Sizing="Width">
+                <StackPanel Classes="tree">
+                    <ItemsControl Classes="lane" ItemsSource="{Binding BaseUpgrades}" ItemTemplate="{StaticResource SlotTemplate}"/>
+                    <Path Classes="fork" Data="M0 46h8q6 0 6-6V26q0-6 6-6h8M8 46q6 0 6 6v14q0 6 6 6h8"/>
+                    <StackPanel Spacing="12">
+                        <ItemsControl Classes="lane" Classes.off="{Binding !IsOnPathA}" ItemsSource="{Binding PathAUpgrades}" ItemTemplate="{StaticResource SlotTemplate}"/>
+                        <ItemsControl Classes="lane" Classes.off="{Binding !IsOnPathB}" ItemsSource="{Binding PathBUpgrades}" ItemTemplate="{StaticResource SlotTemplate}"/>
                     </StackPanel>
-                </DataTemplate>
-            </Setter>
-        </Style>
-    </UserControl.Styles>
-
-    <StackPanel Spacing="12">
-
-        <Grid ColumnDefinitions="Auto,*">
-            <Svg Grid.Column="0" Classes="rowIcon" Path="{StaticResource SkillPathIcon}"/>
-            <StackPanel Grid.Column="1" Classes="sectionContent">
-                <TextBlock Text="Skill Path"/>
-                <ComboBox ItemsSource="{Binding SkillPaths}" SelectedItem="{Binding SelectedSkillPath}" HorizontalAlignment="Stretch">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate DataType="figures:SkylanderSkillPath">
-                            <TextBlock Text="{Binding}"/>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </StackPanel>
-        </Grid>
-
-        <Grid ColumnDefinitions="Auto,*">
-            <Svg Grid.Column="0" Classes="rowIcon" Path="{StaticResource UpgradesIcon}" VerticalAlignment="Top"/>
-            <StackPanel Grid.Column="1" Classes="sectionContent" Spacing="6">
-                <TextBlock Text="Upgrades"/>
-                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
-                    <ItemsControl Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Classes="upgradeRow"
-                                  VerticalAlignment="Center" ItemsSource="{Binding BaseUpgrades}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="editors:UpgradeSlotViewModel">
-                                <StackPanel Orientation="Horizontal" Spacing="2">
-                                    <ContentControl Content="{Binding}"/>
-                                    <Svg Classes="upgradeArrow"
-                                         Path="{Binding IsLast, Converter={StaticResource ArrowIconConverter}, ConverterParameter={StaticResource ArrowSplitIcon}}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <ItemsControl Grid.Row="0" Grid.Column="1" Classes="upgradeRow path" ItemsSource="{Binding PathAUpgrades}"/>
-                    <ItemsControl Grid.Row="1" Grid.Column="1" Classes="upgradeRow path" ItemsSource="{Binding PathBUpgrades}" Margin="0,4,0,0"/>
-
-                    <Svg Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" Classes="upgradeArrow" Path="{StaticResource MergeTypeIcon}"/>
-                    <ContentControl Grid.Row="0" Grid.RowSpan="2" Grid.Column="3" VerticalAlignment="Center" Content="{Binding SoulGem}"/>
-
-                    <Svg Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" Classes="upgradeArrow" Path="{StaticResource ArrowRightAltIcon}"
-                         IsVisible="{Binding ExtraAbility, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <ContentControl Grid.Row="0" Grid.RowSpan="2" Grid.Column="5" VerticalAlignment="Center" Content="{Binding ExtraAbility}"/>
-                </Grid>
-                <TextBlock Text="{Binding Summary}" Opacity="0.7"/>
-            </StackPanel>
-        </Grid>
-
-    </StackPanel>
+                    <Path Classes="fork" Data="M28 46h-8q-6 0-6-6V26q0-6-6-6H0M20 46q-6 0-6 6v14q0 6-6 6H0"/>
+                    <ItemsControl Classes="lane last" ItemsSource="{Binding FinalUpgrades}" ItemTemplate="{StaticResource SlotTemplate}"/>
+                </StackPanel>
+            </Panel>
+        </StackPanel>
+    </Border>
 
 </UserControl>

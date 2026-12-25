@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
@@ -12,17 +14,34 @@ using VirtualSkylanderPortal.Service.PortalServ;
 namespace VirtualSkylanderPortal.ViewModels;
 
 /// <summary>The portal panel. It always shows what the emulator reports, never what the app assumes.</summary>
-public sealed class SkylanderPortalViewModel : ViewModelBase
+public sealed partial class SkylanderPortalViewModel : ViewModelBase
 {
     private readonly IVirtualPortalService _portalService;
     private readonly IFigureService _figureService;
-    private bool? _isConnected;
+
+    /// <summary>Raised when other figures are on the portal than before.</summary>
+    public event Action? FiguresChanged;
 
     /// <summary>The slots of the portal.</summary>
     public IReadOnlyList<PortalSlotViewModel> Slots { get; }
 
+    /// <summary>The name of the emulator that the app is connected to, or <see langword="null"/> if there is none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConnected), nameof(ConnectionText), nameof(StatusText))]
+    public partial string? PortalName { get; private set; }
+
+    /// <summary>Whether the app looked for an emulator and found none.</summary>
+    [ObservableProperty]
+    public partial bool IsOffline { get; private set; }
+
+    public bool IsConnected => PortalName is not null;
+
+    public string ConnectionText => IsConnected ? $"{PortalName} connected" : "Not connected";
+
+    public string StatusText => IsConnected ? $"Connected to {PortalName}" : "Looking for RPCS3…";
+
     /// <summary>How many slots are taken, as text.</summary>
-    public string StatusText => $"{Slots.Count(slot => slot.IsOccupied)} / {Slots.Count} Skylanders on portal";
+    public string Summary => $"{Slots.Count(slot => slot.IsOccupied)} of {Slots.Count}";
 
     /// <summary>Creates the panel.</summary>
     public SkylanderPortalViewModel(
@@ -36,24 +55,27 @@ public sealed class SkylanderPortalViewModel : ViewModelBase
         Slots = [.. Enumerable.Range(0, portalService.SlotCount).Select(index => new PortalSlotViewModel(index, RemoveAsync))];
     }
 
+    /// <summary>Whether a figure is on the portal.</summary>
+    public bool Contains(SkyObjectEntry entry) => Slots.Any(slot => slot.Figure?.Entry == entry);
+
     /// <summary>Shows what is on the portal right now, which has to be repeated regularly to follow the
-    /// emulator. Tells the user when a portal appears, and once if there is none in the first place.</summary>
+    /// emulator. Tells the user when a portal appears.</summary>
     public async Task RefreshAsync()
     {
         try
         {
             var state = await _portalService.GetStateAsync();
             Show(state);
-            if (_isConnected != true)
-                Notifications.ShowSuccess("Connected to the virtual portal.", state.PortalName);
-            _isConnected = true;
+            if (!IsConnected)
+                Notifications.ShowSuccess("Figures that you put on the portal now show up in the game.", $"{state.PortalName} connected");
+            PortalName = state.PortalName;
+            IsOffline = false;
         }
-        catch (VirtualPortalException ex)
+        catch (VirtualPortalException)
         {
             Show(null);
-            if (_isConnected is null)
-                Notifications.ShowWarning(ex.Message, "Virtual portal");
-            _isConnected = false;
+            PortalName = null;
+            IsOffline = true;
         }
     }
 
@@ -94,6 +116,7 @@ public sealed class SkylanderPortalViewModel : ViewModelBase
     {
         foreach (var slot in Slots)
             slot.Figure = state?.Figures.FirstOrDefault(figure => figure.Slot == slot.Index) is { } figure ? _figureService.Describe(figure) : null;
-        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(Summary));
+        FiguresChanged?.Invoke();
     }
 }

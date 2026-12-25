@@ -1,23 +1,24 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
+using Material3.Avalonia.Controls;
+
 using Microsoft.Extensions.DependencyInjection;
 
-using SkylanderTools.Common.Avalonia.DependencyInjection;
-using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Avalonia.Controls;
+using SkylanderTools.Common.Avalonia.Service.DialogServ;
+using SkylanderTools.Common.Avalonia.Views;
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Portal;
-using SkylanderTools.Editor;
-using SkylanderTools.Editor.Service.FigureFileServ;
+using SkylanderTools.Editor.Tests.Fakes;
 using SkylanderTools.Editor.ViewModels;
 using SkylanderTools.Editor.ViewModels.Editors;
 using SkylanderTools.Editor.Views;
-using SkylanderTools.Editor.Tests.Fakes;
 
 using Xunit;
 
@@ -28,92 +29,86 @@ public sealed class MainWindowTests
     private readonly FakeFigureFileService _files = new();
 
     [AvaloniaFact]
-    public Task ShowingAFigure_DoesNotChangeIt() => RunAsync(async (window, viewModel) =>
+    public Task ShowingAFigure_DoesNotChangeIt() => RunAsync(async (window, viewModel, services) =>
     {
         ushort[] characterIds = [TestFigures.Spyro, TestFigures.BlastZoneTop, TestFigures.Chopscotch, TestFigures.JetStream,
             TestFigures.BitersBane, TestFigures.MagicCrystal, TestFigures.AnvilRain];
-        viewModel.IsAdvancedEditMode = true;
+        services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
 
         foreach (var characterId in characterIds)
         {
-            _files.Files["figure.sky"] = TestFigures.CreateDump(characterId);
-            await viewModel.OpenAsync("figure.sky");
-            foreach (var expander in window.GetVisualDescendants().OfType<Expander>().ToList())
-                expander.IsExpanded = true;
-            Dispatcher.UIThread.RunJobs();
+            await OpenAsync(viewModel, characterId);
+            foreach (var item in viewModel.Navigation.Items.Where(item => item.IsAvailable))
+            {
+                viewModel.Navigation.Selected = item;
+                Dispatcher.UIThread.RunJobs();
+                foreach (var group in GetVisible<ToggleButton>(window).Where(button => button.DataContext is AppearanceGroupViewModel).ToList())
+                    group.IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
 
-            Assert.False(viewModel.HasChanges, $"Showing figure {characterId} changed it.");
-            Assert.All(GetVisible<ComboBox>(window), box => Assert.NotNull(box.SelectedItem));
+                Assert.False(viewModel.Document.HasChanges, $"Showing the page {item.Page} of figure {characterId} changed it.");
+                Assert.All(GetVisible<ComboBox>(window), box => Assert.NotNull(box.SelectedItem));
+            }
         }
     });
 
     [AvaloniaFact]
-    public Task ShowingATrapAfterAnotherOne_KeepsValuesTheCatalogDoesNotKnow() => RunAsync(async (window, viewModel) =>
+    public Task ShowingATrapAfterAnotherOne_KeepsValuesTheCatalogDoesNotKnow() => RunAsync(async (window, viewModel, _) =>
     {
         var trap = TestFigures.Create<TrapFile>(TestFigures.BitersBane);
         foreach (var villain in trap.CachedVillains.Prepend(trap.ActiveVillain))
             (villain.VillainId, villain.Hat, villain.Trinket) = (200, 250, 240);
-        _files.Files["other.sky"] = TestFigures.CreateDump(TestFigures.BitersBane);
+        await OpenAsync(viewModel, TestFigures.BitersBane);
         _files.Files["trap.sky"] = TestFigures.Serializer.Serialize(trap);
-
-        await viewModel.OpenAsync("other.sky");
+        await viewModel.Document.OpenAsync("trap.sky");
         Dispatcher.UIThread.RunJobs();
-        await viewModel.OpenAsync("trap.sky");
-        Dispatcher.UIThread.RunJobs();
-        Assert.False(viewModel.HasChanges);
+        Assert.False(viewModel.Document.HasChanges);
 
-        var slots = GetVisible<ComboBox>(window).Single(box => box.SelectedItem is TrappedVillainViewModel);
+        var slots = GetVisible<ListBox>(window).Single(box => box.SelectedItem is TrappedVillainViewModel);
         for (var slot = TrapFile.CachedVillainCount - 1; slot >= 0; slot--)
         {
             slots.SelectedIndex = slot;
             Dispatcher.UIThread.RunJobs();
-            Assert.False(viewModel.HasChanges);
+            Assert.False(viewModel.Document.HasChanges);
         }
     });
 
     [AvaloniaFact]
-    public Task EnterInANumberField_OnlyConfirmsTheNumber() => RunAsync(async (window, viewModel) =>
+    public Task EnterInANumberField_OnlyConfirmsTheNumber() => RunAsync(async (window, viewModel, services) =>
     {
-        _files.Files["figure.sky"] = TestFigures.CreateDump(TestFigures.Spyro);
-        await viewModel.OpenAsync("figure.sky");
-        Dispatcher.UIThread.RunJobs();
+        await OpenAsync(viewModel, TestFigures.Spyro);
 
-        Type(window, GetGoldField(window), "4321");
+        Type(window, GetField(window, "Gold"), "4321");
 
-        Assert.Equal(4321, Assert.IsType<SkylanderFile>(viewModel.Figure).Gold);
-        Assert.False(viewModel.IsAdvancedEditMode);
-        Assert.True(viewModel.HasChanges);
-        Assert.True(viewModel.HasFigure);
+        Assert.Equal(4321, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).Gold);
+        Assert.False(services.GetRequiredService<AdvancedModeViewModel>().IsOn);
+        Assert.True(viewModel.Document.HasChanges);
     });
 
     [AvaloniaFact]
-    public Task AnEmptiedNumberField_ShowsItsValueAgain() => RunAsync(async (window, viewModel) =>
+    public Task AnEmptiedNumberField_ShowsItsValueAgain() => RunAsync(async (window, viewModel, _) =>
     {
-        _files.Files["figure.sky"] = TestFigures.CreateDump(TestFigures.Spyro);
-        await viewModel.OpenAsync("figure.sky");
-        Dispatcher.UIThread.RunJobs();
-        var gold = GetGoldField(window);
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        var gold = GetField(window, "Gold");
         Type(window, gold, "77");
 
         gold.SelectAll();
         window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.None);
         Dispatcher.UIThread.RunJobs();
         Assert.True(string.IsNullOrEmpty(gold.Text));
-        GetVisible<TextBox>(window).First(box => box != gold).Focus();
+        GetField(window, "Nickname").Focus();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("77", gold.Text);
-        Assert.Equal(77, Assert.IsType<SkylanderFile>(viewModel.Figure).Gold);
+        Assert.Equal(77, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).Gold);
         Type(window, gold, "78");
-        Assert.Equal(78, Assert.IsType<SkylanderFile>(viewModel.Figure).Gold);
+        Assert.Equal(78, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).Gold);
     });
 
     [AvaloniaFact]
-    public Task ClickOnAnotherPath_MarksOnlyBoughtUpgrades() => RunAsync(async (window, viewModel) =>
+    public Task ClickOnAnotherPath_MarksOnlyBoughtUpgrades() => RunAsync(async (window, viewModel, _) =>
     {
-        _files.Files["figure.sky"] = TestFigures.CreateDump(TestFigures.Spyro);
-        await viewModel.OpenAsync("figure.sky");
-        Dispatcher.UIThread.RunJobs();
+        await OpenAsync(viewModel, TestFigures.Spyro);
         var button = GetVisible<Button>(window).Single(button => button.DataContext is UpgradeSlotViewModel { Label: "5B" });
 
         Click(window, button);
@@ -123,31 +118,87 @@ public sealed class MainWindowTests
         Assert.Contains("unlocked", button.Classes);
     });
 
-    private async Task RunAsync(Func<MainWindow, MainViewModel, Task> test)
+    [AvaloniaFact]
+    public Task ClickInTheNavigation_ShowsThePage() => RunAsync(async (window, viewModel, _) =>
     {
-        using var services = new ServiceCollection()
-            .AddCommonAvaloniaServices()
-            .AddEditorGuiCore()
-            .AddSingleton<IFigureFileService>(_files)
-            .AddSingleton<IPortalConnectionService, FakePortalConnectionService>()
-            .AddSingleton<INotificationService, FakeNotificationService>()
-            .BuildServiceProvider();
+        await OpenAsync(viewModel, TestFigures.Spyro);
 
+        Click(window, GetVisible<NavigationRailItem>(window).Single(item => item.Label == "Challenges"));
+
+        Assert.Single(GetVisible<HeroicChallengesView>(window));
+        Assert.Empty(GetVisible<NavigationBarItem>(window));
+    });
+
+    [AvaloniaFact]
+    public Task NarrowWindow_MovesTheNavigationToTheBottomAndThePanelToTheTop() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+
+        window.Width = 420;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(GetVisible<NavigationRailItem>(window));
+        Click(window, GetVisible<NavigationBarItem>(window).Single(item => item.Label == "Quests"));
+        var panel = GetVisible<FigurePanelView>(window).Single();
+        var quests = GetVisible<QuestsView>(window).Single();
+        Assert.True(GetBounds(panel, window).Bottom <= GetBounds(quests, window).Top);
+        Assert.InRange(GetBounds(panel, window).Width, 400, 420);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task ClosingWithUnsavedChanges_AsksFirst(bool isConfirmed) => RunAsync(async (window, viewModel, services) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        Assert.IsType<SkylanderFile>(viewModel.Document.Figure).Gold = 5;
+        var dialogs = services.GetRequiredService<IDialogService>();
+        var isClosed = false;
+        window.Closed += (_, _) => isClosed = true;
+
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(isClosed);
+        var dialog = GetVisible<ConfirmDialogView>(window).Single();
+        Assert.Contains(GetVisible<Button>(dialog), button => button.IsFocused);
+
+        window.KeyPressQwerty(isConfirmed ? PhysicalKey.Tab : PhysicalKey.Escape, RawInputModifiers.None);
+        if (isConfirmed)
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        while (dialogs.Current is not null)
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(isConfirmed, isClosed);
+    });
+
+    private async Task RunAsync(Func<MainWindow, MainViewModel, IServiceProvider, Task> test)
+    {
+        using var services = TestServices.Create(_files);
         var viewModel = services.GetRequiredService<MainViewModel>();
-        var window = new MainWindow { DataContext = viewModel, SizeToContent = SizeToContent.Manual, Width = 1080, Height = 900 };
+        var window = ActivatorUtilities.CreateInstance<MainWindow>(services);
+        window.Content = ActivatorUtilities.CreateInstance<AppContainer>(services, new MainView { DataContext = viewModel });
         window.Show();
         Dispatcher.UIThread.RunJobs();
-        await test(window, viewModel);
+        await test(window, viewModel, services);
+        viewModel.Document.ResetCommand.Execute(null);
         window.Close();
+    }
+
+    private async Task OpenAsync(MainViewModel viewModel, ushort characterId)
+    {
+        _files.Files["figure.sky"] = TestFigures.CreateDump(characterId);
+        await viewModel.Document.OpenAsync("figure.sky");
+        Dispatcher.UIThread.RunJobs();
     }
 
     private static IEnumerable<T> GetVisible<T>(Visual root) where T : Visual
         => root.GetVisualDescendants().OfType<T>().Where(visual => visual.IsEffectivelyVisible);
 
-    private static TextBox GetGoldField(MainWindow window)
-        => GetVisible<NumericUpDown>(window)
-            .Single(field => field.FindAncestorOfType<InfoRow>()?.Label == "Gold")
-            .GetVisualDescendants().OfType<TextBox>().Single();
+    private static Rect GetBounds(Visual visual, Visual window) => new Rect(visual.Bounds.Size).TransformToAABB(visual.TransformToVisual(window)!.Value);
+
+    private static TextBox GetField(MainWindow window, string label)
+        => GetVisible<LabeledField>(window).Single(field => field.Label == label).GetVisualDescendants().OfType<TextBox>().Single();
 
     private static void Type(MainWindow window, TextBox textBox, string text)
     {

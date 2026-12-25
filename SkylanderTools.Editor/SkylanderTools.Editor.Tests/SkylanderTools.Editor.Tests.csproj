@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Testing\SkylanderTools.Common.Avalonia.Testing.csproj" />
     <ProjectReference Include="..\SkylanderTools.Editor\SkylanderTools.Editor.csproj" />
   </ItemGroup>
 </Project>

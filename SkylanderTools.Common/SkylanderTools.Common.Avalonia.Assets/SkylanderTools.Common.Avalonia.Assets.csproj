@@ -12,6 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SkylanderTools.Common.Core\SkylanderTools.Common.Core.csproj" />
+    <ProjectReference Include="..\SkylanderTools.Common.Avalonia\SkylanderTools.Common.Avalonia.csproj" />
   </ItemGroup>
 </Project>

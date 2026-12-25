@@ -1,0 +1,30 @@
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
+
+namespace SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
+
+/// <summary>Finds the artwork of the figures: pictures by their name in the picture store, symbols by their path.</summary>
+public interface ISkyAssetService
+{
+    /// <summary>The picture of a figure, or a placeholder if it has none of its own.</summary>
+    /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
+    string GetFigurePicture(SkyObjectEntry? entry);
+
+    /// <summary>The symbol of an element.</summary>
+    string GetElementSymbol(SkylanderElement element);
+
+    /// <summary>The symbol of a figure type, or a placeholder if it has none.</summary>
+    string GetTypeSymbol(SkyObjectType type);
+
+    /// <summary>The symbol of a figure subtype, or a placeholder if it has none.</summary>
+    string GetSubTypeSymbol(string subType);
+
+    /// <summary>The picture of a hat, or <see langword="null"/> if it has none.</summary>
+    string? GetHatPicture(int hatId);
+
+    /// <summary>The picture of a trinket, or <see langword="null"/> if it has none.</summary>
+    string? GetTrinketPicture(int trinketId);
+
+    /// <summary>The picture of a trappable villain, or <see langword="null"/> if it has none.</summary>
+    string? GetVillainPicture(int villainId);
+}

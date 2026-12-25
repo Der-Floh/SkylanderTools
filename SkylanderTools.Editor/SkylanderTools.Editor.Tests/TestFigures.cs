@@ -1,9 +1,9 @@
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Service.SkyFileFactory;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
-using SkylanderTools.Editor.Tests.Fakes;
 
 namespace SkylanderTools.Editor.Tests;
 

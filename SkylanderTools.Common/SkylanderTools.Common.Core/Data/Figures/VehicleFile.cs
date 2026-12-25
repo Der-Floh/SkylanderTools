@@ -5,6 +5,9 @@ namespace SkylanderTools.Common.Core.Data.Figures;
 /// <summary>An in-memory model of a SuperChargers vehicle's `.sky` save file.</summary>
 public sealed partial class VehicleFile : SkyFile
 {
+    /// <summary>The highest level a vehicle can reach.</summary>
+    public const int MaxLevel = 20;
+
     private const uint ShieldBits = 0b00_0001_1111;
     private const uint WeaponBits = 0b11_1110_0000;
 
@@ -65,6 +68,9 @@ public sealed partial class VehicleFile : SkyFile
 
     /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
     public int Level => SkylanderLevels.GetLevel(Experience, SkylanderLevels.EarlyFigureGiantsExperienceCap);
+
+    /// <summary>The experience that a vehicle needs for the highest level.</summary>
+    public static uint MaxExperience => SkylanderLevels.GetExperience(MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap);
 
     /// <summary>Purchased shield level (0-5), decoded from <see cref="VehicleFlags"/> bits 0-4.</summary>
     public int ShieldLevel => BitCounter.Count(VehicleFlags & ShieldBits);

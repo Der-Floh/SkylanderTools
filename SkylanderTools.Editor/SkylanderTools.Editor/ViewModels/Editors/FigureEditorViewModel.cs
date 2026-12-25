@@ -1,38 +1,40 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
-/// <summary>Base for the editor panels of the figure types, hosted by <see cref="MainViewModel"/>.</summary>
+/// <summary>Base for the editors of the figure types, hosted by <see cref="MainViewModel"/>.</summary>
 public abstract partial class FigureEditorViewModel : ObservableObject
 {
     private readonly SkyFile _figure;
 
-    /// <summary>The identity that every kind of figure has.</summary>
-    public FigureInfo Info { get; }
-
-    /// <summary>The figure's web code.</summary>
-    public string WebCode { get; }
-
-    /// <summary>Whether values that are normally read-only can be edited.</summary>
-    [ObservableProperty]
-    public partial bool IsAdvancedEditMode { get; set; }
-
     /// <summary>Raised whenever the figure was changed.</summary>
     public event Action? Changed;
 
-    /// <summary>Creates the panel for a figure.</summary>
+    /// <summary>Raised when a link on the figure's page asks for another page.</summary>
+    public event Action<EditorPage>? PageRequested;
+
     /// <param name="figure">The figure under edit.</param>
-    /// <param name="info">The figure's identity.</param>
-    protected FigureEditorViewModel(SkyFile figure, FigureInfo info)
+    /// <param name="advancedMode">Whether the values the game counts by itself can be edited.</param>
+    protected FigureEditorViewModel(SkyFile figure, AdvancedModeViewModel advancedMode)
     {
         _figure = figure;
-        Info = info;
-        WebCode = figure.WebCode;
+        AdvancedMode = advancedMode;
         figure.PropertyChanged += (_, _) => RaiseChanged();
     }
+
+    public AdvancedModeViewModel AdvancedMode { get; }
+
+    /// <summary>Whether this type of figure has values that only the advanced mode unlocks.</summary>
+    public virtual bool HasAdvancedMode => true;
+
+    /// <summary>The level of the figure, or <see langword="null"/> if its type has none.</summary>
+    public virtual LevelProgress? Level => null;
+
+    /// <summary>The content of a page, or <see langword="null"/> if this type of figure doesn't have the page.</summary>
+    public virtual ObservableObject? GetPage(EditorPage page) => page == EditorPage.Figure ? this : null;
 
     /// <summary>Creates the copy of the figure to save, with changes that only take effect with a save.</summary>
     public virtual SkyFile CreateSnapshot() => _figure.Clone();
@@ -43,4 +45,7 @@ public abstract partial class FigureEditorViewModel : ObservableObject
 
     /// <summary>Signals that the figure was changed.</summary>
     protected void RaiseChanged() => Changed?.Invoke();
+
+    [RelayCommand]
+    private void ShowPage(EditorPage page) => PageRequested?.Invoke(page);
 }

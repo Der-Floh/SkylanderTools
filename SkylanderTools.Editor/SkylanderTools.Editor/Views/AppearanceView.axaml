@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.AppearanceView"
+             x:DataType="editors:AppearanceViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <TextBlock Classes="page-title" Text="Appearance"/>
+            <Border Classes="banner">
+                <DockPanel>
+                    <shared:SvgIcon Source="{StaticResource InfoIcon}"/>
+                    <TextBlock Text="What each number looks like in the game isn’t fully known yet."/>
+                </DockPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="16"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="editors:AppearanceGroupViewModel">
+                        <Border Classes="card">
+                            <StackPanel>
+                                <ToggleButton Classes="fold" IsChecked="{Binding IsOpen}" AutomationProperties.Name="{Binding Name}">
+                                    <DockPanel Classes="header">
+                                        <shared:SvgIcon DockPanel.Dock="Right" Source="{StaticResource ExpandIcon}"/>
+                                        <TextBlock Classes="damp" Text="{Binding Summary}"/>
+                                        <TextBlock Classes="card-title" Text="{Binding Name}"/>
+                                    </DockPanel>
+                                </ToggleButton>
+                                <Panel Classes="fold-content" IsVisible="{Binding IsOpen}">
+                                    <ItemsControl ItemsSource="{Binding Values}" IsVisible="{Binding HasSliders}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <shared:TilePanel Classes="columns-2"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="editors:AppearanceValueViewModel">
+                                                <StackPanel Spacing="4">
+                                                    <DockPanel Classes="header">
+                                                        <TextBlock Classes="damp" Text="{Binding Value}"/>
+                                                        <TextBlock Text="{Binding Name}"/>
+                                                    </DockPanel>
+                                                    <Slider Minimum="0" Maximum="{Binding Maximum}" Value="{Binding Value}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="{Binding Name}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding Values}" IsVisible="{Binding !HasSliders}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <shared:TilePanel MinTileWidth="176" ColumnSpacing="16" RowSpacing="16"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="editors:AppearanceValueViewModel">
+                                                <shared:LabeledField Label="{Binding Name}">
+                                                    <NumericUpDown Value="{Binding Value, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="{Binding Maximum}"/>
+                                                </shared:LabeledField>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Panel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

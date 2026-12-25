@@ -1,4 +1,4 @@
-using SkylanderTools.Common.Avalonia.Assets;
+using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
@@ -25,9 +25,11 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
         var entry = file.Entry;
         return new FigureInfo(
             Name: entry?.DisplayName ?? $"Unknown (ID {file.CharacterId})",
-            IconPath: assetService.GetFigureIcon(entry),
-            Element: entry?.Element?.ToString() ?? NotAvailable,
-            ElementIconPath: entry?.Element is { } element ? assetService.GetElementIcon(element) : null,
+            Picture: assetService.GetFigurePicture(entry),
+            Element: entry?.Element,
+            ElementSymbol: entry?.Element is { } element ? assetService.GetElementSymbol(element) : null,
+            TypeName: GetTypeName(entry?.Type),
+            TypeSymbol: entry is null ? null : assetService.GetTypeSymbol(entry.Type),
             Series: entry?.Game?.DisplayName ?? NotAvailable,
             Variant: entry?.Variants is { Count: > 0 } variants ? string.Join(", ", variants) : "None",
             IsCorrupted: !file.IsChecksumValid);
@@ -35,20 +37,24 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null)
-        => [new FigureOption(0, "No Hat"), .. repository.GetHats(upToGame).Select(hat => CreateOption(hat.Id, hat.DisplayName, assetService.GetHatIcon))];
+        => [new FigureOption(0, "No Hat"), .. repository.GetHats(upToGame).Select(hat => CreateOption(hat.Id, hat.DisplayName, assetService.GetHatPicture))];
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetTrinkets()
-        => CreateOptions(repository.GetTrinkets(), assetService.GetTrinketIcon);
+        => CreateOptions(repository.GetTrinkets(), assetService.GetTrinketPicture);
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetVillains()
         => [new FigureOption(0, "None"), .. repository.GetVillains()
-            .Select(villain => CreateOption(villain.Id, villain.DisplayName, assetService.GetVillainIcon))
+            .Select(villain => CreateOption(villain.Id, villain.DisplayName, assetService.GetVillainPicture))
             .OrderBy(villain => villain.Name, StringComparer.OrdinalIgnoreCase)];
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetBattleClasses() => CreateOptions(repository.GetBattleClasses());
+
+    /// <inheritdoc/>
+    public IReadOnlyList<FigureOption> GetImaginatorElements()
+        => [.. Enum.GetValues<ImaginatorElement>().Select(element => new FigureOption((int)element, element.ToString()))];
 
     /// <inheritdoc/>
     public VehicleOptions GetVehicleOptions()
@@ -65,7 +71,7 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     public IReadOnlyList<HeroicChallengeInfo> GetHeroicChallenges()
         => [.. repository.GetHeroicChallenges().Select(challenge => new HeroicChallengeInfo(
             challenge.ToString(),
-            assetService.GetFigureIcon(repository.FindEntry((ushort)challenge.Id)),
+            assetService.GetFigurePicture(repository.FindEntry((ushort)challenge.Id)),
             challenge.Bit))];
 
     /// <inheritdoc/>
@@ -78,6 +84,13 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
         _ => new UpgradeTreeShape(PathLength, HasWowPow(entry) ? ExtraAbility.WowPow : null),
     };
 
+    private static string GetTypeName(SkyObjectType? type) => type switch
+    {
+        SkyObjectType.CreationCrystal => "Crystal",
+        { } known => known.ToString(),
+        null => "Figure",
+    };
+
     // Only Skylanders that return in a later game got a Wow Pow, and none of the LightCore figures did.
     private bool HasWowPow(SkyObjectEntry? entry)
         => entry?.BaseName is { } baseName
@@ -85,9 +98,9 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             && repository.Games.Any(game => game.Game == entry.Game && game.SupportsWowPow)
             && repository.FindFirstGame(baseName) < entry.Game;
 
-    private static IReadOnlyList<FigureOption> CreateOptions(IEnumerable<NamedCatalogEntry> entries, Func<int, string?>? findIcon = null)
-        => [.. entries.Select(entry => CreateOption(entry.Id, entry.DisplayName, findIcon))];
+    private static IReadOnlyList<FigureOption> CreateOptions(IEnumerable<NamedCatalogEntry> entries, Func<int, string?>? findPicture = null)
+        => [.. entries.Select(entry => CreateOption(entry.Id, entry.DisplayName, findPicture))];
 
-    private static FigureOption CreateOption(int? id, string? name, Func<int, string?>? findIcon = null)
-        => new(id ?? 0, name ?? $"#{id}", findIcon?.Invoke(id ?? 0));
+    private static FigureOption CreateOption(int? id, string? name, Func<int, string?>? findPicture = null)
+        => new(id ?? 0, name ?? $"#{id}", findPicture?.Invoke(id ?? 0));
 }

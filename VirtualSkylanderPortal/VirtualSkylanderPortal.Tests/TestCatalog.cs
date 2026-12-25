@@ -1,8 +1,8 @@
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Repository;
 
 using VirtualSkylanderPortal.Service.FigureServ;
-using VirtualSkylanderPortal.Tests.Fakes;
 
 namespace VirtualSkylanderPortal.Tests;
 

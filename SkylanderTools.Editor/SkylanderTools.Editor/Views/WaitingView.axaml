@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:pages="using:SkylanderTools.Editor.ViewModels.Pages"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.WaitingView"
+             x:DataType="pages:WaitingPageViewModel">
+
+    <StackPanel Classes="start">
+        <Panel Classes="drop solid">
+            <Rectangle/>
+            <StackPanel IsVisible="{Binding Document.IsPortalConnected}">
+                <Border Classes="drop-icon">
+                    <shared:SvgIcon Source="{StaticResource PortalIcon}"/>
+                </Border>
+                <TextBlock Classes="page-title" Text="Put a figure on the portal"/>
+                <TextBlock Classes="damp" Text="The portal is connected. The figure opens as soon as it stands on it."/>
+                <Button Classes="outlined" Content="Turn off Portal mode" Command="{Binding Document.TogglePortalModeCommand}"/>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding !Document.IsPortalConnected}">
+                <Border Classes="drop-icon">
+                    <shared:SvgIcon Source="{StaticResource PortalIcon}"/>
+                </Border>
+                <TextBlock Classes="page-title" Text="Looking for your portal"/>
+                <TextBlock Classes="damp" Text="Connect a Portal of Power to a USB port of this computer."/>
+                <Button Classes="outlined" Content="Turn off Portal mode" Command="{Binding Document.TogglePortalModeCommand}"/>
+            </StackPanel>
+        </Panel>
+    </StackPanel>
+
+</UserControl>

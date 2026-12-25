@@ -1,36 +1,17 @@
+using System.ComponentModel;
+
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
-/// <summary>Editor panel for a SuperChargers vehicle: experience, gearbits, upgrades, mods and looks.</summary>
+/// <summary>The editor of a SuperChargers vehicle: progress, upgrades, mods, looks and play history.</summary>
 public sealed class VehicleEditorViewModel : FigureEditorViewModel
 {
-    /// <summary>The figure under edit.</summary>
-    public VehicleFile Figure { get; }
-
-    /// <summary>The vehicle's decoration.</summary>
-    public OptionSelectorViewModel Decoration { get; }
-
-    /// <summary>The vehicle's topper.</summary>
-    public OptionSelectorViewModel Topper { get; }
-
-    /// <summary>The vehicle's neon.</summary>
-    public OptionSelectorViewModel Neon { get; }
-
-    /// <summary>The vehicle's shout.</summary>
-    public OptionSelectorViewModel Shout { get; }
-
-    /// <summary>When the vehicle was last placed on a portal.</summary>
-    public TimestampViewModel LastPlaced { get; }
-
-    /// <summary>When the vehicle was last reset.</summary>
-    public TimestampViewModel LastReset { get; }
-
-    /// <summary>Creates the panel for <paramref name="figure"/>.</summary>
     /// <param name="figure">The figure under edit.</param>
     /// <param name="catalog">Provides the names, pictures and choices.</param>
-    public VehicleEditorViewModel(VehicleFile figure, IFigureCatalogService catalog) : base(figure, catalog.GetInfo(figure))
+    /// <param name="advancedMode">Whether the values the game counts by itself can be edited.</param>
+    public VehicleEditorViewModel(VehicleFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
     {
         Figure = figure;
 
@@ -40,7 +21,41 @@ public sealed class VehicleEditorViewModel : FigureEditorViewModel
         Neon = new(options.Neons, () => figure.Neon, id => figure.Neon = (byte)id);
         Shout = new(options.Shouts, () => figure.Shout, id => figure.Shout = (byte)id);
 
-        LastPlaced = new(() => figure.LastPlaced, value => figure.LastPlaced = value);
-        LastReset = new(() => figure.LastReset, value => figure.LastReset = value);
+        History = new(
+            new("Last reset", () => figure.LastReset, value => figure.LastReset = value),
+            new("Last placed", () => figure.LastPlaced, value => figure.LastPlaced = value),
+            () => figure.CumulativeSeconds,
+            value => figure.CumulativeSeconds = value,
+            advancedMode);
+        figure.PropertyChanged += OnFigureChanged;
+    }
+
+    /// <summary>The figure under edit.</summary>
+    public VehicleFile Figure { get; }
+
+    public OptionSelectorViewModel Decoration { get; }
+
+    public OptionSelectorViewModel Topper { get; }
+
+    public OptionSelectorViewModel Neon { get; }
+
+    public OptionSelectorViewModel Shout { get; }
+
+    public PlayHistoryViewModel History { get; }
+
+    /// <summary>The bought upgrades.</summary>
+    public IReadOnlyList<UpgradeLevelViewModel> Upgrades =>
+        [new("Shield", "ShieldIcon", Figure.ShieldLevel), new("Weapon", "BattleIcon", Figure.WeaponLevel)];
+
+    /// <inheritdoc/>
+    public override LevelProgress Level
+        => LevelProgress.Create(Figure.Level, VehicleFile.MaxLevel, Figure.Experience, SkylanderLevels.EarlyFigureGiantsExperienceCap);
+
+    private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(VehicleFile.Experience))
+            OnPropertyChanged(nameof(Level));
+        else if (e.PropertyName == nameof(VehicleFile.VehicleFlags))
+            OnPropertyChanged(nameof(Upgrades));
     }
 }

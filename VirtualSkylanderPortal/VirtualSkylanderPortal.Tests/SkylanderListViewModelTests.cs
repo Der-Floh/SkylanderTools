@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
 
@@ -26,27 +27,78 @@ public class SkylanderListViewModelTests
     }
 
     [Fact]
-    public void DisabledTags_HideTheirFigures()
+    public void WithoutAFilter_EveryFigureIsShown()
     {
-        var total = _list.VisibleItems.Count;
-        var water = _list.FilterGroups.SelectMany(group => group.Tags).Single(tag => tag.Name == nameof(SkylanderElement.Water));
-
-        water.IsEnabled = false;
-
-        Assert.DoesNotContain(_list.VisibleItems, item => item.Entry.Element == SkylanderElement.Water);
-        Assert.InRange(_list.VisibleItems.Count, 1, total - 1);
-
-        water.IsEnabled = true;
-        Assert.Equal(total, _list.VisibleItems.Count);
+        Assert.False(_list.IsFiltered);
+        Assert.Equal($"{_list.VisibleItems.Count} figures", _list.Summary);
     }
 
     [Fact]
-    public void DisablingEveryType_HidesEverything()
+    public void SelectedElements_ShowOnlyTheirFigures()
     {
-        foreach (var tag in _list.FilterGroups[1].Tags)
-            tag.IsEnabled = false;
+        var total = _list.VisibleItems.Count;
 
-        Assert.Empty(_list.VisibleItems);
+        Find(_list.Elements, "Water").IsSelected = true;
+        Assert.All(_list.VisibleItems, item => Assert.Equal(SkylanderElement.Water, item.Entry.Element));
+        var water = _list.VisibleItems.Count;
+        Assert.Equal($"{water} of {total} figures", _list.Summary);
+
+        Find(_list.Elements, "Fire").IsSelected = true;
+        Assert.InRange(_list.VisibleItems.Count, water + 1, total - 1);
+        Assert.All(_list.VisibleItems, item => Assert.Contains(item.Entry.Element, new SkylanderElement?[] { SkylanderElement.Water, SkylanderElement.Fire }));
+    }
+
+    [Fact]
+    public void ElementsAndKinds_HaveToMatchBoth()
+    {
+        Find(_list.Elements, "Water").IsSelected = true;
+        Find(_list.Kinds, "Sidekick").IsSelected = true;
+
+        Assert.NotEmpty(_list.VisibleItems);
+        Assert.All(_list.VisibleItems, item => Assert.Equal((SkylanderElement.Water, "Sidekick"), (item.Entry.Element, item.Entry.SubTypeTag)));
+    }
+
+    [Theory]
+    [InlineData(SkylanderGame.SwapForce, "SWAP Force")]
+    [InlineData(SkylanderGame.TrapTeam, "Trap Master")]
+    [InlineData(SkylanderGame.Imaginators, "Creation Crystal")]
+    public void Kinds_AreNamedLikeInTheGames(SkylanderGame game, string kind)
+    {
+        _list.Load(game);
+
+        Find(_list.Kinds, kind).IsSelected = true;
+
+        Assert.NotEmpty(_list.VisibleItems);
+    }
+
+    [Fact]
+    public void ShowAll_DropsFiltersAndSearch()
+    {
+        var total = _list.VisibleItems.Count;
+        Find(_list.Elements, "Water").IsSelected = true;
+        _list.SearchText = "no figure is called like this";
+        Assert.True(_list.HasNoMatches);
+
+        _list.ShowAllCommand.Execute(null);
+
+        Assert.Equal(total, _list.VisibleItems.Count);
+        Assert.False(_list.IsFiltered);
+        Assert.Empty(_list.SearchText);
+    }
+
+    [Fact]
+    public async Task PlacedFigures_AreMarkedOnTheirCard()
+    {
+        _list.Load(SkylanderGame.TrapTeam);
+        var card = _list.VisibleItems.First(item => item.HasVariants);
+        await card.ToggleCommand.ExecuteAsync(null);
+        Assert.Equal([card], _list.VisibleItems.Where(item => item.IsPlaced));
+
+        card.ChooseNextVariant();
+        Assert.False(card.IsPlaced);
+
+        card.ChooseNextVariant();
+        Assert.Equal(card.Variants.Count == 2, card.IsPlaced);
     }
 
     [Fact]
@@ -87,7 +139,7 @@ public class SkylanderListViewModelTests
 
         Assert.Same(other.Figure, card.Figure);
         Assert.Single(card.Variants, variant => variant.IsShown);
-        Assert.False(other.ChooseCommand.CanExecute(null));
+        Assert.Contains(other.Label, card.VariantHint);
     }
 
     [Theory]
@@ -128,4 +180,6 @@ public class SkylanderListViewModelTests
         await _list.ToggleHighlightedAsync();
         Assert.Empty(_portal.Content);
     }
+
+    private static FilterTagViewModel Find(FilterGroupViewModel group, string name) => group.Tags.Single(tag => tag.Name == name);
 }

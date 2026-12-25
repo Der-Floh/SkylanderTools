@@ -11,17 +11,13 @@ public sealed partial class SkylanderItemView : UserControl
     public static readonly StyledProperty<bool> IsHighlightedProperty =
         AvaloniaProperty.Register<SkylanderItemView, bool>(nameof(IsHighlighted));
 
+    public SkylanderItemView() => InitializeComponent();
+
     /// <summary>Whether the card is selected with a controller. Selecting it scrolls it into view.</summary>
     public bool IsHighlighted
     {
         get => GetValue(IsHighlightedProperty);
         set => SetValue(IsHighlightedProperty, value);
-    }
-
-    /// <summary>Creates the view.</summary>
-    public SkylanderItemView()
-    {
-        InitializeComponent();
     }
 
     /// <inheritdoc/>

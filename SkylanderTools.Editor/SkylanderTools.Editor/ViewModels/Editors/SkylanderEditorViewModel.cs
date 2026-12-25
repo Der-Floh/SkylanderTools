@@ -1,59 +1,63 @@
 using System.ComponentModel;
 
+using CommunityToolkit.Mvvm.ComponentModel;
+
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
-/// <summary>Editor panel for a Skylander: hat, upgrades, Heroic Challenges, quests, stats and timestamps.</summary>
+/// <summary>The editor of a Skylander: hat, progress, upgrades, Heroic Challenges, quests and play history.</summary>
 public sealed class SkylanderEditorViewModel : FigureEditorViewModel
 {
-    /// <summary>The figure under edit.</summary>
-    public SkylanderFile Figure { get; }
-
-    /// <summary>The hat the figure wears.</summary>
-    public OptionSelectorViewModel Hat { get; }
-
-    /// <summary>The figure's upgrades.</summary>
-    public UpgradeTreeViewModel Upgrades { get; }
-
-    /// <summary>The Heroic Challenges of Spyro's Adventure and Giants.</summary>
-    public IReadOnlyList<HeroicChallengeViewModel> HeroicChallenges { get; }
-
-    /// <summary>The quests of every game that has some for this figure.</summary>
-    public IReadOnlyList<QuestGroupViewModel> QuestGroups { get; }
-
-    /// <summary>Whether there are any quests for this figure.</summary>
-    public bool HasQuests => QuestGroups.Count != 0;
-
-    /// <summary>When the figure was first played.</summary>
-    public TimestampViewModel FirstPlayed { get; }
-
-    /// <summary>When the figure was last played.</summary>
-    public TimestampViewModel LastPlayed { get; }
-
-    /// <summary>Creates the panel for <paramref name="figure"/>.</summary>
     /// <param name="figure">The figure under edit.</param>
     /// <param name="catalog">Provides the names, pictures and choices.</param>
-    public SkylanderEditorViewModel(SkylanderFile figure, IFigureCatalogService catalog) : base(figure, catalog.GetInfo(figure))
+    /// <param name="advancedMode">Whether the values the game counts by itself can be edited.</param>
+    public SkylanderEditorViewModel(SkylanderFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
     {
         Figure = figure;
         Hat = new(catalog.GetHats(), () => figure.HatEquipId, id => figure.HatEquipId = (ushort)id);
         Upgrades = new(figure, catalog.GetUpgradeTreeShape(figure.Entry));
-        HeroicChallenges = [.. catalog.GetHeroicChallenges().Select(challenge => new HeroicChallengeViewModel(figure, challenge))];
-        QuestGroups = QuestGroupViewModel.CreateFor(figure);
-        FirstPlayed = new(() => figure.FirstPlayed, value => figure.FirstPlayed = value);
-        LastPlayed = new(() => figure.LastPlayed, value => figure.LastPlayed = value);
+        Challenges = new(figure, catalog.GetHeroicChallenges(), advancedMode);
+        Quests = new(figure, advancedMode);
+        History = new(
+            new("First played", () => figure.FirstPlayed, value => figure.FirstPlayed = value),
+            new("Last played", () => figure.LastPlayed, value => figure.LastPlayed = value),
+            () => figure.TimeOnPortalSeconds,
+            value => figure.TimeOnPortalSeconds = value,
+            advancedMode,
+            QuestGroupViewModel.CreateEnemyCounter(figure, "Enemies defeated"));
         figure.PropertyChanged += OnFigureChanged;
     }
 
+    /// <summary>The figure under edit.</summary>
+    public SkylanderFile Figure { get; }
+
+    public OptionSelectorViewModel Hat { get; }
+
+    public UpgradeTreeViewModel Upgrades { get; }
+
+    public HeroicChallengesViewModel Challenges { get; }
+
+    public QuestsViewModel Quests { get; }
+
+    public PlayHistoryViewModel History { get; }
+
+    /// <inheritdoc/>
+    public override LevelProgress Level
+        => LevelProgress.Create(Figure.Level, SkylanderLevels.MaxLevel, Figure.Experience, Figure.GiantsExperienceCap);
+
+    /// <inheritdoc/>
+    public override ObservableObject? GetPage(EditorPage page) => page switch
+    {
+        EditorPage.Challenges => Challenges,
+        EditorPage.Quests when Quests.HasQuests => Quests,
+        _ => base.GetPage(page),
+    };
+
     private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
     {
-        // The stats show the progress of this quest as well.
-        if (e.PropertyName != nameof(SkylanderFile.MonsterMasherProgress))
-            return;
-
-        foreach (var quest in QuestGroups.SelectMany(group => group.Quests))
-            quest.Refresh();
+        if (e.PropertyName == nameof(SkylanderFile.Experience))
+            OnPropertyChanged(nameof(Level));
     }
 }

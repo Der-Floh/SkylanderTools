@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Core.Data;
 
 using VirtualSkylanderPortal.Core;
@@ -36,22 +37,25 @@ public class SkylanderPortalViewModelTests
         await _viewModel.RefreshAsync();
 
         Assert.Equal([null, "Terrafin", "Unknown (ID 9999)", null], ShownNames);
-        Assert.Equal("2 / 4 Skylanders on portal", _viewModel.StatusText);
-        Assert.Equal(["Fake: Connected to the virtual portal."], _notifications.Messages);
+        Assert.Equal("2 of 4", _viewModel.Summary);
+        Assert.Equal("Fake connected", _viewModel.ConnectionText);
+        Assert.StartsWith("Fake connected: ", Assert.Single(_notifications.Messages));
     }
 
     [Fact]
-    public async Task Refresh_WarnsOnceWithoutAPortalAndTellsWhenItAppears()
+    public async Task Refresh_TellsWhenAPortalAppears()
     {
+        Assert.False(_viewModel.IsOffline);
         _portal.IsOnline = false;
         await _viewModel.RefreshAsync();
-        await _viewModel.RefreshAsync();
-        Assert.StartsWith("Virtual portal: No virtual portal is available.", Assert.Single(_notifications.Messages));
+        Assert.True(_viewModel.IsOffline);
+        Assert.Empty(_notifications.Messages);
 
         _portal.IsOnline = true;
         await _viewModel.RefreshAsync();
         await _viewModel.RefreshAsync();
-        Assert.Equal(["Fake: Connected to the virtual portal."], _notifications.Messages.Skip(1));
+        Assert.False(_viewModel.IsOffline);
+        Assert.Single(_notifications.Messages);
     }
 
     [Fact]
@@ -64,6 +68,7 @@ public class SkylanderPortalViewModelTests
         await _viewModel.RefreshAsync();
 
         Assert.Equal([null, null, null, null], ShownNames);
+        Assert.Equal("Not connected", _viewModel.ConnectionText);
         Assert.Single(_notifications.Messages);
     }
 

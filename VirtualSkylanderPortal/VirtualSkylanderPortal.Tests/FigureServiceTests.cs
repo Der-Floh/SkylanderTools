@@ -47,12 +47,22 @@ public class FigureServiceTests
     }
 
     [Fact]
+    public void Games_AreAllOfferedInTheOrderOfTheirRelease()
+    {
+        var games = TestCatalog.Figures.Games;
+
+        Assert.Equal(Enum.GetValues<SkylanderGame>(), games.Select(game => game.Game));
+        Assert.All(games, game => Assert.NotEmpty(game.Symbol));
+        Assert.Equal(games.Count, games.Select(game => game.Name).Distinct().Count());
+    }
+
+    [Fact]
     public void Describe_NamesAnUnknownFigureByItsId()
     {
         var item = TestCatalog.Figures.Describe(new LoadedFigure(0, 9999, 0));
 
         Assert.Null(item.Entry);
         Assert.Contains("9999", item.Name);
-        Assert.NotEmpty(item.IconPath);
+        Assert.NotEmpty(item.Picture);
     }
 }

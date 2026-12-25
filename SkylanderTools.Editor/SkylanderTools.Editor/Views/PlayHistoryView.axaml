@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="200"
+             x:Class="SkylanderTools.Editor.Views.PlayHistoryView"
+             x:DataType="editors:PlayHistoryViewModel">
+
+    <Border Classes="card">
+        <StackPanel Classes="form">
+            <TextBlock Classes="card-title" Text="Play history"/>
+
+            <shared:TilePanel MinTileWidth="180" ColumnSpacing="16" RowSpacing="8" IsVisible="{Binding !AdvancedMode.IsOn}">
+                <controls:Fact Label="{Binding First.Label}" Icon="{StaticResource FirstPlayedIcon}" Content="{Binding First.Display}"/>
+                <controls:Fact Label="{Binding Last.Label}" Icon="{StaticResource LastPlayedIcon}" Content="{Binding Last.Display}"/>
+                <controls:Fact Label="Time on portal" Icon="{StaticResource TimeIcon}" Content="{Binding SecondsOnPortal, Converter={StaticResource DurationConverter}}"/>
+                <controls:Fact Label="Enemies defeated" Icon="{StaticResource EnemyIcon}" Content="{Binding DefeatedEnemies.Value}"
+                               IsVisible="{Binding DefeatedEnemies, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            </shared:TilePanel>
+
+            <shared:TilePanel Classes="columns-3" IsVisible="{Binding AdvancedMode.IsOn}">
+                <shared:LabeledField Label="Time on portal (seconds)">
+                    <NumericUpDown Value="{Binding SecondsOnPortal, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="4294967295" Increment="60"/>
+                </shared:LabeledField>
+                <shared:LabeledField Label="{Binding First.DateLabel}">
+                    <CalendarDatePicker SelectedDate="{Binding First.Date}"/>
+                </shared:LabeledField>
+                <shared:LabeledField Label="{Binding First.TimeLabel}">
+                    <TimePicker SelectedTime="{Binding First.Time}"/>
+                </shared:LabeledField>
+                <shared:LabeledField Label="{Binding Last.DateLabel}">
+                    <CalendarDatePicker SelectedDate="{Binding Last.Date}"/>
+                </shared:LabeledField>
+                <shared:LabeledField Label="{Binding Last.TimeLabel}">
+                    <TimePicker SelectedTime="{Binding Last.Time}"/>
+                </shared:LabeledField>
+                <shared:LabeledField Label="Enemies defeated" IsVisible="{Binding DefeatedEnemies, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <NumericUpDown Value="{Binding DefeatedEnemies.Value, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="{Binding DefeatedEnemies.Maximum, FallbackValue=0}"/>
+                </shared:LabeledField>
+            </shared:TilePanel>
+        </StackPanel>
+    </Border>
+
+</UserControl>

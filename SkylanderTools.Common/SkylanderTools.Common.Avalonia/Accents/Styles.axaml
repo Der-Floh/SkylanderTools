@@ -1,0 +1,604 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:SkylanderTools.Common.Avalonia.Controls"
+        xmlns:converters="using:SkylanderTools.Common.Avalonia.Converters"
+        xmlns:m3c="using:Material3.Avalonia.Controls"
+        xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels">
+
+    <Styles.Resources>
+        <x:Double x:Key="CaptionButtonWidth">46</x:Double>
+        <x:Double x:Key="CaptionSpace">146</x:Double>
+
+        <ControlTheme x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+            <Setter Property="Width" Value="{StaticResource CaptionButtonWidth}"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="(WindowDecorationProperties.ElementRole)" Value="DecorationsElement"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="{TemplateBinding Background}">
+                        <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" Opacity="0" IsHitTestVisible="False"/>
+                        <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.08"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.12"/>
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.38"/>
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="#c42b1c"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+            <Style Selector="^:pressed">
+                <Setter Property="Background" Value="#c42b1c"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0"/>
+            </Style>
+        </ControlTheme>
+
+        <!-- The theme of Material3.Avalonia for window decorations doesn't load under Avalonia 12.2. -->
+        <ControlTheme x:Key="{x:Type WindowDrawnDecorations}" TargetType="WindowDrawnDecorations">
+            <Setter Property="DefaultTitleBarHeight" Value="40"/>
+            <Setter Property="DefaultFrameThickness" Value="1"/>
+            <Setter Property="DefaultShadowThickness" Value="16"/>
+            <Setter Property="Template">
+                <WindowDrawnDecorationsTemplate>
+                    <WindowDrawnDecorationsContent>
+                        <WindowDrawnDecorationsContent.Underlay>
+                            <Panel x:Name="PART_UnderlayWrapper">
+                                <Border x:Name="PART_WindowBorder" BorderThickness="{TemplateBinding FrameThickness}" BorderBrush="{DynamicResource Md3OutlineVariantBrush}"
+                                        IsHitTestVisible="False"/>
+                                <Panel x:Name="PART_TitleBar" VerticalAlignment="Top" Height="{TemplateBinding TitleBarHeight}" Background="{DynamicResource Md3SurfaceContainerBrush}"
+                                       IsVisible="{TemplateBinding HasTitleBar}" WindowDecorationProperties.ElementRole="TitleBar"/>
+                            </Panel>
+                        </WindowDrawnDecorationsContent.Underlay>
+                        <WindowDrawnDecorationsContent.Overlay>
+                            <Panel x:Name="PART_OverlayWrapper">
+                                <StackPanel x:Name="PART_OverlayPanel" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Height="{TemplateBinding TitleBarHeight}" IsVisible="{TemplateBinding HasTitleBar}">
+                                    <Button x:Name="PART_MinimizeButton" Classes="caption" Theme="{StaticResource CaptionButton}" WindowDecorationProperties.ElementRole="MinimizeButton">
+                                        <Viewbox Width="10">
+                                            <Path Stretch="UniformToFill" Fill="{Binding $parent[Button].Foreground}" Data="M2048 1229v-205h-2048v205h2048z"/>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button x:Name="PART_MaximizeButton" Classes="caption" Theme="{StaticResource CaptionButton}" WindowDecorationProperties.ElementRole="MaximizeButton">
+                                        <Viewbox Width="10" RenderTransform="rotate(-90deg)">
+                                            <Path x:Name="PART_MaximizeGlyph" Stretch="UniformToFill" Fill="{Binding $parent[Button].Foreground}"
+                                                  Data="M2048 2048v-2048h-2048v2048h2048zM1843 1843h-1638v-1638h1638v1638z"/>
+                                        </Viewbox>
+                                    </Button>
+                                    <Button x:Name="PART_CloseButton" Classes="caption" Theme="{StaticResource CloseCaptionButton}" WindowDecorationProperties.ElementRole="CloseButton">
+                                        <Viewbox Width="10">
+                                            <Path Stretch="UniformToFill" Fill="{Binding $parent[Button].Foreground}"
+                                                  Data="M1169 1024l879 -879l-145 -145l-879 879l-879 -879l-145 145l879 879l-879 879l145 145l879 -879l879 879l145 -145z"/>
+                                        </Viewbox>
+                                    </Button>
+                                </StackPanel>
+                            </Panel>
+                        </WindowDrawnDecorationsContent.Overlay>
+                    </WindowDrawnDecorationsContent>
+                </WindowDrawnDecorationsTemplate>
+            </Setter>
+            <Style Selector="^:has-shadow /template/ Panel#PART_UnderlayWrapper">
+                <Setter Property="Margin" Value="{TemplateBinding ShadowThickness}"/>
+            </Style>
+            <Style Selector="^:has-shadow /template/ Panel#PART_OverlayWrapper">
+                <Setter Property="Margin" Value="{TemplateBinding ShadowThickness}"/>
+            </Style>
+            <Style Selector="^:has-shadow /template/ Border#PART_WindowBorder">
+                <Setter Property="BoxShadow" Value="0 2 6 2 #26000000, 0 1 2 0 #4d000000"/>
+            </Style>
+            <Style Selector="^:has-border /template/ Panel#PART_TitleBar">
+                <Setter Property="Margin" Value="1,1,1,0"/>
+            </Style>
+            <Style Selector="^:has-border /template/ StackPanel#PART_OverlayPanel">
+                <Setter Property="Margin" Value="0,1,1,0"/>
+            </Style>
+            <Style Selector="^:maximized /template/ Path#PART_MaximizeGlyph">
+                <Setter Property="Data" Value="M2048 410h-410v-410h-1638v1638h410v410h1638v-1638zM1434 1434h-1229v-1229h1229v1229zM1843 1843h-1229v-205h1024v-1024h205v1229z"/>
+            </Style>
+            <Style Selector="^:not(:has-minimize) /template/ Button#PART_MinimizeButton">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="^:not(:has-maximize) /template/ Button#PART_MaximizeButton">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="^:fullscreen /template/ StackPanel#PART_OverlayPanel">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+            <Style Selector="^:fullscreen /template/ Panel#PART_TitleBar">
+                <Setter Property="IsVisible" Value="False"/>
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type controls:SettingSwitch}" TargetType="controls:SettingSwitch">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="-16,0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="MinHeight" Value="56"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="{TemplateBinding Background}">
+                        <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" Opacity="0" IsHitTestVisible="False"/>
+                        <Grid Margin="{TemplateBinding Padding}" VerticalAlignment="Center" ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  TextWrapping="Wrap"/>
+                                <TextBlock Classes="help" Text="{TemplateBinding Description}"
+                                           IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" Margin="12,0,-4,0" VerticalAlignment="Center" IsChecked="{TemplateBinding IsChecked}"
+                                          OnContent="{x:Null}" OffContent="{x:Null}" IsHitTestVisible="False" Focusable="False"/>
+                        </Grid>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.08"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Border#PART_StateLayer, ^:focus-visible /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.1"/>
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.38"/>
+                <Setter Property="Cursor" Value="Arrow"/>
+            </Style>
+        </ControlTheme>
+
+        <!-- For buttons that hold more than a label, such as a whole card. -->
+        <ControlTheme x:Key="TileButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"/>
+                        <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False"/>
+                        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False"/>
+                        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="{TemplateBinding Padding}"/>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.08"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Border#PART_StateLayer, ^:focus-visible /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.1"/>
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Cursor" Value="Arrow"/>
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector=":is(TextBlock)">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+    </Style>
+    <Style Selector=":is(Button):not(RepeatButton), ButtonSpinner /template/ RepeatButton, ComboBox, :is(ComboBoxItem), :is(ListBoxItem), :is(MenuItem)">
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Popup">
+        <Setter Property="InheritsTransform" Value="True"/>
+    </Style>
+    <Style Selector="ComboBox, CalendarDatePicker, TimePicker">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <!-- The label of a field sticks out of it, so nothing around it may cut it off. -->
+    <Style Selector="ContentControl, :is(UserControl), controls|LabeledField">
+        <Setter Property="ClipToBounds" Value="False"/>
+    </Style>
+
+    <!-- Material3.Avalonia fades the whole container of a disabled button, its label included, which leaves it all but invisible. -->
+    <Style Selector="Button:disabled /template/ Border#PART_Container">
+        <Setter Property="Opacity" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource DisabledContainerColor}"/>
+    </Style>
+    <Style Selector="Button.text:disabled /template/ Border#PART_Container, Button.outlined:disabled /template/ Border#PART_Container">
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.outlined:disabled /template/ Border#PART_Container">
+        <Setter Property="BorderBrush" Value="{DynamicResource DisabledContainerColor}"/>
+    </Style>
+
+    <Style Selector="controls|LabeledField">
+        <Setter Property="LabelBackground" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel ClipToBounds="False">
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                    <Border Name="PART_Label" Background="{TemplateBinding LabelBackground}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                            Margin="8,-8,8,0" Padding="4,0" IsHitTestVisible="False"
+                            IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{TemplateBinding Label}" FontSize="12" LineHeight="16" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="controls|LabeledField:focus-within /template/ Border#PART_Label > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="controls|SvgIcon">
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style Selector="controls|SvgIcon.large">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+    </Style>
+    <Style Selector="Button:pressed controls|SvgIcon, :is(ToggleButton):checked controls|SvgIcon, m3c|NavigationRailItem:selected controls|SvgIcon, m3c|NavigationBarItem:selected controls|SvgIcon">
+        <Setter Property="IsFilled" Value="True"/>
+    </Style>
+
+    <Style Selector="TextBlock.page-title">
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="LineHeight" Value="28"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="TextBlock.card-title">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="LineHeight" Value="24"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.section">
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="TextBlock.damp, TextBlock.help">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.help">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="LineHeight" Value="16"/>
+    </Style>
+
+    <Style Selector="StackPanel.page">
+        <Setter Property="MaxWidth" Value="1080"/>
+        <Setter Property="Margin" Value="24,20,24,24"/>
+        <Setter Property="Spacing" Value="16"/>
+    </Style>
+    <Style Selector="StackPanel.page.narrow">
+        <Setter Property="MaxWidth" Value="688"/>
+    </Style>
+    <Style Selector="StackPanel.form">
+        <Setter Property="Spacing" Value="16"/>
+    </Style>
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+    <Style Selector="controls|TilePanel.columns-2, controls|TilePanel.columns-3">
+        <Setter Property="ColumnSpacing" Value="16"/>
+        <Setter Property="RowSpacing" Value="16"/>
+    </Style>
+    <Style Selector="controls|TilePanel.columns-2">
+        <Setter Property="MaxColumns" Value="2"/>
+        <Setter Property="MinTileWidth" Value="240"/>
+    </Style>
+    <Style Selector="controls|TilePanel.columns-3">
+        <Setter Property="MaxColumns" Value="3"/>
+        <Setter Property="MinTileWidth" Value="180"/>
+    </Style>
+    <Style Selector="controls|TilePanel.columns-2 > :is(Control), controls|TilePanel.columns-3 > :is(Control)">
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style Selector="DockPanel.header">
+        <Setter Property="HorizontalSpacing" Value="12"/>
+    </Style>
+    <Style Selector="DockPanel.header > TextBlock.damp">
+        <Setter Property="DockPanel.Dock" Value="Right"/>
+    </Style>
+    <Style Selector="StackPanel.icon-label">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="8"/>
+        <Setter Property="Margin" Value="-4,0,0,0"/>
+    </Style>
+    <Style Selector="StackPanel.icon-label > TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.banner">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16,6,8,6"/>
+        <Setter Property="MinHeight" Value="48"/>
+    </Style>
+    <Style Selector="Border.banner > DockPanel">
+        <Setter Property="HorizontalSpacing" Value="12"/>
+    </Style>
+    <Style Selector="Border.banner TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.banner.active">
+        <Setter Property="Background" Value="{DynamicResource Md3TertiaryContainerBrush}"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource Md3OnTertiaryContainerBrush}"/>
+    </Style>
+    <Style Selector="Border.banner.active Button">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnTertiaryContainerBrush}"/>
+    </Style>
+    <Style Selector="Border.banner.warning">
+        <Setter Property="Background" Value="{DynamicResource WarningContainerColor}"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource OnWarningContainerColor}"/>
+    </Style>
+    <Style Selector="ProgressBar">
+        <Setter Property="MinWidth" Value="0"/>
+    </Style>
+    <Style Selector="WrapPanel.actions">
+        <Setter Property="ItemSpacing" Value="8"/>
+        <Setter Property="LineSpacing" Value="8"/>
+    </Style>
+    <Style Selector="DockPanel.choice > TextBlock">
+        <Setter Property="DockPanel.Dock" Value="Left"/>
+        <Setter Property="Width" Value="136"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="ListBox.segmented">
+        <Setter Property="SelectionMode" Value="Single,AlwaysSelected"/>
+        <Setter Property="AutoScrollToSelectedItem" Value="False"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Rows="1"/>
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                    </Border>
+                    <Border Name="PART_Outline" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBox.segmented ListBoxItem">
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Segment" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Md3OutlineBrush}" BorderThickness="0,0,1,0">
+                    <Panel>
+                        <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" Opacity="0" IsHitTestVisible="False"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Name="PART_Check" Data="M 3,9 L 7.5,13.5 L 15,4.5" Stroke="{TemplateBinding Foreground}" StrokeThickness="2"
+                                  StrokeLineCap="Round" StrokeJoin="Round" Width="18" Height="18" VerticalAlignment="Center" IsVisible="False"/>
+                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBox.segmented ListBoxItem:nth-last-child(1) /template/ Border#PART_Segment">
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="ListBox.segmented ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSecondaryContainerBrush}"/>
+    </Style>
+    <Style Selector="ListBox.segmented ListBoxItem:selected /template/ Path#PART_Check">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="ListBox.segmented ListBoxItem:pointerover /template/ Border#PART_StateLayer">
+        <Setter Property="Opacity" Value="0.08"/>
+    </Style>
+    <Style Selector="ListBox.segmented ListBoxItem:pressed /template/ Border#PART_StateLayer, ListBox.segmented ListBoxItem:focus-visible /template/ Border#PART_StateLayer">
+        <Setter Property="Opacity" Value="0.1"/>
+    </Style>
+
+
+    <Style Selector="controls|AppBar">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Padding" Value="16,8,8,8"/>
+        <Setter Property="MinHeight" Value="56"/>
+    </Style>
+    <Style Selector="controls|AppBar controls|TitleBarPanel">
+        <Setter Property="Spacing" Value="8"/>
+    </Style>
+    <Style Selector="controls|AppBar controls|TitleBarPanel > :is(Control)">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="controls|AppBar :is(Button)">
+        <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User"/>
+    </Style>
+    <Style Selector="Image.app-icon">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+    </Style>
+    <Style Selector="TextBlock.app-name">
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+        <Setter Property="Margin" Value="4,0,16,0"/>
+    </Style>
+    <Style Selector="Border.caption-space">
+        <Setter Property="Width" Value="{DynamicResource CaptionSpace}"/>
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector=":is(Window).title-bar Border.caption-space">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+
+    <Style Selector="Border.rail-column">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+    </Style>
+    <Style Selector="m3c|NavigationRail.rail">
+        <Setter Property="SelectionMode" Value="AlwaysSelected"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <controls:RailPanel Spacing="12"/>
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="m3c|NavigationRail.rail /template/ ItemsPresenter#PART_ItemsPresenter">
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="0,16"/>
+    </Style>
+    <Style Selector="m3c|NavigationBar.bottom">
+        <Setter Property="IsVisible" Value="False"/>
+        <Setter Property="SelectionMode" Value="AlwaysSelected"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+    </Style>
+    <Style Selector="m3c|NavigationRailItem" x:DataType="vm:NavigationItemViewModel">
+        <Setter Property="Label" Value="{Binding Title}"/>
+        <Setter Property="IsVisible" Value="{Binding IsAvailable}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+        <Setter Property="Icon">
+            <Template>
+                <controls:SvgIcon Source="{Binding IconKey, Converter={x:Static converters:ResourceKeyConverter.Instance}}" Path="{Binding Symbol}"/>
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="m3c|NavigationBarItem" x:DataType="vm:NavigationItemViewModel">
+        <Setter Property="Label" Value="{Binding Title}"/>
+        <Setter Property="IsVisible" Value="{Binding IsAvailable}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+        <Setter Property="Icon">
+            <Template>
+                <controls:SvgIcon Source="{Binding IconKey, Converter={x:Static converters:ResourceKeyConverter.Instance}}" Path="{Binding Symbol}"/>
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="m3c|NavigationRailItem controls|SvgIcon, m3c|NavigationBarItem controls|SvgIcon">
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+    </Style>
+    <Style Selector="Border.side-panel">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+        <Setter Property="CornerRadius" Value="16,16,0,0"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.status-bar">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Padding" Value="12,3"/>
+        <Setter Property="MinHeight" Value="26"/>
+    </Style>
+    <Style Selector="Border.status-bar TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style Selector="Border.scrim">
+        <Setter Property="Background" Value="#52000000"/>
+    </Style>
+    <Style Selector="Border.dialog">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="CornerRadius" Value="28"/>
+        <Setter Property="BoxShadow" Value="{StaticResource Md3Elevation3}"/>
+        <Setter Property="Padding" Value="24"/>
+        <Setter Property="Margin" Value="24"/>
+        <Setter Property="Width" Value="420"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="WindowNotificationManager">
+        <Setter Property="Margin" Value="0,0,4,28"/>
+    </Style>
+    <Style Selector="NotificationCard">
+        <Setter Property="Width" Value="420"/>
+    </Style>
+    <Style Selector="NotificationCard.clickable">
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="NotificationCard:information /template/ Border#PART_CardBorder">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+    </Style>
+    <Style Selector="NotificationCard:information">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+    </Style>
+    <Style Selector="NotificationCard:success /template/ Border#PART_CardBorder">
+        <Setter Property="Background" Value="{DynamicResource Md3PrimaryContainerBrush}"/>
+    </Style>
+    <Style Selector="NotificationCard:success">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnPrimaryContainerBrush}"/>
+    </Style>
+    <Style Selector="NotificationCard:warning /template/ Border#PART_CardBorder">
+        <Setter Property="Background" Value="{DynamicResource WarningContainerColor}"/>
+    </Style>
+    <Style Selector="NotificationCard:warning">
+        <Setter Property="Foreground" Value="{DynamicResource OnWarningContainerColor}"/>
+    </Style>
+    <Style Selector="StackPanel.notice">
+        <Setter Property="Spacing" Value="8"/>
+        <Setter Property="Margin" Value="16,12,0,12"/>
+    </Style>
+    <Style Selector="StackPanel.notice > TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <ContainerQuery Name="page" Query="max-width:540">
+        <Style Selector="StackPanel.page">
+            <Setter Property="Margin" Value="16"/>
+            <Setter Property="Spacing" Value="12"/>
+        </Style>
+        <Style Selector="DockPanel.choice > TextBlock">
+            <Setter Property="DockPanel.Dock" Value="Top"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="app" Query="max-width:760">
+        <Style Selector="TextBlock.wide-only, TextBlock.app-name, Border.status-bar, Border.rail-column">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="m3c|NavigationBar.bottom">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="Border.dialog">
+            <Setter Property="Width" Value="NaN"/>
+        </Style>
+        <Style Selector="NotificationCard">
+            <Setter Property="Width" Value="NaN"/>
+        </Style>
+    </ContainerQuery>
+
+</Styles>

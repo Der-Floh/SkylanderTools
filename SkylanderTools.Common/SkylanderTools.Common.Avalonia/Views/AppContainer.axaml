@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dialogs="using:SkylanderTools.Common.Avalonia.Service.DialogServ"
+             xmlns:views="using:SkylanderTools.Common.Avalonia.Views"
+             xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels"
+             x:Class="SkylanderTools.Common.Avalonia.Views.AppContainer">
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:ConfirmDialogViewModel">
+            <views:ConfirmDialogView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:UpdateNoticeViewModel">
+            <views:UpdateNoticeView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:UpdateReadyNoticeViewModel">
+            <views:UpdateReadyNoticeView/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <LayoutTransformControl Name="Scaler">
+        <Panel Container.Name="app" Container.Sizing="Width">
+            <ContentControl Name="MainContent" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+            <WindowNotificationManager Name="NotificationArea" Position="BottomRight" MaxItems="3"/>
+            <ContentControl Name="DialogArea" Content="{Binding Current}" x:DataType="dialogs:IDialogService"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+        </Panel>
+    </LayoutTransformControl>
+
+</UserControl>

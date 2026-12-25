@@ -9,20 +9,21 @@ using SkylanderTools.Editor.ViewModels;
 
 namespace SkylanderTools.Editor.Views;
 
-/// <summary>The editor's content: the drop target for files, the header, the editor panel and the buttons.</summary>
+/// <summary>The editor's content: app bar, navigation, the open figure and its pages. Figure files can be dropped anywhere on it.</summary>
 public sealed partial class MainView : UserControl
 {
-    private const string DragOverClass = "dragOver";
+    private const string DragOverClass = "drag-over";
 
     private decimal? _emptiedValue;
 
-    /// <summary>Creates the view.</summary>
     public MainView()
     {
         InitializeComponent();
         AddHandler(NumericUpDown.ValueChangedEvent, OnNumberChanged);
         AddHandler(LostFocusEvent, OnFieldLeft, handledEventsToo: true);
     }
+
+    private FigureDocumentViewModel Document => ((MainViewModel)DataContext!).Document;
 
     private void OnNumberChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
@@ -40,25 +41,23 @@ public sealed partial class MainView : UserControl
     private void OnDragOver(object? sender, DragEventArgs e)
     {
         var isAccepted = IsAccepted(e);
-        DropArea.Classes.Set(DragOverClass, isAccepted);
+        Classes.Set(DragOverClass, isAccepted);
         e.DragEffects = isAccepted ? DragDropEffects.Copy : DragDropEffects.None;
     }
 
-    private void OnDragLeave(object? sender, DragEventArgs e) => DropArea.Classes.Remove(DragOverClass);
+    private void OnDragLeave(object? sender, DragEventArgs e) => Classes.Remove(DragOverClass);
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
-        DropArea.Classes.Remove(DragOverClass);
+        Classes.Remove(DragOverClass);
         if (GetFigureFile(e) is { } file)
-            await ViewModel.OpenAsync(file);
+            await Document.OpenAsync(file);
     }
-
-    private MainViewModel ViewModel => (MainViewModel)DataContext!;
 
     // Browsers only reveal the dragged files once they are dropped.
     private bool IsAccepted(DragEventArgs e)
         => OperatingSystem.IsBrowser() ? e.DataTransfer.Contains(DataFormat.File) : GetFigureFile(e) is not null;
 
     private IStorageFile? GetFigureFile(DragEventArgs e)
-        => e.DataTransfer.TryGetFiles() is [IStorageFile file] && ViewModel.CanOpen(file.Name) ? file : null;
+        => e.DataTransfer.TryGetFiles() is [IStorageFile file] && Document.CanOpen(file.Name) ? file : null;
 }

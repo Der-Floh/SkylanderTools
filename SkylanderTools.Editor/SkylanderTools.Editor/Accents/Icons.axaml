@@ -1,52 +1,35 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  
-    <x:String x:Key="AddIcon">/Assets/Icons/add.svg</x:String>
-	<x:String x:Key="RemoveIcon">/Assets/Icons/remove.svg</x:String>
-	<x:String x:Key="EditIcon">/Assets/Icons/edit.svg</x:String>
-	<x:String x:Key="ExperienceIcon">/Assets/Icons/star_shine.svg</x:String>
-	<x:String x:Key="GoldIcon">/Assets/Icons/paid.svg</x:String>
-	<x:String x:Key="HatIcon">/Assets/Icons/school.svg</x:String>
-	<x:String x:Key="SkillPathIcon">/Assets/Icons/bolt.svg</x:String>
-	<x:String x:Key="UpgradesIcon">/Assets/Icons/bolt_boost.svg</x:String>
-	<x:String x:Key="ArrowRightAltIcon">/Assets/Icons/arrow_right_alt.svg</x:String>
-	<x:String x:Key="ArrowSplitIcon">/Assets/Icons/arrow_split.svg</x:String>
-	<x:String x:Key="MergeTypeIcon">/Assets/Icons/merge_type.svg</x:String>
-	<x:String x:Key="NicknameIcon">/Assets/Icons/sell.svg</x:String>
-	<x:String x:Key="HeroPointsIcon">/Assets/Icons/stars_2.svg</x:String>
-	<x:String x:Key="HeroicChallengesIcon">/Assets/Icons/trophy.svg</x:String>
-	<x:String x:Key="QuestsIcon">/Assets/Icons/history_edu.svg</x:String>
-	<x:String x:Key="FirstPlayedIcon">/Assets/Icons/date_range.svg</x:String>
-	<x:String x:Key="WebCodeIcon">/Assets/Icons/language.svg</x:String>
-	<x:String x:Key="SeriesIcon">/Assets/Icons/sports_esports.svg</x:String>
-	<x:String x:Key="VariantIcon">/Assets/Icons/apparel.svg</x:String>
-	<x:String x:Key="NoKilledIcon">/Assets/Icons/skull.svg</x:String>
-	<x:String x:Key="LastPlayedIcon">/Assets/Icons/calendar_month.svg</x:String>
-	<x:String x:Key="TimeOnPortalIcon">/Assets/Icons/timelapse.svg</x:String>
-	<x:String x:Key="SaveIcon">/Assets/Icons/save.svg</x:String>
-	<x:String x:Key="ResetIcon">/Assets/Icons/reset.svg</x:String>
-	<x:String x:Key="RefreshIcon">/Assets/Icons/refresh.svg</x:String>
-	<x:String x:Key="EditSquareIcon">/Assets/Icons/edit_square.svg</x:String>
-	<x:String x:Key="CreationCrystalIcon">/Assets/Icons/clock_loader_10.svg</x:String>
-	<x:String x:Key="MonsterMasherIcon">/Assets/Icons/skull.svg</x:String>
-	<x:String x:Key="ChowHoundIcon">/Assets/Icons/cookie.svg</x:String>
-	<x:String x:Key="ArenaArtistIcon">/Assets/Icons/stadium.svg</x:String>
-	<x:String x:Key="BattleChampIcon">/Assets/Icons/swords.svg</x:String>
-	<x:String x:Key="HeroicChallengerIcon">/Assets/Icons/social_leaderboard.svg</x:String>
-	<x:String x:Key="ElementalistIcon">/Assets/Icons/air.svg</x:String>
-	<x:String x:Key="PortalIcon">avares://SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/_MiscIcons/Core.svg</x:String>
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:SkylanderTools.Common.Avalonia.Controls">
 
-	<!-- Vehicle / trap / creation-crystal editor fields (reused Material glyphs) -->
-	<x:String x:Key="VillainIcon">/Assets/Icons/skull.svg</x:String>
-	<x:String x:Key="TrinketIcon">/Assets/Icons/crown.svg</x:String>
-	<x:String x:Key="DatabaseIcon">/Assets/Icons/database.svg</x:String>
-	<x:String x:Key="ModsIcon">/Assets/Icons/settings.svg</x:String>
-	<x:String x:Key="VehicleFlagsIcon">/Assets/Icons/swords.svg</x:String>
-	<x:String x:Key="DecorationIcon">/Assets/Icons/styler.svg</x:String>
-	<x:String x:Key="TopperIcon">/Assets/Icons/apparel.svg</x:String>
-	<x:String x:Key="NeonIcon">/Assets/Icons/bolt.svg</x:String>
-	<x:String x:Key="ShoutIcon">/Assets/Icons/stadium.svg</x:String>
-	<x:String x:Key="BattleClassIcon">/Assets/Icons/swords.svg</x:String>
-	<x:String x:Key="ElementIcon">/Assets/Icons/water_drop.svg</x:String>
+    <controls:SvgIconSource x:Key="AdvancedIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/edit_square.svg"/>
+    <controls:SvgIconSource x:Key="AppearanceIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/styler.svg" Filled="avares://SkylanderTools.Editor/Assets/Icons/styler_filled.svg"/>
+    <controls:SvgIconSource x:Key="ArenaIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/stadium.svg"/>
+    <controls:SvgIconSource x:Key="BattleIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/swords.svg"/>
+    <controls:SvgIconSource x:Key="ChallengesIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/trophy.svg" Filled="avares://SkylanderTools.Editor/Assets/Icons/trophy_filled.svg"/>
+    <controls:SvgIconSource x:Key="CompletionIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/radio_button_unchecked.svg" Filled="avares://SkylanderTools.Editor/Assets/Icons/check_circle_filled.svg"/>
+    <controls:SvgIconSource x:Key="CopyIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/content_copy.svg"/>
+    <controls:SvgIconSource x:Key="ElementIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/air.svg"/>
+    <controls:SvgIconSource x:Key="EnemyIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/skull.svg"/>
+    <controls:SvgIconSource x:Key="FigureIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Symbols/Types/Skylander.svg"/>
+    <controls:SvgIconSource x:Key="FirstPlayedIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/date_range.svg"/>
+    <controls:SvgIconSource x:Key="FoodIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/cookie.svg"/>
+    <controls:SvgIconSource x:Key="HornIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/campaign.svg"/>
+    <controls:SvgIconSource x:Key="LastPlayedIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/calendar_month.svg"/>
+    <controls:SvgIconSource x:Key="MedalIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/social_leaderboard.svg"/>
+    <controls:SvgIconSource x:Key="OpenIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/folder_open.svg"/>
+    <controls:SvgIconSource x:Key="PerformanceIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/speed.svg"/>
+    <controls:SvgIconSource x:Key="QuestsIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/history_edu.svg" Filled="avares://SkylanderTools.Editor/Assets/Icons/history_edu_filled.svg"/>
+    <controls:SvgIconSource x:Key="ResetIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/undo.svg"/>
+    <controls:SvgIconSource x:Key="SaveIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/save.svg" Filled="avares://SkylanderTools.Editor/Assets/Icons/save_filled.svg"/>
+    <controls:SvgIconSource x:Key="SeriesIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/sports_esports.svg"/>
+    <controls:SvgIconSource x:Key="ShieldIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/shield.svg"/>
+    <controls:SvgIconSource x:Key="SpecialtyIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/build.svg"/>
+    <controls:SvgIconSource x:Key="TimeIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/timelapse.svg"/>
+    <controls:SvgIconSource x:Key="UploadIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/upload_file.svg"/>
+    <controls:SvgIconSource x:Key="VariantIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/apparel.svg"/>
+    <controls:SvgIconSource x:Key="VillainIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Symbols/SubTypes/Villain.svg"/>
+    <controls:SvgIconSource x:Key="WarningIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/warning.svg"/>
+    <controls:SvgIconSource x:Key="WebCodeIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/language.svg"/>
 
 </ResourceDictionary>

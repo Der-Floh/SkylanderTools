@@ -10,7 +10,7 @@ namespace VirtualSkylanderPortal.ViewModels;
 /// <summary>The card of a character, showing one of its variants.</summary>
 public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSource
 {
-    private readonly Func<SkyObjectEntry, Task> _addToPortal;
+    private readonly SkylanderPortalViewModel _portal;
     private VariantViewModel _chosenVariant;
 
     /// <summary>The variants to choose from.</summary>
@@ -21,11 +21,21 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
 
     /// <summary>The figure that the card shows.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Entry))]
+    [NotifyPropertyChangedFor(nameof(Entry), nameof(VariantHint))]
     public partial FigureItem Figure { get; private set; }
 
     /// <summary>The catalog entry of the figure that the card shows.</summary>
     public SkyObjectEntry Entry => Figure.Entry!;
+
+    /// <summary>Which variant is shown, and how many others there are.</summary>
+    public string VariantHint => $"Variant: {Variants.First(variant => variant.IsShown).Label} ({Variants.Count} to choose from)";
+
+    /// <summary>Whether the shown figure is on the portal.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToggleLabel))]
+    public partial bool IsPlaced { get; private set; }
+
+    public string ToggleLabel => IsPlaced ? "Take off the portal" : "Put on the portal";
 
     /// <summary>Whether the card is selected with a controller.</summary>
     [ObservableProperty]
@@ -33,10 +43,10 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
 
     /// <summary>Creates the card.</summary>
     /// <param name="group">The character with its variants.</param>
-    /// <param name="addToPortal">Places a figure on the portal.</param>
-    public SkylanderItemViewModel(FigureGroup group, Func<SkyObjectEntry, Task> addToPortal)
+    /// <param name="portal">The portal that the card puts its figure on.</param>
+    public SkylanderItemViewModel(FigureGroup group, SkylanderPortalViewModel portal)
     {
-        _addToPortal = addToPortal;
+        _portal = portal;
         Variants = [.. group.Variants.Select(variant => new VariantViewModel(variant, Choose))];
         _chosenVariant = Variants.Single(variant => variant.Figure == group.DefaultVariant);
         Figure = group.DefaultVariant;
@@ -59,6 +69,9 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
         return match is not null;
     }
 
+    /// <summary>Checks again whether the shown figure is on the portal.</summary>
+    public void UpdatePlaced() => IsPlaced = _portal.Contains(Entry);
+
     private void Choose(VariantViewModel variant)
     {
         _chosenVariant = variant;
@@ -70,8 +83,10 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
         foreach (var variant in Variants)
             variant.IsShown = variant == shown;
         Figure = shown.Figure;
+        UpdatePlaced();
     }
 
-    [RelayCommand]
-    private Task AddToPortal() => _addToPortal(Entry);
+    // The portal works through its requests one after another, so a quick second click only has to wait its turn.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task Toggle() => _portal.ToggleAsync(Entry);
 }

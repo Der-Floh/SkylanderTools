@@ -1,5 +1,4 @@
 using SkylanderTools.Common.Core.Data;
-using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Core;
 
@@ -9,7 +8,7 @@ namespace VirtualSkylanderPortal.Service.FigureServ;
 public interface IFigureService
 {
     /// <summary>The games to choose from, in the order of their release.</summary>
-    IReadOnlyList<SkyObjectGameData> Games { get; }
+    IReadOnlyList<GameInfo> Games { get; }
 
     /// <summary>Gets the figures of a game that can be placed on a portal, one group per character.</summary>
     /// <param name="game">The game to list.</param>

@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Notifications;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -9,14 +8,20 @@ using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
+using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.DependencyInjection;
+using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
+using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
-using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
+using SkylanderTools.Common.Avalonia.Service.SettingsServ;
+using SkylanderTools.Common.Avalonia.Service.UpdateServ;
+using SkylanderTools.Common.Avalonia.ViewModels;
+using SkylanderTools.Common.Avalonia.Views;
 
 namespace SkylanderTools.Common.Avalonia.Mvvm;
 
-/// <summary>Base class of the apps. Builds the service container, shows the app's root view, reports
-/// unexpected errors and releases every service on exit.</summary>
+/// <summary>Base class of the apps. Builds the service container, gives the app its look and shows its content in a window or
+/// in the browser, reports unexpected errors, and stores and releases everything on exit.</summary>
 /// <param name="configurePlatformServices">Registers the services that only the current platform offers.</param>
 public abstract class SkyApplication(Action<IServiceCollection>? configurePlatformServices) : Application
 {
@@ -29,17 +34,16 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
         base.OnFrameworkInitializationCompleted();
     }
 
-    /// <summary>Registers the services, view models and views of the app.</summary>
+    /// <summary>Registers the services and view models of the app.</summary>
     protected abstract void ConfigureServices(IServiceCollection services);
 
-    /// <summary>Creates the main window of the desktop app.</summary>
-    protected abstract Window CreateMainWindow(IServiceProvider services);
+    /// <summary>Creates the content of the app, which looks the same in a window and in the browser.</summary>
+    protected abstract Control CreateContent(IServiceProvider services);
 
-    /// <summary>Creates the root view for platforms without windows, such as the browser.</summary>
-    protected virtual Control CreateMainView(IServiceProvider services)
-        => throw new NotSupportedException($"{GetType().FullName} can only run in a window.");
+    /// <summary>Creates the window of the desktop app, still without its content.</summary>
+    protected abstract AppWindow CreateWindow(IServiceProvider services);
 
-    /// <summary>Runs once the main window exists, with the arguments the app was started with.</summary>
+    /// <summary>Runs once the app is visible, with the arguments it was started with.</summary>
     protected virtual void OnStarted(IServiceProvider services, IReadOnlyList<string> args) { }
 
     private void Start()
@@ -47,23 +51,32 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
         KeepDropdownSelections();
         var services = BuildServices();
         ReportUnexpectedErrors(services);
+        PictureCache.Store = services.GetService<IPictureStore>();
+
+        // Waiting is fine here: the settings are a small local file, and the window must not jump or change its colours.
+        var settings = services.GetRequiredService<ISettingsService>();
+        settings.LoadAsync().GetAwaiter().GetResult();
+        services.GetRequiredService<IAppearanceService>().Apply(settings.Current.Appearance);
 
         switch (ApplicationLifetime)
         {
             case IClassicDesktopStyleApplicationLifetime desktop:
-                var window = CreateMainWindow(services);
+                var window = CreateWindow(services);
+                window.Content = CreateContainer(services, desktop.Args ?? []);
                 desktop.MainWindow = window;
-                desktop.Exit += (_, _) => services.Dispose();
-                AttachTopLevel(services, window);
-                OnStarted(services, desktop.Args ?? []);
+                desktop.Exit += (_, _) => Stop(services);
                 break;
             case ISingleViewApplicationLifetime singleView:
-                // The browser attaches the view as soon as it is set.
-                var view = CreateMainView(services);
-                view.AttachedToVisualTree += (_, _) => AttachTopLevel(services, TopLevel.GetTopLevel(view)!);
-                singleView.MainView = view;
+                singleView.MainView = CreateContainer(services, []);
                 break;
         }
+    }
+
+    private static void Stop(ServiceProvider services)
+    {
+        services.GetRequiredService<ISettingsService>().FlushAsync().GetAwaiter().GetResult();
+        services.GetRequiredService<IAppUpdater>().InstallIfReady();
+        services.Dispose();
     }
 
     private ServiceProvider BuildServices()
@@ -75,10 +88,18 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
         return services.BuildServiceProvider();
     }
 
-    private static void AttachTopLevel(IServiceProvider services, TopLevel topLevel)
+    private AppContainer CreateContainer(IServiceProvider services, IReadOnlyList<string> args)
     {
-        services.GetRequiredService<ITopLevelProvider>().SetTopLevel(topLevel);
-        services.GetRequiredService<INotificationService>().Setup(new WindowNotificationManager(topLevel));
+        var container = ActivatorUtilities.CreateInstance<AppContainer>(services, CreateContent(services));
+        container.Loaded += OnLoaded;
+        return container;
+
+        void OnLoaded(object? sender, RoutedEventArgs e)
+        {
+            container.Loaded -= OnLoaded;
+            OnStarted(services, args);
+            _ = services.GetRequiredService<UpdateViewModel>().CheckAtStartAsync();
+        }
     }
 
     private void ReportUnexpectedErrors(IServiceProvider services)

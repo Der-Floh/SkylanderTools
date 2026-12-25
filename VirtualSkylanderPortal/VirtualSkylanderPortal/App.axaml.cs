@@ -4,7 +4,9 @@ using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
+using SkylanderTools.Common.Avalonia.Views;
 
+using VirtualSkylanderPortal.Extensions;
 using VirtualSkylanderPortal.ViewModels;
 using VirtualSkylanderPortal.Views;
 
@@ -16,18 +18,21 @@ public sealed partial class App(Action<IServiceCollection>? configurePlatformSer
 {
     private static readonly TimeSpan PortalCheckInterval = TimeSpan.FromSeconds(2);
 
-    /// <summary>Creates the application without platform services, e.g. for the designer.</summary>
+    /// <summary>Creates the application without platform services, for the designer.</summary>
     public App() : this(null) { }
 
     /// <inheritdoc/>
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     /// <inheritdoc/>
-    protected override void ConfigureServices(IServiceCollection services) => services.AddVirtualPortalGuiCore();
+    protected override void ConfigureServices(IServiceCollection services) => services.AddVirtualPortalServices();
 
     /// <inheritdoc/>
-    protected override Window CreateMainWindow(IServiceProvider services)
-        => new MainWindow { DataContext = services.GetRequiredService<MainViewModel>() };
+    protected override Control CreateContent(IServiceProvider services)
+        => new MainView { DataContext = services.GetRequiredService<MainViewModel>() };
+
+    /// <inheritdoc/>
+    protected override AppWindow CreateWindow(IServiceProvider services) => ActivatorUtilities.CreateInstance<MainWindow>(services);
 
     /// <inheritdoc/>
     protected override void OnStarted(IServiceProvider services, IReadOnlyList<string> args)

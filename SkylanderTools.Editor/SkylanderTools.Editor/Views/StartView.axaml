@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:pages="using:SkylanderTools.Editor.ViewModels.Pages"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.StartView"
+             x:DataType="pages:StartPageViewModel">
+
+    <StackPanel Classes="start">
+        <Panel Classes="drop">
+            <Rectangle/>
+            <StackPanel>
+                <Border Classes="drop-icon">
+                    <shared:SvgIcon Source="{StaticResource UploadIcon}"/>
+                </Border>
+                <TextBlock Classes="page-title" Text="Open a figure"/>
+                <TextBlock Classes="damp" Text="Drop a .sky, .ske, .skd or .dmp file here"/>
+                <Button Command="{Binding Document.PickFileCommand}">
+                    <StackPanel Classes="icon-label">
+                        <shared:SvgIcon Source="{StaticResource OpenIcon}"/>
+                        <TextBlock Text="Choose file"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Panel>
+
+        <Border Classes="card" IsVisible="{Binding Document.IsPortalSupported}">
+            <DockPanel HorizontalSpacing="16" VerticalSpacing="16">
+                <shared:SvgIcon Classes="portal" Source="{StaticResource PortalIcon}"/>
+                <Button Classes="outlined" DockPanel.Dock="Right" Content="Turn on Portal mode" Command="{Binding Document.TogglePortalModeCommand}"/>
+                <StackPanel>
+                    <TextBlock Classes="card-title" Text="Use a Portal of Power"/>
+                    <TextBlock Classes="damp" Text="Put a figure on your USB portal and it opens by itself. Saving writes straight back to it."/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+
+</UserControl>

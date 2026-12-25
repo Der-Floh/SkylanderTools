@@ -1,215 +1,113 @@
-using Avalonia.Platform.Storage;
+using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 
-using Microsoft.Extensions.Logging;
-
-using SkylanderTools.Common.Avalonia.Mvvm;
-using SkylanderTools.Common.Avalonia.Service.LauncherServ;
-using SkylanderTools.Common.Avalonia.Service.NotificationServ;
-using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
-using SkylanderTools.Common.Portal;
-using SkylanderTools.Editor.Service.FigureCatalogServ;
-using SkylanderTools.Editor.Service.FigureFileServ;
+using SkylanderTools.Common.Avalonia.Data;
+using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
+using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Editor.ViewModels.Editors;
+using SkylanderTools.Editor.ViewModels.Pages;
 
 namespace SkylanderTools.Editor.ViewModels;
 
-/// <summary>The editor's main view model: loads a figure from a file or a physical portal, hosts the panel
-/// that edits it and saves it again.</summary>
-public sealed partial class MainViewModel : ViewModelBase
+/// <summary>The editor's main view model: shows the open figure and the page the user chose.</summary>
+public sealed class MainViewModel : ObservableObject
 {
-    private const string AppTitle = "Skylander Editor";
+    private readonly AppInfo _app;
+    private readonly IAppearanceService _appearance;
+    private readonly StartPageViewModel _startPage;
+    private readonly WaitingPageViewModel _waitingPage;
+    private readonly ReadOnlyFigurePageViewModel _readOnlyPage = new();
+    private FigureEditorViewModel? _editor;
 
-    private readonly ISkyFileSerializer _serializer;
-    private readonly IFigureFileService _fileService;
-    private readonly IFigureCatalogService _catalog;
-    private readonly IFigureEditorFactory _editorFactory;
-    private readonly ILauncherService _launcher;
-    private readonly IPortalConnectionService _portalService;
-    private FigureSession? _session;
+    public MainViewModel(AppInfo app, FigureDocumentViewModel document, NavigationViewModel navigation, SettingsViewModel settings, IAppearanceService appearance)
+    {
+        _app = app;
+        _appearance = appearance;
+        _startPage = new(document);
+        _waitingPage = new(document);
+        Document = document;
+        Navigation = navigation;
+        Settings = settings;
 
-    /// <summary>The loaded figure.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFigure))]
-    public partial SkyFile? Figure { get; private set; }
+        document.Opened += ShowFigurePage;
+        document.PropertyChanged += OnDocumentChanged;
+        navigation.PropertyChanged += OnNavigationChanged;
+    }
 
-    /// <summary>The identity of the loaded figure.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Title))]
-    public partial FigureInfo? Info { get; private set; }
+    public string AppName => _app.Name;
 
-    /// <summary>The panel that edits the loaded figure, or <see langword="null"/> if it has nothing to edit.</summary>
-    [ObservableProperty]
-    public partial FigureEditorViewModel? Editor { get; private set; }
+    /// <summary>The open figure.</summary>
+    public FigureDocumentViewModel Document { get; }
 
-    /// <summary>Whether values that are normally read-only can be edited.</summary>
-    [ObservableProperty]
-    public partial bool IsAdvancedEditMode { get; set; }
+    public NavigationViewModel Navigation { get; }
 
-    /// <summary>Whether a figure is loaded.</summary>
-    public bool HasFigure => Figure is not null;
-
-    /// <summary>Whether the figure differs from its last saved state.</summary>
-    public bool HasChanges => Figure is not null && _session?.HasChanges(Figure) == true;
+    public SettingsViewModel Settings { get; }
 
     /// <summary>The title of the window.</summary>
-    public string Title => Info is null ? AppTitle : $"{AppTitle} - {Info.Name}";
+    public string Title => Document.Info is { } info ? $"{AppName} - {info.Name}" : AppName;
 
-    private bool CanPickFile => !IsPortalMode;
-
-    /// <summary>Creates the view model.</summary>
-    public MainViewModel(
-        ISkyFileSerializer serializer,
-        IFigureFileService fileService,
-        IFigureCatalogService catalog,
-        IFigureEditorFactory editorFactory,
-        ILauncherService launcher,
-        IPortalConnectionService portalService,
-        INotificationService notificationService,
-        ILogger<MainViewModel> logger) : base(notificationService, logger)
+    /// <summary>The view model of the page that is shown.</summary>
+    public object CurrentPage
     {
-        _serializer = serializer;
-        _fileService = fileService;
-        _catalog = catalog;
-        _editorFactory = editorFactory;
-        _launcher = launcher;
-        _portalService = portalService;
-
-        _portalService.FigureChanged += OnPortalFigureChanged;
-        _portalService.ConnectionChanged += OnPortalConnectionChanged;
-    }
-
-    /// <summary>Loads the figure file at <paramref name="path"/>.</summary>
-    public Task OpenAsync(string path)
-        => RunGuardedAsync(async () => Open(await _fileService.ReadAsync(path)));
-
-    /// <summary>Loads a figure file that was dropped onto the window.</summary>
-    public Task OpenAsync(IStorageFile file) => RunGuardedAsync(async () =>
-    {
-        if (IsPortalMode)
-            Notifications.ShowWarning("Portal Mode is active - disable it to load a file manually.");
-        else
-            Open(await _fileService.ReadAsync(file));
-    });
-
-    /// <summary>Whether a file with this name can be loaded.</summary>
-    public bool CanOpen(string fileName) => _fileService.IsFigureFile(fileName);
-
-    [RelayCommand(CanExecute = nameof(CanPickFile))]
-    private Task PickFile() => RunGuardedAsync(async () =>
-    {
-        if (await _fileService.PickAsync() is { } file)
-            Open(file);
-    }, browserFireAndForget: true);
-
-    [RelayCommand(CanExecute = nameof(HasChanges))]
-    private void Reset()
-    {
-        if (_session is not null)
-            Show(_session.RestoreSaved());
-    }
-
-    [RelayCommand(CanExecute = nameof(HasChanges))]
-    private Task Save() => RunGuardedAsync(SaveAsync, browserFireAndForget: true);
-
-    private void Open(FigureFile file) => Open(file.Dump, file.Location);
-
-    private void Open(byte[] dump, FigureLocation? location)
-    {
-        var figure = _serializer.Deserialize(dump);
-        _session?.Dispose();
-        _session = new FigureSession(_serializer, figure, location);
-        Show(figure);
-    }
-
-    private void Show(SkyFile figure)
-    {
-        if (Editor is not null)
-            Editor.Changed -= UpdateChangeState;
-
-        Figure = figure;
-        Info = _catalog.GetInfo(figure);
-        Editor = _editorFactory.Create(figure);
-
-        if (Editor is not null)
+        get
         {
-            Editor.IsAdvancedEditMode = IsAdvancedEditMode;
-            Editor.Changed += UpdateChangeState;
+            if (Navigation.Page == EditorPage.Settings)
+                return Settings;
+            if (!Document.HasFigure)
+                return Document.IsPortalMode ? _waitingPage : _startPage;
+            return Document.Editor?.GetPage(Navigation.Page) ?? (object)_readOnlyPage;
         }
-        UpdateChangeState();
     }
 
-    private void Close()
+    /// <summary>Whether the panel that describes the open figure is shown.</summary>
+    public bool IsFigurePanelVisible => Document.HasFigure && Navigation.Page != EditorPage.Settings;
+
+    private void ShowFigurePage() => Navigation.GoTo(EditorPage.Figure);
+
+    private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {
-        _session?.Dispose();
-        _session = null;
-        Figure = null;
-        Info = null;
-        Editor = null;
-        UpdateChangeState();
-    }
-
-    private Task SaveAsync()
-    {
-        // Editing goes on while a save is running, so only the state from its start counts as saved.
-        var snapshot = Editor?.CreateSnapshot() ?? Figure!.Clone();
-        return IsPortalMode ? SaveToPortalAsync(_session!, snapshot) : SaveToFileAsync(_session!, snapshot);
-    }
-
-    private async Task SaveToFileAsync(FigureSession session, SkyFile snapshot)
-    {
-        var isNewFile = session.Location is null;
-        var dump = _serializer.Serialize(snapshot);
-
-        var location = await _fileService.SaveAsync(dump, session.Location, GetFileName(snapshot));
-        if (location is null)
-            return;
-
-        session.Location = location;
-        MarkSaved(session, snapshot, dump);
-
-        if (isNewFile && location.LocalPath is { } path)
-            Notifications.ShowSuccess($"Saved to {path}", "Save Success", () => _launcher.RevealFileAsync(path));
-        else
-            Notifications.ShowSuccess($"Saved {location.Name}", "Save Success");
-    }
-
-    private void MarkSaved(FigureSession session, SkyFile snapshot, byte[] dump)
-    {
-        session.MarkSaved(snapshot, dump);
-        if (session != _session || Figure is null)
-            return; // another figure was opened in the meantime
-
-        _serializer.ContinueFrom(Figure, dump);
-        Editor?.HandleSaved(snapshot);
-        Info = _catalog.GetInfo(Figure);
-        UpdateChangeState();
-    }
-
-    private void UpdateChangeState()
-    {
-        OnPropertyChanged(nameof(HasChanges));
-        SaveCommand.NotifyCanExecuteChanged();
-        ResetCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnIsAdvancedEditModeChanged(bool value)
-    {
-        if (Editor is not null)
-            Editor.IsAdvancedEditMode = value;
-    }
-
-    private string GetFileName(SkyFile figure)
-    {
-        var nickname = figure switch
+        switch (e.PropertyName)
         {
-            SkylanderFile skylander => skylander.Nickname,
-            CreationCrystalFile crystal => crystal.Nickname,
-            _ => null,
-        };
-        return string.IsNullOrWhiteSpace(nickname) ? _catalog.GetInfo(figure).Name : nickname!;
+            case nameof(FigureDocumentViewModel.Editor):
+                WatchEditor(Document.Editor);
+                Navigation.Update(Document.Info, Document.Editor);
+                UpdatePage();
+                break;
+            case nameof(FigureDocumentViewModel.Info):
+                _appearance.SetElement(Document.Info?.Element);
+                Navigation.Update(Document.Info, Document.Editor);
+                OnPropertyChanged(nameof(Title));
+                break;
+            case nameof(FigureDocumentViewModel.HasFigure):
+                UpdatePage();
+                break;
+            case nameof(FigureDocumentViewModel.IsPortalMode):
+                if (Document.IsPortalMode)
+                    ShowFigurePage();
+                UpdatePage();
+                break;
+        }
+    }
+
+    private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NavigationViewModel.Page))
+            UpdatePage();
+    }
+
+    private void WatchEditor(FigureEditorViewModel? editor)
+    {
+        if (_editor is not null)
+            _editor.PageRequested -= Navigation.GoTo;
+        _editor = editor;
+        if (editor is not null)
+            editor.PageRequested += Navigation.GoTo;
+    }
+
+    private void UpdatePage()
+    {
+        OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(IsFigurePanelVisible));
     }
 }
