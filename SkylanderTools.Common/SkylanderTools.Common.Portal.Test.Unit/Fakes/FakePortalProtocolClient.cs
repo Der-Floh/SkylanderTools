@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 using SkylanderTools.Common.Portal.Protocol;
 
 namespace SkylanderTools.Common.Portal.Test.Unit.Fakes;
@@ -6,10 +8,11 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 {
     private readonly Queue<PortalStatus> _statuses = new();
     private readonly Queue<byte[]> _dumps = new();
+    private readonly ConcurrentQueue<string> _calls = new();
 
     public bool ConnectSucceeds { get; init; } = true;
     public bool IsOpen { get; private set; }
-    public List<string> Calls { get; } = [];
+    public IReadOnlyCollection<string> Calls => _calls;
 
     /// <summary>Number of leading <see cref="ReadFullDump"/> calls that throw before one succeeds,
     /// simulating a figure whose NFC read hasn't settled right after placement.</summary>
@@ -25,28 +28,31 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
     /// <summary>Overrides <see cref="TryWriteFullDump"/>'s default always-succeeds result.</summary>
     public PortalWriteResult? TryWriteFullDumpResult { get; set; }
 
+    /// <summary>Runs while <see cref="TryWriteFullDump"/> is in progress.</summary>
+    public Action? OnWrite { get; init; }
+
     public void EnqueueStatus(PortalStatus status) => _statuses.Enqueue(status);
 
     public void EnqueueDump(byte[] dump) => _dumps.Enqueue(dump);
 
     public bool Connect()
     {
-        Calls.Add(nameof(Connect));
+        _calls.Enqueue(nameof(Connect));
         IsOpen = ConnectSucceeds;
         return ConnectSucceeds;
     }
 
     public void Disconnect()
     {
-        Calls.Add(nameof(Disconnect));
+        _calls.Enqueue(nameof(Disconnect));
         IsOpen = false;
     }
 
-    public void SendWakeHandshake() => Calls.Add(nameof(SendWakeHandshake));
+    public void SendWakeHandshake() => _calls.Enqueue(nameof(SendWakeHandshake));
 
     public PortalStatus PollStatus()
     {
-        Calls.Add(nameof(PollStatus));
+        _calls.Enqueue(nameof(PollStatus));
         if (PollStatusThrows is { } ex)
         {
             PollStatusThrows = null;
@@ -57,7 +63,7 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 
     public byte[] ReadFullDump(int slotZeroBased)
     {
-        Calls.Add(nameof(ReadFullDump));
+        _calls.Enqueue(nameof(ReadFullDump));
         if (ReadFullDumpFailuresBeforeSuccess > 0)
         {
             ReadFullDumpFailuresBeforeSuccess--;
@@ -68,13 +74,14 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 
     public PortalWriteResult TryWriteFullDump(int slotZeroBased, byte[] desiredDump, PortalWriteTiming? timingOverride = null)
     {
-        Calls.Add(nameof(TryWriteFullDump));
+        _calls.Enqueue(nameof(TryWriteFullDump));
+        OnWrite?.Invoke();
         if (TryWriteFullDumpThrows is { } ex)
             throw ex;
         return TryWriteFullDumpResult ?? new PortalWriteResult(true, null);
     }
 
-    public void SetColor(byte r, byte g, byte b) => Calls.Add(nameof(SetColor));
+    public void SetColor(byte r, byte g, byte b) => _calls.Enqueue(nameof(SetColor));
 
-    public void Dispose() => Calls.Add(nameof(Dispose));
+    public void Dispose() => _calls.Enqueue(nameof(Dispose));
 }

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 
+using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Portal.Transport;
 
 namespace SkylanderTools.Common.Portal.Protocol;
@@ -10,8 +11,6 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     private readonly PortalWriteTiming _timing = timing ?? PortalWriteTiming.Default;
 
     private const int DumpSize = 1024;
-    private const int BlockSize = 16;
-    private const int BlockCount = 64;
     private const int HandshakeRepeatCount = 10;
 
     // Status reports stream in continuously; reading only the first buffered one returns stale
@@ -75,11 +74,11 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     public byte[] ReadFullDump(int slotZeroBased)
     {
         var dump = new byte[DumpSize];
-        for (var page = 0; page < BlockCount; page++)
+        for (var page = 0; page < MifareBlocks.Count; page++)
         {
             var block = ReadBlock(slotZeroBased, page)
                 ?? throw new PortalIOException($"Failed to read page {page} from the portal.");
-            Array.Copy(block, 0, dump, page * BlockSize, BlockSize);
+            Array.Copy(block, 0, dump, page * MifareBlocks.Size, MifareBlocks.Size);
         }
         return dump;
     }
@@ -100,18 +99,13 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
 
         var stopwatch = Stopwatch.StartNew();
 
-        var pending = new List<int>();
-        for (var page = 0; page < BlockCount; page++)
-        {
-            if (!PortalBlockSkipPolicy.ShouldSkipWrite(page))
-                pending.Add(page);
-        }
+        var pending = Enumerable.Range(0, MifareBlocks.Count).Where(MifareBlocks.IsWritable).ToList();
 
         // Pass 1: fire every write back-to-back so each block's settle overlaps the writes after it,
         // instead of paying a full settle per block. The last write still needs one settle window.
         foreach (var page in pending)
         {
-            WriteBlock(slotZeroBased, page, desiredDump.AsSpan(page * BlockSize, BlockSize).ToArray());
+            WriteBlock(slotZeroBased, page, desiredDump.AsSpan(page * MifareBlocks.Size, MifareBlocks.Size).ToArray());
             SleepIfPositive(timing.WritePacingMilliseconds);
         }
         SleepIfPositive(timing.PostWriteSettleMilliseconds);
@@ -126,7 +120,7 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
             var stillPending = new List<int>();
             foreach (var page in pending)
             {
-                var payload = desiredDump.AsSpan(page * BlockSize, BlockSize).ToArray();
+                var payload = desiredDump.AsSpan(page * MifareBlocks.Size, MifareBlocks.Size).ToArray();
                 var readback = ReadBlock(slotZeroBased, page);
                 if (readback is not null && readback.AsSpan().SequenceEqual(payload))
                     continue;

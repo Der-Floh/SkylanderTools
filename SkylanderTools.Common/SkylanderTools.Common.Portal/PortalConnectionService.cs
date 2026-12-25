@@ -13,7 +13,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
     private readonly IPortalProtocolClient _protocol;
     private readonly SemaphoreSlim _deviceLock = new(1, 1);
     private readonly ILogger<PortalConnectionService>? _logger;
-    private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _polling;
     private int? _lastSlot;
     private bool? _lastReportedConnected;
 
@@ -53,28 +53,43 @@ public sealed class PortalConnectionService : IPortalConnectionService
     /// <inheritdoc/>
     public void Start()
     {
-        if (_cts is not null)
+        if (_polling is not null)
             return;
 
-        _cts = new CancellationTokenSource();
-        _ = PollLoopAsync(_cts.Token);
+        _polling = new CancellationTokenSource();
+        var token = _polling.Token;
+        _ = Task.Run(() => PollLoopAsync(token));
     }
 
     /// <inheritdoc/>
-    public void Stop()
+    public async Task StopAsync()
     {
-        _cts?.Cancel();
-        _cts?.Dispose();
-        _cts = null;
-        _protocol.Disconnect();
-        SetConnected(false);
+        if (_polling is not { } polling)
+            return;
+
+        _polling = null;
+        polling.Cancel();
+
+        // Holding the lock means no poll or write is running, so a figure is never left half written.
+        await _deviceLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            _protocol.Disconnect();
+            ResetState();
+        }
+        finally
+        {
+            _deviceLock.Release();
+            polling.Dispose();
+        }
     }
 
-    /// <inheritdoc/>
-    public void Resync()
+    private void ResetState()
     {
         _lastSlot = null;
         _lastReportedConnected = null;
+        _isConnected = false;
+        _isFigurePresent = false;
     }
 
     private async Task PollLoopAsync(CancellationToken ct)
@@ -83,7 +98,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
         {
             try
             {
-                PollOnce();
+                PollOnce(ct);
             }
             catch (Exception ex)
             {
@@ -104,13 +119,16 @@ public sealed class PortalConnectionService : IPortalConnectionService
 
     /// <summary>Runs a single poll tick: (re)connects if needed, reads portal status, and raises
     /// figure/connection events. Internal so tests can drive one tick without the timer loop.</summary>
-    internal void PollOnce()
+    internal void PollOnce(CancellationToken ct = default)
     {
         if (!_deviceLock.Wait(0))
             return; // a write is in progress this tick - skip, the next tick will retry
 
         try
         {
+            if (ct.IsCancellationRequested)
+                return; // stopped while this tick was starting - don't open the device again
+
             if (!_protocol.IsOpen)
             {
                 if (!_protocol.Connect())
@@ -198,6 +216,11 @@ public sealed class PortalConnectionService : IPortalConnectionService
                 result.Success ? "succeeded" : "failed", result.ElapsedMilliseconds, result.VerifyPasses, result.BlocksRewritten);
             return result;
         }
+        catch (PortalIOException ex)
+        {
+            _logger?.LogWarning(ex, "Portal write failed.");
+            return new PortalWriteResult(false, ex.Message);
+        }
         finally
         {
             _deviceLock.Release();
@@ -219,8 +242,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
     /// <inheritdoc/>
     public void Dispose()
     {
-        Stop();
+        StopAsync().GetAwaiter().GetResult();
         _protocol.Dispose();
-        _deviceLock.Dispose();
     }
 }

@@ -39,61 +39,6 @@ public class PortalConnectionServicePollTests
     }
 
     [Fact]
-    public void Resync_StillDisconnected_RaisesConnectionChangedFalseAgain()
-    {
-        // Arrange: Resync() must also clear the connection-report latch, or a repeated failed
-        // connect looks like "no change" and fires no event.
-        var protocol = new FakePortalProtocolClient { ConnectSucceeds = false };
-        var service = new PortalConnectionService(protocol);
-        var connectionStates = new List<bool>();
-        service.ConnectionChanged += (_, connected) => connectionStates.Add(connected);
-        service.PollOnce();
-        Assert.Equal([false], connectionStates);
-
-        // Act
-        service.Resync();
-        service.PollOnce();
-
-        // Assert
-        Assert.Equal([false, false], connectionStates);
-    }
-
-    [Fact]
-    public void Resync_SameStatusAsBefore_RaisesFigureChangedAgain()
-    {
-        // Arrange: Resync() must force the next matching poll to re-report the current figure
-        // instead of treating it as unchanged.
-        var protocol = new FakePortalProtocolClient();
-        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
-        protocol.EnqueueDump(new byte[1024]);
-        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01)); // same slot, no physical change
-        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01)); // same slot, polled again after Resync()
-        protocol.EnqueueDump(new byte[1024]);
-        var service = new PortalConnectionService(protocol);
-        var raised = 0;
-        service.FigureChanged += (_, _) => raised++;
-
-        // Act
-        service.PollOnce();
-
-        // Assert
-        Assert.Equal(1, raised);
-
-        // Act: same slot as before, no Resync() - must not re-raise
-        service.PollOnce();
-
-        // Assert
-        Assert.Equal(1, raised);
-
-        // Act: same slot, but after Resync() - must re-raise
-        service.Resync();
-        service.PollOnce();
-
-        // Assert
-        Assert.Equal(2, raised);
-    }
-
-    [Fact]
     public void PollOnce_IoFailureWhileFigurePresent_ClearsFigureAndDisconnects()
     {
         // Arrange: a genuine I/O failure must clear a stale figure via the same "figure gone" event
@@ -327,5 +272,39 @@ public class PortalConnectionServicePollTests
         // Assert
         Assert.True(result.Success);
         Assert.Contains(nameof(FakePortalProtocolClient.TryWriteFullDump), protocol.Calls);
+    }
+
+    [Fact]
+    public void PollOnce_SameFigureAsBefore_RaisesFigureChangedOnlyOnce()
+    {
+        // Arrange
+        var protocol = new FakePortalProtocolClient();
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
+        protocol.EnqueueDump(new byte[1024]);
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
+        var service = new PortalConnectionService(protocol);
+        var raised = 0;
+        service.FigureChanged += (_, _) => raised++;
+
+        // Act
+        service.PollOnce();
+        service.PollOnce();
+
+        // Assert
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public void PollOnce_AlreadyStopped_DoesNotOpenThePortalAgain()
+    {
+        // Arrange
+        var protocol = new FakePortalProtocolClient();
+        var service = new PortalConnectionService(protocol);
+
+        // Act
+        service.PollOnce(new CancellationToken(canceled: true));
+
+        // Assert
+        Assert.Empty(protocol.Calls);
     }
 }

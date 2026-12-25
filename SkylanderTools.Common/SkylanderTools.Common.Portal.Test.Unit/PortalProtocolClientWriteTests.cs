@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Portal.Protocol;
 using SkylanderTools.Common.Portal.Test.Unit.Fakes;
 
@@ -48,7 +49,7 @@ public class PortalProtocolClientWriteTests
             .ToHashSet();
 
         for (var page = 0; page < 64; page++)
-            Assert.Equal(!PortalBlockSkipPolicy.ShouldSkipWrite(page), writtenPages.Contains(page));
+            Assert.Equal(MifareBlocks.IsWritable(page), writtenPages.Contains(page));
     }
 
     [Fact]
