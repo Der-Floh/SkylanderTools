@@ -19,6 +19,9 @@ public static class DesktopApp
     public static AppBuilder Build(Func<Application> createApp)
         => AppBuilder.Configure(createApp)
             .UsePlatformDetect()
+#if DEBUG
+            .WithDeveloperTools()
+#endif
             .UseSkyDefaults();
 
     /// <summary>Registers the built-in pictures and the updates from GitHub.</summary>
