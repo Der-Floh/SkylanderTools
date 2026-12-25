@@ -12,6 +12,7 @@ namespace SkylanderTools.Common.Avalonia.Views;
 public abstract class AppWindow : Window
 {
     private const string TitleBarClass = "title-bar";
+    private const double SystemTitleBarHeight = 40;
 
     private readonly ISettingsService _settings;
     private WindowPlacement? _normalPlacement;
@@ -25,13 +26,18 @@ public abstract class AppWindow : Window
 
     protected override Type StyleKeyOverride => typeof(Window);
 
-    /// <summary>Puts the window back to its last place. Call this once its default size is set.</summary>
+    /// <summary>Puts the window back to its last place, and never makes it larger than the screen. Call this once its default size is set.</summary>
     protected void RestorePlacement()
     {
-        if (_settings.Current.Window is not { RememberPlacement: true, Placement: { } placement }
-            || placement.Width < MinWidth || placement.Height < MinHeight)
-            return;
+        if (_settings.Current.Window is { RememberPlacement: true, Placement: { } placement }
+            && placement.Width >= MinWidth && placement.Height >= MinHeight)
+            Restore(placement);
 
+        FitIntoScreen();
+    }
+
+    private void Restore(WindowPlacement placement)
+    {
         Width = placement.Width;
         Height = placement.Height;
         var position = new PixelPoint(placement.X, placement.Y);
@@ -42,6 +48,19 @@ public abstract class AppWindow : Window
         }
         if (placement.IsMaximized)
             WindowState = WindowState.Maximized;
+    }
+
+    // Laptops with a large scale factor have less room than the default size needs, and the title bar has to stay in reach.
+    private void FitIntoScreen()
+    {
+        var screen = WindowStartupLocation == WindowStartupLocation.Manual ? Screens.ScreenFromPoint(Position) : Screens.Primary;
+        if (screen is null)
+            return;
+
+        var room = screen.WorkingArea.Size.ToSize(screen.Scaling);
+        var titleBarHeight = ExtendClientAreaToDecorationsHint ? 0 : SystemTitleBarHeight;
+        Width = Math.Clamp(Width, MinWidth, Math.Max(MinWidth, room.Width));
+        Height = Math.Clamp(Height, MinHeight, Math.Max(MinHeight, room.Height - titleBarHeight));
     }
 
     protected override void OnOpened(EventArgs e)

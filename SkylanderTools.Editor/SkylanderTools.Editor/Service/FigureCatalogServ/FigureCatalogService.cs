@@ -30,7 +30,7 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             ElementSymbol: entry?.Element is { } element ? assetService.GetElementSymbol(element) : null,
             TypeName: GetTypeName(entry?.Type),
             TypeSymbol: entry is null ? null : assetService.GetTypeSymbol(entry.Type),
-            Series: entry?.Game?.DisplayName ?? NotAvailable,
+            Series: entry?.Game is { } game ? $"Skylanders {game.Title}" : NotAvailable,
             Variant: entry?.Variants is { Count: > 0 } variants ? string.Join(", ", variants) : "None",
             IsCorrupted: !file.IsChecksumValid);
     }

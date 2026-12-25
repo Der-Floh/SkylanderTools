@@ -35,16 +35,16 @@ public sealed class FigureService(ISkylanderRepository repository, ISkyAssetServ
             ? Describe(entry)
             : new FigureItem(null, $"Unknown (ID {figure.CharacterId})", assetService.GetFigurePicture(null));
 
-    private static GameInfo CreateInfo(SkylanderGame game, ISkyAssetService assetService) => game switch
+    private static GameInfo CreateInfo(SkylanderGame game, ISkyAssetService assetService) => new(game, game.Title, game switch
     {
-        SkylanderGame.SpyrosAdventure => new(game, "Spyro’s Adventure", assetService.GetTypeSymbol(SkyObjectType.Skylander)),
-        SkylanderGame.Giants => new(game, "Giants", assetService.GetSubTypeSymbol(nameof(SkylanderSubType.Giant))),
-        SkylanderGame.SwapForce => new(game, "SWAP Force", assetService.GetSubTypeSymbol(nameof(SkylanderSubType.Swappable))),
-        SkylanderGame.TrapTeam => new(game, "Trap Team", assetService.GetTypeSymbol(SkyObjectType.Trap)),
-        SkylanderGame.Superchargers => new(game, "SuperChargers", assetService.GetTypeSymbol(SkyObjectType.Vehicle)),
-        SkylanderGame.Imaginators => new(game, "Imaginators", assetService.GetSubTypeSymbol(nameof(SkylanderSubType.Sensei))),
+        SkylanderGame.SpyrosAdventure => assetService.GetTypeSymbol(SkyObjectType.Skylander),
+        SkylanderGame.Giants => assetService.GetSubTypeSymbol(nameof(SkylanderSubType.Giant)),
+        SkylanderGame.SwapForce => assetService.GetSubTypeSymbol(nameof(SkylanderSubType.Swappable)),
+        SkylanderGame.TrapTeam => assetService.GetTypeSymbol(SkyObjectType.Trap),
+        SkylanderGame.Superchargers => assetService.GetTypeSymbol(SkyObjectType.Vehicle),
+        SkylanderGame.Imaginators => assetService.GetSubTypeSymbol(nameof(SkylanderSubType.Sensei)),
         _ => throw new NotSupportedException($"Unsupported game: {game}"),
-    };
+    });
 
     private FigureGroup CreateGroup(IReadOnlyList<SkyObjectEntry> variants)
     {
