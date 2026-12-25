@@ -1,7 +1,6 @@
-namespace SkylanderTools.Common.Edit.Service;
+namespace SkylanderTools.Common.Edit.Format;
 
-/// <summary>Reads little-endian, LSB-first bit fields sequentially from a byte buffer - the packing used
-/// by the CYOS (Imaginators) appearance struct.</summary>
+/// <summary>Reads little-endian, LSB-first bit fields one after another from a byte buffer.</summary>
 internal sealed class SkyBitReader(byte[] buffer)
 {
     private int _bitPosition;
@@ -18,10 +17,13 @@ internal sealed class SkyBitReader(byte[] buffer)
         }
         return value;
     }
+
+    /// <summary>Reads the next bit as a flag.</summary>
+    public bool ReadFlag() => Read(1) != 0;
 }
 
-/// <summary>Writes little-endian, LSB-first bit fields sequentially into a byte buffer - the inverse of
-/// <see cref="SkyBitReader"/>.</summary>
+/// <summary>Writes little-endian, LSB-first bit fields one after another into a byte buffer - the inverse
+/// of <see cref="SkyBitReader"/>. Bits behind the last field keep their value.</summary>
 internal sealed class SkyBitWriter(byte[] buffer)
 {
     private int _bitPosition;
@@ -40,4 +42,7 @@ internal sealed class SkyBitWriter(byte[] buffer)
             _bitPosition++;
         }
     }
+
+    /// <summary>Writes a flag into the next bit.</summary>
+    public void WriteFlag(bool value) => Write(value ? 1 : 0, 1);
 }

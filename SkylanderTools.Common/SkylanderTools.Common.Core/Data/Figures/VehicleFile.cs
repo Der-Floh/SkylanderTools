@@ -5,6 +5,9 @@ namespace SkylanderTools.Common.Core.Data.Figures;
 /// <summary>An in-memory model of a SuperChargers vehicle's `.sky` save file.</summary>
 public sealed partial class VehicleFile : SkyFile
 {
+    private const uint ShieldBits = 0b00_0001_1111;
+    private const uint WeaponBits = 0b11_1110_0000;
+
     /// <summary>Total vehicle experience. Unlike Skylanders, this is a single self-contained value.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Level))]
@@ -61,13 +64,13 @@ public sealed partial class VehicleFile : SkyFile
     public partial DateTime? LastReset { get; set; }
 
     /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
-    public int Level => SkylanderLevels.GetLevel(Experience);
+    public int Level => SkylanderLevels.GetLevel(Experience, SkylanderLevels.EarlyFigureGiantsExperienceCap);
 
     /// <summary>Purchased shield level (0-5), decoded from <see cref="VehicleFlags"/> bits 0-4.</summary>
-    public int ShieldLevel => CountLowBits(VehicleFlags, 0, 5);
+    public int ShieldLevel => BitCounter.Count(VehicleFlags & ShieldBits);
 
     /// <summary>Purchased weapon level (0-5), decoded from <see cref="VehicleFlags"/> bits 5-9.</summary>
-    public int WeaponLevel => CountLowBits(VehicleFlags, 5, 5);
+    public int WeaponLevel => BitCounter.Count(VehicleFlags & WeaponBits);
 
     /// <summary>Performance mod id, decoded from <see cref="ModFlags"/> bits 0-3.</summary>
     public int PerformanceMod => ModFlags & 0x0F;
@@ -77,19 +80,6 @@ public sealed partial class VehicleFile : SkyFile
 
     /// <summary>Horn id, decoded from <see cref="ModFlags"/> bits 8-11.</summary>
     public int Horn => (ModFlags >> 8) & 0x0F;
-
-    // Each purchased level occupies its own consecutive bit and levels can't be skipped, so the level is
-    // the number of set bits in the range.
-    private static int CountLowBits(uint value, int shift, int count)
-    {
-        var total = 0;
-        for (var i = 0; i < count; i++)
-        {
-            if ((value & (1u << (shift + i))) != 0)
-                total++;
-        }
-        return total;
-    }
 
     internal VehicleFile(byte[] rawData) : base(rawData) { }
 }

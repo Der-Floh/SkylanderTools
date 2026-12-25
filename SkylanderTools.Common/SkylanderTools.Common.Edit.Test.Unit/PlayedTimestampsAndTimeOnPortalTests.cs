@@ -74,20 +74,23 @@ public class PlayedTimestampsAndTimeOnPortalTests
     [Fact]
     public void ReadFirstPlayed_InvalidCalendarDate_ReturnsNullInsteadOfThrowing()
     {
-        // Arrange: day 30 doesn't exist in February - ReadPlayedTimestamp must catch this, not throw.
+        // Arrange: day 30 doesn't exist in February.
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
         file.FirstPlayed = new DateTime(2020, 1, 1);
 
         // Act
-        var mutated = SkyFileTestHelper.SerializeThenMutatePlaintext(serializer, file, data =>
+        var mutated = SkyFileTestHelper.SerializeThenMutate(serializer, file, area =>
         {
-            data[SkyFileTestHelper.SectionABase + 0x62] = 30; // day
-            data[SkyFileTestHelper.SectionABase + 0x63] = 2;  // month = February
+            area[0x52] = 30; // day
+            area[0x53] = 2;  // month = February
         });
         var roundTripped = (Core.Data.Figures.SkylanderFile)serializer.Deserialize(mutated);
 
-        // Assert
+        // Assert: the odd value isn't a date, but it is none of our business to erase it.
         Assert.Null(roundTripped.FirstPlayed);
+        roundTripped.Gold = 1;
+        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(roundTripped)));
+        Assert.Equal((30, 2), (resaved[0x52], resaved[0x53]));
     }
 }

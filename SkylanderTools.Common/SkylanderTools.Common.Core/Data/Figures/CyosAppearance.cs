@@ -21,6 +21,9 @@ public readonly struct CyosField(string name, int bits)
 /// </remarks>
 public sealed class CyosAppearance
 {
+    /// <summary>The name of the field that holds the battle class.</summary>
+    public const string BattleClassField = "Battle Class";
+
     /// <summary>The ordered field layout of the packed appearance stream.</summary>
     public static IReadOnlyList<CyosField> Schema { get; } =
     [
@@ -88,7 +91,7 @@ public sealed class CyosAppearance
         new("Leg Guards Color 3", 7),
         new("Second Power Flags", 10),
         new("Tertiary Power Flags", 10),
-        new("Battle Class", 7),
+        new(BattleClassField, 7),
         new("Aura", 6),
         new("Sound Effects", 8),
         new("Eyes", 6),
@@ -114,7 +117,11 @@ public sealed class CyosAppearance
     }
 
     /// <summary>The battle class id, used to interpret several other fields (see the format notes).</summary>
-    public int BattleClass => this["Battle Class"];
+    public int BattleClass
+    {
+        get => this[BattleClassField];
+        set => this[BattleClassField] = value;
+    }
 
     /// <summary>Creates a deep copy of this appearance.</summary>
     public CyosAppearance Clone() => new() { Values = (int[])Values.Clone() };

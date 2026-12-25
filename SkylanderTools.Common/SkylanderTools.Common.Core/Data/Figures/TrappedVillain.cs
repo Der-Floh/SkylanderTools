@@ -6,6 +6,9 @@ namespace SkylanderTools.Common.Core.Data.Figures;
 /// previously-trapped one.</summary>
 public sealed partial class TrappedVillain : ObservableObject
 {
+    /// <summary>The most characters a nickname can have.</summary>
+    public const int MaxNicknameLength = 16;
+
     /// <summary>The villain type id (0 = empty slot).</summary>
     [ObservableProperty]
     public partial byte VillainId { get; set; }
@@ -22,7 +25,7 @@ public sealed partial class TrappedVillain : ObservableObject
     [ObservableProperty]
     public partial byte Trinket { get; set; }
 
-    /// <summary>The villain's custom nickname, if set (up to 16 characters).</summary>
+    /// <summary>The villain's custom nickname, if set.</summary>
     [ObservableProperty]
     public partial string? Nickname { get; set; }
 

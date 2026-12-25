@@ -67,6 +67,10 @@ public sealed partial class SkyObjectGameData : ObservableObject
     [ObservableProperty]
     public partial ObservableCollection<HeroicChallengeEntry> HeroicChallenges { get; set; } = [];
 
+    /// <summary>Everything in this game that can be placed on the portal.</summary>
+    [JsonIgnore]
+    public IEnumerable<SkyObjectEntry> Entries => [.. Skylanders, .. Items, .. Vehicles, .. Traps, .. CreationCrystals];
+
     /// <inheritdoc/>
     public override string ToString() => Game.DisplayName;
 }

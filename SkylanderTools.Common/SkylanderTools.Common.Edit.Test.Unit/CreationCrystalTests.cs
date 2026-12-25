@@ -34,7 +34,7 @@ public class CreationCrystalTests
         file.LastReset = new DateTime(2016, 10, 1, 6, 5, 0);
 
         // Act
-        var roundTripped = (CreationCrystalFile)SkyFileTestHelper.RoundTripFile(serializer, file);
+        var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
         Assert.Equal((ushort)4321, roundTripped.Money);
@@ -43,6 +43,25 @@ public class CreationCrystalTests
         Assert.Equal("Brawlrus", roundTripped.Nickname);
         Assert.Equal(new DateTime(2016, 10, 13, 9, 45, 0), roundTripped.LastPlaced);
         Assert.Equal(new DateTime(2016, 10, 1, 6, 5, 0), roundTripped.LastReset);
+    }
+
+    [Fact]
+    public void Nickname_HasOneByteForEachCharacter()
+    {
+        // Arrange
+        var serializer = SkyFileTestHelper.CreateSerializer();
+        var file = SkyFileTestHelper.CreateBlankCreationCrystalFile(serializer);
+        file.Nickname = "SIR HOODINGTON OF THE LONG NAMES";
+
+        // Act
+        var decrypted = serializer.Serialize(file, SkyFileFormat.Plain);
+
+        // Assert
+        Assert.Equal(CreationCrystalFile.MaxNicknameLength, file.Nickname.Length);
+        Assert.Contains(
+            new[] { FormatNotes.FirstAreaBlock, FormatNotes.SecondAreaBlock },
+            area => FormatNotes.ReadBytes(decrypted, area, 0x20, 0x20).SequenceEqual("SIR HOODINGTON OF THE LONG NAMES"u8.ToArray()));
+        Assert.Equal(file.Nickname, SkyFileTestHelper.RoundTrip(serializer, file).Nickname);
     }
 
     [Fact]
@@ -58,7 +77,7 @@ public class CreationCrystalTests
         }
 
         // Act
-        var roundTripped = (CreationCrystalFile)SkyFileTestHelper.RoundTripFile(serializer, file);
+        var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
         for (var i = 0; i < CyosAppearance.Schema.Count; i++)

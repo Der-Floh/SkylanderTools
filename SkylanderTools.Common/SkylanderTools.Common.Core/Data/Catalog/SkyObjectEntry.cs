@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text.Json.Serialization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -8,6 +10,7 @@ namespace SkylanderTools.Common.Core.Data.Catalog;
 public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntry
 {
     private const string SkyFileExtension = ".sky";
+    private const string HexPrefix = "0x";
 
     /// <summary>The entry's elemental affinity, if it has one.</summary>
     [ObservableProperty]
@@ -24,6 +27,13 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
     /// <summary>The hex-encoded variant id distinguishing this repaint/variant from others sharing the same <see cref="Id"/>.</summary>
     [ObservableProperty]
     public partial string? VariantId { get; set; }
+
+    /// <summary>The number that <see cref="VariantId"/> stands for, as it is stored on a figure.</summary>
+    [JsonIgnore]
+    public ushort? VariantNumber
+        => VariantId is not null && ushort.TryParse(VariantId.Replace(HexPrefix, ""), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : null;
 
     /// <summary>The stable name identifying this character across every game it appears in, regardless of variant.</summary>
     [ObservableProperty]
@@ -57,6 +67,10 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
         Element?.ToString() ?? "None",
         FileName);
 
+    /// <summary>The relative path of this entry's picture within the shared artwork.</summary>
+    [JsonIgnore]
+    public string IconPath => $"{Type}/{Id}_{VariantId}.png";
+
     // " (Top)"/" (Bottom)" marks a SWAP Force half - keep it after the variant tags, not folded in.
     private string BuildFileName()
     {
@@ -86,20 +100,4 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
         var tag = Element?.ToString() ?? SubTypeTag ?? Type.ToString();
         return $"{DisplayName} ({tag})";
     }
-
-    /// <summary>Creates a copy of this entry, independent of the original's <see cref="Variants"/> collection.</summary>
-    /// <remarks>
-    /// Uses <see cref="object.MemberwiseClone"/>, which shares reference-type fields by default —
-    /// <see cref="Variants"/> is deep-copied here because it's the only owned, mutable
-    /// reference-type field on this hierarchy today. A future property that adds another one
-    /// needs the same treatment.
-    /// </remarks>
-    public virtual SkyObjectEntry Clone()
-    {
-        var clone = (SkyObjectEntry)MemberwiseClone();
-        clone.Variants = [.. Variants];
-        return clone;
-    }
-
-    object ICloneable.Clone() => Clone();
 }

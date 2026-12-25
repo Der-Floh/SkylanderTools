@@ -22,7 +22,7 @@ public class TrapVillainTests
         file.ActiveVillain.Nickname = "Kaos";
 
         // Act
-        var roundTripped = (TrapFile)SkyFileTestHelper.RoundTripFile(serializer, file);
+        var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
         Assert.True(roundTripped.HasPreTrappedVillain);
@@ -49,7 +49,7 @@ public class TrapVillainTests
         }
 
         // Act
-        var roundTripped = (TrapFile)SkyFileTestHelper.RoundTripFile(serializer, file);
+        var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
         for (var i = 0; i < TrapFile.CachedVillainCount; i++)

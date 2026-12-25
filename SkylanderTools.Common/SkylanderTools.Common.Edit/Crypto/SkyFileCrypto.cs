@@ -3,58 +3,34 @@ using Org.BouncyCastle.Crypto.Engines;
 using Org.BouncyCastle.Crypto.Parameters;
 
 using SkylanderTools.Common.Core.Protocol;
-using SkylanderTools.Common.Edit.Extensions;
 
 namespace SkylanderTools.Common.Edit.Crypto;
 
-/// <summary>Block-level AES encryption/decryption for `.sky` NFC file contents, matching Activision's own scheme.</summary>
+/// <summary>Encrypts and decrypts the save data blocks of a dump, each with its own AES key.</summary>
 /// <remarks>Uses BouncyCastle (pure managed, no native dependency) rather than
-/// <see cref="System.Security.Cryptography"/>, which isn't implemented on browser-wasm - one
-/// implementation for every platform, instead of a per-platform branch.</remarks>
+/// <see cref="System.Security.Cryptography"/>, which isn't implemented on browser-wasm.</remarks>
 internal static class SkyFileCrypto
 {
-    // ASCII copyright string - Activision's fixed key material for the AES key derivation below.
-    private static ReadOnlySpan<byte> ActiKey =>
-    [
-        0x20, 0x43, 0x6F, 0x70, 0x79, 0x72, 0x69, 0x67, 0x68, 0x74, 0x20, 0x28, 0x43, 0x29, 0x20, 0x32,
-        0x30, 0x31, 0x30, 0x20, 0x41, 0x63, 0x74, 0x69, 0x76, 0x69, 0x73, 0x69, 0x6F, 0x6E, 0x2E, 0x20,
-        0x41, 0x6C, 0x6C, 0x20, 0x52, 0x69, 0x67, 0x68, 0x74, 0x73, 0x20, 0x52, 0x65, 0x73, 0x65, 0x72,
-        0x76, 0x65, 0x64, 0x2E, 0x20
-    ];
+    /// <summary>The number of leading dump bytes that take part in every key.</summary>
+    public const int HeaderLength = 32;
 
-    /// <summary>Decrypts a file's NFC blocks in place.</summary>
-    /// <param name="data">The file's raw byte buffer.</param>
-    internal static void Decrypt(byte[] data) => Transform(data, encrypt: false);
+    private static ReadOnlySpan<byte> KeySuffix => " Copyright (C) 2010 Activision. All Rights Reserved. "u8;
 
-    /// <summary>Encrypts a file's NFC blocks in place.</summary>
-    /// <param name="data">The file's raw byte buffer.</param>
-    internal static void Encrypt(byte[] data) => Transform(data, encrypt: true);
+    /// <summary>Decrypts every block of <paramref name="data"/> that isn't blank, in place.</summary>
+    /// <param name="data">The dump to decrypt.</param>
+    /// <param name="blankBlocks">The blocks that were never written.</param>
+    public static void Decrypt(byte[] data, BlankBlocks blankBlocks)
+        => Transform(data, blankBlocks, encrypt: false);
 
-    private static void Transform(byte[] data, bool encrypt)
-    {
-        for (var h = 0; h < 64; h++)
-        {
-            if (MifareBlockSkipPolicy.ShouldSkip(h))
-                continue;
-            TransformBlock(data, h, encrypt);
-        }
-    }
+    /// <summary>Encrypts every block of <paramref name="data"/> in place, except for blank ones that still
+    /// hold no data.</summary>
+    /// <param name="data">The dump to encrypt.</param>
+    /// <param name="blankBlocks">The blocks that were never written.</param>
+    public static void Encrypt(byte[] data, BlankBlocks blankBlocks)
+        => Transform(data, blankBlocks, encrypt: true);
 
-    private static void TransformBlock(byte[] data, int blockIndex, bool encrypt)
-    {
-        var keyInput = new byte[86];
-        data.AsSpan(0, 32).CopyTo(keyInput);
-        keyInput[32] = (byte)blockIndex;
-        ActiKey.CopyTo(keyInput.AsSpan(33));
-
-        var key = ComputeMd5(keyInput);
-        var offset = blockIndex * 16;
-        var blockBytes = data.Slice(offset, 16);
-        var output = TransformAesBlock(key, blockBytes, encrypt);
-        output.AsSpan(0, 16).CopyTo(data.AsSpan(offset, 16));
-    }
-
-    internal static byte[] ComputeMd5(byte[] input)
+    /// <summary>Computes the MD5 hash of <paramref name="input"/>.</summary>
+    public static byte[] ComputeMd5(byte[] input)
     {
         var digest = new MD5Digest();
         digest.BlockUpdate(input, 0, input.Length);
@@ -63,13 +39,29 @@ internal static class SkyFileCrypto
         return hash;
     }
 
-    // ECB mode on a single 16-byte block is just one raw AES block operation - no chaining/padding needed.
-    internal static byte[] TransformAesBlock(byte[] key, byte[] blockBytes, bool encrypt)
+    /// <summary>Runs a single 16-byte block through AES.</summary>
+    public static byte[] TransformAesBlock(byte[] key, byte[] block, bool encrypt)
     {
         var engine = new AesEngine();
         engine.Init(encrypt, new KeyParameter(key));
-        var output = new byte[16];
-        engine.ProcessBlock(blockBytes, 0, output, 0);
+        var output = new byte[MifareBlocks.Size];
+        engine.ProcessBlock(block, 0, output, 0);
         return output;
     }
+
+    private static void Transform(byte[] data, BlankBlocks blankBlocks, bool encrypt)
+    {
+        for (var block = 0; block < MifareBlocks.Count; block++)
+        {
+            var isStillBlank = blankBlocks.Contains(block) && BlankBlocks.IsZero(data, block);
+            if (!MifareBlocks.IsEncrypted(block) || isStillBlank)
+                continue;
+
+            var content = data.AsSpan(block * MifareBlocks.Size, MifareBlocks.Size);
+            TransformAesBlock(DeriveKey(data, block), content.ToArray(), encrypt).CopyTo(content);
+        }
+    }
+
+    private static byte[] DeriveKey(byte[] data, int block)
+        => ComputeMd5([.. data.AsSpan(0, HeaderLength), (byte)block, .. KeySuffix]);
 }

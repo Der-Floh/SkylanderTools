@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Edit.Service;
+using SkylanderTools.Common.Edit.Format;
 
 using Xunit;
 
@@ -23,8 +23,8 @@ public class VariantLookupTests
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var raw = new byte[SkyFile.FileSize];
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), GrimCreeperCharacterId);
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.VariantOffset), LightCoreGrimCreeperVariant);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.CharacterIdOffset), GrimCreeperCharacterId);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.VariantOffset), LightCoreGrimCreeperVariant);
 
         // Act
         var file = serializer.Deserialize(raw);
@@ -40,8 +40,8 @@ public class VariantLookupTests
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var raw = new byte[SkyFile.FileSize];
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), GrimCreeperCharacterId);
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.VariantOffset), LegendaryGrimCreeperVariant);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.CharacterIdOffset), GrimCreeperCharacterId);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.VariantOffset), LegendaryGrimCreeperVariant);
 
         // Act
         var file = serializer.Deserialize(raw);
@@ -57,7 +57,7 @@ public class VariantLookupTests
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var raw = new byte[SkyFile.FileSize];
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), GrimCreeperCharacterId);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.CharacterIdOffset), GrimCreeperCharacterId);
         // Variant left at 0 (0x0000) - the base entry.
 
         // Act
@@ -74,9 +74,9 @@ public class VariantLookupTests
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var raw = new byte[SkyFile.FileSize];
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), LegendarySpyroCharacterId);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.CharacterIdOffset), LegendarySpyroCharacterId);
         // No exact catalog match - must still resolve via fallback, not null.
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.VariantOffset), 0x1234);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.VariantOffset), 0x1234);
 
         // Act
         var file = serializer.Deserialize(raw);

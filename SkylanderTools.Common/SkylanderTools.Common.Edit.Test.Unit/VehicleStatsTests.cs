@@ -28,7 +28,7 @@ public class VehicleStatsTests
         file.LastReset = new DateTime(2015, 9, 21, 8, 15, 0);
 
         // Act
-        var roundTripped = (VehicleFile)SkyFileTestHelper.RoundTripFile(serializer, file);
+        var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
         Assert.Equal(42700u, roundTripped.Experience);

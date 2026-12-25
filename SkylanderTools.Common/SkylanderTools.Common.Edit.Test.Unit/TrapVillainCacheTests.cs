@@ -143,7 +143,7 @@ public class TrapVillainCacheTests
     {
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
-        var trap = (TrapFile)SkyFileTestHelper.CreateBlankTrapFile(serializer);
+        var trap = SkyFileTestHelper.CreateBlankTrapFile(serializer);
         SetVillain(trap.ActiveVillain, 0x10, "Old", hat: 7);
         SetVillain(trap.CachedVillains[0], 0x21, "First");
         var previous = trap.ActiveVillain.Clone();
@@ -151,7 +151,7 @@ public class TrapVillainCacheTests
         trap.ApplyVillainSwap(previous);
 
         // Act
-        var reloaded = (TrapFile)SkyFileTestHelper.RoundTripFile(serializer, trap);
+        var reloaded = SkyFileTestHelper.RoundTrip(serializer, trap);
 
         // Assert - the pushed cache persists to the spec's cache offsets
         Assert.Equal(0x30, reloaded.ActiveVillain.VillainId);

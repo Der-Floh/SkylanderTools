@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Extensions;
-using SkylanderTools.Common.Edit.Service;
+using SkylanderTools.Common.Edit.Format;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 using Xunit;
@@ -56,7 +56,7 @@ public class SkyExistenceTests
     private static SkyFile Deserialize(ISkyFileSerializer serializer, ushort characterId)
     {
         var raw = new byte[SkyFile.FileSize];
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileLayout.CharacterIdOffset), characterId);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(SkyFileHeader.CharacterIdOffset), characterId);
         return serializer.Deserialize(raw);
     }
 }

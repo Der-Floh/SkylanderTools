@@ -6,6 +6,9 @@ namespace SkylanderTools.Common.Edit.Tests;
 
 public class NicknameTests
 {
+    private const int FirstHalf = 0x20;
+    private const int SecondHalf = 0x30;
+
     [Fact]
     public void RoundTrip_PreservesNickname_UpToNewSixteenCharacterCapacity()
     {
@@ -72,7 +75,7 @@ public class NicknameTests
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
-        file.Nickname = "12345678MIDDLE12"; // chars 8-15 occupy the second half at NicknameSecondHalfOffset
+        file.Nickname = "12345678MIDDLE12"; // chars 8-15 occupy the second half
 
         // Act
         var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
@@ -84,17 +87,16 @@ public class NicknameTests
     [Fact]
     public void WriteNickname_NeverTouchesTheTrailerBlock_BetweenTheTwoHalves()
     {
-        // Arrange: sectionBase+0x30..+0x3F is the unwritable trailer block between the two halves.
+        // Arrange: the two halves are in different sectors, with a trailer block in between.
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
         file.Nickname = "SixteenCharsLng!"; // full 16 characters, spans both halves
 
         // Act
-        var serialized = serializer.Serialize(file, SkyFileFormat.NFC);
-        SkylanderTools.Common.Edit.Crypto.SkyFileCrypto.Decrypt(serialized);
+        var serialized = serializer.Serialize(file);
 
         // Assert
-        const int trailerOffset = SkyFileTestHelper.SectionABase + 0x30;
+        const int trailerOffset = 0xB0;
         Assert.Equal(0x7f, serialized[trailerOffset + 6]);
         Assert.Equal(0x0f, serialized[trailerOffset + 7]);
         Assert.Equal(0x08, serialized[trailerOffset + 8]);
@@ -110,10 +112,10 @@ public class NicknameTests
         file.Nickname = "hot test"; // exactly 8 chars - fills the first half exactly
 
         // Act
-        var mutated = SkyFileTestHelper.SerializeThenMutatePlaintext(serializer, file, data =>
+        var mutated = SkyFileTestHelper.SerializeThenMutate(serializer, file, area =>
         {
-            data[SkyFileTestHelper.NicknameSecondHalfOffset + 2] = 0x41;
-            data[SkyFileTestHelper.NicknameSecondHalfOffset + 3] = 0x00;
+            area[SecondHalf + 2] = 0x41;
+            area[SecondHalf + 3] = 0x00;
         });
         var roundTripped = (SkylanderFile)serializer.Deserialize(mutated);
 
@@ -129,16 +131,15 @@ public class NicknameTests
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
         file.Nickname = "testred";
-        var loaded = (SkylanderFile)serializer.Deserialize(serializer.Serialize(file, SkyFileFormat.NFC));
+        var loaded = (SkylanderFile)serializer.Deserialize(serializer.Serialize(file));
         loaded.Nickname = "test";
 
         // Act
-        var resaved = serializer.Serialize(loaded, SkyFileFormat.NFC);
-        SkylanderTools.Common.Edit.Crypto.SkyFileCrypto.Decrypt(resaved);
+        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(loaded)));
 
         // Assert
         for (var i = 8; i < 16; i++)
-            Assert.Equal(0, resaved[SkyFileTestHelper.NicknameFirstHalfOffset + i]);
+            Assert.Equal(0, resaved[FirstHalf + i]);
     }
 
     [Fact]
@@ -148,16 +149,15 @@ public class NicknameTests
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
         file.Nickname = "hot test1234"; // 12 chars - reaches into the second half
-        var loaded = (SkylanderFile)serializer.Deserialize(serializer.Serialize(file, SkyFileFormat.NFC));
+        var loaded = (SkylanderFile)serializer.Deserialize(serializer.Serialize(file));
         loaded.Nickname = "hot test"; // shortened back to exactly the first half
 
         // Act
-        var resaved = serializer.Serialize(loaded, SkyFileFormat.NFC);
-        SkylanderTools.Common.Edit.Crypto.SkyFileCrypto.Decrypt(resaved);
+        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(loaded)));
 
         // Assert
         for (var i = 0; i < 16; i++)
-            Assert.Equal(0, resaved[SkyFileTestHelper.NicknameSecondHalfOffset + i]);
+            Assert.Equal(0, resaved[SecondHalf + i]);
     }
 
     [Fact]
@@ -168,18 +168,17 @@ public class NicknameTests
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankSkylanderFile(serializer);
         file.Nickname = "hot test1234ABCD"; // 16 chars - uses both halves fully
-        var loaded = (SkylanderFile)serializer.Deserialize(serializer.Serialize(file, SkyFileFormat.NFC));
+        var loaded = (SkylanderFile)serializer.Deserialize(serializer.Serialize(file));
         loaded.Nickname = null;
 
         // Act
-        var resaved = serializer.Serialize(loaded, SkyFileFormat.NFC);
-        SkylanderTools.Common.Edit.Crypto.SkyFileCrypto.Decrypt(resaved);
+        var resaved = SkyFileTestHelper.FirstArea(SkyFileTestHelper.Decrypt(serializer.Serialize(loaded)));
 
         // Assert
         for (var i = 0; i < 16; i++)
         {
-            Assert.Equal(0, resaved[SkyFileTestHelper.NicknameFirstHalfOffset + i]);
-            Assert.Equal(0, resaved[SkyFileTestHelper.NicknameSecondHalfOffset + i]);
+            Assert.Equal(0, resaved[FirstHalf + i]);
+            Assert.Equal(0, resaved[SecondHalf + i]);
         }
     }
 }

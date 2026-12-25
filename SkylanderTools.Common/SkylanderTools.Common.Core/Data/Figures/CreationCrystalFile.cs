@@ -5,6 +5,9 @@ namespace SkylanderTools.Common.Core.Data.Figures;
 /// <summary>An in-memory model of a Creation Crystal (CYOS / Imaginators) `.sky` save file.</summary>
 public sealed partial class CreationCrystalFile : SkyFile
 {
+    /// <summary>The most characters a nickname can have.</summary>
+    public const int MaxNicknameLength = 32;
+
     /// <summary>Money currently held.</summary>
     [ObservableProperty]
     public partial ushort Money { get; set; }
@@ -17,7 +20,7 @@ public sealed partial class CreationCrystalFile : SkyFile
     [ObservableProperty]
     public partial byte Element { get; set; }
 
-    /// <summary>The Imaginator's custom nickname, if set (up to 16 characters).</summary>
+    /// <summary>The Imaginator's custom nickname, if set.</summary>
     [ObservableProperty]
     public partial string? Nickname { get; set; }
 

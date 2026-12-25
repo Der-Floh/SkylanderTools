@@ -1,5 +1,4 @@
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Edit.Crypto;
 
 using Xunit;
 
@@ -48,13 +47,12 @@ public class ExtendedStatsTests
         file.WowPowPurchased = true;
 
         // Act: stamp the unmodeled element-collection bits into the plaintext, then round-trip through a save.
-        var mutated = SkyFileTestHelper.SerializeThenMutatePlaintext(serializer, file, data =>
-            data[SkyFileTestHelper.Flags2LowByteOffset + 1] |= 0b0001_1001); // Flags2 bits 8,11,12
+        var mutated = SkyFileTestHelper.SerializeThenMutate(serializer, file, area => area[0x77] |= 0b0001_1001); // Flags2 bits 8,11,12
         var reloaded = (SkylanderFile)serializer.Deserialize(mutated);
-        var resaved = serializer.Serialize(reloaded, SkyFileFormat.NFC);
-        SkyFileCrypto.Decrypt(resaved);
+        reloaded.AccoladeRankGiants = 1;
+        var resaved = SkyFileTestHelper.Decrypt(serializer.Serialize(reloaded));
 
         // Assert: the high-byte element-collection bits are still present after a full save cycle.
-        Assert.Equal(0b0001_1001, resaved[SkyFileTestHelper.Flags2LowByteOffset + 1] & 0b0001_1001);
+        Assert.Equal(0b0001_1001, SkyFileTestHelper.FirstArea(resaved)[0x77] & 0b0001_1001);
     }
 }
