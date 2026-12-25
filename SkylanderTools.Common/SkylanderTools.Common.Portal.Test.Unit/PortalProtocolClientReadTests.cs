@@ -142,6 +142,25 @@ public class PortalProtocolClientReadTests
         Assert.Equal(0x00, status.PresenceMask);
     }
 
+    [Theory]
+    [InlineData(0x02, 0x01, 0x03)] // taken off, then present again
+    [InlineData(0x03, 0x01, 0x03)] // just added
+    [InlineData(0x02, 0x00, 0x02)] // taken off
+    public void PollStatus_MultipleBufferedReports_KeepsTheChangeMarks(byte older, byte newer, byte expected)
+    {
+        // Arrange
+        var transport = new FakePortalDeviceTransport();
+        transport.EnqueueRead(StatusResponse(0x53, older));
+        transport.EnqueueRead(StatusResponse(0x53, newer));
+        var client = new PortalProtocolClient(transport);
+
+        // Act
+        var status = client.PollStatus();
+
+        // Assert
+        Assert.Equal(expected, status.PresenceMask);
+    }
+
     [Fact]
     public void PollStatus_LeftoverCommandRepliesInterspersed_SkipsThemAndKeepsTheLatestRealStatus()
     {

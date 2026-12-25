@@ -16,7 +16,12 @@ internal sealed class SimulatedPortalDevice(int slotZeroBased = 0)
     /// block that needs one rewrite before it takes.</summary>
     public HashSet<int> FailFirstWritePages { get; } = [];
 
+    /// <summary>After how many writes the figure is taken off, or null to leave it on the portal.</summary>
+    public int? TakenOffAfterWrites { get; init; }
+
     private readonly Dictionary<int, int> _writeCounts = [];
+
+    private bool IsTakenOff => _writeCounts.Values.Sum() > TakenOffAfterWrites;
 
     public byte[]? HandleWrite(byte[] report)
     {
@@ -24,13 +29,25 @@ internal sealed class SimulatedPortalDevice(int slotZeroBased = 0)
         return command switch
         {
             0x51 => HandleRead(report),
+            0x53 => HandleStatus(),
             0x57 => HandleWriteCommand(report),
             _ => null,
         };
     }
 
-    private byte[] HandleRead(byte[] report)
+    private byte[] HandleStatus()
     {
+        var response = new byte[33];
+        response[1] = 0x53;
+        response[2] = (byte)(IsTakenOff ? 0 : 1 << (slotZeroBased * 2));
+        return response;
+    }
+
+    private byte[]? HandleRead(byte[] report)
+    {
+        if (IsTakenOff)
+            return null;
+
         var page = report[3];
         var response = new byte[33];
         response[1] = 0x51;
@@ -46,7 +63,7 @@ internal sealed class SimulatedPortalDevice(int slotZeroBased = 0)
         var priorWrites = _writeCounts.TryGetValue(page, out var count) ? count : 0;
         _writeCounts[page] = priorWrites + 1;
 
-        var dropWrite = StuckPages.Contains(page) || (FailFirstWritePages.Contains(page) && priorWrites == 0);
+        var dropWrite = IsTakenOff || StuckPages.Contains(page) || (FailFirstWritePages.Contains(page) && priorWrites == 0);
         if (!dropWrite)
             Array.Copy(report, 4, Data, page * 16, 16);
 

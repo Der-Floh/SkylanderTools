@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 
+using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Portal.Protocol;
 using SkylanderTools.Common.Portal.Transport;
 
@@ -15,6 +16,8 @@ public sealed class PortalConnectionService : IPortalConnectionService
     private readonly ILogger<PortalConnectionService>? _logger;
     private CancellationTokenSource? _polling;
     private int? _lastSlot;
+    private byte[] _lastIdentity = [];
+    private bool _mayBeReplaced;
     private bool? _lastReportedConnected;
 
     // Written on the poll thread, read from the UI thread - volatile for cross-thread visibility.
@@ -152,7 +155,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
             }
 
             var slot = PortalSlotResolver.Resolve(status.PresenceMask);
-            if (slot == _lastSlot)
+            if (slot == _lastSlot && !IsReplaced(status))
                 return;
 
             if (slot is null)
@@ -169,6 +172,8 @@ public sealed class PortalConnectionService : IPortalConnectionService
             {
                 var dump = _protocol.ReadFullDump(slot.Value);
                 _lastSlot = slot;
+                _lastIdentity = [.. dump.Take(MifareBlocks.Size)];
+                _mayBeReplaced = false;
                 _isFigurePresent = true;
                 FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(dump));
             }
@@ -197,6 +202,20 @@ public sealed class PortalConnectionService : IPortalConnectionService
         {
             _deviceLock.Release();
         }
+    }
+
+    // A figure that is swapped between two polls never looks absent, but the new one is marked as just added.
+    private bool IsReplaced(PortalStatus status)
+    {
+        if (_lastSlot is not { } slot)
+            return false;
+
+        _mayBeReplaced |= PortalSlotResolver.IsJustAdded(status.PresenceMask, slot);
+        if (!_mayBeReplaced || _protocol.ReadIdentity(slot) is not { } identity)
+            return false;
+
+        _mayBeReplaced = !identity.SequenceEqual(_lastIdentity);
+        return _mayBeReplaced;
     }
 
     /// <inheritdoc/>

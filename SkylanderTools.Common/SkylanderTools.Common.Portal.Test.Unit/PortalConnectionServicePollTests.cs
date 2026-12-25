@@ -125,6 +125,56 @@ public class PortalConnectionServicePollTests
     }
 
     [Fact]
+    public void PollOnce_FigureSwappedBetweenTwoTicks_RaisesWithTheNewDump()
+    {
+        // Arrange
+        var newDump = new byte[1024];
+        newDump[0] = 0x42;
+        var protocol = new FakePortalProtocolClient();
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
+        protocol.EnqueueDump(new byte[1024]);
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x03)); // just added, but not readable yet
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01)); // only the first block is readable
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
+        protocol.EnqueueDump(newDump);
+        var service = new PortalConnectionService(protocol);
+        var dumps = new List<byte[]?>();
+        service.FigureChanged += (_, e) => dumps.Add(e.Dump);
+
+        // Act
+        service.PollOnce();
+        service.PollOnce();
+        protocol.Identity = [.. newDump.Take(16)];
+        protocol.ReadFullDumpFailuresBeforeSuccess = 1;
+        service.PollOnce();
+        service.PollOnce();
+
+        // Assert
+        Assert.Equal(2, dumps.Count);
+        Assert.Equal(newDump, dumps[1]);
+    }
+
+    [Fact]
+    public void PollOnce_SameFigurePutBackBetweenTwoTicks_DoesNotRaiseAgain()
+    {
+        // Arrange
+        var protocol = new FakePortalProtocolClient { Identity = new byte[16] };
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x01));
+        protocol.EnqueueDump(new byte[1024]);
+        protocol.EnqueueStatus(new PortalStatus(PortalState.Normal, 0x03));
+        var service = new PortalConnectionService(protocol);
+        var raisedCount = 0;
+        service.FigureChanged += (_, _) => raisedCount++;
+
+        // Act
+        service.PollOnce();
+        service.PollOnce();
+
+        // Assert
+        Assert.Equal(1, raisedCount);
+    }
+
+    [Fact]
     public void PollOnce_FigureRemoved_RaisesWithNullDump()
     {
         // Arrange

@@ -28,6 +28,9 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
     /// <summary>Overrides <see cref="TryWriteFullDump"/>'s default always-succeeds result.</summary>
     public PortalWriteResult? TryWriteFullDumpResult { get; set; }
 
+    /// <summary>What <see cref="ReadIdentity"/> returns, or null while the figure can't be read.</summary>
+    public byte[]? Identity { get; set; }
+
     /// <summary>Runs while <see cref="TryWriteFullDump"/> is in progress.</summary>
     public Action? OnWrite { get; init; }
 
@@ -60,6 +63,8 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
         }
         return _statuses.Count > 0 ? _statuses.Dequeue() : new PortalStatus(PortalState.Unknown, 0);
     }
+
+    public byte[]? ReadIdentity(int slotZeroBased) => Identity;
 
     public byte[] ReadFullDump(int slotZeroBased)
     {

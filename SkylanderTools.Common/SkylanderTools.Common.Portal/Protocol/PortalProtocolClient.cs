@@ -17,6 +17,7 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     // state, so drain with a short timeout until the buffer is momentarily empty and keep the last.
     private const int StatusDrainTimeoutMs = 12;
     private const int StatusDrainMaxReads = 4096;
+    private const int ChangeBits = 0b10101010;
 
     // Block replies are solicited and arrive quickly; a resend covers the rare race where the
     // reply wasn't ready yet when the read window closed.
@@ -57,19 +58,26 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
         transport.Write(PortalCommandBuilder.BuildStatusPoll());
 
         // Drain the whole backlog and keep the newest status; leftover command replies parse to
-        // Unknown and are skipped.
+        // Unknown and are skipped. The marks for just added and removed figures are only reported once,
+        // so those of the older reports are kept as well.
         var latest = new PortalStatus(PortalState.Unknown, 0);
+        var changes = 0;
         for (var attempt = 0; attempt < StatusDrainMaxReads; attempt++)
         {
             if (!transport.TryRead(out var response, StatusDrainTimeoutMs))
                 break; // buffer momentarily empty -> we've caught up to the live stream
 
             var status = PortalResponseParser.ParseStatus(response);
-            if (status.State != PortalState.Unknown)
-                latest = status;
+            if (status.State == PortalState.Unknown)
+                continue;
+
+            latest = status;
+            changes |= status.PresenceMask & ChangeBits;
         }
-        return latest;
+        return latest with { PresenceMask = (byte)(latest.PresenceMask | changes) };
     }
+
+    public byte[]? ReadIdentity(int slotZeroBased) => ReadBlock(slotZeroBased, 0);
 
     public byte[] ReadFullDump(int slotZeroBased)
     {
@@ -126,8 +134,13 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
                     continue;
 
                 blocksRewritten++;
-                if (!WriteBlockWithVerify(slotZeroBased, page, payload, timing))
-                    stillPending.Add(page);
+                if (WriteBlockWithVerify(slotZeroBased, page, payload, timing))
+                    continue;
+
+                if (IsFigureGone(slotZeroBased))
+                    return new PortalWriteResult(false, "The figure was taken off before it was completely written.",
+                        stopwatch.ElapsedMilliseconds, verifyPasses, blocksRewritten);
+                stillPending.Add(page);
             }
             pending = stillPending;
         }
@@ -183,6 +196,12 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
                 return true;
         }
         return false;
+    }
+
+    private bool IsFigureGone(int slotZeroBased)
+    {
+        var status = PollStatus();
+        return status.State == PortalState.Normal && !PortalSlotResolver.IsPresent(status.PresenceMask, slotZeroBased);
     }
 
     private static void SleepIfPositive(int milliseconds)

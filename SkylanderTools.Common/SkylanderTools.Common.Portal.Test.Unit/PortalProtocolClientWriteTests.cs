@@ -117,6 +117,25 @@ public class PortalProtocolClientWriteTests
     }
 
     [Fact]
+    public void TryWriteFullDump_FigureTakenOff_StopsRetrying()
+    {
+        // Arrange
+        var device = new SimulatedPortalDevice { TakenOffAfterWrites = 10 };
+        var identity = new byte[] { 0x01, 0x02, 0x03, 0x04 };
+        Array.Copy(identity, device.Data, identity.Length);
+        var transport = new FakePortalDeviceTransport { Responder = device.HandleWrite };
+        var client = new PortalProtocolClient(transport, FastTiming);
+
+        // Act
+        var result = client.TryWriteFullDump(0, BuildDesiredDump(identity));
+
+        // Assert
+        Assert.False(result.Success);
+        Assert.Contains("taken off", result.FailureReason);
+        Assert.Equal(1, result.BlocksRewritten);
+    }
+
+    [Fact]
     public void TryWriteFullDump_WrongLength_Throws()
     {
         // Arrange

@@ -13,6 +13,10 @@ internal interface IPortalProtocolClient : IDisposable
 
     PortalStatus PollStatus();
 
+    /// <summary>Reads the block that tells figures apart, or null if the figure can't be read right now.</summary>
+    /// <param name="slotZeroBased">The zero-based portal slot to read.</param>
+    byte[]? ReadIdentity(int slotZeroBased);
+
     /// <summary>Reads all 64 pages for the given slot and concatenates them into a 1024-byte dump.</summary>
     byte[] ReadFullDump(int slotZeroBased);
 
