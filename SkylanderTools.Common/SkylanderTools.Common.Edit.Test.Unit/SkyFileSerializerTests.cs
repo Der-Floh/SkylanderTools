@@ -14,7 +14,7 @@ public class SkyFileSerializerTests
         var tooShort = new byte[SkyFile.FileSize - 1];
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => serializer.Deserialize(tooShort));
+        Assert.Throws<InvalidDataException>(() => serializer.Deserialize(tooShort));
     }
 
     [Fact]

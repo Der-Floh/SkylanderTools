@@ -17,7 +17,7 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
     public SkyFile Deserialize(byte[] data)
     {
         if (data.Length != SkyFile.FileSize)
-            throw new ArgumentException($"Sky file must be exactly {SkyFile.FileSize} bytes.", nameof(data));
+            throw new InvalidDataException($"This is not a figure file. It has {data.Length} bytes instead of {SkyFile.FileSize}.");
 
         var blankBlocks = BlankBlocks.Find(data);
         var format = SaveData.IsDecrypted(data, blankBlocks) ? SkyFileFormat.Plain : SkyFileFormat.NFC;
