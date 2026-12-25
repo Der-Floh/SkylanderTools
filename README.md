@@ -3,8 +3,7 @@
 A toolset for working with Skylanders figures: edit their save data, read and write real Portals of Power over USB, and place figures on a virtual portal for emulators.
 
 > [!IMPORTANT]
-> - There is no Release yet the repo is currently WIP
-> - Both apps are working though you need to build them yourself
+> - There is no release yet, so the download links and the web version below don't work. Until then you can [build the apps yourself](#building-from-source)
 > - The Virtual Skylander Portal needs an RPCS3 build from October 10, 2026 or later, which is when its portal server was [added](https://github.com/RPCS3/rpcs3/pull/18960)
 
 The repository ships **two applications**:
@@ -12,17 +11,19 @@ The repository ships **two applications**:
 | App                          | What it does                                                                                                                                                                                |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **SkylanderTools Editor**    | Read, edit and re-write Skylanders figure save data (`.sky` dumps and live figures on a USB Portal of Power) — gold, XP, hats, upgrade paths, quests, heroic challenges, nickname and more. |
-| **Virtual Skylander Portal** | Put Skylanders on the virtual Portal of Power of emulators (e.g. RPCS3) with drag-and-drop and controller support — no physical portal required.                                            |
+| **Virtual Skylander Portal** | Put Skylanders on the virtual Portal of Power of emulators (e.g. RPCS3) with a click, drag-and-drop or a controller — no physical portal required.                                          |
 
-### [Download Latest Release](https://github.com/Der-Floh/SkylanderTools/releases/latest)
+### [Open the Editor in the browser](https://der-floh.github.io/SkylanderTools) · [Download for Windows and Linux](#download)
 
 ## Features
 
-- Edit figure stats: money, experience, hats, upgrade tree / skill path, quests, heroic challenges, nickname, timestamps
+- Edit Skylanders: experience, gold, hero points, hats, upgrade path, quests, heroic challenges, nickname, timestamps
+- Edit trapped villains, vehicles with their mods, and Creation Crystals with their whole appearance
 - Read and write **physical Portals of Power** over USB (HID and WinUSB/libusb drivers)
-- Place figures on the **virtual portal** of emulators via drag-and-drop, with SDL3 controller support
-- Cross-platform: Windows, Linux (AppImage / deb / rpm)
-- Light and dark mode
+- Place figures on the **virtual portal** of emulators with a click, drag-and-drop or a controller, with search and filters for every game
+- Windows and Linux on x64 and ARM64, and the Editor in the browser
+- Light and dark mode, a compact or roomy layout and an adjustable interface size
+- Both apps tell you about new versions, and an installed copy on Windows updates itself
 
 ## Preview
 
@@ -34,25 +35,24 @@ The repository ships **two applications**:
 
 ![VirtualPortal-Preview](.github/_assets/Screenshot-VirtualPortal.jpg)
 
-## Installing
+## Download
 
-### Windows
+|                   | SkylanderTools Editor | Virtual Skylander Portal |
+| ----------------- | --------------------- | ------------------------ |
+| **Windows** x64   | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-x64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-x64-Portable.zip) | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-x64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-x64-Portable.zip) |
+| **Windows** ARM64 | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-arm64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-arm64-Portable.zip) | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-arm64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-arm64-Portable.zip) |
+| **Linux** x64     | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-linux-x64.AppImage) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-linux-x64.AppImage) |
+| **Linux** ARM64   | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-linux-arm64.AppImage) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-linux-arm64.AppImage) |
 
-Download one of the following from the [latest release](https://github.com/Der-Floh/SkylanderTools/releases/latest):
+<!-- On Windows, the setups are also on winget: `winget install Der_Floh.SkylanderTools.Editor` and `winget install Der_Floh.VirtualSkylanderPortal`. -->
 
-- **`.msi`** installer
-- portable **`.zip`**
-- single-file **`…-standalone.exe`** — one bare exe
+Nothing to install: [open the Editor in the browser](https://der-floh.github.io/SkylanderTools). It can do everything except use a physical portal, which browsers have no access to.
 
-> [!NOTE]
-> Controller support uses SDL3, which needs the Microsoft Visual C++ Redistributable.
+- **Updates:** at start the apps look for a newer release on GitHub. On Windows, a copy installed with Setup.exe downloads it in the background and installs it when you close the app, or at once with Restart now. Any other copy shows a notice that opens the release's page. Settings → Updates turns both off. Your settings and figures stay.
+- **Windows:** the files are not signed, so SmartScreen may stop the first start. More info → Run anyway continues.
+- **Linux:** make the AppImage executable before the first start (`chmod +x SkylanderTools.Editor-linux-x64.AppImage`). The apps run on glibc 2.28 and newer, controllers need 2.34 (e.g. Ubuntu 22.04 or Debian 12).
 
-> [!IMPORTANT]
-> Controller support is not available in the single-file `standalone` exe
-
-### Linux
-
-Download the `.AppImage` (portable), or the `.deb` / `.rpm` for your distribution from the [latest release](https://github.com/Der-Floh/SkylanderTools/releases/latest).
+**Command line** (reads figures without the Editor): [Windows x64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-x64.zip) · [Windows ARM64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-arm64.zip) · [Linux x64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-x64.tar.gz) · [Linux ARM64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-arm64.tar.gz)
 
 ## Using a physical Portal of Power
 
@@ -61,7 +61,7 @@ The Editor talks to a real portal over USB. Depending on your OS and how the por
 - **Windows:** if the portal isn't picked up through the built-in HID path, install the **WinUSB** driver for it with [Zadig](https://zadig.akeo.ie/) (the app also talks to the portal via libusb).
 - **Linux:** libusb is present on desktop distributions by default; you may need a udev rule granting your user access to the device.
 
-Place a figure on the portal, enable **Portal Mode** in the Editor, and the figure's data loads automatically. Saving writes the edited data back to the figure.
+Place a figure on the portal, turn on **Portal mode** in the Editor, and the figure's data loads automatically. Saving writes the edited data back to the figure.
 
 ## Using the Virtual Portal with RPCS3
 
@@ -71,50 +71,71 @@ In RPCS3 in the menubar open `Manage -> Network Services -> Skylanders Portal IP
 
 ### Use the Virtual Portal
 
-Have RPCS3 running and start **Virtual Skylander Portal**. It should connect to RPCS3 and show the figures that are already on the emulated portal. Then drag figures onto the on-screen slots (or use a controller) to place them on it.
+Have RPCS3 running and start **Virtual Skylander Portal**. It should connect to RPCS3 and show the figures that are already on the emulated portal. Then click a figure to put it on the portal and click it again to take it off, or drag it onto one of the places.
+
+With a controller, press Start or push in a stick to begin. The bar at the bottom then shows what the buttons do.
 
 > [!NOTE]
 > On Linux, use the AppImage of RPCS3. The Flatpak runs in a sandbox that hides the portal server from other programs.
 
-## Security & Code Signing
+## Using the command line
 
-Official Windows release binaries — the `.exe` inside the portable ZIP, the single-file standalone `.exe`, and the `.msi` installer — are digitally signed.
+`skylandertools-cli` prints what a `.sky` file holds, for example for scripts and launchers:
 
-#### Code signing policy
+```bash
+skylandertools-cli Spyro.sky --displayname --nickname --series --json
+```
 
-- Only binaries built from this repository's source by the official GitHub Actions release workflow ([`.github/workflows/publish.yml`](.github/workflows/publish.yml)) are signed.
-- Every release is signed through [SignPath.io](https://signpath.io) and requires **manual approval by a project Approver** before signing takes place.
-- The code signing certificate is issued by the [SignPath Foundation](https://signpath.org).
-- Unofficial builds, forks, and locally compiled binaries are **not** signed and will show an "unknown publisher" prompt.
+```json
+{
+  "DisplayName": "Spyro",
+  "Nickname": "Sparky",
+  "Series": "SpyrosAdventure"
+}
+```
 
-#### System changes made by the apps
-
-- Writing to a figure changes only the data stored on the figure you place on the portal. It makes **no** changes to your system.
-- The Editor's optional update check contacts the public GitHub Releases API once at startup (see Privacy Policy). No installer or portal operation requires administrator rights.
-
-#### Project team & roles
-
-| Member   | GitHub                                   | Roles                      |
-| -------- | ---------------------------------------- | -------------------------- |
-| Der_Floh | [@Der-Floh](https://github.com/Der-Floh) | Author, Reviewer, Approver |
+`--geticon --output Spyro.webp` saves the picture of the figure, `--getinfo` prints any other value, such as `--getinfo Experience`, and `--help` lists everything.
 
 ## Privacy Policy
 
-SkylanderTools does not collect, store, or transmit any personal data.
+SkylanderTools does not collect or store any personal data.
 
-- **Update check:** the desktop app may contact the public GitHub Releases API once at startup to compare your installed version against the latest release. The request sends only a generic `User-Agent` header — no personal data, telemetry, or analytics.
-- **No accounts or tracking:** the apps have no user accounts, ads, or third-party analytics.
-- **Offline use:** the apps are fully functional offline; the update check is the only optional outbound request.
+- **Update check:** at start the desktop apps ask the public GitHub Releases API for the newest release. The request holds only the name and the version of the app. On Windows, an installed copy also downloads the new version from GitHub. Settings → Updates turns both off. [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies to these requests.
+- **Web version:** it is hosted on GitHub Pages. Your figures are read and written on your device and never uploaded, and the settings stay in your browser.
+- **No accounts or tracking:** the apps have no user accounts, ads, telemetry or third-party analytics.
+- **Offline use:** the desktop apps are fully functional offline; the update check is their only outbound request.
 
 ## Building from source
 
-Requires the .NET 10 SDK. The build is orchestrated with [NUKE](https://nuke.build):
+Requires the .NET 11 SDK. Run one of the desktop apps:
 
 ```bash
-./build.sh Compile      # or build.cmd / build.ps1 on Windows
+dotnet run --project SkylanderTools.Editor/SkylanderTools.Editor.Desktop
 ```
 
-`Test` runs the unit tests; `Publish` produces self-contained apps; `Package` builds the Windows installers (needs Advanced Installer) and Linux packages (needs [PupNet](https://github.com/kuiperzone/PupNet-Deploy)). See [`build/Build.cs`](build/Build.cs).
+```bash
+dotnet run --project VirtualSkylanderPortal/VirtualSkylanderPortal.Desktop
+```
+
+The web version, and with it the whole solution, also needs the `wasm-tools` workload:
+
+```bash
+dotnet workload install wasm-tools
+```
+
+```bash
+dotnet run --project SkylanderTools.Editor/SkylanderTools.Editor.Browser
+```
+
+```bash
+dotnet test SkylanderTools.slnx
+```
+
+The releases are native executables compiled ahead of time (Native AOT) with the `release` publish profile, which needs the platform's own linker: the Visual Studio C++ build tools on Windows and clang on Linux. Linux releases are published inside the `manylinux_2_28` container by [`publish-manylinux.sh`](.github/scripts/publish-manylinux.sh), so that they run on older distributions as well:
+
+```bash
+dotnet publish SkylanderTools.Editor/SkylanderTools.Editor.Desktop -p:PublishProfile=release -r win-x64
+```
 
 ## Disclaimer
 
@@ -122,9 +143,11 @@ This is an unofficial, fan-made project. It is **not** affiliated with, endorsed
 
 ## Credits
 
-Free code signing for this open-source project is generously provided by the [SignPath Foundation](https://signpath.org), with code signing infrastructure by [SignPath.io](https://signpath.io).
-
 The USB portal wire protocol was validated against [RPCS3](https://github.com/RPCS3/rpcs3)'s `sky_portal` emulation and the Skylanders reverse-engineering community.
+
+## License
+
+[MIT](LICENSE). Third-party licenses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ### Found a bug or have an idea? Open an [Issue](https://github.com/Der-Floh/SkylanderTools/issues/new) or browse [all Issues](https://github.com/Der-Floh/SkylanderTools/issues)
 
