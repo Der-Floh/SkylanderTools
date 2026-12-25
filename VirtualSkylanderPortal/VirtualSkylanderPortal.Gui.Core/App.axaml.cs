@@ -14,6 +14,8 @@ namespace VirtualSkylanderPortal.Gui.Core;
 /// <param name="configurePlatformServices">Registers the emulators and controllers that the current platform supports.</param>
 public sealed partial class App(Action<IServiceCollection>? configurePlatformServices) : SkyApplication(configurePlatformServices)
 {
+    private static readonly TimeSpan PortalCheckInterval = TimeSpan.FromSeconds(2);
+
     /// <summary>Creates the application without platform services, e.g. for the designer.</summary>
     public App() : this(null) { }
 
@@ -29,5 +31,15 @@ public sealed partial class App(Action<IServiceCollection>? configurePlatformSer
 
     /// <inheritdoc/>
     protected override void OnStarted(IServiceProvider services, IReadOnlyList<string> args)
-        => _ = services.GetRequiredService<SkylanderPortalViewModel>().ConnectAsync();
+        => _ = FollowPortalAsync(services.GetRequiredService<SkylanderPortalViewModel>());
+
+    // The emulator can be started, closed or used to change figures at any time.
+    private static async Task FollowPortalAsync(SkylanderPortalViewModel portal)
+    {
+        while (true)
+        {
+            await portal.RefreshAsync();
+            await Task.Delay(PortalCheckInterval);
+        }
+    }
 }

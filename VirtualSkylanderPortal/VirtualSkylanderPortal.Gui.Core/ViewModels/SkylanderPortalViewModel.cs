@@ -15,6 +15,7 @@ public sealed class SkylanderPortalViewModel : ViewModelBase
 {
     private readonly IVirtualPortalService _portalService;
     private readonly IFigureService _figureService;
+    private bool? _isConnected;
 
     /// <summary>The slots of the portal.</summary>
     public IReadOnlyList<PortalSlotViewModel> Slots { get; }
@@ -34,20 +35,26 @@ public sealed class SkylanderPortalViewModel : ViewModelBase
         Slots = [.. Enumerable.Range(0, portalService.SlotCount).Select(index => new PortalSlotViewModel(index, RemoveAsync))];
     }
 
-    /// <summary>Looks for a portal, shows the figures that are already on it and tells the user the result.</summary>
-    public Task ConnectAsync() => RunGuardedAsync(async () =>
+    /// <summary>Shows what is on the portal right now, which has to be repeated regularly to follow the
+    /// emulator. Tells the user when a portal appears, and once if there is none in the first place.</summary>
+    public async Task RefreshAsync()
     {
         try
         {
             var state = await _portalService.GetStateAsync();
             Show(state);
-            Notifications.ShowSuccess("Connected to the virtual portal.", state.PortalName);
+            if (_isConnected != true)
+                Notifications.ShowSuccess("Connected to the virtual portal.", state.PortalName);
+            _isConnected = true;
         }
         catch (VirtualPortalException ex)
         {
-            Notifications.ShowWarning(ex.Message, "Virtual portal");
+            Show(null);
+            if (_isConnected is null)
+                Notifications.ShowWarning(ex.Message, "Virtual portal");
+            _isConnected = false;
         }
-    });
+    }
 
     /// <summary>Places a figure on the first free slot.</summary>
     public Task AddAsync(SkyObjectEntry entry) => RunAsync(() => _portalService.AddAsync(entry));
@@ -67,35 +74,18 @@ public sealed class SkylanderPortalViewModel : ViewModelBase
     };
 
     /// <summary>Removes every figure. While there are none, a missing emulator isn't worth a message.</summary>
-    public Task ClearAsync() => RunAsync(_portalService.ClearAsync, reportFailure: Slots.Any(slot => slot.IsOccupied));
+    public Task ClearAsync() => RunGuardedAsync(async () =>
+    {
+        try
+        {
+            Show(await _portalService.ClearAsync());
+        }
+        catch (VirtualPortalException) when (!Slots.Any(slot => slot.IsOccupied)) { }
+    });
 
     private Task RemoveAsync(PortalSlotViewModel slot) => RunAsync(() => _portalService.RemoveAsync(slot.Index));
 
-    private Task RunAsync(Func<Task<PortalState>> request, bool reportFailure = true) => RunGuardedAsync(async () =>
-    {
-        try
-        {
-            Show(await request());
-        }
-        catch (VirtualPortalException)
-        {
-            Show(await GetStateOrNullAsync());
-            if (reportFailure)
-                throw;
-        }
-    });
-
-    private async Task<PortalState?> GetStateOrNullAsync()
-    {
-        try
-        {
-            return await _portalService.GetStateAsync();
-        }
-        catch (VirtualPortalException)
-        {
-            return null;
-        }
-    }
+    private Task RunAsync(Func<Task<PortalState>> request) => RunGuardedAsync(async () => Show(await request()));
 
     private void Show(PortalState? state)
     {

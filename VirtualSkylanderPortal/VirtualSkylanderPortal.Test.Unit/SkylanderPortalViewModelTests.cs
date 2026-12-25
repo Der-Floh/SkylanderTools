@@ -25,12 +25,12 @@ public class SkylanderPortalViewModelTests
     private IEnumerable<string?> ShownNames => _viewModel.Slots.Select(slot => slot.Figure?.Name);
 
     [Fact]
-    public async Task Connect_ShowsTheFiguresThatAreAlreadyOnThePortal()
+    public async Task Refresh_ShowsTheFiguresThatAreAlreadyOnThePortal()
     {
         _portal.Load(1, 5, 0);
         _portal.Load(2, 9999, 0);
 
-        await _viewModel.ConnectAsync();
+        await _viewModel.RefreshAsync();
 
         Assert.Equal([null, "Terrafin", "Unknown (ID 9999)", null], ShownNames);
         Assert.Equal("2 / 4 Skylanders on portal", _viewModel.StatusText);
@@ -38,13 +38,30 @@ public class SkylanderPortalViewModelTests
     }
 
     [Fact]
-    public async Task Connect_WarnsWithoutAPortal()
+    public async Task Refresh_WarnsOnceWithoutAPortalAndTellsWhenItAppears()
     {
         _portal.IsOnline = false;
-
-        await _viewModel.ConnectAsync();
-
+        await _viewModel.RefreshAsync();
+        await _viewModel.RefreshAsync();
         Assert.StartsWith("Virtual portal: No virtual portal is available.", Assert.Single(_notifications.Messages));
+
+        _portal.IsOnline = true;
+        await _viewModel.RefreshAsync();
+        await _viewModel.RefreshAsync();
+        Assert.Equal(["Fake: Connected to the virtual portal."], _notifications.Messages.Skip(1));
+    }
+
+    [Fact]
+    public async Task Refresh_FollowsAnEmulatorThatIsClosed()
+    {
+        await _viewModel.AddAsync(TestCatalog.Bash);
+        await _viewModel.RefreshAsync();
+        _portal.IsOnline = false;
+
+        await _viewModel.RefreshAsync();
+
+        Assert.Equal([null, null, null, null], ShownNames);
+        Assert.Single(_notifications.Messages);
     }
 
     [Fact]
@@ -56,18 +73,6 @@ public class SkylanderPortalViewModelTests
 
         Assert.Equal(["Error: cannot open file"], _notifications.Messages);
         Assert.All(_viewModel.Slots, slot => Assert.False(slot.IsOccupied));
-    }
-
-    [Fact]
-    public async Task LostPortal_EmptiesTheSlots()
-    {
-        await _viewModel.AddAsync(TestCatalog.Bash);
-        _portal.IsOnline = false;
-
-        await _viewModel.AddAsync(TestCatalog.Warnado);
-
-        Assert.All(_viewModel.Slots, slot => Assert.False(slot.IsOccupied));
-        Assert.Single(_notifications.Messages);
     }
 
     [Fact]
