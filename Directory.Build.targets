@@ -1,0 +1,8 @@
+<Project>
+  <!-- SkiaSharp and HarfBuzzSharp bring more than 100 MB of debug symbols for Windows. -->
+  <Target Name="RemoveSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

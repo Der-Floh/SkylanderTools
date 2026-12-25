@@ -1,0 +1,144 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Notifications;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using SkylanderTools.Common.Avalonia.Controls;
+using SkylanderTools.Common.Avalonia.Data.Settings;
+using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
+using SkylanderTools.Common.Avalonia.Service.DialogServ;
+using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Avalonia.Service.SettingsServ;
+using SkylanderTools.Common.Avalonia.ViewModels;
+using SkylanderTools.Common.Avalonia.Views;
+
+using Xunit;
+
+namespace SkylanderTools.Common.Avalonia.Tests.Views;
+
+public sealed class AppContainerTests : IDisposable
+{
+    private readonly ServiceProvider _services = TestServices.Create();
+
+    public void Dispose() => _services.Dispose();
+
+    [AvaloniaFact]
+    public void Scale_AppliesToEverythingInside()
+    {
+        var content = new Border();
+        var window = Show(content);
+        Assert.Equal(1000, content.Bounds.Width);
+
+        _services.GetRequiredService<IAppearanceService>().Apply(new AppearanceSettings { ScalePercent = 125 });
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(800, content.Bounds.Width);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Messages_FromBeforeTheStart_AreShown()
+    {
+        _services.GetRequiredService<INotificationService>().ShowWarning("No controller found.");
+
+        var window = Show(new Border());
+
+        Assert.Contains("No controller found.", GetTexts(window));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Notice_ShowsItsButtonsAndClosesWithThem()
+    {
+        var window = Show(new Border());
+        var isRestarted = false;
+
+        _services.GetRequiredService<INotificationService>().ShowNotice(new UpdateReadyNoticeViewModel("Test App 1.1.0 installs later.", () => isRestarted = true), NotificationType.Success);
+        Dispatcher.UIThread.RunJobs();
+        var card = window.GetVisualDescendants().OfType<NotificationCard>().Single();
+        Click(window, card.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Restart now")));
+
+        Assert.True(isRestarted);
+        Assert.True(card.IsClosing);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Discard", true)]
+    [InlineData("Cancel", false)]
+    public async Task Dialog_CoversTheAppUntilItIsAnswered(string answer, bool expected)
+    {
+        var below = new Button { Content = "Below", HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left };
+        var window = Show(below);
+
+        var result = _services.GetRequiredService<IDialogService>().ConfirmAsync("Discard your changes?", "They aren't saved yet.", "Discard");
+        window.MouseMove(default);
+        Assert.NotSame(below, GetHit(window, below));
+        Click(window, window.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, answer)));
+
+        Assert.Equal(expected, await result);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(window.GetVisualDescendants().OfType<ConfirmDialogView>());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Dialog_IsCancelledByAnotherOne()
+    {
+        var dialogs = _services.GetRequiredService<IDialogService>();
+        var first = dialogs.ConfirmAsync("First?", string.Empty, "Yes");
+        var second = dialogs.ConfirmAsync("Second?", string.Empty, "Yes");
+
+        Assert.False(await first);
+        Assert.Equal("Second?", dialogs.Current?.Title);
+        dialogs.Current?.ConfirmCommand.Execute(null);
+        Assert.True(await second);
+        Assert.Null(dialogs.Current);
+    }
+
+    [AvaloniaFact]
+    public void Settings_ApplyAndStoreEveryChoice()
+    {
+        var view = new SettingsView { DataContext = _services.GetRequiredService<SettingsViewModel>() };
+        var window = Show(view);
+        var settings = _services.GetRequiredService<ISettingsService>();
+
+        Click(window, view.GetVisualDescendants().OfType<ListBoxItem>().Single(item => item.DataContext is Data.Choice<AppTheme> { Value: AppTheme.Dark }));
+        Click(window, view.GetVisualDescendants().OfType<ListBoxItem>().Single(item => item.DataContext is Data.Choice<UiDensity> { Value: UiDensity.Roomy }));
+        Click(window, view.GetVisualDescendants().OfType<SettingSwitch>().First());
+
+        Assert.Equal((AppTheme.Dark, UiDensity.Roomy, false), (settings.Current.Appearance.Theme, settings.Current.Appearance.Density, settings.Current.Window.RememberPlacement));
+        Assert.Equal(global::Avalonia.Styling.ThemeVariant.Dark, Application.Current!.ActualThemeVariant);
+        _services.GetRequiredService<IAppearanceService>().Apply(new AppearanceSettings());
+        window.Close();
+    }
+
+    private Window Show(Control content)
+    {
+        var window = new Window { Width = 1000, Height = 800, Content = ActivatorUtilities.CreateInstance<AppContainer>(_services, content) };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return window;
+    }
+
+    private static IEnumerable<string?> GetTexts(Window window) => window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text);
+
+    private static object? GetHit(Window window, Visual visual)
+        => (window.InputHitTest(GetCenter(window, visual)) as Visual)?.GetSelfAndVisualAncestors().OfType<Button>().FirstOrDefault();
+
+    private static void Click(Window window, Visual visual)
+    {
+        var center = GetCenter(window, visual);
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static Point GetCenter(Window window, Visual visual) => visual.TranslatePoint(new Rect(visual.Bounds.Size).Center, window)!.Value;
+}

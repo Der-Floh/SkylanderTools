@@ -1,7 +1,9 @@
 <Solution>
   <Folder Name="/SkylanderTools.Common/">
     <Project Path="SkylanderTools.Common/SkylanderTools.Common.Avalonia.Assets/SkylanderTools.Common.Avalonia.Assets.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Avalonia.Desktop/SkylanderTools.Common.Avalonia.Desktop.csproj" />
     <Project Path="SkylanderTools.Common/SkylanderTools.Common.Avalonia.Testing/SkylanderTools.Common.Avalonia.Testing.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Avalonia.Tests/SkylanderTools.Common.Avalonia.Tests.csproj" />
     <Project Path="SkylanderTools.Common/SkylanderTools.Common.Avalonia/SkylanderTools.Common.Avalonia.csproj" />
     <Project Path="SkylanderTools.Common/SkylanderTools.Common.Controller.Sdl3/SkylanderTools.Common.Controller.Sdl3.csproj" />
     <Project Path="SkylanderTools.Common/SkylanderTools.Common.Controller/SkylanderTools.Common.Controller.csproj" />

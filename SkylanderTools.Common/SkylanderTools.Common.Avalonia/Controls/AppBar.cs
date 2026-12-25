@@ -25,8 +25,10 @@ public sealed class AppBar : Border
 
     private void OnLayoutUpdated(object? sender, EventArgs e)
     {
+        // Only the height counts, not the position: the window may push its content down by the very height that is set here.
         if (TopLevel.GetTopLevel(this) is Window { ExtendClientAreaToDecorationsHint: true } window
+            && this.TranslatePoint(default, window) is { } top
             && this.TranslatePoint(new Point(0, Bounds.Height), window) is { } bottom)
-            window.ExtendClientAreaTitleBarHeightHint = bottom.Y;
+            window.ExtendClientAreaTitleBarHeightHint = bottom.Y - top.Y;
     }
 }

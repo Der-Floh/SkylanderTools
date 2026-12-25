@@ -49,6 +49,5 @@ public sealed partial class NavigationViewModel : ObservableObject
 
         if (Selected is not { IsAvailable: true })
             Selected = _figureItem;
-        Update(info: null, editor: null);
     }
 }
