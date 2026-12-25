@@ -4,10 +4,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="runtimes\win-x64\native\libusb-1.0.dll" LogicalName="native-libusb-1.0.dll" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="LibUsbDotNet" />
   </ItemGroup>
 

@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using SkylanderTools.Common.Avalonia.Data;
-using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
 using SkylanderTools.Common.Avalonia.ViewModels;
@@ -21,7 +20,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly INotificationService _notificationService;
     private readonly ITopLevelProvider _topLevelProvider;
-    private readonly ILauncherService _launcher;
     private readonly IReadOnlyList<IControllerService> _controllerServices;
     private readonly NavigationItemViewModel _settingsItem = new("Settings", "SettingsIcon");
 
@@ -34,12 +32,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SettingsViewModel settings,
         IEnumerable<IControllerService> controllerServices,
         INotificationService notificationService,
-        ITopLevelProvider topLevelProvider,
-        ILauncherService launcher)
+        ITopLevelProvider topLevelProvider)
     {
         _notificationService = notificationService;
         _topLevelProvider = topLevelProvider;
-        _launcher = launcher;
         _controllerServices = [.. controllerServices];
         AppName = app.Name;
         Figures = figures;
@@ -55,7 +51,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             controller.ActionPerformed += OnControllerAction;
             if (controller.UnavailableReason is { } reason)
-                ReportUnavailableController(reason, controller.UnavailableActionUrl);
+                _notificationService.ShowWarning(reason, "Controller support unavailable");
         }
     }
 
@@ -131,10 +127,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (e.PropertyName == nameof(SkylanderListViewModel.SearchText))
             CloseSettings();
     }
-
-    private void ReportUnavailableController(string reason, string? helpUrl)
-        => _notificationService.ShowWarning(reason, "Controller support unavailable",
-            helpUrl is null ? null : () => _launcher.OpenUrlAsync(helpUrl));
 
     private void OnControllerAction(object? sender, ControllerAction action)
         => Dispatcher.UIThread.Post(() => Handle(action));

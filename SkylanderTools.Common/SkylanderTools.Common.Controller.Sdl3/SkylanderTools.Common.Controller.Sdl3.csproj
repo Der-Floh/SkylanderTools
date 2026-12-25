@@ -1,12 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SDL3-CS" />
-    <PackageReference Include="SDL3-CS.Linux" />
-    <PackageReference Include="SDL3-CS.Windows" />
+    <PackageReference Include="ppy.SDL3-CS" />
   </ItemGroup>
 
   <ItemGroup>

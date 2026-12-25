@@ -17,7 +17,7 @@ namespace SkylanderTools.Common.Portal.HidUsb;
 /// On Linux/macOS the kernel's hidraw <c>write()</c> already falls back to SET_REPORT for
 /// endpoint-less devices, so HidSharp's stream write is exactly right there.
 /// </summary>
-public sealed class HidPortalDeviceTransport : IPortalDeviceTransport
+public sealed partial class HidPortalDeviceTransport : IPortalDeviceTransport
 {
     private const uint GenericRead = 0x80000000;
     private const uint GenericWrite = 0x40000000;
@@ -49,9 +49,9 @@ public sealed class HidPortalDeviceTransport : IPortalDeviceTransport
 
         // Windows needs a separate control-endpoint handle for HidD_SetOutputReport writes; other
         // platforms write straight through HidSharp's stream (hidraw handles the SET_REPORT fallback).
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        if (OperatingSystem.IsWindows())
         {
-            var writeHandle = CreateFileW(device.DevicePath, GenericRead | GenericWrite, FileShareReadWrite, IntPtr.Zero, OpenExisting, 0, IntPtr.Zero);
+            var writeHandle = CreateFile(device.DevicePath, GenericRead | GenericWrite, FileShareReadWrite, 0, OpenExisting, 0, 0);
             if (writeHandle.IsInvalid)
             {
                 stream.Dispose();
@@ -77,7 +77,7 @@ public sealed class HidPortalDeviceTransport : IPortalDeviceTransport
     /// <inheritdoc/>
     public void Write(byte[] report)
     {
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        if (OperatingSystem.IsWindows())
         {
             WriteViaSetOutputReport(report);
             return;
@@ -104,7 +104,7 @@ public sealed class HidPortalDeviceTransport : IPortalDeviceTransport
 
         if (!HidD_SetOutputReport(handle, report, (uint)report.Length))
         {
-            var error = Marshal.GetLastWin32Error();
+            var error = Marshal.GetLastPInvokeError();
             Close();
             throw new PortalIOException($"Failed to write to the HID portal device (Win32 error {error}).");
         }
@@ -144,11 +144,13 @@ public sealed class HidPortalDeviceTransport : IPortalDeviceTransport
     /// <inheritdoc/>
     public void Dispose() => Close();
 
-    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern SafeFileHandle CreateFileW(
-        string lpFileName, uint dwDesiredAccess, uint dwShareMode, IntPtr lpSecurityAttributes,
-        uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial SafeFileHandle CreateFile(
+        string fileName, uint desiredAccess, uint shareMode, nint securityAttributes,
+        uint creationDisposition, uint flagsAndAttributes, nint templateFile);
 
-    [DllImport("hid.dll", SetLastError = true)]
-    private static extern bool HidD_SetOutputReport(SafeFileHandle hidDeviceObject, byte[] reportBuffer, uint reportBufferLength);
+    // Returns the one byte wide BOOLEAN instead of the usual BOOL.
+    [LibraryImport("hid.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    private static partial bool HidD_SetOutputReport(SafeFileHandle device, byte[] report, uint length);
 }

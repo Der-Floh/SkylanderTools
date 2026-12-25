@@ -29,11 +29,9 @@
   </ItemGroup>
 
   <ItemGroup Label="Devices">
-    <PackageVersion Include="HidSharp" Version="2.1.0" />
+    <PackageVersion Include="HidSharp" Version="2.6.4" />
     <PackageVersion Include="LibUsbDotNet" Version="3.0.224" />
-    <PackageVersion Include="SDL3-CS" Version="3.4.10.3" />
-    <PackageVersion Include="SDL3-CS.Linux" Version="3.4.10.3" />
-    <PackageVersion Include="SDL3-CS.Windows" Version="3.4.10.3" />
+    <PackageVersion Include="ppy.SDL3-CS" Version="2026.1217.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">

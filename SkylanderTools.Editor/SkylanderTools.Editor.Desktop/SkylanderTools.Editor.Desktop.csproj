@@ -17,4 +17,6 @@
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.LibUsb\SkylanderTools.Common.Portal.LibUsb.csproj" />
     <ProjectReference Include="..\SkylanderTools.Editor\SkylanderTools.Editor.csproj" />
   </ItemGroup>
+
+  <Import Project="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.LibUsb\LibUsb.targets" />
 </Project>

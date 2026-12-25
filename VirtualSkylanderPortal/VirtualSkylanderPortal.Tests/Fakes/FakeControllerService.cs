@@ -8,8 +8,6 @@ internal sealed class FakeControllerService : IControllerService
 
     public string? UnavailableReason { get; init; }
 
-    public string? UnavailableActionUrl => null;
-
     public void Perform(ControllerAction action) => ActionPerformed?.Invoke(this, action);
 
     public void Dispose() { }

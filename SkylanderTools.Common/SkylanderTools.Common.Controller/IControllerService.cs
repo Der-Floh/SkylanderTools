@@ -11,8 +11,4 @@ public interface IControllerService : IDisposable
 
     /// <summary>Why the input library could not be started, or <see langword="null"/> if it works.</summary>
     string? UnavailableReason { get; }
-
-    /// <summary>A web page that helps with <see cref="UnavailableReason"/>, or <see langword="null"/> if there
-    /// is none.</summary>
-    string? UnavailableActionUrl { get; }
 }

@@ -1,0 +1,13 @@
+<Project>
+  <!-- Only an app knows the system it is built for, so apps import this file to get the native library beside them. -->
+  <Target Name="IncludeLibUsb" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup>
+      <LibUsbRuntime>$(RuntimeIdentifier)</LibUsbRuntime>
+      <LibUsbRuntime Condition="'$(LibUsbRuntime)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</LibUsbRuntime>
+      <LibUsbPath>$(MSBuildThisFileDirectory)runtimes\$(LibUsbRuntime)\native\libusb-1.0.dll</LibUsbPath>
+    </PropertyGroup>
+    <ItemGroup Condition="$(LibUsbRuntime.StartsWith('win-'))">
+      <None Include="$(LibUsbPath)" Link="libusb-1.0.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>
