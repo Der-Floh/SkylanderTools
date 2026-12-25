@@ -4,15 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
-             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.VehicleEditorView"
-             x:Name="Root"
              x:DataType="editors:VehicleEditorViewModel">
-
-    <UserControl.Resources>
-        <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
-    </UserControl.Resources>
 
     <Grid ColumnDefinitions="*,Auto,*" Margin="12">
 
@@ -68,46 +62,18 @@
         <StackPanel Grid.Column="2" Spacing="12" Margin="0,0,8,0" Background="{DynamicResource RegionColor}">
             <TextBlock Text="Cosmetics" FontSize="16" FontWeight="SemiBold"/>
 
-            <views:InfoRow Icon="{StaticResource DecorationIcon}" Label="Decoration">
-                <ComboBox ItemsSource="{Binding Decorations}" SelectedItem="{Binding SelectedDecoration}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
-            <views:InfoRow Icon="{StaticResource TopperIcon}" Label="Topper">
-                <ComboBox ItemsSource="{Binding Toppers}" SelectedItem="{Binding SelectedTopper}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
-            <views:InfoRow Icon="{StaticResource NeonIcon}" Label="Neon">
-                <ComboBox ItemsSource="{Binding Neons}" SelectedItem="{Binding SelectedNeon}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
-            <views:InfoRow Icon="{StaticResource ShoutIcon}" Label="Shout">
-                <ComboBox ItemsSource="{Binding Shouts}" SelectedItem="{Binding SelectedShout}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource DecorationIcon}" Label="Decoration" Content="{Binding Decoration}"/>
+            <views:InfoRow Icon="{StaticResource TopperIcon}" Label="Topper" Content="{Binding Topper}"/>
+            <views:InfoRow Icon="{StaticResource NeonIcon}" Label="Neon" Content="{Binding Neon}"/>
+            <views:InfoRow Icon="{StaticResource ShoutIcon}" Label="Shout" Content="{Binding Shout}"/>
 
             <TextBlock Text="Timestamps" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
 
-            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Placed"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding LastPlacedDisplay}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
-                <views:InfoRow.EditContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <DatePicker SelectedDate="{Binding LastPlacedDate}"/>
-                        <TimePicker SelectedTime="{Binding LastPlacedTime}"/>
-                    </StackPanel>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Placed" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding LastPlaced.Display}" EditContent="{Binding LastPlaced}"/>
 
-            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="Last Reset"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding LastResetDisplay}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
-                <views:InfoRow.EditContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <DatePicker SelectedDate="{Binding LastResetDate}"/>
-                        <TimePicker SelectedTime="{Binding LastResetTime}"/>
-                    </StackPanel>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="Last Reset" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding LastReset.Display}" EditContent="{Binding LastReset}"/>
         </StackPanel>
     </Grid>
 

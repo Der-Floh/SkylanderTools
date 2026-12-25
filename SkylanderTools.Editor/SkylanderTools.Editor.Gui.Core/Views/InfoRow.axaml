@@ -1,7 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views">
-
     <Style Selector="views|InfoRow">
         <Setter Property="Template">
             <ControlTemplate TargetType="views:InfoRow">
@@ -19,7 +18,7 @@
                         <TextBlock Text="{TemplateBinding Label}"
                                    IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                         <ContentPresenter Content="{TemplateBinding Content}"/>
-                        <ContentPresenter Content="{TemplateBinding DisplayContent}"
+                        <ContentPresenter Content="{TemplateBinding DisplayContent}" Opacity="0.7"
                                           IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}"/>
                         <ContentPresenter Content="{TemplateBinding EditContent}"
                                           IsVisible="{TemplateBinding IsEditing}"/>
@@ -28,5 +27,4 @@
             </ControlTemplate>
         </Setter>
     </Style>
-
 </Styles>

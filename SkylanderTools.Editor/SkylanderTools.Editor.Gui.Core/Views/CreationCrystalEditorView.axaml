@@ -4,15 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
-             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
+             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.CreationCrystalEditorView"
-             x:Name="Root"
              x:DataType="editors:CreationCrystalEditorViewModel">
-
-    <UserControl.Resources>
-        <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
-    </UserControl.Resources>
 
     <Grid ColumnDefinitions="*,Auto,*" Margin="12">
 
@@ -21,7 +16,7 @@
             <TextBlock Text="Character" FontSize="16" FontWeight="SemiBold"/>
 
             <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
-                <TextBox Text="{Binding Figure.Nickname}" Watermark="No Nickname"/>
+                <TextBox Text="{Binding Figure.Nickname}" MaxLength="{x:Static figures:CreationCrystalFile.MaxNicknameLength}" Watermark="No Nickname"/>
             </views:InfoRow>
 
             <views:FigureIdentityView/>
@@ -38,40 +33,18 @@
                                Minimum="0" Maximum="255"/>
             </views:InfoRow>
 
-            <views:InfoRow Icon="{StaticResource BattleClassIcon}" Label="Battle Class">
-                <ComboBox ItemsSource="{Binding BattleClasses}" SelectedItem="{Binding SelectedBattleClass}" HorizontalAlignment="Stretch"/>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource BattleClassIcon}" Label="Battle Class" Content="{Binding BattleClass}"/>
 
             <views:InfoRow Icon="{StaticResource TimeOnPortalIcon}" Label="Cumulative Seconds">
                 <NumericUpDown Value="{Binding Figure.CumulativeSeconds, Converter={StaticResource NumericToDecimalConverter}}"
                                Minimum="0" Maximum="4294967295" Increment="60"/>
             </views:InfoRow>
 
-            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Placed"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding LastPlacedDisplay}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
-                <views:InfoRow.EditContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <DatePicker SelectedDate="{Binding LastPlacedDate}"/>
-                        <TimePicker SelectedTime="{Binding LastPlacedTime}"/>
-                    </StackPanel>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Placed" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding LastPlaced.Display}" EditContent="{Binding LastPlaced}"/>
 
-            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="Last Reset"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding LastResetDisplay}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
-                <views:InfoRow.EditContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <DatePicker SelectedDate="{Binding LastResetDate}"/>
-                        <TimePicker SelectedTime="{Binding LastResetTime}"/>
-                    </StackPanel>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="Last Reset" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding LastReset.Display}" EditContent="{Binding LastReset}"/>
         </StackPanel>
 
         <GridSplitter Grid.Column="1" Width="2" ResizeDirection="Columns" Margin="10,0" ResizeBehavior="PreviousAndNext"

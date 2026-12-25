@@ -3,24 +3,25 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:SkylanderTools.Editor.Gui.Core.ViewModels"
+        xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
+        xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="SkylanderTools.Editor.Gui.Core.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="{Binding Info.IconPath, Converter={StaticResource IconPathToWindowIconConverter}}"
+        Title="{Binding Title}"
         WindowStartupLocation="CenterScreen"
-        Title="{Binding Info.DisplayName, Converter={StaticResource DisplayNameToTitleConverter}}"
         Width="1080"
         SizeToContent="Height"
         CanResize="True">
 
-    <Panel Name="ResponsiveHost">
-        <WindowNotificationManager Name="MainWindowNotificationManager" FontSize="20">
-            <WindowNotificationManager.Styles>
-                <Style Selector="NotificationCard.clickable">
-                    <Setter Property="Cursor" Value="Hand" />
-                </Style>
-            </WindowNotificationManager.Styles>
-        </WindowNotificationManager>
-    </Panel>
+    <Window.Resources>
+        <converters:FigureToWindowIconConverter x:Key="FigureToWindowIconConverter"/>
+    </Window.Resources>
+
+    <Window.Icon>
+        <Binding Path="Info" Converter="{StaticResource FigureToWindowIconConverter}"/>
+    </Window.Icon>
+
+    <views:MainView/>
 
 </Window>

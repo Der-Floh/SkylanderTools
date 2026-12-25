@@ -3,100 +3,96 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using SkylanderTools.Common.Core.Data.Figures;
-
 using SkylanderTools.Common.Portal;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels;
 
-public partial class MainViewModel
+/// <content>Portal Mode: shows whichever figure stands on a physical portal and saves to it.</content>
+public sealed partial class MainViewModel
 {
-    private bool _hasConnectedSincePortalModeEnabled;
+    private bool _wasPortalConnected;
 
-    /// <summary>Whether any USB driver is available on this platform - false on the browser build,
-    /// which has no USB access at all.</summary>
-    public bool IsPortalSupported => _portalService.IsSupported;
-
+    /// <summary>Whether the figure comes from a physical portal.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PickFileCommand))]
     public partial bool IsPortalMode { get; set; }
 
+    /// <summary>Whether this platform can talk to a portal at all.</summary>
+    public bool IsPortalSupported => _portalService.IsSupported;
+
+    /// <summary>What the button for Portal Mode does.</summary>
+    public string PortalModeHint => IsPortalSupported
+        ? "Toggle Portal Mode"
+        : "Portal support isn't available in this build";
+
     partial void OnIsPortalModeChanged(bool value)
     {
         if (!value)
+        {
+            _ = RunGuardedAsync(_portalService.StopAsync);
             return;
+        }
 
-        ClearFigure();
-
-        _hasConnectedSincePortalModeEnabled = false;
-
-        _portalService.Resync();
+        Close();
+        _wasPortalConnected = false;
         _portalService.Start();
     }
 
     private void OnPortalFigureChanged(object? sender, PortalFigureChangedEventArgs e)
-        => Dispatcher.UIThread.Post(() => HandlePortalFigureChanged(e));
+        => Dispatcher.UIThread.Post(() => HandlePortalFigure(e.Dump));
 
-    private void OnPortalConnectionChanged(object? sender, bool connected)
-        => Dispatcher.UIThread.Post(() => HandlePortalConnectionChanged(connected));
+    private void OnPortalConnectionChanged(object? sender, bool isConnected)
+        => Dispatcher.UIThread.Post(() => HandlePortalConnection(isConnected));
 
-    private void HandlePortalConnectionChanged(bool connected)
+    private void HandlePortalFigure(byte[]? dump)
     {
-        if (connected)
+        if (!IsPortalMode)
+            return;
+
+        if (dump is null)
         {
-            _hasConnectedSincePortalModeEnabled = true;
+            Close();
             return;
         }
 
-        if (!IsPortalMode)
-            return; // only relevant while the user is actually trying to use Portal Mode
+        var figure = _serializer.Deserialize(dump);
+        _session.Location = null;
+        _session.MarkSaved(figure);
+        Show(figure);
+    }
 
-        if (_hasConnectedSincePortalModeEnabled)
+    private void HandlePortalConnection(bool isConnected)
+    {
+        if (!IsPortalMode)
+            return;
+
+        if (isConnected)
         {
-            _notificationService.ShowWarning("The portal was disconnected.");
+            _wasPortalConnected = true;
+        }
+        else if (_wasPortalConnected)
+        {
+            Notifications.ShowWarning("The portal was disconnected.");
         }
         else
         {
-            _notificationService.ShowWarning("No Portal of Power found - connect one and try again.");
+            Notifications.ShowWarning("No Portal of Power found - connect one and try again.");
             IsPortalMode = false;
         }
     }
 
-    private void HandlePortalFigureChanged(PortalFigureChangedEventArgs e)
+    private async Task SaveToPortalAsync()
     {
-        if (!IsPortalMode)
+        var figure = TakeSnapshot();
+        var result = await _portalService.WriteCurrentFigureAsync(_serializer.Serialize(figure, SkyFileFormat.NFC));
+
+        if (!result.Success)
+        {
+            Notifications.ShowError(result.FailureReason ?? "The figure could not be written.");
             return;
-
-        if (e.Dump is null)
-        {
-            ClearFigure();
-            return;
         }
 
-        ApplyFigureFromPortal(e.Dump);
-    }
-
-    private void ClearFigure()
-    {
-        _session.Clear();
-        DetachEditor();
-        Figure = null;
-        Editor = null;
-    }
-
-    private void ApplyFigureFromPortal(byte[] rawDump)
-    {
-        _session.FilePath = null;
-        _session.SetStorageFile(null);
-
-        try
-        {
-            var file = _serializer.Deserialize(rawDump);
-            _session.CaptureBaseline(file);
-            ApplyFigure(file);
-        }
-        catch (Exception ex)
-        {
-            _notificationService.ShowError($"Failed to read figure from portal: {ex.Message}");
-        }
+        MarkSaved(figure);
+        Notifications.ShowSuccess($"Figure written to the portal in {result.ElapsedMilliseconds / 1000.0:0.0}s.", "Save Success");
     }
 }

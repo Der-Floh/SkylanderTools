@@ -1,147 +1,46 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Core.Repository;
-
-using SkylanderTools.Editor.Gui.Core.Utilities;
+using SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
-/// <summary>Editor panel for a SuperChargers vehicle: experience, gearbits, upgrade flags, mods, and
-/// cosmetic ids.</summary>
-public sealed partial class VehicleEditorViewModel : FigureEditorViewModel
+/// <summary>Editor panel for a SuperChargers vehicle: experience, gearbits, upgrades, mods and looks.</summary>
+public sealed class VehicleEditorViewModel : FigureEditorViewModel
 {
-    /// <summary>The strongly-typed figure under edit.</summary>
+    /// <summary>The figure under edit.</summary>
     public VehicleFile Figure { get; }
 
-    /// <summary>Selectable decoration cosmetics.</summary>
-    public IReadOnlyList<NamedCatalogEntry> Decorations { get; }
+    /// <summary>The vehicle's decoration.</summary>
+    public OptionSelectorViewModel Decoration { get; }
 
-    /// <summary>Selectable topper cosmetics.</summary>
-    public IReadOnlyList<NamedCatalogEntry> Toppers { get; }
+    /// <summary>The vehicle's topper.</summary>
+    public OptionSelectorViewModel Topper { get; }
 
-    /// <summary>Selectable neon cosmetics.</summary>
-    public IReadOnlyList<NamedCatalogEntry> Neons { get; }
+    /// <summary>The vehicle's neon.</summary>
+    public OptionSelectorViewModel Neon { get; }
 
-    /// <summary>Selectable shout cosmetics.</summary>
-    public IReadOnlyList<NamedCatalogEntry> Shouts { get; }
+    /// <summary>The vehicle's shout.</summary>
+    public OptionSelectorViewModel Shout { get; }
 
-    /// <summary>The last-placed timestamp formatted for the read-only display.</summary>
-    public string LastPlacedDisplay => StatFormat.Timestamp(Figure.LastPlaced);
+    /// <summary>When the vehicle was last placed on a portal.</summary>
+    public TimestampViewModel LastPlaced { get; }
 
-    /// <summary>The last-reset timestamp formatted for the read-only display.</summary>
-    public string LastResetDisplay => StatFormat.Timestamp(Figure.LastReset);
+    /// <summary>When the vehicle was last reset.</summary>
+    public TimestampViewModel LastReset { get; }
 
-    /// <summary>Creates the vehicle editor for <paramref name="figure"/>.</summary>
-    public VehicleEditorViewModel(VehicleFile figure, ISkylanderRepository repository) : base(figure)
+    /// <summary>Creates the panel for <paramref name="figure"/>.</summary>
+    /// <param name="figure">The figure under edit.</param>
+    /// <param name="catalog">Provides the names, pictures and choices.</param>
+    public VehicleEditorViewModel(VehicleFile figure, IFigureCatalogService catalog) : base(figure, catalog.GetInfo(figure))
     {
         Figure = figure;
 
-        var cosmetics = repository.GetVehicleCosmetics();
-        Decorations = cosmetics?.Decoration ?? [];
-        Toppers = cosmetics?.Topper ?? [];
-        Neons = cosmetics?.Neon ?? [];
-        Shouts = cosmetics?.Shout ?? [];
+        var options = catalog.GetVehicleOptions();
+        Decoration = new(options.Decorations, () => figure.Decoration, id => figure.Decoration = (byte)id);
+        Topper = new(options.Toppers, () => figure.Topper, id => figure.Topper = (byte)id);
+        Neon = new(options.Neons, () => figure.Neon, id => figure.Neon = (byte)id);
+        Shout = new(options.Shouts, () => figure.Shout, id => figure.Shout = (byte)id);
 
-        figure.PropertyChanged += OnFigurePropertyChanged;
-    }
-
-    /// <summary>The selected decoration entry (bound to <see cref="VehicleFile.Decoration"/>).</summary>
-    public NamedCatalogEntry? SelectedDecoration
-    {
-        get => Find(Decorations, Figure.Decoration);
-        set { if (value is not null) Figure.Decoration = (byte)value.Id; }
-    }
-
-    /// <summary>The selected topper entry (bound to <see cref="VehicleFile.Topper"/>).</summary>
-    public NamedCatalogEntry? SelectedTopper
-    {
-        get => Find(Toppers, Figure.Topper);
-        set { if (value is not null) Figure.Topper = (byte)value.Id; }
-    }
-
-    /// <summary>The selected neon entry (bound to <see cref="VehicleFile.Neon"/>).</summary>
-    public NamedCatalogEntry? SelectedNeon
-    {
-        get => Find(Neons, Figure.Neon);
-        set { if (value is not null) Figure.Neon = (byte)value.Id; }
-    }
-
-    /// <summary>The selected shout entry (bound to <see cref="VehicleFile.Shout"/>).</summary>
-    public NamedCatalogEntry? SelectedShout
-    {
-        get => Find(Shouts, Figure.Shout);
-        set { if (value is not null) Figure.Shout = (byte)value.Id; }
-    }
-
-    private static NamedCatalogEntry? Find(IReadOnlyList<NamedCatalogEntry> entries, byte id)
-    {
-        foreach (var entry in entries)
-        {
-            if (entry.Id == id)
-                return entry;
-        }
-        return null;
-    }
-
-    /// <summary>The date component of the last-placed timestamp.</summary>
-    public DateTimeOffset? LastPlacedDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure.LastPlaced);
-        set => Figure.LastPlaced = DateTimeOffsetSplit.WithDate(Figure.LastPlaced, value);
-    }
-
-    /// <summary>The time component of the last-placed timestamp.</summary>
-    public TimeSpan? LastPlacedTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure.LastPlaced);
-        set => Figure.LastPlaced = DateTimeOffsetSplit.WithTime(Figure.LastPlaced, value);
-    }
-
-    /// <summary>The date component of the last-reset timestamp.</summary>
-    public DateTimeOffset? LastResetDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure.LastReset);
-        set => Figure.LastReset = DateTimeOffsetSplit.WithDate(Figure.LastReset, value);
-    }
-
-    /// <summary>The time component of the last-reset timestamp.</summary>
-    public TimeSpan? LastResetTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure.LastReset);
-        set => Figure.LastReset = DateTimeOffsetSplit.WithTime(Figure.LastReset, value);
-    }
-
-    private void OnFigurePropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(VehicleFile.LastPlaced):
-                OnPropertyChanged(nameof(LastPlacedDate));
-                OnPropertyChanged(nameof(LastPlacedTime));
-                OnPropertyChanged(nameof(LastPlacedDisplay));
-                break;
-            case nameof(VehicleFile.LastReset):
-                OnPropertyChanged(nameof(LastResetDate));
-                OnPropertyChanged(nameof(LastResetTime));
-                OnPropertyChanged(nameof(LastResetDisplay));
-                break;
-            case nameof(VehicleFile.Decoration):
-                OnPropertyChanged(nameof(SelectedDecoration));
-                break;
-            case nameof(VehicleFile.Topper):
-                OnPropertyChanged(nameof(SelectedTopper));
-                break;
-            case nameof(VehicleFile.Neon):
-                OnPropertyChanged(nameof(SelectedNeon));
-                break;
-            case nameof(VehicleFile.Shout):
-                OnPropertyChanged(nameof(SelectedShout));
-                break;
-        }
-
-        RaiseChanged();
+        LastPlaced = new(() => figure.LastPlaced, value => figure.LastPlaced = value);
+        LastReset = new(() => figure.LastReset, value => figure.LastReset = value);
     }
 }

@@ -4,43 +4,23 @@ using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
-/// <summary>One editable row of a Creation Crystal's packed appearance data, bound to a single
-/// <see cref="CyosAppearance"/> field.</summary>
-public sealed partial class CyosFieldRowViewModel : ObservableObject
+/// <summary>One value of an Imaginator's appearance.</summary>
+/// <param name="appearance">The appearance under edit.</param>
+/// <param name="index">The position of the value in the schema.</param>
+public sealed class CyosFieldRowViewModel(CyosAppearance appearance, int index) : ObservableObject
 {
-    private readonly CyosAppearance _appearance;
-    private readonly int _index;
+    private readonly CyosField _field = CyosAppearance.Schema[index];
 
-    /// <summary>The field's display name.</summary>
-    public string Name { get; }
+    /// <summary>The name of the value.</summary>
+    public string Name => _field.Name;
 
-    /// <summary>The maximum value the field's bit width allows.</summary>
-    public int Maximum { get; }
+    /// <summary>The highest value that fits into the figure's data.</summary>
+    public int Maximum => (1 << _field.Bits) - 1;
 
-    /// <summary>Raised when the field's value changes.</summary>
-    public event Action? Changed;
-
-    /// <summary>Wraps the appearance field at <paramref name="index"/> in the schema.</summary>
-    public CyosFieldRowViewModel(CyosAppearance appearance, int index)
-    {
-        _appearance = appearance;
-        _index = index;
-        var field = CyosAppearance.Schema[index];
-        Name = field.Name;
-        Maximum = (1 << field.Bits) - 1;
-    }
-
-    /// <summary>The field's current value.</summary>
+    /// <summary>The value.</summary>
     public int Value
     {
-        get => _appearance.Values[_index];
-        set
-        {
-            if (_appearance.Values[_index] == value)
-                return;
-            _appearance.Values[_index] = value;
-            OnPropertyChanged();
-            Changed?.Invoke();
-        }
+        get => appearance.Values[index];
+        set => SetProperty(appearance.Values[index], value, appearance.Values, (values, newValue) => values[index] = newValue);
     }
 }

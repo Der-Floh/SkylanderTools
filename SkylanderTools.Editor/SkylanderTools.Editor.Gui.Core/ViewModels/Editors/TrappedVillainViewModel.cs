@@ -2,84 +2,47 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-using SkylanderTools.Common.Core.Data;
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
-/// <summary>Editable wrapper around a single <see cref="TrappedVillain"/> - the active villain or a cached
-/// one - exposing dropdown selections backed by the shared villain/hat/trinket catalogs. The same view model
-/// (and view) is reused for every slot.</summary>
+/// <summary>A villain inside a trap - either the current one or one from the cache of earlier ones.</summary>
 public sealed class TrappedVillainViewModel : ObservableObject
 {
-    private readonly TrappedVillain _villain;
+    /// <summary>The villain under edit.</summary>
+    public TrappedVillain Villain { get; }
 
-    /// <summary>The underlying villain, for direct binding of its <see cref="TrappedVillain.Evolved"/> and
-    /// <see cref="TrappedVillain.Nickname"/> fields.</summary>
-    public TrappedVillain Villain => _villain;
+    /// <summary>Which villain it is.</summary>
+    public OptionSelectorViewModel Type { get; }
 
-    /// <summary>Selectable villains, with an empty "None" option first.</summary>
-    public IReadOnlyList<VillainEntry> Villains { get; }
+    /// <summary>The hat the villain wears.</summary>
+    public OptionSelectorViewModel Hat { get; }
 
-    /// <summary>Selectable hats, with a "No Hat" option first.</summary>
-    public IReadOnlyList<SkyHatEntry> Hats { get; }
+    /// <summary>The trinket the villain wears.</summary>
+    public OptionSelectorViewModel Trinket { get; }
 
-    /// <summary>Selectable trinkets.</summary>
-    public IReadOnlyList<NamedCatalogEntry> Trinkets { get; }
-
-    /// <summary>A short label for this slot (e.g. "Slot 1"), or <see langword="null"/> for the active villain.</summary>
+    /// <summary>The name of the slot, or <see langword="null"/> for the current villain.</summary>
     public string? Label { get; }
 
-    /// <summary>A one-line summary of this slot for the cache-slot picker (label plus current villain name).</summary>
-    public string SlotSummary => Label is null
-        ? SelectedVillain?.DisplayName ?? "None"
-        : $"{Label} — {SelectedVillain?.DisplayName ?? "None"}";
+    /// <summary>The slot and its villain in one line.</summary>
+    public string Summary => $"{Label} — {Type.Selected?.Name}";
 
-    /// <summary>Raised whenever any of the villain's fields change.</summary>
-    public event Action? Changed;
-
-    /// <summary>Wraps <paramref name="villain"/>, binding it to the shared catalog lists.</summary>
-    public TrappedVillainViewModel(TrappedVillain villain, IReadOnlyList<VillainEntry> villains,
-        IReadOnlyList<SkyHatEntry> hats, IReadOnlyList<NamedCatalogEntry> trinkets, string? label = null)
+    /// <summary>Creates the view model.</summary>
+    /// <param name="villain">The villain under edit.</param>
+    /// <param name="villains">The villains to choose from.</param>
+    /// <param name="hats">The hats to choose from.</param>
+    /// <param name="trinkets">The trinkets to choose from.</param>
+    /// <param name="label">The name of the slot, or <see langword="null"/> for the current villain.</param>
+    public TrappedVillainViewModel(TrappedVillain villain, IReadOnlyList<FigureOption> villains,
+        IReadOnlyList<FigureOption> hats, IReadOnlyList<FigureOption> trinkets, string? label = null)
     {
-        _villain = villain;
-        Villains = villains;
-        Hats = hats;
-        Trinkets = trinkets;
+        Villain = villain;
         Label = label;
-        _villain.PropertyChanged += OnVillainChanged;
-    }
-
-    /// <summary>The selected villain type.</summary>
-    public VillainEntry? SelectedVillain
-    {
-        get => Find(Villains, v => v.Id == _villain.VillainId) ?? (Villains.Count > 0 ? Villains[0] : null);
-        set { if (value is not null) _villain.VillainId = (byte)(value.Id ?? 0); }
-    }
-
-    /// <summary>The villain's equipped hat.</summary>
-    public SkyHatEntry? SelectedHat
-    {
-        get => Find(Hats, h => h.Id == _villain.Hat) ?? (Hats.Count > 0 ? Hats[0] : null);
-        set { if (value is not null) _villain.Hat = (byte)(value.Id ?? 0); }
-    }
-
-    /// <summary>The villain's equipped trinket.</summary>
-    public NamedCatalogEntry? SelectedTrinket
-    {
-        get => Find(Trinkets, t => t.Id == _villain.Trinket);
-        set { if (value is not null) _villain.Trinket = (byte)value.Id; }
-    }
-
-    private static T? Find<T>(IReadOnlyList<T> items, Func<T, bool> match) where T : class
-    {
-        foreach (var item in items)
-        {
-            if (match(item))
-                return item;
-        }
-        return null;
+        Type = new(villains, () => villain.VillainId, id => villain.VillainId = (byte)id);
+        Hat = new(hats, () => villain.Hat, id => villain.Hat = (byte)id);
+        Trinket = new(trinkets, () => villain.Trinket, id => villain.Trinket = (byte)id);
+        villain.PropertyChanged += OnVillainChanged;
     }
 
     private void OnVillainChanged(object? sender, PropertyChangedEventArgs e)
@@ -87,16 +50,15 @@ public sealed class TrappedVillainViewModel : ObservableObject
         switch (e.PropertyName)
         {
             case nameof(TrappedVillain.VillainId):
-                OnPropertyChanged(nameof(SelectedVillain));
-                OnPropertyChanged(nameof(SlotSummary));
+                Type.Refresh();
+                OnPropertyChanged(nameof(Summary));
                 break;
             case nameof(TrappedVillain.Hat):
-                OnPropertyChanged(nameof(SelectedHat));
+                Hat.Refresh();
                 break;
             case nameof(TrappedVillain.Trinket):
-                OnPropertyChanged(nameof(SelectedTrinket));
+                Trinket.Refresh();
                 break;
         }
-        Changed?.Invoke();
     }
 }

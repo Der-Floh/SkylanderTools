@@ -1,0 +1,142 @@
+using Avalonia.Platform.Storage;
+
+using Microsoft.Extensions.Logging;
+
+using SkylanderTools.Common.Avalonia.Service.StorageServ;
+using SkylanderTools.Common.Avalonia.Utilities;
+
+namespace SkylanderTools.Editor.Gui.Core.Service.FigureFileServ;
+
+/// <inheritdoc cref="IFigureFileService"/>
+/// <summary>Creates the service on top of the platform's storage.</summary>
+/// <param name="storageService">Opens pickers and resolves paths.</param>
+/// <param name="logger">Records why a file couldn't be written.</param>
+public sealed class FigureFileService(IStorageService storageService, ILogger<FigureFileService> logger) : IFigureFileService
+{
+    private const string DefaultExtension = ".sky";
+    private static readonly string[] Extensions = [DefaultExtension, ".ske", ".skd", ".dmp"];
+
+    private static readonly FilePickerFileType FigureFileType = new("Skylander Files")
+    {
+        Patterns = [.. Extensions.Select(extension => $"*{extension}")],
+    };
+
+    /// <inheritdoc/>
+    public bool IsFigureFile(string fileName)
+        => Extensions.Contains(Path.GetExtension(fileName), StringComparer.OrdinalIgnoreCase);
+
+    /// <inheritdoc/>
+    public async Task<FigureFile?> PickAsync()
+    {
+        var file = await storageService.PickFileAsync(new FilePickerOpenOptions
+        {
+            Title = "Pick Skylander File",
+            FileTypeFilter = [FigureFileType, FilePickerFileTypes.All],
+            SuggestedFileType = FigureFileType,
+        });
+        return file is null ? null : await ReadAsync(file);
+    }
+
+    /// <inheritdoc/>
+    public async Task<FigureFile> ReadAsync(string path)
+    {
+        var file = await storageService.GetFileAsync(path)
+            ?? throw new FileNotFoundException($"File not found: {path}", path);
+        return await ReadAsync(file);
+    }
+
+    /// <inheritdoc/>
+    public async Task<FigureFile> ReadAsync(IStorageFile file)
+    {
+        using var stream = await file.OpenReadAsync();
+        using var buffer = new MemoryStream();
+        await stream.CopyToAsync(buffer);
+        return new FigureFile(buffer.ToArray(), new FigureLocation(file.Name, file.TryGetLocalPath(), file));
+    }
+
+    /// <inheritdoc/>
+    public async Task<FigureLocation?> SaveAsync(byte[] dump, FigureLocation? location, string suggestedName)
+    {
+        if (location?.LocalPath is { } path)
+        {
+            await File.WriteAllBytesAsync(path, dump);
+            return location;
+        }
+
+        if (location?.File is { } file && await TryWriteAsync(file, dump))
+            return location;
+
+        var fileName = location?.Name ?? Sanitize(suggestedName) + DefaultExtension;
+        return PlatformInfo.IsBrowser
+            ? await SaveToPickedFileAsync(dump, fileName)
+            : await SaveToDownloadsAsync(dump, fileName);
+    }
+
+    private async Task<FigureLocation?> SaveToPickedFileAsync(byte[] dump, string fileName)
+    {
+        var file = await storageService.PickSaveFileAsync(new FilePickerSaveOptions
+        {
+            Title = "Save Skylander File",
+            SuggestedFileName = fileName,
+            FileTypeChoices = [FigureFileType],
+        });
+        if (file is null)
+            return null;
+
+        await WriteAsync(file, dump);
+        return new FigureLocation(file.Name, file.TryGetLocalPath(), file);
+    }
+
+    private async Task<FigureLocation?> SaveToDownloadsAsync(byte[] dump, string fileName)
+    {
+        var folder = await storageService.GetDownloadsFolderAsync();
+        Directory.CreateDirectory(folder);
+
+        var path = FindFreePath(folder, fileName);
+        await File.WriteAllBytesAsync(path, dump);
+        return new FigureLocation(Path.GetFileName(path), path, File: null);
+    }
+
+    // The browser may refuse to write to a file that the user only allowed to be read.
+    private async Task<bool> TryWriteAsync(IStorageFile file, byte[] dump)
+    {
+        try
+        {
+            await WriteAsync(file, dump);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not write back to {FileName}", file.Name);
+            return false;
+        }
+    }
+
+    private static async Task WriteAsync(IStorageFile file, byte[] dump)
+    {
+        var stream = await file.OpenWriteAsync();
+        try
+        {
+            await stream.WriteAsync(dump, 0, dump.Length);
+        }
+        finally
+        {
+            // Browsers only store the content once the stream is disposed asynchronously.
+            await stream.DisposeAsync();
+        }
+    }
+
+    private static string FindFreePath(string folder, string fileName)
+    {
+        var name = Path.GetFileNameWithoutExtension(fileName);
+        var extension = Path.GetExtension(fileName);
+
+        var path = Path.Combine(folder, fileName);
+        for (var suffix = 2; File.Exists(path); suffix++)
+            path = Path.Combine(folder, $"{name} ({suffix}){extension}");
+        return path;
+    }
+
+    private static string Sanitize(string name)
+        => string.Join("_", name.Split(Path.GetInvalidFileNameChars()));
+}

@@ -8,7 +8,7 @@ namespace SkylanderTools.Cli;
 
 /// <summary>
 /// Resolves a dotted property path (e.g. "Nickname", "Entry.Game") against a loaded
-/// <see cref="SkylanderFile"/> via reflection, for the CLI's --getinfo and dedicated flags.
+/// <see cref="SkyFile"/> via reflection, for the CLI's --getinfo and dedicated flags.
 /// </summary>
 internal static class PropertyPathResolver
 {
@@ -21,24 +21,24 @@ internal static class PropertyPathResolver
     /// </summary>
     [UnconditionalSuppressMessage("Trimming", "IL2075",
         Justification = "SkylanderTools.Common.Core is rooted via TrimmerRootAssembly in the csproj, so every property on every reachable type stays reflectable.")]
-    public static (bool Success, object? Value, string? Error) ResolvePath(SkylanderFile root, string dottedPath)
+    public static (bool Success, object? Value, string? Error) ResolvePath(SkyFile root, string dottedPath)
     {
         var segments = dottedPath.Split(['.'], StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length == 0)
             return (false, null, "Property path cannot be empty.");
 
         object? current = root;
-        var currentType = typeof(SkylanderFile);
+        var currentType = root.GetType();
 
         for (var i = 0; i < segments.Length; i++)
         {
             var segment = segments[i];
             var property = currentType.GetProperty(segment, LookupFlags);
 
-            if (property is null && i == 0 && current is SkylanderFile file)
+            if (property is null && i == 0)
             {
-                if (file.Entry is not { } entry)
-                    return (false, null, $"Property '{segment}' not found on SkylanderFile, and Entry is null.");
+                if (root.Entry is not { } entry)
+                    return (false, null, $"Property '{segment}' not found on {currentType.Name}, and Entry is null.");
 
                 property = entry.GetType().GetProperty(segment, LookupFlags);
                 if (property is not null)

@@ -3,8 +3,6 @@ using System.CommandLine.Parsing;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-using SkylanderTools.Editor.Core;
-
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
@@ -80,20 +78,11 @@ internal sealed class Program
             return 1;
         }
 
-        SkylanderFile file;
+        SkyFile file;
         try
         {
-            var bytes = File.ReadAllBytes(filePath);
-            ISkylanderRepository repository = new SkylanderRepository();
-            var serializer = new SkyFileSerializer(repository);
-
-            if (serializer.Deserialize(bytes) is not SkylanderFile skylanderFile)
-            {
-                Console.Error.WriteLine("This file type has no editable stats (not a Skylander figure).");
-                return 3;
-            }
-
-            file = skylanderFile;
+            var serializer = new SkyFileSerializer(new SkylanderRepository());
+            file = serializer.Deserialize(File.ReadAllBytes(filePath));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -224,15 +213,14 @@ internal sealed class Program
         return 0;
     }
 
-    private static (bool Success, byte[]? Bytes, string? Error) TryLoadIcon(SkylanderFile file)
+    private static (bool Success, byte[]? Bytes, string? Error) TryLoadIcon(SkyFile file)
     {
-        var relativePath = SkyIconPathResolver.ResolveRelativePath(file.Entry);
-        if (relativePath is null)
-            return (false, null, "Cannot resolve an icon: the figure's catalog entry has no known id/variant.");
+        if (file.Entry is not { } entry)
+            return (false, null, $"Cannot resolve an icon: the catalog doesn't know a figure with the id {file.CharacterId}.");
 
-        using var stream = OpenSkyAssetStream($"SkyAssets/{relativePath}");
+        using var stream = OpenSkyAssetStream($"SkyAssets/{entry.IconPath}");
         if (stream is null)
-            return (false, null, $"Icon asset not found: SkyAssets/{relativePath}");
+            return (false, null, $"Icon asset not found: SkyAssets/{entry.IconPath}");
 
         using var memory = new MemoryStream();
         stream.CopyTo(memory);

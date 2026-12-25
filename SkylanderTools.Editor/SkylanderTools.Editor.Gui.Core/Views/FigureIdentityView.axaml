@@ -9,23 +9,12 @@
              x:DataType="editors:FigureEditorViewModel">
 
     <StackPanel Spacing="12">
-        <views:InfoRow Icon="{Binding Info.ElementIconPath}" Label="Element"
-                       IconIsRaw="True"
-                       IsVisible="{Binding Info.ElementIconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="{Binding Info.ElementDisplay}" Opacity="0.7"/>
-        </views:InfoRow>
-
-        <views:InfoRow Icon="{StaticResource SeriesIcon}" Label="Series">
-            <TextBlock Text="{Binding Info.SeriesDisplay}" Opacity="0.7"/>
-        </views:InfoRow>
-
-        <views:InfoRow Icon="{StaticResource VariantIcon}" Label="Variant">
-            <TextBlock Text="{Binding Info.VariantDisplay}" Opacity="0.7"/>
-        </views:InfoRow>
-
-        <views:InfoRow Icon="{StaticResource WebCodeIcon}" Label="Web Code">
-            <TextBlock Text="{Binding WebCode}" Opacity="0.7"/>
-        </views:InfoRow>
+        <views:InfoRow Icon="{Binding Info.ElementIconPath}" Label="Element" IconIsRaw="True"
+                       DisplayContent="{Binding Info.Element}"
+                       IsVisible="{Binding Info.ElementIconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        <views:InfoRow Icon="{StaticResource SeriesIcon}" Label="Series" DisplayContent="{Binding Info.Series}"/>
+        <views:InfoRow Icon="{StaticResource VariantIcon}" Label="Variant" DisplayContent="{Binding Info.Variant}"/>
+        <views:InfoRow Icon="{StaticResource WebCodeIcon}" Label="Web Code" DisplayContent="{Binding WebCode}"/>
     </StackPanel>
 
 </UserControl>

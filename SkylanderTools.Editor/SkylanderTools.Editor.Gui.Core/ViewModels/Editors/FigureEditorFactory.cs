@@ -1,19 +1,20 @@
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Core.Repository;
+using SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
-/// <summary>Selects and builds the per-type editor view model for a loaded figure.</summary>
-public static class FigureEditorFactory
+/// <inheritdoc cref="IFigureEditorFactory"/>
+/// <summary>Creates the factory.</summary>
+/// <param name="catalog">Provides the panels with names, pictures and choices.</param>
+public sealed class FigureEditorFactory(IFigureCatalogService catalog) : IFigureEditorFactory
 {
-    /// <summary>Creates the matching editor for <paramref name="file"/>, or <see langword="null"/> for a
-    /// figure type that carries no editable stats (e.g. a plain item).</summary>
-    public static FigureEditorViewModel? Create(SkyFile file, ISkylanderRepository repository) => file switch
+    /// <inheritdoc/>
+    public FigureEditorViewModel? Create(SkyFile file) => file switch
     {
-        SkylanderFile s => new SkylanderEditorViewModel(s, repository),
-        VehicleFile v => new VehicleEditorViewModel(v, repository),
-        TrapFile t => new TrapEditorViewModel(t, repository),
-        CreationCrystalFile c => new CreationCrystalEditorViewModel(c, repository),
+        SkylanderFile skylander => new SkylanderEditorViewModel(skylander, catalog),
+        VehicleFile vehicle => new VehicleEditorViewModel(vehicle, catalog),
+        TrapFile trap => new TrapEditorViewModel(trap, catalog),
+        CreationCrystalFile crystal => new CreationCrystalEditorViewModel(crystal, catalog),
         _ => null,
     };
 }

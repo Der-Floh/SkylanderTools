@@ -4,17 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
-             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
-             xmlns:catalog="using:SkylanderTools.Common.Core.Data.Catalog"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.TrapEditorView"
-             x:Name="Root"
              x:DataType="editors:TrapEditorViewModel">
-
-    <UserControl.Resources>
-        <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
-        <converters:VillainIconConverter x:Key="VillainIconConverter"/>
-    </UserControl.Resources>
 
     <Grid ColumnDefinitions="*,Auto,*" Margin="12">
 
@@ -38,7 +30,7 @@
                           HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="editors:TrappedVillainViewModel">
-                            <TextBlock Text="{Binding SlotSummary}"/>
+                            <TextBlock Text="{Binding Summary}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
@@ -50,20 +42,7 @@
             </Border>
 
             <TextBlock Text="Trap Info" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
-            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Default Villain">
-                <ComboBox ItemsSource="{Binding Villains}" SelectedItem="{Binding SelectedVariantVillain}" HorizontalAlignment="Stretch">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="catalog:VillainEntry">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Image Source="{Binding Id, Converter={StaticResource VillainIconConverter}}"
-                                       Width="30" Height="30"
-                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Default Villain" Content="{Binding DefaultVillain}"/>
             <views:InfoRow Icon="{StaticResource VillainIcon}" Label="Pre-trapped villain">
                 <views:YesNoBox Value="{Binding Figure.HasPreTrappedVillain}" IsEnabled="False"/>
             </views:InfoRow>

@@ -1,71 +1,45 @@
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Platform.Storage;
 
 using SkylanderTools.Common.Avalonia.Utilities;
-using SkylanderTools.Editor.Gui.Core.Constants;
 using SkylanderTools.Editor.Gui.Core.ViewModels;
 
 namespace SkylanderTools.Editor.Gui.Core.Views;
 
-/// <summary>The editor's main content view (figure header, stats, upgrade tree, and file drop target).</summary>
+/// <summary>The editor's content: the drop target for files, the header, the editor panel and the buttons.</summary>
 public sealed partial class MainView : UserControl
 {
-    /// <summary>Design-time constructor - real usage always goes through DI.</summary>
-    public MainView() : this(new MainViewModel()) { }
+    private const string DragOverClass = "dragOver";
 
-    /// <summary>Creates the view bound to <paramref name="viewModel"/>.</summary>
-    public MainView(MainViewModel viewModel)
+    /// <summary>Creates the view.</summary>
+    public MainView()
     {
         InitializeComponent();
-        DataContext = viewModel;
     }
 
-    private void OnPickFileDragEnter(object? sender, DragEventArgs e)
+    private void OnDragOver(object? sender, DragEventArgs e)
     {
-        if (sender is Border border && IsAcceptableDrag(e))
-            border[!Border.BorderBrushProperty] = new DynamicResourceExtension("AccentColor");
+        var isAccepted = IsAccepted(e);
+        DropArea.Classes.Set(DragOverClass, isAccepted);
+        e.DragEffects = isAccepted ? DragDropEffects.Copy : DragDropEffects.None;
     }
 
-    private void OnPickFileDragLeave(object? sender, DragEventArgs e)
+    private void OnDragLeave(object? sender, DragEventArgs e) => DropArea.Classes.Remove(DragOverClass);
+
+    private async void OnDrop(object? sender, DragEventArgs e)
     {
-        if (sender is Border border)
-            border[!Border.BorderBrushProperty] = new DynamicResourceExtension("BorderColor");
+        DropArea.Classes.Remove(DragOverClass);
+        if (GetFigureFile(e) is { } file)
+            await ViewModel.OpenAsync(file);
     }
 
-    private void OnPickFileDragOver(object? sender, DragEventArgs e)
-        => e.DragEffects = IsAcceptableDrag(e) ? DragDropEffects.Copy : DragDropEffects.None;
+    private MainViewModel ViewModel => (MainViewModel)DataContext!;
 
-    private async void OnPickFileDrop(object? sender, DragEventArgs e)
-    {
-        if (sender is Border border)
-            border[!Border.BorderBrushProperty] = new DynamicResourceExtension("BorderColor");
+    // Browsers only reveal the dragged files once they are dropped.
+    private bool IsAccepted(DragEventArgs e)
+        => PlatformInfo.IsBrowser ? e.DataTransfer.Contains(DataFormat.File) : GetFigureFile(e) is not null;
 
-        var file = GetSingleAcceptedFile(e);
-        if (file is null || DataContext is not MainViewModel viewModel)
-            return;
-
-        await viewModel.LoadFileAsync(file);
-    }
-
-    // Browsers can't read dragged file contents until drop, so on browser only check that a file is
-    // being dragged; native platforms can filter by extension already at hover.
-    private static bool IsAcceptableDrag(DragEventArgs e)
-        => PlatformInfo.IsBrowser
-            ? e.DataTransfer.Formats.Contains(DataFormat.File)
-            : GetSingleAcceptedFile(e) is not null;
-
-    private static IStorageFile? GetSingleAcceptedFile(DragEventArgs e)
-    {
-        if (!e.DataTransfer.Formats.Contains(DataFormat.File))
-            return null;
-
-        var files = e.DataTransfer.TryGetFiles()?.OfType<IStorageFile>().ToArray();
-        if (files is null || files.Length != 1)
-            return null;
-
-        var file = files[0];
-        return SupportedFileExtensions.IsAccepted(file.Name) ? file : null;
-    }
+    private IStorageFile? GetFigureFile(DragEventArgs e)
+        => e.DataTransfer.TryGetFiles() is [IStorageFile file] && ViewModel.CanOpen(file.Name) ? file : null;
 }

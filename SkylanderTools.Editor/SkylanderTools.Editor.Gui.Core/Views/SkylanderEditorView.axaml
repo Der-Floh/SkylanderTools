@@ -3,26 +3,20 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
-             xmlns:vm="using:SkylanderTools.Editor.Gui.Core.ViewModels"
+             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
-             xmlns:data="using:SkylanderTools.Common.Core.Data"
              xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
-             xmlns:cconv="using:SkylanderTools.Common.Avalonia.Converters"
-             xmlns:display="using:SkylanderTools.Editor.Gui.Core.Display"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.SkylanderEditorView"
              x:Name="Root"
              x:DataType="editors:SkylanderEditorViewModel">
 
     <UserControl.Resources>
-        <cconv:AssetPathToBitmapConverter x:Key="AssetPathToBitmapConverter"/>
-        <converters:HatIconConverter x:Key="HatIconConverter"/>
-        <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
         <converters:ResourceKeyConverter x:Key="ResourceKeyConverter"/>
     </UserControl.Resources>
 
     <UserControl.DataTemplates>
-        <DataTemplate DataType="vm:UpgradeTreeViewModel">
+        <DataTemplate DataType="editors:UpgradeTreeViewModel">
             <views:UpgradeTreeView/>
         </DataTemplate>
     </UserControl.DataTemplates>
@@ -40,6 +34,9 @@
             <Setter Property="Margin" Value="10"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
+        <Style Selector="Image.incomplete">
+            <Setter Property="Opacity" Value="0.4"/>
+        </Style>
         <Style Selector="StackPanel.sectionContent">
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="12,0,0,0"/>
@@ -54,27 +51,12 @@
             <TextBlock Text="Character" FontSize="16" FontWeight="SemiBold"/>
 
             <views:InfoRow Icon="{StaticResource NicknameIcon}" Label="Nickname">
-                <TextBox Text="{Binding Figure.Nickname}" Watermark="No Nickname"/>
+                <TextBox Text="{Binding Figure.Nickname}" MaxLength="{x:Static figures:SkylanderFile.MaxNicknameLength}" Watermark="No Nickname"/>
             </views:InfoRow>
 
             <views:FigureIdentityView/>
 
-            <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat">
-                <ComboBox ItemsSource="{Binding Hats}"
-                          SelectedItem="{Binding SelectedHat}"
-                          HorizontalAlignment="Stretch">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="data:SkyHatEntry">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Image Source="{Binding Id, Converter={StaticResource HatIconConverter}}"
-                                       Width="30" Height="30"
-                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource HatIcon}" Label="Hat" Content="{Binding Hat}"/>
 
             <!-- Heroic Challenges (universal list, spans Spyro's Adventure + Giants) -->
             <Expander HorizontalAlignment="Stretch" IsExpanded="False" ExpandDirection="Down"
@@ -85,27 +67,22 @@
                         <TextBlock Text="Heroic Challenges" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Expander.Header>
-
-                <ItemsControl ItemsSource="{Binding HeroicChallengeRows}">
+                <ItemsControl ItemsSource="{Binding HeroicChallenges}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="display:HeroicChallengeRow">
+                        <DataTemplate DataType="editors:HeroicChallengeViewModel">
                             <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                                <Image Grid.Column="0" Classes="rowIcon"
+                                <Image Grid.Column="0" Classes="rowIcon" Classes.incomplete="{Binding !IsComplete}"
                                        Source="{Binding IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
-                                       RenderOptions.BitmapInterpolationMode="HighQuality"
-                                       IsVisible="{Binding IconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                       Opacity="{Binding IconOpacity}"/>
+                                       RenderOptions.BitmapInterpolationMode="HighQuality"/>
                                 <StackPanel Grid.Column="1" Classes="sectionContent">
                                     <TextBlock Text="{Binding Name}"/>
-                                    <TextBlock Text="{Binding StatusDisplay}" Opacity="0.7"
+                                    <TextBlock Text="{Binding Status}" Opacity="0.7"
                                                IsVisible="{Binding !#Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"/>
                                     <ToggleButton Classes="ButtonLook"
-                                            IsChecked="{Binding IsComplete, Mode=OneWay}"
-                                            Content="{Binding StatusDisplay}"
-                                            HorizontalAlignment="Left"
-                                            IsVisible="{Binding #Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"
-                                            Command="{Binding #Root.((editors:SkylanderEditorViewModel)DataContext).ToggleHeroicChallengeCommand}"
-                                            CommandParameter="{Binding}"/>
+                                                  IsChecked="{Binding IsComplete}"
+                                                  Content="{Binding Status}"
+                                                  HorizontalAlignment="Left"
+                                                  IsVisible="{Binding #Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"/>
                                 </StackPanel>
                             </Grid>
                         </DataTemplate>
@@ -113,7 +90,7 @@
                 </ItemsControl>
             </Expander>
 
-            <!-- Quests (Giants / Swap Force only) -->
+            <!-- Quests (Giants and SWAP Force only) -->
             <Expander IsVisible="{Binding HasQuests}" HorizontalAlignment="Stretch"
                       IsExpanded="False" ExpandDirection="Down" Background="{DynamicResource RegionColor}" Margin="0,8,0,0">
                 <Expander.Header>
@@ -122,26 +99,34 @@
                         <TextBlock Text="Quests" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Expander.Header>
-
-                <ItemsControl ItemsSource="{Binding Quests}">
+                <ItemsControl ItemsSource="{Binding QuestGroups}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="display:QuestDisplayRow">
-                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-                                <Svg Grid.Column="0" Classes="rowIcon" Path="{Binding IconKey, Converter={StaticResource ResourceKeyConverter}}"/>
-                                <StackPanel Grid.Column="1" Classes="sectionContent">
-                                    <TextBlock Text="{Binding Label}"/>
-                                    <TextBlock Text="{Binding ValueDisplay}" Opacity="0.7"
-                                               IsVisible="{Binding !#Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"/>
-                                    <StackPanel IsVisible="{Binding #Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}">
-                                        <NumericUpDown IsVisible="{Binding !IsBoolean}"
-                                                       Value="{Binding NumericValue, Converter={StaticResource NumericToDecimalConverter}}"
-                                                       Minimum="0" Maximum="{Binding Maximum}"/>
-                                        <CheckBox IsVisible="{Binding IsBoolean}"
-                                                  Content="Complete"
-                                                  IsChecked="{Binding BooleanValue}"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Grid>
+                        <DataTemplate DataType="editors:QuestGroupViewModel">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                <ItemsControl ItemsSource="{Binding Quests}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="editors:QuestViewModel">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                                                <Svg Grid.Column="0" Classes="rowIcon" Path="{Binding IconKey, Converter={StaticResource ResourceKeyConverter}}"/>
+                                                <StackPanel Grid.Column="1" Classes="sectionContent">
+                                                    <TextBlock Text="{Binding Label}"/>
+                                                    <TextBlock Text="{Binding Status}" Opacity="0.7"
+                                                               IsVisible="{Binding !#Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}"/>
+                                                    <StackPanel IsVisible="{Binding #Root.((editors:SkylanderEditorViewModel)DataContext).IsAdvancedEditMode}">
+                                                        <NumericUpDown IsVisible="{Binding IsCounter}"
+                                                                       Value="{Binding Value, Converter={StaticResource NumericToDecimalConverter}}"
+                                                                       Minimum="0" Maximum="{Binding Maximum}"/>
+                                                        <CheckBox IsVisible="{Binding !IsCounter}"
+                                                                  Content="Complete"
+                                                                  IsChecked="{Binding IsComplete}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -174,54 +159,30 @@
 
             <views:InfoRow Icon="{StaticResource HeroPointsIcon}" Label="Hero Points">
                 <NumericUpDown Value="{Binding Figure.HeroPoints, Converter={StaticResource NumericToDecimalConverter}}"
-                               Minimum="0" Maximum="100" Increment="1"/>
+                               Minimum="0" Maximum="999" Increment="1"/>
             </views:InfoRow>
 
             <!-- Skill Path / Upgrades -->
-            <ContentControl Content="{Binding UpgradeSection}" HorizontalContentAlignment="Stretch"/>
+            <ContentControl Content="{Binding Upgrades}" HorizontalContentAlignment="Stretch"/>
 
             <views:InfoRow Icon="{StaticResource NoKilledIcon}" Label="No. Killed"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding Figure.MonsterMasherProgress}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
+                           IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding Figure.MonsterMasherProgress}">
                 <views:InfoRow.EditContent>
                     <NumericUpDown Value="{Binding Figure.MonsterMasherProgress, Converter={StaticResource NumericToDecimalConverter}}"
                                    Minimum="0" Maximum="1000" Increment="1"/>
                 </views:InfoRow.EditContent>
             </views:InfoRow>
 
-            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="First Played"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding FirstPlayedDisplay}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
-                <views:InfoRow.EditContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <DatePicker SelectedDate="{Binding FirstPlayedDate}"/>
-                        <TimePicker SelectedTime="{Binding FirstPlayedTime}"/>
-                    </StackPanel>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="First Played" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding FirstPlayed.Display}" EditContent="{Binding FirstPlayed}"/>
 
-            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Played"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding LastPlayedDisplay}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
-                <views:InfoRow.EditContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <DatePicker SelectedDate="{Binding LastPlayedDate}"/>
-                        <TimePicker SelectedTime="{Binding LastPlayedTime}"/>
-                    </StackPanel>
-                </views:InfoRow.EditContent>
-            </views:InfoRow>
+            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Played" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding LastPlayed.Display}" EditContent="{Binding LastPlayed}"/>
 
             <views:InfoRow Icon="{StaticResource TimeOnPortalIcon}" Label="Time on Portal"
-                           IsEditing="{Binding IsAdvancedEditMode}">
-                <views:InfoRow.DisplayContent>
-                    <TextBlock Text="{Binding TimeOnPortalDisplay}" Opacity="0.7"/>
-                </views:InfoRow.DisplayContent>
+                           IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding Figure.TimeOnPortalSeconds, Converter={StaticResource DurationConverter}}">
                 <views:InfoRow.EditContent>
                     <NumericUpDown Value="{Binding Figure.TimeOnPortalSeconds, Converter={StaticResource NumericToDecimalConverter}}"
                                    Minimum="0" Maximum="4294967295" Increment="60"/>

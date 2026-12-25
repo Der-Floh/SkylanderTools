@@ -1,106 +1,60 @@
-using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 using SkylanderTools.Common.Core.Data;
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Core.Repository;
+using SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
-/// <summary>Editor panel for a trap: the currently-trapped villain plus the cache of previously-trapped
-/// villains, all sharing one villain form.</summary>
-public sealed class TrapEditorViewModel : FigureEditorViewModel
+/// <summary>Editor panel for a trap: the current villain and the cache of earlier ones.</summary>
+public sealed partial class TrapEditorViewModel : FigureEditorViewModel
 {
-    /// <summary>The strongly-typed figure under edit.</summary>
+    private TrappedVillain _savedVillain;
+
+    /// <summary>The figure under edit.</summary>
     public TrapFile Figure { get; }
 
-    /// <summary>Selectable villains, with an empty "None" option first (shared by every villain slot and
-    /// the variant-villain picker).</summary>
-    public IReadOnlyList<VillainEntry> Villains { get; }
-
-    /// <summary>The currently-trapped villain.</summary>
+    /// <summary>The villain that is currently trapped.</summary>
     public TrappedVillainViewModel ActiveVillain { get; }
 
-    /// <summary>The cache of previously-trapped villains (most-recent first).</summary>
+    /// <summary>The villains that were trapped before, most recent first.</summary>
     public IReadOnlyList<TrappedVillainViewModel> CachedVillains { get; }
 
-    // The active villain as of load / last save; used to detect an id change and to know which villain to
-    // push into the cache on save.
-    private TrappedVillain _activeBaseline;
+    /// <summary>The earlier villain that is shown for editing.</summary>
+    [ObservableProperty]
+    public partial TrappedVillainViewModel SelectedCachedVillain { get; set; }
 
-    private TrappedVillainViewModel? _selectedCachedVillain;
+    /// <summary>The villain the trap falls back to while it is empty.</summary>
+    public OptionSelectorViewModel DefaultVillain { get; }
 
-    /// <summary>The cache slot currently shown for editing (only one is displayed at a time to save space).</summary>
-    public TrappedVillainViewModel? SelectedCachedVillain
-    {
-        get => _selectedCachedVillain;
-        set
-        {
-            _selectedCachedVillain = value;
-            OnPropertyChanged();
-        }
-    }
-
-    /// <summary>Creates the trap editor for <paramref name="figure"/>.</summary>
-    public TrapEditorViewModel(TrapFile figure, ISkylanderRepository repository) : base(figure)
+    /// <summary>Creates the panel for <paramref name="figure"/>.</summary>
+    /// <param name="figure">The figure under edit.</param>
+    /// <param name="catalog">Provides the names, pictures and choices.</param>
+    public TrapEditorViewModel(TrapFile figure, IFigureCatalogService catalog) : base(figure, catalog.GetInfo(figure))
     {
         Figure = figure;
+        _savedVillain = figure.ActiveVillain.Clone();
 
-        var noHat = new SkyHatEntry { Id = 0, DisplayName = "No Hat" };
-        IReadOnlyList<SkyHatEntry> hats = [noHat, .. repository.GetAllHatEntries(SkylanderGame.TrapTeam)];
-        var trinkets = repository.GetTrinkets();
+        var villains = catalog.GetVillains();
+        var hats = catalog.GetHats(upToGame: SkylanderGame.TrapTeam);
+        var trinkets = catalog.GetTrinkets();
 
-        var none = new VillainEntry { Id = 0, DisplayName = "None" };
-        Villains = [none, .. repository.GetVillains().OrderBy(v => v.DisplayName, StringComparer.OrdinalIgnoreCase)];
+        ActiveVillain = new(figure.ActiveVillain, villains, hats, trinkets);
+        CachedVillains = [.. figure.CachedVillains.Select((villain, index) => new TrappedVillainViewModel(villain, villains, hats, trinkets, $"Slot {index + 1}"))];
+        SelectedCachedVillain = CachedVillains[0];
+        DefaultVillain = new(villains, () => figure.VariantVillainId, id => figure.VariantVillainId = (byte)id);
 
-        ActiveVillain = WrapVillain(figure.ActiveVillain, hats, trinkets);
-        CachedVillains = [.. figure.CachedVillains.Select((v, i) => WrapVillain(v, hats, trinkets, $"Slot {i + 1}"))];
-        _selectedCachedVillain = CachedVillains.Count > 0 ? CachedVillains[0] : null;
-
-        _activeBaseline = figure.ActiveVillain.Clone();
-
-        figure.PropertyChanged += OnMutated;
+        foreach (var villain in figure.CachedVillains.Prepend(figure.ActiveVillain))
+            villain.PropertyChanged += (_, _) => RaiseChanged();
     }
 
-    private TrappedVillainViewModel WrapVillain(TrappedVillain villain,
-        IReadOnlyList<SkyHatEntry> hats, IReadOnlyList<NamedCatalogEntry> trinkets, string? label = null)
-    {
-        var vm = new TrappedVillainViewModel(villain, Villains, hats, trinkets, label);
-        vm.Changed += RaiseChanged;
-        return vm;
-    }
-
-    /// <summary>The trap's variant villain (loaded when the primary villain slot is empty).</summary>
-    public VillainEntry? SelectedVariantVillain
-    {
-        get => FindVillain(Figure.VariantVillainId);
-        set { if (value is not null) Figure.VariantVillainId = (byte)(value.Id ?? 0); }
-    }
-
-    private VillainEntry? FindVillain(byte id)
-    {
-        foreach (var villain in Villains)
-        {
-            if (villain.Id == id)
-                return villain;
-        }
-        return Villains.Count > 0 ? Villains[0] : null;
-    }
-
-    /// <inheritdoc/>
+    /// <summary>Moves a villain that was replaced into the cache, like the game does.</summary>
     public override void PrepareForSave()
     {
-        if (Figure.ActiveVillain.VillainId == _activeBaseline.VillainId)
+        if (Figure.ActiveVillain.VillainId == _savedVillain.VillainId)
             return;
 
-        Figure.ApplyVillainSwap(_activeBaseline);
-        _activeBaseline = Figure.ActiveVillain.Clone();
-    }
-
-    private void OnMutated(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(TrapFile.VariantVillainId))
-            OnPropertyChanged(nameof(SelectedVariantVillain));
-        RaiseChanged();
+        Figure.ApplyVillainSwap(_savedVillain);
+        _savedVillain = Figure.ActiveVillain.Clone();
     }
 }

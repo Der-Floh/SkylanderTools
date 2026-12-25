@@ -1,133 +1,45 @@
-using System.ComponentModel;
-
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Core.Repository;
-
-using SkylanderTools.Editor.Gui.Core.Utilities;
+using SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.Gui.Core.ViewModels.Editors;
 
-/// <summary>Editor panel for a Creation Crystal (Imaginator): money, element, nickname, and the full
-/// bit-packed appearance struct.</summary>
-public sealed partial class CreationCrystalEditorViewModel : FigureEditorViewModel
+/// <summary>Editor panel for a Creation Crystal: money, element, nickname, battle class and appearance.</summary>
+public sealed class CreationCrystalEditorViewModel : FigureEditorViewModel
 {
-    private const string BattleClassField = "Battle Class";
-    private readonly int _battleClassIndex = IndexOf(BattleClassField);
-
-    /// <summary>The strongly-typed figure under edit.</summary>
+    /// <summary>The figure under edit.</summary>
     public CreationCrystalFile Figure { get; }
 
-    /// <summary>Editable rows for every packed appearance field except the battle class (which has its own dropdown).</summary>
+    /// <summary>The battle class of the Imaginator.</summary>
+    public OptionSelectorViewModel BattleClass { get; }
+
+    /// <summary>Every value of the appearance except for the battle class.</summary>
     public IReadOnlyList<CyosFieldRowViewModel> AppearanceRows { get; }
 
-    /// <summary>Selectable Imaginator battle classes.</summary>
-    public IReadOnlyList<NamedCatalogEntry> BattleClasses { get; }
+    /// <summary>When the figure was last placed on a portal.</summary>
+    public TimestampViewModel LastPlaced { get; }
 
-    /// <summary>The last-placed timestamp formatted for the read-only display.</summary>
-    public string LastPlacedDisplay => StatFormat.Timestamp(Figure.LastPlaced);
+    /// <summary>When the figure was last reset.</summary>
+    public TimestampViewModel LastReset { get; }
 
-    /// <summary>The last-reset timestamp formatted for the read-only display.</summary>
-    public string LastResetDisplay => StatFormat.Timestamp(Figure.LastReset);
-
-    /// <summary>Creates the Creation Crystal editor for <paramref name="figure"/>.</summary>
-    public CreationCrystalEditorViewModel(CreationCrystalFile figure, ISkylanderRepository repository) : base(figure)
+    /// <summary>Creates the panel for <paramref name="figure"/>.</summary>
+    /// <param name="figure">The figure under edit.</param>
+    /// <param name="catalog">Provides the names, pictures and choices.</param>
+    public CreationCrystalEditorViewModel(CreationCrystalFile figure, IFigureCatalogService catalog) : base(figure, catalog.GetInfo(figure))
     {
         Figure = figure;
-        BattleClasses = repository.GetBattleClasses();
+        LastPlaced = new(() => figure.LastPlaced, value => figure.LastPlaced = value);
+        LastReset = new(() => figure.LastReset, value => figure.LastReset = value);
 
-        var rows = new List<CyosFieldRowViewModel>(CyosAppearance.Schema.Count);
-        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
+        BattleClass = new(catalog.GetBattleClasses(), () => figure.Appearance.BattleClass, id =>
         {
-            if (i == _battleClassIndex)
-                continue; // surfaced as a dedicated dropdown instead of a numeric row
-
-            var row = new CyosFieldRowViewModel(figure.Appearance, i);
-            row.Changed += RaiseChanged;
-            rows.Add(row);
-        }
-        AppearanceRows = rows;
-
-        figure.PropertyChanged += OnFigurePropertyChanged;
-    }
-
-    /// <summary>The selected battle class (bound to the packed appearance field).</summary>
-    public NamedCatalogEntry? SelectedBattleClass
-    {
-        get
-        {
-            var current = Figure.Appearance.Values[_battleClassIndex];
-            foreach (var entry in BattleClasses)
-            {
-                if (entry.Id == current)
-                    return entry;
-            }
-            return null;
-        }
-        set
-        {
-            if (value is null || Figure.Appearance.Values[_battleClassIndex] == value.Id)
-                return;
-            Figure.Appearance.Values[_battleClassIndex] = value.Id;
-            OnPropertyChanged();
+            figure.Appearance.BattleClass = id;
             RaiseChanged();
-        }
-    }
+        });
 
-    private static int IndexOf(string fieldName)
-    {
-        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
-        {
-            if (CyosAppearance.Schema[i].Name == fieldName)
-                return i;
-        }
-        return 0;
-    }
-
-    /// <summary>The date component of the last-placed timestamp.</summary>
-    public DateTimeOffset? LastPlacedDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure.LastPlaced);
-        set => Figure.LastPlaced = DateTimeOffsetSplit.WithDate(Figure.LastPlaced, value);
-    }
-
-    /// <summary>The time component of the last-placed timestamp.</summary>
-    public TimeSpan? LastPlacedTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure.LastPlaced);
-        set => Figure.LastPlaced = DateTimeOffsetSplit.WithTime(Figure.LastPlaced, value);
-    }
-
-    /// <summary>The date component of the last-reset timestamp.</summary>
-    public DateTimeOffset? LastResetDate
-    {
-        get => DateTimeOffsetSplit.ExtractDate(Figure.LastReset);
-        set => Figure.LastReset = DateTimeOffsetSplit.WithDate(Figure.LastReset, value);
-    }
-
-    /// <summary>The time component of the last-reset timestamp.</summary>
-    public TimeSpan? LastResetTime
-    {
-        get => DateTimeOffsetSplit.ExtractTime(Figure.LastReset);
-        set => Figure.LastReset = DateTimeOffsetSplit.WithTime(Figure.LastReset, value);
-    }
-
-    private void OnFigurePropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(CreationCrystalFile.LastPlaced):
-                OnPropertyChanged(nameof(LastPlacedDate));
-                OnPropertyChanged(nameof(LastPlacedTime));
-                OnPropertyChanged(nameof(LastPlacedDisplay));
-                break;
-            case nameof(CreationCrystalFile.LastReset):
-                OnPropertyChanged(nameof(LastResetDate));
-                OnPropertyChanged(nameof(LastResetTime));
-                OnPropertyChanged(nameof(LastResetDisplay));
-                break;
-        }
-
-        RaiseChanged();
+        AppearanceRows = [.. Enumerable.Range(0, CyosAppearance.Schema.Count)
+            .Where(index => CyosAppearance.Schema[index].Name != CyosAppearance.BattleClassField)
+            .Select(index => new CyosFieldRowViewModel(figure.Appearance, index))];
+        foreach (var row in AppearanceRows)
+            row.PropertyChanged += (_, _) => RaiseChanged();
     }
 }

@@ -5,21 +5,9 @@
              xmlns:vm="using:SkylanderTools.Editor.Gui.Core.ViewModels"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
              xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
-             xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
-             xmlns:cconv="using:SkylanderTools.Common.Avalonia.Converters"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="450"
              x:Class="SkylanderTools.Editor.Gui.Core.Views.MainView"
-             x:Name="Root"
              x:DataType="vm:MainViewModel">
-
-    <Design.DataContext>
-        <vm:MainViewModel/>
-    </Design.DataContext>
-
-    <UserControl.Resources>
-        <cconv:AssetPathToBitmapConverter x:Key="AssetPathToBitmapConverter"/>
-        <converters:PortalModeTooltipConverter x:Key="PortalModeTooltipConverter"/>
-    </UserControl.Resources>
 
     <UserControl.DataTemplates>
         <DataTemplate DataType="editors:SkylanderEditorViewModel">
@@ -36,26 +24,35 @@
         </DataTemplate>
     </UserControl.DataTemplates>
 
+    <UserControl.Styles>
+        <Style Selector="Border.dropArea">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        </Style>
+        <Style Selector="Border.dropArea.dragOver">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+        </Style>
+    </UserControl.Styles>
+
     <Panel>
         <Grid RowDefinitions="Auto,*,Auto" Margin="16">
             <!-- No-file state -->
             <StackPanel Grid.Row="0"
-                        IsVisible="{Binding !HasFile}"
+                        IsVisible="{Binding !HasFigure}"
                         VerticalAlignment="Center"
                         HorizontalAlignment="Center"
                         Spacing="8"
                         Margin="0,32,0,32">
 
-                <Border Width="360" Height="180"
+                <Border Name="DropArea" Classes="dropArea"
+                        Width="360" Height="180"
                         CornerRadius="12"
                         BorderThickness="2"
-                        BorderBrush="{DynamicResource BorderColor}"
                         Background="Transparent"
                         DragDrop.AllowDrop="True"
-                        DragDrop.DragEnter="OnPickFileDragEnter"
-                        DragDrop.DragLeave="OnPickFileDragLeave"
-                        DragDrop.DragOver="OnPickFileDragOver"
-                        DragDrop.Drop="OnPickFileDrop">
+                        DragDrop.DragEnter="OnDragOver"
+                        DragDrop.DragOver="OnDragOver"
+                        DragDrop.DragLeave="OnDragLeave"
+                        DragDrop.Drop="OnDrop">
                     <Button Command="{Binding PickFileCommand}"
                             HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -68,21 +65,20 @@
             </StackPanel>
 
             <!-- Editor form -->
-            <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding CanEdit}">
+            <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding HasFigure}">
 
                 <!-- Header (pinned): name + identity common to every figure type -->
                 <StackPanel Grid.Row="0" Spacing="12">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                         <Image Source="{Binding Info.IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
                                Width="64" Height="64"
-                               RenderOptions.BitmapInterpolationMode="HighQuality"
-                               IsVisible="{Binding Info.IconPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                        <TextBlock Text="{Binding Info.DisplayName}"
+                               RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                        <TextBlock Text="{Binding Info.Name}"
                                    FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <TextBlock Text="This file seems to be corrupted — some data may not be accurate."
-                               IsVisible="{Binding Info.IsChecksumWarningVisible}"
+                               IsVisible="{Binding Info.IsCorrupted, FallbackValue=False}"
                                Foreground="{DynamicResource WarningColor}"
                                TextWrapping="Wrap" HorizontalAlignment="Center"/>
 
@@ -103,24 +99,24 @@
                     <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
                         <ToggleButton Classes="ButtonLook"
                                 IsChecked="{Binding IsAdvancedEditMode}"
-                                IsEnabled="{Binding CanEdit}"
-                                MaxHeight="48" IsDefault="True"
+                                IsEnabled="{Binding HasFigure}"
+                                MaxHeight="48"
                                 ToolTip.Tip="Toggle Advanced Edit Mode">
                             <Svg Path="{StaticResource EditSquareIcon}" />
                         </ToggleButton>
                         <ToggleButton Classes="ButtonLook"
                                 IsChecked="{Binding IsPortalMode}"
                                 IsEnabled="{Binding IsPortalSupported}"
-                                MaxHeight="48" IsDefault="True"
-                                ToolTip.Tip="{Binding IsPortalSupported, Converter={StaticResource PortalModeTooltipConverter}}">
+                                MaxHeight="48"
+                                ToolTip.Tip="{Binding PortalModeHint}">
                             <Svg Path="{StaticResource PortalIcon}" />
                         </ToggleButton>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
-                        <Button Command="{Binding ResetCommand}" MaxHeight="48" IsDefault="True">
+                        <Button Command="{Binding ResetCommand}" MaxHeight="48">
                             <Svg Path="{StaticResource ResetIcon}" />
                         </Button>
-                        <Button Command="{Binding SaveCommand}" MaxHeight="48" IsDefault="True">
+                        <Button Command="{Binding SaveCommand}" MaxHeight="48">
                             <Svg Path="{StaticResource SaveIcon}" />
                         </Button>
                     </StackPanel>
