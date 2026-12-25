@@ -10,15 +10,6 @@
         MinHeight="480" MinWidth="350"
         WindowStartupLocation="CenterScreen">
 
-    <Panel Name="ResponsiveHost">
-        <views:MainView/>
-        <WindowNotificationManager Name="MainWindowNotificationManager" FontSize="16">
-            <WindowNotificationManager.Styles>
-                <Style Selector="NotificationCard.clickable">
-                    <Setter Property="Cursor" Value="Hand" />
-                </Style>
-            </WindowNotificationManager.Styles>
-        </WindowNotificationManager>
-    </Panel>
+    <views:MainView/>
 
 </Window>

@@ -17,20 +17,18 @@ internal sealed class Program
     // nothing is initialised yet.
     [STAThread]
     public static void Main(string[] args)
-    {
-        App.ConfigureShellServices = services =>
-        {
-            services.AddSingleton<IVirtualPortal, Rpcs3VirtualPortal>();
-            services.AddSingleton<IControllerService, Sdl3ControllerService>();
-        };
-
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
-    }
+        => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
     // Avalonia configuration, don't remove; also used by the visual designer.
     public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<App>()
+        => AppBuilder.Configure(() => new App(AddPlatformServices))
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
+
+    private static void AddPlatformServices(IServiceCollection services)
+    {
+        services.AddSingleton<IVirtualPortal, Rpcs3VirtualPortal>();
+        services.AddSingleton<IControllerService, Sdl3ControllerService>();
+    }
 }

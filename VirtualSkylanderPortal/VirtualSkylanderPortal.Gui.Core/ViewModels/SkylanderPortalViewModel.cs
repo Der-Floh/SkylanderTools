@@ -1,137 +1,106 @@
-using System.Collections.ObjectModel;
-
-using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
-using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
+using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Gui.Core.Service.FigureServ;
 using VirtualSkylanderPortal.Gui.Core.Service.PortalServ;
 
 namespace VirtualSkylanderPortal.Gui.Core.ViewModels;
 
-/// <summary>Creates the portal view model over the given virtual portal service.</summary>
-public sealed partial class SkylanderPortalViewModel(INotificationService notificationService, IVirtualPortalService portalService) : ViewModelBase(notificationService)
+/// <summary>The portal panel. It always shows what the emulator reports, never what the app assumes.</summary>
+public sealed class SkylanderPortalViewModel : ViewModelBase
 {
-    private const int PortalSlotCount = 4;
+    private readonly IVirtualPortalService _portalService;
+    private readonly IFigureService _figureService;
 
-    /// <summary>The four portal slots and their occupants.</summary>
-    public ObservableCollection<PortalSlot> PortalSlots { get; } =
-    [
-        new() { SlotIndex = 0 },
-        new() { SlotIndex = 1 },
-        new() { SlotIndex = 2 },
-        new() { SlotIndex = 3 },
-    ];
+    /// <summary>The slots of the portal.</summary>
+    public IReadOnlyList<PortalSlotViewModel> Slots { get; }
 
-    /// <summary>The "N / 4 Skylanders on portal" summary text.</summary>
-    public string StatusText => $"{PortalSlots.Count(s => s.SkyObject is not null)} / {PortalSlotCount} Skylanders on portal";
+    /// <summary>How many slots are taken, as text.</summary>
+    public string StatusText => $"{Slots.Count(slot => slot.IsOccupied)} / {Slots.Count} Skylanders on portal";
 
-    /// <summary>Whether <paramref name="skylander"/> can be added (a slot is free and it isn't already placed).</summary>
-    public bool CanAddSkylander(SkyObject skylander) =>
-        PortalSlots.Any(s => s.SkyObject is null) &&
-        PortalSlots.All(s => s.SkyObject != skylander);
-
-    /// <summary>Places a figure on the portal. With no <paramref name="slot"/> it fills the first empty
-    /// slot (the "add" case); with one it targets that slot, relocating the figure or replacing the
-    /// occupant (the drag-and-drop case). Optimistic: the failure path rolls the display back.</summary>
-    /// <remarks>The rollback assumes the backend is unchanged, which holds when RPCS3 is fully offline
-    /// (the first command fails before any change). If RPCS3 drops mid-sequence - after a Remove
-    /// succeeds but before Place - the UI and backend can briefly disagree; a true re-sync would need a
-    /// slot-read the RPCS3 protocol doesn't expose.</remarks>
-    public void PlaceInSlot(SkyObject skylander, PortalSlot? slot = null)
+    /// <summary>Creates the panel.</summary>
+    public SkylanderPortalViewModel(
+        IVirtualPortalService portalService,
+        IFigureService figureService,
+        INotificationService notificationService,
+        ILogger<SkylanderPortalViewModel> logger) : base(notificationService, logger)
     {
-        slot ??= PortalSlots.FirstOrDefault(s => s.SkyObject is null);
-        if (slot is null)
-            return;
-
-        if (slot.SkyObject == skylander)
-            return;
-
-        var sourceSlot = PortalSlots.FirstOrDefault(s => s.SkyObject == skylander);
-        var sourceSlotIndex = sourceSlot?.SlotIndex;
-        var previous = slot.SkyObject;
-        var targetSlotIndex = slot.SlotIndex;
-
-        sourceSlot?.SkyObject = null;
-
-        slot.SkyObject = skylander;
-        OnPropertyChanged(nameof(StatusText));
-
-        _ = RunGuardedAsync(async () =>
-        {
-            var placed = false;
-            try
-            {
-                await SendPlaceCommandsAsync(skylander, targetSlotIndex, sourceSlotIndex, previous is not null);
-                placed = true;
-            }
-            finally
-            {
-                if (!placed)
-                {
-                    slot.SkyObject = previous;
-                    sourceSlot?.SkyObject = skylander;
-                    OnPropertyChanged(nameof(StatusText));
-                }
-            }
-        });
+        _portalService = portalService;
+        _figureService = figureService;
+        Slots = [.. Enumerable.Range(0, portalService.SlotCount).Select(index => new PortalSlotViewModel(index, RemoveAsync))];
     }
 
-    private async Task SendPlaceCommandsAsync(SkyObject skylander, int targetSlotIndex, int? sourceSlotIndex, bool removePrevious)
+    /// <summary>Looks for a portal, shows the figures that are already on it and tells the user the result.</summary>
+    public Task ConnectAsync() => RunGuardedAsync(async () =>
     {
-        if (sourceSlotIndex.HasValue)
-            await portalService.RemoveAsync(sourceSlotIndex.Value);
-        if (removePrevious)
-            await portalService.RemoveAsync(targetSlotIndex);
-        await portalService.PlaceAsync(skylander.CurrentVariant, targetSlotIndex);
-    }
-
-    [RelayCommand]
-    private void RemoveSkylander(PortalSlot slot)
-    {
-        var skylander = slot.SkyObject;
-        if (skylander is null)
-            return;
-
-        slot.SkyObject = null;
-        OnPropertyChanged(nameof(StatusText));
-
-        _ = RunGuardedAsync(async () =>
+        try
         {
-            var removed = false;
-            try
-            {
-                await portalService.RemoveAsync(slot.SlotIndex);
-                removed = true;
-            }
-            finally
-            {
-                if (!removed)
-                {
-                    slot.SkyObject = skylander;
-                    OnPropertyChanged(nameof(StatusText));
-                }
-            }
-        });
-    }
-
-    /// <summary>Removes every figure from the portal (and the backend, if any were present).</summary>
-    [RelayCommand]
-    public void ClearPortal()
-    {
-        var hadFigures = PortalSlots.Any(s => s.SkyObject is not null);
-
-        foreach (var slot in PortalSlots)
-        {
-            slot.SkyObject = null;
+            var state = await _portalService.GetStateAsync();
+            Show(state);
+            Notifications.ShowSuccess("Connected to the virtual portal.", state.PortalName);
         }
+        catch (VirtualPortalException ex)
+        {
+            Notifications.ShowWarning(ex.Message, "Virtual portal");
+        }
+    });
 
+    /// <summary>Places a figure on the first free slot.</summary>
+    public Task AddAsync(SkyObjectEntry entry) => RunAsync(() => _portalService.AddAsync(entry));
+
+    /// <summary>Removes a figure that is on the portal, or adds it if it isn't.</summary>
+    public Task ToggleAsync(SkyObjectEntry entry) => RunAsync(() => _portalService.ToggleAsync(entry));
+
+    /// <summary>Ends the dragging of a figure: places it on the slot it was dropped on, or takes it off the
+    /// portal if it was dragged from a slot to somewhere else.</summary>
+    /// <param name="source">What the figure was dragged from.</param>
+    /// <param name="target">The slot below the pointer, or <see langword="null"/> if there is none.</param>
+    public Task DropAsync(IFigureSource source, PortalSlotViewModel? target) => (source, target) switch
+    {
+        (PortalSlotViewModel slot, null) => RemoveAsync(slot),
+        ({ Figure.Entry: { } entry }, { } slot) when slot != source => RunAsync(() => _portalService.PlaceAsync(entry, slot.Index)),
+        _ => Task.CompletedTask,
+    };
+
+    /// <summary>Removes every figure. While there are none, a missing emulator isn't worth a message.</summary>
+    public Task ClearAsync() => RunAsync(_portalService.ClearAsync, reportFailure: Slots.Any(slot => slot.IsOccupied));
+
+    private Task RemoveAsync(PortalSlotViewModel slot) => RunAsync(() => _portalService.RemoveAsync(slot.Index));
+
+    private Task RunAsync(Func<Task<PortalState>> request, bool reportFailure = true) => RunGuardedAsync(async () =>
+    {
+        try
+        {
+            Show(await request());
+        }
+        catch (VirtualPortalException)
+        {
+            Show(await GetStateOrNullAsync());
+            if (reportFailure)
+                throw;
+        }
+    });
+
+    private async Task<PortalState?> GetStateOrNullAsync()
+    {
+        try
+        {
+            return await _portalService.GetStateAsync();
+        }
+        catch (VirtualPortalException)
+        {
+            return null;
+        }
+    }
+
+    private void Show(PortalState? state)
+    {
+        foreach (var slot in Slots)
+            slot.Figure = state?.Figures.FirstOrDefault(figure => figure.Slot == slot.Index) is { } figure ? _figureService.Describe(figure) : null;
         OnPropertyChanged(nameof(StatusText));
-
-        // Nothing on the portal (e.g. the initial game selection) means no need to reach the backend.
-        if (hadFigures)
-            _ = RunGuardedAsync(portalService.ClearAsync);
     }
 }

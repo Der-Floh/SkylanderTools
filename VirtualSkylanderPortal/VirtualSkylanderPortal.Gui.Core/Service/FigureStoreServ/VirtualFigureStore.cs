@@ -1,8 +1,5 @@
-using System.Globalization;
-
 using Microsoft.Extensions.Logging;
 
-using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Edit.Service.SkyFileFactory;
@@ -10,51 +7,54 @@ using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 namespace VirtualSkylanderPortal.Gui.Core.Service.FigureStoreServ;
 
-/// <inheritdoc cref="IVirtualFigureStore"/>
-/// <summary>Creates the store, writing figure files under the app's local data folder.</summary>
-public sealed class VirtualFigureStore(ISkyFileFactory factory, ISkyFileSerializer serializer, ILogger<VirtualFigureStore> logger) : IVirtualFigureStore
+/// <summary>Where the virtual portal keeps its figure files.</summary>
+/// <param name="Folder">The absolute path of the folder.</param>
+public sealed record VirtualFigureStoreOptions(string Folder)
 {
-    private readonly string _rootDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VirtualSkylanderPortal",
-            "Figures");
+    /// <summary>The folder in the user's local application data.</summary>
+    public static VirtualFigureStoreOptions Default { get; } = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "VirtualSkylanderPortal",
+        "Figures"));
+}
 
+/// <inheritdoc cref="IVirtualFigureStore"/>
+/// <summary>Creates the store.</summary>
+/// <param name="options">Where the files are kept.</param>
+/// <param name="factory">Creates brand-new figures.</param>
+/// <param name="serializer">Turns figures into the bytes of a file.</param>
+/// <param name="logger">Records every new file.</param>
+public sealed class VirtualFigureStore(
+    VirtualFigureStoreOptions options,
+    ISkyFileFactory factory,
+    ISkyFileSerializer serializer,
+    ILogger<VirtualFigureStore> logger) : IVirtualFigureStore
+{
     /// <inheritdoc/>
     public string GetOrCreateFile(SkyObjectEntry entry)
     {
-        if (entry is null)
-            throw new ArgumentNullException(nameof(entry));
-        if (entry.Id is null || entry.VariantId is null)
-            throw new InvalidOperationException($"Catalog entry '{entry.DisplayName}' is missing an id or variant, so no figure file can be generated.");
-
-        var path = Path.Combine(_rootDirectory, entry.SkyFilePath);
-        if (File.Exists(path))
+        var path = Path.Combine(options.Folder, entry.SkyFilePath);
+        if (IsComplete(path))
             return path;
 
+        if (entry.Id is not { } id || entry.VariantNumber is not { } variant)
+            throw new InvalidOperationException($"The catalog has no id for '{entry.DisplayName}', so no figure can be created.");
+
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-
-        var characterId = (ushort)entry.Id.Value;
-        var variant = ParseVariant(entry.VariantId);
-        var file = CreateFile(entry, characterId, variant);
-        File.WriteAllBytes(path, serializer.SerializeUninitialized(file));
-
-        logger.LogDebug("Generated figure file for {DisplayName} at {Path}", entry.DisplayName, path);
+        WriteAtOnce(path, serializer.Serialize(factory.Create((ushort)id, variant)));
+        logger.LogDebug("Created the figure file of {Name} at {Path}", entry.DisplayName, path);
         return path;
     }
 
-    private SkyFile CreateFile(SkyObjectEntry entry, ushort characterId, ushort variant) => entry.Type switch
-    {
-        SkyObjectType.Skylander => factory.CreateSkylander(characterId, variant),
-        SkyObjectType.Vehicle => factory.CreateVehicle(characterId, variant),
-        SkyObjectType.Trap => factory.CreateTrap(characterId, variant),
-        SkyObjectType.Item => factory.CreateItem(characterId, variant),
-        SkyObjectType.CreationCrystal => factory.CreateCreationCrystal(characterId, variant),
-        _ => throw new NotSupportedException($"Generating a figure of type {entry.Type} is not supported."),
-    };
+    private static bool IsComplete(string path)
+        => new FileInfo(path) is { Exists: true, Length: SkyFile.FileSize };
 
-    private static ushort ParseVariant(string variantId)
+    // A file that was cut off by a crash would be refused forever, so it only gets its name once it is complete.
+    private static void WriteAtOnce(string path, byte[] dump)
     {
-        var hex = variantId.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? variantId[2..] : variantId;
-        return ushort.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        var temporaryPath = path + ".tmp";
+        File.WriteAllBytes(temporaryPath, dump);
+        File.Delete(path);
+        File.Move(temporaryPath, path);
     }
 }

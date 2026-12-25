@@ -4,256 +4,206 @@ using SDL3;
 
 namespace SkylanderTools.Common.Controller.Sdl3;
 
-/// <summary>Polls connected gamepads through SDL3 and raises semantic navigation events. Events are
-/// raised from the polling thread - consumers must marshal to their UI thread.</summary>
+/// <summary>Reads connected gamepads through SDL3.</summary>
 public sealed class Sdl3ControllerService : IControllerService
 {
-    private const short AxisDeadzone = 16384; // 50%
-    private const int PollIntervalMilliseconds = 16;
+    private const short PressThreshold = 16384; // half of the way
     private const string VcRedistInfoUrl = "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist";
 
-    private readonly ILogger<Sdl3ControllerService>? _logger;
-    private readonly CancellationTokenSource _cts = new();
-    private readonly Dictionary<uint, IntPtr> _gamepads = [];
-    private readonly Dictionary<IntPtr, bool[]> _prevButtons = [];
-    private readonly Dictionary<IntPtr, (short X, short Y)> _prevStick = [];
-    private readonly Dictionary<IntPtr, (short X, short Y)> _prevRightStick = [];
-    private readonly Dictionary<IntPtr, (short Left, short Right)> _prevTriggers = [];
-    private readonly Task _pollTask;
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(16);
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(1);
 
-    /// <inheritdoc />
-    public event EventHandler? PortalModeRequested;
+    private static readonly IReadOnlyDictionary<SDL.GamepadButton, ControllerAction> ButtonActions = new Dictionary<SDL.GamepadButton, ControllerAction>
+    {
+        [SDL.GamepadButton.Start] = ControllerAction.TogglePortalMode,
+        [SDL.GamepadButton.Back] = ControllerAction.TogglePortalMode,
+        [SDL.GamepadButton.LeftStick] = ControllerAction.TogglePortalMode,
+        [SDL.GamepadButton.RightStick] = ControllerAction.TogglePortalMode,
+        [SDL.GamepadButton.East] = ControllerAction.ExitPortalMode,
+        [SDL.GamepadButton.South] = ControllerAction.Confirm,
+        [SDL.GamepadButton.West] = ControllerAction.NextVariant,
+        [SDL.GamepadButton.North] = ControllerAction.NextVariant,
+        [SDL.GamepadButton.LeftShoulder] = ControllerAction.PreviousGame,
+        [SDL.GamepadButton.RightShoulder] = ControllerAction.NextGame,
+        [SDL.GamepadButton.DPadUp] = ControllerAction.MoveUp,
+        [SDL.GamepadButton.DPadDown] = ControllerAction.MoveDown,
+        [SDL.GamepadButton.DPadLeft] = ControllerAction.MoveLeft,
+        [SDL.GamepadButton.DPadRight] = ControllerAction.MoveRight,
+    };
 
-    /// <inheritdoc />
-    public event EventHandler? PortalModeExited;
+    private static readonly IReadOnlyDictionary<(SDL.GamepadAxis Axis, bool IsPositive), ControllerAction> AxisActions = new Dictionary<(SDL.GamepadAxis, bool), ControllerAction>
+    {
+        [(SDL.GamepadAxis.LeftX, false)] = ControllerAction.MoveLeft,
+        [(SDL.GamepadAxis.LeftX, true)] = ControllerAction.MoveRight,
+        [(SDL.GamepadAxis.LeftY, false)] = ControllerAction.MoveUp,
+        [(SDL.GamepadAxis.LeftY, true)] = ControllerAction.MoveDown,
+        [(SDL.GamepadAxis.RightX, false)] = ControllerAction.MoveLeft,
+        [(SDL.GamepadAxis.RightX, true)] = ControllerAction.MoveRight,
+        [(SDL.GamepadAxis.RightY, false)] = ControllerAction.MoveUp,
+        [(SDL.GamepadAxis.RightY, true)] = ControllerAction.MoveDown,
+        [(SDL.GamepadAxis.LeftTrigger, true)] = ControllerAction.PreviousGame,
+        [(SDL.GamepadAxis.RightTrigger, true)] = ControllerAction.NextGame,
+    };
 
-    /// <inheritdoc />
-    public event EventHandler<ControllerNavDirection>? NavigationMoved;
+    private readonly ILogger<Sdl3ControllerService> _logger;
+    private readonly CancellationTokenSource _polling = new();
+    private readonly Dictionary<uint, Gamepad> _gamepads = [];
+    private readonly Task _pollTask = Task.CompletedTask;
 
-    /// <inheritdoc />
-    public event EventHandler? SelectionConfirmed;
+    /// <inheritdoc/>
+    public event EventHandler<ControllerAction>? ActionPerformed;
 
-    /// <inheritdoc />
-    public event EventHandler? NextVariantRequested;
+    /// <inheritdoc/>
+    public string? UnavailableReason { get; }
 
-    /// <inheritdoc />
-    public event EventHandler? PreviousGameRequested;
+    /// <inheritdoc/>
+    public string? UnavailableActionUrl { get; }
 
-    /// <inheritdoc />
-    public event EventHandler? NextGameRequested;
-
-    /// <inheritdoc />
-    public bool IsAvailable { get; }
-
-    /// <inheritdoc />
-    public string? UnavailableReason { get; private set; }
-
-    /// <inheritdoc />
-    public string? UnavailableActionUrl { get; private set; }
-
-    /// <summary>Initialises SDL's gamepad subsystem and starts polling. If SDL can't initialise the
-    /// service stays inert rather than throwing, so a missing/blocked SDL runtime never breaks startup.</summary>
-    public Sdl3ControllerService(ILogger<Sdl3ControllerService>? logger = null)
+    /// <summary>Starts SDL and reads its gamepads. Without SDL the service stays silent, so that a missing
+    /// library never keeps the app from starting.</summary>
+    /// <param name="logger">Records connected gamepads and failures.</param>
+    public Sdl3ControllerService(ILogger<Sdl3ControllerService> logger)
     {
         _logger = logger;
 
-        bool initialized;
         try
         {
-            initialized = SDL.Init(SDL.InitFlags.Gamepad);
+            if (!SDL.Init(SDL.InitFlags.Gamepad))
+            {
+                UnavailableReason = $"SDL failed to start: {SDL.GetError()}";
+                _logger.LogError("{Reason}", UnavailableReason);
+                return;
+            }
         }
         catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or TypeInitializationException)
         {
-            // The native SDL3 library (or one of its own dependencies, e.g. the VC++ runtime) is
-            // missing entirely - this throws before SDL_Init's managed body even runs, so it needs
-            // its own catch distinct from the SDL_Init-returned-false path below.
-            _logger?.LogError(ex, "Native SDL3 library could not be loaded, controller support disabled");
-            UnavailableReason = "The SDL3 controller library could not be loaded. This is usually caused by a missing Visual C++ Redistributable.";
-            UnavailableActionUrl = VcRedistInfoUrl;
-            _pollTask = Task.CompletedTask;
+            _logger.LogError(ex, "The native SDL3 library could not be loaded");
+            UnavailableReason = "The SDL3 controller library could not be loaded.";
+            if (OperatingSystem.IsWindows())
+            {
+                UnavailableReason += " This is usually caused by a missing Visual C++ Redistributable. Click here to get it.";
+                UnavailableActionUrl = VcRedistInfoUrl;
+            }
             return;
         }
 
-        if (!initialized)
-        {
-            var error = SDL.GetError();
-            _logger?.LogError("SDL_Init failed, controller support disabled: {Error}", error);
-            UnavailableReason = $"SDL failed to initialise: {error}";
-            _pollTask = Task.CompletedTask;
-            return;
-        }
+        _pollTask = Task.Run(() => PollLoopAsync(_polling.Token));
+    }
 
-        IsAvailable = true;
-        _pollTask = Task.Run(() => PollLoopAsync(_cts.Token));
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _polling.Cancel();
+        _pollTask.Wait(StopTimeout);
+        _polling.Dispose();
+
+        if (UnavailableReason is not null)
+            return;
+
+        foreach (var gamepad in _gamepads.Values)
+            SDL.CloseGamepad(gamepad.Handle);
+        _gamepads.Clear();
+        SDL.Quit();
     }
 
     private async Task PollLoopAsync(CancellationToken cancellationToken)
     {
+        using var timer = new PeriodicTimer(PollInterval);
         while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                ProcessEvents();
-                PollGamepads();
-            }
-            catch (Exception ex)
-            {
-                // A throwing event subscriber must not kill polling and disable all controller input.
-                _logger?.LogError(ex, "Unexpected error during controller poll; continuing.");
-            }
-
-            try
-            {
-                await Task.Delay(PollIntervalMilliseconds, cancellationToken).ConfigureAwait(false);
+                UpdateConnections();
+                foreach (var gamepad in _gamepads.Values)
+                    Poll(gamepad);
+                await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
-                break;
+                return;
+            }
+            catch (Exception ex)
+            {
+                // A failing event handler must not end the controller support.
+                _logger.LogError(ex, "Unexpected error while reading the gamepads");
             }
         }
     }
 
-    private void ProcessEvents()
+    private void UpdateConnections()
     {
-        while (SDL.PollEvent(out var ev))
+        while (SDL.PollEvent(out var e))
         {
-            var type = (SDL.EventType)ev.Type;
-            if (type == SDL.EventType.GamepadAdded)
-                OpenGamepad(ev.GDevice.Which);
-            else if (type == SDL.EventType.GamepadRemoved)
-                CloseGamepad(ev.GDevice.Which);
+            switch ((SDL.EventType)e.Type)
+            {
+                case SDL.EventType.GamepadAdded:
+                    Connect(e.GDevice.Which);
+                    break;
+                case SDL.EventType.GamepadRemoved:
+                    Disconnect(e.GDevice.Which);
+                    break;
+            }
         }
     }
 
-    private void OpenGamepad(uint id)
+    private void Connect(uint id)
     {
         var handle = SDL.OpenGamepad(id);
         if (handle == IntPtr.Zero)
             return;
 
-        _gamepads[id] = handle;
-        _prevButtons[handle] = new bool[(int)SDL.GamepadButton.Count];
-        _prevStick[handle] = (0, 0);
-        _prevRightStick[handle] = (0, 0);
-        _prevTriggers[handle] = (
-            SDL.GetGamepadAxis(handle, SDL.GamepadAxis.LeftTrigger),
-            SDL.GetGamepadAxis(handle, SDL.GamepadAxis.RightTrigger));
-
-        _logger?.LogInformation("Gamepad connected: {Id}", id);
+        var gamepad = new Gamepad(handle);
+        ReadPressed(gamepad);
+        _gamepads[id] = gamepad;
+        _logger.LogInformation("Gamepad connected: {Id}", id);
     }
 
-    private void CloseGamepad(uint id)
+    private void Disconnect(uint id)
     {
-        if (!_gamepads.TryGetValue(id, out var handle))
+        if (!_gamepads.Remove(id, out var gamepad))
             return;
 
-        _gamepads.Remove(id);
-        _prevButtons.Remove(handle);
-        _prevStick.Remove(handle);
-        _prevRightStick.Remove(handle);
-        _prevTriggers.Remove(handle);
-        SDL.CloseGamepad(handle);
-
-        _logger?.LogInformation("Gamepad disconnected: {Id}", id);
+        SDL.CloseGamepad(gamepad.Handle);
+        _logger.LogInformation("Gamepad disconnected: {Id}", id);
     }
 
-    private void PollGamepads()
+    private void Poll(Gamepad gamepad)
     {
-        SDL.UpdateGamepads();
+        foreach (var action in ReadPressed(gamepad))
+            ActionPerformed?.Invoke(this, action);
+    }
 
-        foreach (var (_, handle) in _gamepads)
+    // Returns the actions of what wasn't pressed before, so that holding a button counts only once.
+    private static IReadOnlyList<ControllerAction> ReadPressed(Gamepad gamepad)
+    {
+        var actions = new List<ControllerAction>();
+        foreach (var (button, action) in ButtonActions)
         {
-            var buttons = _prevButtons[handle];
-
-            CheckButton(handle, buttons, SDL.GamepadButton.Start, () => PortalModeRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.Back, () => PortalModeRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.LeftStick, () => PortalModeRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.RightStick, () => PortalModeRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.East, () => PortalModeExited?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.South, () => SelectionConfirmed?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.West, () => NextVariantRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.North, () => NextVariantRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.LeftShoulder, () => PreviousGameRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.RightShoulder, () => NextGameRequested?.Invoke(this, EventArgs.Empty));
-            CheckButton(handle, buttons, SDL.GamepadButton.DPadUp, () => NavigationMoved?.Invoke(this, ControllerNavDirection.Up));
-            CheckButton(handle, buttons, SDL.GamepadButton.DPadDown, () => NavigationMoved?.Invoke(this, ControllerNavDirection.Down));
-            CheckButton(handle, buttons, SDL.GamepadButton.DPadLeft, () => NavigationMoved?.Invoke(this, ControllerNavDirection.Left));
-            CheckButton(handle, buttons, SDL.GamepadButton.DPadRight, () => NavigationMoved?.Invoke(this, ControllerNavDirection.Right));
-
-            PollStickAxis(handle, SDL.GamepadAxis.LeftX, SDL.GamepadAxis.LeftY, _prevStick);
-            PollStickAxis(handle, SDL.GamepadAxis.RightX, SDL.GamepadAxis.RightY, _prevRightStick);
-            PollTriggers(handle);
+            if (Changes(gamepad.PressedButtons, button, SDL.GetGamepadButton(gamepad.Handle, button)))
+                actions.Add(action);
         }
-    }
-
-    private static void CheckButton(IntPtr handle, bool[] previous, SDL.GamepadButton button, Action onPress)
-    {
-        var index = (int)button;
-        var current = SDL.GetGamepadButton(handle, button);
-        if (current && !previous[index])
-            onPress();
-        previous[index] = current;
-    }
-
-    private void PollStickAxis(IntPtr handle, SDL.GamepadAxis axisX, SDL.GamepadAxis axisY,
-        Dictionary<IntPtr, (short X, short Y)> previous)
-    {
-        var x = SDL.GetGamepadAxis(handle, axisX);
-        var y = SDL.GetGamepadAxis(handle, axisY);
-        var (prevX, prevY) = previous[handle];
-
-        if (x < -AxisDeadzone && prevX >= -AxisDeadzone)
-            NavigationMoved?.Invoke(this, ControllerNavDirection.Left);
-        else if (x > AxisDeadzone && prevX <= AxisDeadzone)
-            NavigationMoved?.Invoke(this, ControllerNavDirection.Right);
-
-        if (y < -AxisDeadzone && prevY >= -AxisDeadzone)
-            NavigationMoved?.Invoke(this, ControllerNavDirection.Up);
-        else if (y > AxisDeadzone && prevY <= AxisDeadzone)
-            NavigationMoved?.Invoke(this, ControllerNavDirection.Down);
-
-        previous[handle] = (x, y);
-    }
-
-    private void PollTriggers(IntPtr handle)
-    {
-        var left = SDL.GetGamepadAxis(handle, SDL.GamepadAxis.LeftTrigger);
-        var right = SDL.GetGamepadAxis(handle, SDL.GamepadAxis.RightTrigger);
-        var (prevLeft, prevRight) = _prevTriggers[handle];
-        _prevTriggers[handle] = (left, right);
-
-        if (left > AxisDeadzone && prevLeft <= AxisDeadzone)
-            PreviousGameRequested?.Invoke(this, EventArgs.Empty);
-        if (right > AxisDeadzone && prevRight <= AxisDeadzone)
-            NextGameRequested?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <inheritdoc />
-    public void Dispose()
-    {
-        _cts.Cancel();
-
-        try
+        foreach (var (direction, action) in AxisActions)
         {
-            _pollTask.Wait(TimeSpan.FromSeconds(1));
+            var value = SDL.GetGamepadAxis(gamepad.Handle, direction.Axis);
+            if (Changes(gamepad.PressedDirections, direction, direction.IsPositive ? value > PressThreshold : value < -PressThreshold))
+                actions.Add(action);
         }
-        catch (AggregateException)
-        {
-            // The poll loop was cancelled - nothing to report.
-        }
+        return actions;
+    }
 
-        _cts.Dispose();
+    private static bool Changes<T>(HashSet<T> pressed, T input, bool isPressed)
+    {
+        if (isPressed)
+            return pressed.Add(input);
 
-        foreach (var (_, handle) in _gamepads)
-            SDL.CloseGamepad(handle);
+        pressed.Remove(input);
+        return false;
+    }
 
-        _gamepads.Clear();
-        _prevButtons.Clear();
-        _prevStick.Clear();
-        _prevRightStick.Clear();
-        _prevTriggers.Clear();
+    private sealed record Gamepad(IntPtr Handle)
+    {
+        public HashSet<SDL.GamepadButton> PressedButtons { get; } = [];
 
-        if (IsAvailable)
-            SDL.Quit();
+        public HashSet<(SDL.GamepadAxis Axis, bool IsPositive)> PressedDirections { get; } = [];
     }
 }

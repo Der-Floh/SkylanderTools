@@ -9,4 +9,11 @@
     <StripSymbols>true</StripSymbols>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Meziantou.Polyfill" Version="1.0.177">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
 </Project>
