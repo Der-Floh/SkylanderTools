@@ -29,7 +29,7 @@ docker run --rm \
     --env NUGET_PACKAGES=/nuget --env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 --env DOTNET_NOLOGO=1 --env DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     --env HOST_OWNER="$(id -u):$(id -g)" \
     "$image" bash -euo pipefail -c '
-        dnf install --assumeyes --quiet clang zlib-devel
+        dnf install --assumeyes --quiet --disablerepo=epel clang zlib-devel
         status=0
         /opt/dotnet/dotnet publish "$0" -r "$1" -p:PublishProfile=release -p:Version="$2" -p:PublishDir=/out/ -clp:ForceConsoleColor || status=$?
         chown -R "$HOST_OWNER" /src /out /nuget

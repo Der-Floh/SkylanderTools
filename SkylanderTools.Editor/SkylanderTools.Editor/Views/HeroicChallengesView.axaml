@@ -4,7 +4,6 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
-             xmlns:views="using:SkylanderTools.Editor.Views"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="SkylanderTools.Editor.Views.HeroicChallengesView"
              x:DataType="editors:HeroicChallengesViewModel">
@@ -17,7 +16,7 @@
             </DockPanel>
             <ProgressBar Maximum="1" Value="{Binding CompletedShare, Mode=OneWay}"/>
             <TextBlock Classes="damp" Text="{Binding AdvancedMode.LockHint}"/>
-            <ItemsControl ItemsSource="{Binding Challenges}">
+            <ItemsControl ItemsSource="{Binding Challenges}" IsEnabled="{Binding AdvancedMode.IsOn}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <shared:TilePanel MinTileWidth="228" ColumnSpacing="8" RowSpacing="8"/>
@@ -25,8 +24,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="editors:HeroicChallengeViewModel">
-                        <ToggleButton Classes="tile" IsChecked="{Binding IsComplete}" IsEnabled="{Binding $parent[views:HeroicChallengesView].((editors:HeroicChallengesViewModel)DataContext).AdvancedMode.IsOn}"
-                                      AutomationProperties.Name="{Binding Name}">
+                        <ToggleButton Classes="tile" IsChecked="{Binding IsComplete}" AutomationProperties.Name="{Binding Name}">
                             <DockPanel>
                                 <shared:AssetImage Picture="{Binding Picture}"/>
                                 <shared:SvgIcon DockPanel.Dock="Right" Classes="large mark" Source="{StaticResource CompletionIcon}"/>

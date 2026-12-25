@@ -66,7 +66,7 @@ public sealed class AppContainerTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Notice_ShowsItsButtonsAndClosesWithThem()
+    public async Task Notice_ShowsItsButtonsAndClosesWithThem()
     {
         var window = Show(new Border());
         var isRestarted = false;
@@ -74,6 +74,7 @@ public sealed class AppContainerTests : IDisposable
         _services.GetRequiredService<INotificationService>().ShowNotice(new UpdateReadyNoticeViewModel("Test App 1.1.0 installs later.", () => isRestarted = true), NotificationType.Success);
         Dispatcher.UIThread.RunJobs();
         var card = window.GetVisualDescendants().OfType<NotificationCard>().Single();
+        await WaitUntilItSlidIn(card);
         Click(window, card.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Restart now")));
 
         Assert.True(isRestarted);
@@ -137,6 +138,17 @@ public sealed class AppContainerTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return window;
+    }
+
+    private static async Task WaitUntilItSlidIn(NotificationCard card)
+    {
+        do
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+        while (card.Opacity < 1);
     }
 
     private static IEnumerable<string?> GetTexts(Window window) => window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text);
