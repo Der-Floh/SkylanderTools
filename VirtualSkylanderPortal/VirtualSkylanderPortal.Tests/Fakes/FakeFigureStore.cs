@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Service.FigureStoreServ;
@@ -10,7 +12,7 @@ internal sealed class FakeFigureStore(FakeVirtualPortal portal) : IVirtualFigure
 {
     public static (ushort CharacterId, ushort Variant) Parse(string path)
         => path.Split('/') is [var characterId, var variant]
-            ? (ushort.Parse(characterId), ushort.Parse(variant))
+            ? (ushort.Parse(characterId, CultureInfo.InvariantCulture), ushort.Parse(variant, CultureInfo.InvariantCulture))
             : throw new ArgumentException("Not a path of this store.", nameof(path));
 
     public string GetOrCreateFile(SkyObjectEntry entry) => $"{entry.Id}/{entry.VariantNumber}";

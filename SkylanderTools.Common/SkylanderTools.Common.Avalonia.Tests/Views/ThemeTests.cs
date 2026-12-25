@@ -6,8 +6,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-
-using SkylanderTools.Common.Avalonia.Accents;
 using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
