@@ -4,6 +4,7 @@
     <TargetFramework>net11.0-browser</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishTrimmed>true</PublishTrimmed>
+    <RunAOTCompilation>true</RunAOTCompilation>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
@@ -12,6 +13,36 @@
     <AssemblyTitle>SkylanderTools Editor Web</AssemblyTitle>
     <Description>Browser host for the SkylanderTools Editor.</Description>
   </PropertyGroup>
+
+  <!-- Assemblies the page seldom runs stay interpreted, which keeps their code out of the compiled dotnet.native.wasm.
+       The item is internal to the WebAssembly SDK. -->
+  <ItemGroup>
+    <_AOT_InternalForceInterpretAssemblies Include="Avalonia.Metal.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="Avalonia.OpenGL.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="Avalonia.Vulkan.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="ExCSS.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="Microsoft.Extensions.Logging.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="Svg.Animation.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="Svg.Custom.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="Svg.SceneGraph.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Collections.Immutable.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.ComponentModel.TypeConverter.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Console.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Diagnostics.DiagnosticSource.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Diagnostics.TraceSource.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.IO.Compression.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.IO.Pipelines.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Linq.Expressions.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Net.Http.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Net.Primitives.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Net.Requests.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Private.Uri.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Private.Xml.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Private.Xml.Linq.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Text.Encodings.Web.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Text.Json.dll" />
+    <_AOT_InternalForceInterpretAssemblies Include="System.Text.RegularExpressions.dll" />
+  </ItemGroup>
 
   <!-- The pictures make up most of the app, so they stay beside it and are downloaded when they are shown. -->
   <ItemGroup>
