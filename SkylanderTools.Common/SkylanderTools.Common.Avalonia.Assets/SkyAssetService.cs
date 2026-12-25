@@ -9,7 +9,7 @@ namespace SkylanderTools.Common.Avalonia.Assets;
 public sealed class SkyAssetService : ISkyAssetService
 {
     private const string BaseUri = "avares://SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/";
-    private const string PlaceholderPicture = BaseUri + "_MiscIcons/BlankSymbol.png";
+    private const string PlaceholderPicture = BaseUri + "_MiscIcons/BlankSymbol.webp";
     private const string PlaceholderSymbol = BaseUri + "_MiscIcons/BlankSymbol.svg";
 
     /// <inheritdoc/>
@@ -27,13 +27,13 @@ public sealed class SkyAssetService : ISkyAssetService
     public string GetSubTypeIcon(string subType) => FindAsset($"_SubTypes/{subType}.svg") ?? PlaceholderSymbol;
 
     /// <inheritdoc/>
-    public string? GetHatIcon(int hatId) => FindAsset($"Hat/{hatId}.png");
+    public string? GetHatIcon(int hatId) => FindAsset($"Hat/{hatId}.webp");
 
     /// <inheritdoc/>
-    public string? GetTrinketIcon(int trinketId) => FindAsset($"Trinkets/{trinketId}.png");
+    public string? GetTrinketIcon(int trinketId) => FindAsset($"Trinkets/{trinketId}.webp");
 
     /// <inheritdoc/>
-    public string? GetVillainIcon(int villainId) => FindAsset($"Villains/{villainId}.png");
+    public string? GetVillainIcon(int villainId) => FindAsset($"Villains/{villainId}.webp");
 
     private static string? FindAsset(string relativePath)
     {

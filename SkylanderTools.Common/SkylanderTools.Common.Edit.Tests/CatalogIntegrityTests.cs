@@ -11,30 +11,30 @@ public class CatalogIntegrityTests
 {
     private static readonly HashSet<string> FiguresWithoutArtwork =
     [
-        "Skylander/505_0x3000.png",
-        "Skylander/514_0x3000.png",
-        "Skylander/519_0x3000.png",
-        "Skylander/526_0x0000.png",
-        "Skylander/540_0x1000.png",
-        "Skylander/541_0x1000.png",
-        "Skylander/542_0x1000.png",
-        "Skylander/543_0x3000.png",
-        "Skylander/3527_0x4100.png",
-        "Item/308_0x3000.png",
-        "Vehicle/3224_0x401f.png",
-        "CreationCrystal/660_0x5001.png",
-        "CreationCrystal/660_0x5002.png",
-        "CreationCrystal/660_0x5003.png",
-        "CreationCrystal/661_0x5004.png",
-        "CreationCrystal/661_0x5005.png",
-        "CreationCrystal/661_0x5006.png",
-        "CreationCrystal/661_0x5007.png",
+        "Skylander/505_0x3000.webp",
+        "Skylander/514_0x3000.webp",
+        "Skylander/519_0x3000.webp",
+        "Skylander/526_0x0000.webp",
+        "Skylander/540_0x1000.webp",
+        "Skylander/541_0x1000.webp",
+        "Skylander/542_0x1000.webp",
+        "Skylander/543_0x3000.webp",
+        "Skylander/3527_0x4100.webp",
+        "Item/308_0x3000.webp",
+        "Vehicle/3224_0x401f.webp",
+        "CreationCrystal/660_0x5001.webp",
+        "CreationCrystal/660_0x5002.webp",
+        "CreationCrystal/660_0x5003.webp",
+        "CreationCrystal/661_0x5004.webp",
+        "CreationCrystal/661_0x5005.webp",
+        "CreationCrystal/661_0x5006.webp",
+        "CreationCrystal/661_0x5007.webp",
     ];
 
     private static readonly HashSet<string> FiguresWithIdenticalLook =
     [
-        "Item/235_0x5017.png",
-        "Item/235_0x5019.png",
+        "Item/235_0x5017.webp",
+        "Item/235_0x5019.webp",
     ];
 
     private static readonly IReadOnlyList<SkyObjectEntry> Entries =
@@ -106,7 +106,7 @@ public class CatalogIntegrityTests
             ? entry.DisplayName!.Replace(" (Top)", "").Replace(" (Bottom)", "")
             : GetArtworkName(entry);
 
-    private static string GetArtworkName(SkyObjectEntry entry) => $"{entry.Type}/{entry.Id}_{entry.VariantId}.png";
+    private static string GetArtworkName(SkyObjectEntry entry) => $"{entry.Type}/{entry.Id}_{entry.VariantId}.webp";
 
     private static string GetArtworkPath(string name)
         => Path.Combine(GetTestDirectory(), "..", "SkylanderTools.Common.Avalonia.Assets", "Assets", "SkyAssets", name);

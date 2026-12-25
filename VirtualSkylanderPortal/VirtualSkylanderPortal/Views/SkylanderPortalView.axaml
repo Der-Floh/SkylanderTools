@@ -56,7 +56,7 @@
         </ItemsControl>
 
         <Image Grid.Row="2"
-               Source="/Assets/icon.png"
+               Source="/Assets/portal.webp"
                Stretch="Uniform" Margin="8"/>
 
         <StackPanel Grid.Row="3" Margin="4,4,4,4" Spacing="2">
