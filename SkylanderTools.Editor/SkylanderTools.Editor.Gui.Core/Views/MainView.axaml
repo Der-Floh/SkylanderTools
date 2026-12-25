@@ -10,18 +10,18 @@
              x:DataType="vm:MainViewModel">
 
     <UserControl.DataTemplates>
-        <DataTemplate DataType="editors:SkylanderEditorViewModel">
+        <views:FreshDataTemplate DataType="editors:SkylanderEditorViewModel">
             <views:SkylanderEditorView/>
-        </DataTemplate>
-        <DataTemplate DataType="editors:VehicleEditorViewModel">
+        </views:FreshDataTemplate>
+        <views:FreshDataTemplate DataType="editors:VehicleEditorViewModel">
             <views:VehicleEditorView/>
-        </DataTemplate>
-        <DataTemplate DataType="editors:TrapEditorViewModel">
+        </views:FreshDataTemplate>
+        <views:FreshDataTemplate DataType="editors:TrapEditorViewModel">
             <views:TrapEditorView/>
-        </DataTemplate>
-        <DataTemplate DataType="editors:CreationCrystalEditorViewModel">
+        </views:FreshDataTemplate>
+        <views:FreshDataTemplate DataType="editors:CreationCrystalEditorViewModel">
             <views:CreationCrystalEditorView/>
-        </DataTemplate>
+        </views:FreshDataTemplate>
     </UserControl.DataTemplates>
 
     <UserControl.Styles>

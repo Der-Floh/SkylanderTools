@@ -4,6 +4,7 @@
              xmlns:cconv="using:SkylanderTools.Common.Avalonia.Converters"
              xmlns:converters="using:SkylanderTools.Editor.Gui.Core.Converters"
              xmlns:editors="using:SkylanderTools.Editor.Gui.Core.ViewModels.Editors"
+             xmlns:views="using:SkylanderTools.Editor.Gui.Core.Views"
              x:Class="SkylanderTools.Editor.Gui.Core.App"
              RequestedThemeVariant="Default">
 
@@ -21,7 +22,7 @@
     </Application.Resources>
 
     <Application.DataTemplates>
-        <DataTemplate DataType="editors:OptionSelectorViewModel">
+        <views:FreshDataTemplate DataType="editors:OptionSelectorViewModel">
             <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch">
                 <ComboBox.ItemTemplate>
                     <DataTemplate DataType="catalog:FigureOption">
@@ -35,7 +36,7 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-        </DataTemplate>
+        </views:FreshDataTemplate>
         <DataTemplate DataType="editors:TimestampViewModel">
             <WrapPanel ItemSpacing="8" LineSpacing="4">
                 <DatePicker SelectedDate="{Binding Date}"/>

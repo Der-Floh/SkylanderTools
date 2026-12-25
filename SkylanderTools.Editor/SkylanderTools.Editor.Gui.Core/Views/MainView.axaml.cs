@@ -1,6 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 
 using SkylanderTools.Common.Avalonia.Utilities;
 using SkylanderTools.Editor.Gui.Core.ViewModels;
@@ -12,10 +15,27 @@ public sealed partial class MainView : UserControl
 {
     private const string DragOverClass = "dragOver";
 
+    private decimal? _emptiedValue;
+
     /// <summary>Creates the view.</summary>
     public MainView()
     {
         InitializeComponent();
+        AddHandler(NumericUpDown.ValueChangedEvent, OnNumberChanged);
+        AddHandler(LostFocusEvent, OnFieldLeft, handledEventsToo: true);
+    }
+
+    private void OnNumberChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        if (e.NewValue is null)
+            _emptiedValue = e.OldValue;
+    }
+
+    // An empty number field doesn't change the figure, so it shows its value again once it is left.
+    private void OnFieldLeft(object? sender, RoutedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<NumericUpDown>() is { Value: null } field)
+            field.SetCurrentValue(NumericUpDown.ValueProperty, _emptiedValue);
     }
 
     private void OnDragOver(object? sender, DragEventArgs e)

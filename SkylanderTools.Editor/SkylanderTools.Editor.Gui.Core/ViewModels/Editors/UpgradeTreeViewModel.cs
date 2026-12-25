@@ -37,11 +37,11 @@ public sealed class UpgradeTreeViewModel : ObservableObject
     /// <summary>The Wow Pow or Sky-Chi, or <see langword="null"/> if the figure has neither.</summary>
     public UpgradeSlotViewModel? ExtraAbility { get; }
 
-    /// <summary>The path the figure is on.</summary>
-    public SkylanderSkillPath SelectedSkillPath
+    /// <summary>The path the figure is on, or <see langword="null"/> if it holds a value that doesn't exist.</summary>
+    public SkylanderSkillPath? SelectedSkillPath
     {
-        get => _figure.SkillPath;
-        set => _figure.SkillPath = value;
+        get => SkillPaths.Contains(_figure.SkillPath) ? _figure.SkillPath : null;
+        set => _figure.SkillPath = value ?? _figure.SkillPath;
     }
 
     /// <summary>How many of the figure's upgrades are purchased, as text.</summary>

@@ -41,6 +41,16 @@ public class FigureEditorTests
         Assert.Null(value);
     }
 
+    [Fact]
+    public void Timestamp_WithOnlyATime_BelongsToToday()
+    {
+        DateTime? value = null;
+        var timestamp = new TimestampViewModel(() => value, newValue => value = newValue) { Time = new TimeSpan(8, 30, 0) };
+
+        Assert.Equal(DateTime.Today, timestamp.Date?.DateTime);
+        Assert.Equal(DateTime.Today.AddHours(8.5), value);
+    }
+
     [Theory]
     [InlineData(TestFigures.Spyro, 3, null)]
     [InlineData(TestFigures.BlastZoneTop, 2, null)]
@@ -77,6 +87,21 @@ public class FigureEditorTests
         Assert.Equal(["Giants", "SWAP Force"], CreateSkylanderEditor(TestFigures.Spyro).QuestGroups.Select(group => group.Title));
         Assert.Equal(["SWAP Force"], CreateSkylanderEditor(TestFigures.BlastZoneTop).QuestGroups.Select(group => group.Title));
         Assert.False(CreateSkylanderEditor(TestFigures.Chopscotch).HasQuests);
+    }
+
+    [Fact]
+    public void Quest_FollowsTheSameValueInTheStats()
+    {
+        var editor = CreateSkylanderEditor(TestFigures.Spyro);
+        var quest = editor.QuestGroups[0].Quests[0];
+        var changes = new List<string?>();
+        quest.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        editor.Figure.MonsterMasherProgress = 250;
+
+        Assert.Equal("250 / 1000", quest.Status);
+        Assert.Contains(nameof(QuestViewModel.Value), changes);
+        Assert.Contains(nameof(QuestViewModel.Status), changes);
     }
 
     [Fact]

@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Gui.Core.Service.FigureCatalogServ;
 
@@ -42,5 +44,16 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
         QuestGroups = QuestGroupViewModel.CreateFor(figure);
         FirstPlayed = new(() => figure.FirstPlayed, value => figure.FirstPlayed = value);
         LastPlayed = new(() => figure.LastPlayed, value => figure.LastPlayed = value);
+        figure.PropertyChanged += OnFigureChanged;
+    }
+
+    private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // The stats show the progress of this quest as well.
+        if (e.PropertyName != nameof(SkylanderFile.MonsterMasherProgress))
+            return;
+
+        foreach (var quest in QuestGroups.SelectMany(group => group.Quests))
+            quest.Refresh();
     }
 }

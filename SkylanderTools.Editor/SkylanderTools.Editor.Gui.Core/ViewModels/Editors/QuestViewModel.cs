@@ -32,9 +32,7 @@ public sealed class QuestViewModel(string iconKey, string label, int? maximum, F
                 return;
 
             write(value);
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(IsComplete));
-            OnPropertyChanged(nameof(Status));
+            Refresh();
         }
     }
 
@@ -54,5 +52,13 @@ public sealed class QuestViewModel(string iconKey, string label, int? maximum, F
                 return $"{Value} / {Maximum}";
             return IsComplete ? "Complete" : "Incomplete";
         }
+    }
+
+    /// <summary>Shows the figure's progress again after it was changed elsewhere.</summary>
+    public void Refresh()
+    {
+        OnPropertyChanged(nameof(Value));
+        OnPropertyChanged(nameof(IsComplete));
+        OnPropertyChanged(nameof(Status));
     }
 }

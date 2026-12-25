@@ -15,7 +15,7 @@ public sealed class TimestampViewModel(Func<DateTime?> read, Action<DateTime?> w
     /// <summary>The date. Clearing it clears the whole timestamp.</summary>
     public DateTimeOffset? Date
     {
-        get => read() is { } value ? new DateTimeOffset(value.Date, TimeSpan.Zero) : null;
+        get => read() is { } value ? new DateTimeOffset(value.Date.Ticks, TimeSpan.Zero) : null;
         set => Write(value is { } date ? date.Date + (Time ?? TimeSpan.Zero) : null);
     }
 
