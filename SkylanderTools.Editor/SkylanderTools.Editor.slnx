@@ -9,6 +9,7 @@
   <Project Path="SkylanderTools.Cli/SkylanderTools.Cli.csproj" />
   <Project Path="SkylanderTools.Editor.Gui.Core/SkylanderTools.Editor.Gui.Core.csproj" />
   <Project Path="SkylanderTools.Editor.Gui.Win/SkylanderTools.Editor.Gui.Win.csproj" />
+  <Project Path="SkylanderTools.Editor.Test.Unit/SkylanderTools.Editor.Test.Unit.csproj" />
   <Project Path="SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.csproj" />
   <Project Path="SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Desktop/SkylanderTools.Editor.Gui.CrossPlatform.Desktop.csproj" />
   <Project Path="SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Browser/SkylanderTools.Editor.Gui.CrossPlatform.Browser.csproj" />

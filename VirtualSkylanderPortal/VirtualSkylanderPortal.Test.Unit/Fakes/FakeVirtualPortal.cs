@@ -1,0 +1,62 @@
+using VirtualSkylanderPortal.Core;
+
+namespace VirtualSkylanderPortal.Tests.Fakes;
+
+/// <summary>A portal in memory that follows the rules of RPCS3: a figure can only be placed on a free slot
+/// and only be removed from an occupied one.</summary>
+internal sealed class FakeVirtualPortal : IVirtualPortal
+{
+    public const int SlotCount = 8;
+
+    private readonly SortedDictionary<int, LoadedFigure> _figures = [];
+
+    public string Name { get; init; } = "Fake";
+
+    public bool IsOnline { get; set; } = true;
+
+    public TimeSpan Delay { get; set; }
+
+    public string? NextFailure { get; set; }
+
+    public string Content => string.Join(" ", _figures.Values.Select(figure => $"{figure.Slot}:{figure.CharacterId}/{figure.Variant}"));
+
+    public void Load(int slot, ushort characterId, ushort variant)
+        => _figures.Add(slot, new LoadedFigure(slot, characterId, variant));
+
+    public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(IsOnline);
+
+    public async Task<IReadOnlyList<LoadedFigure>> GetFiguresAsync(CancellationToken cancellationToken = default)
+    {
+        await AnswerAsync(canFail: false);
+        return [.. _figures.Values];
+    }
+
+    public async Task PlaceAsync(string skyFilePath, int slot, CancellationToken cancellationToken = default)
+    {
+        await AnswerAsync();
+        if (_figures.ContainsKey(slot))
+            throw new VirtualPortalException("no free slot");
+
+        var (characterId, variant) = FakeFigureStore.Parse(skyFilePath);
+        Load(slot, characterId, variant);
+    }
+
+    public async Task RemoveAsync(int slot, CancellationToken cancellationToken = default)
+    {
+        await AnswerAsync();
+        if (!_figures.Remove(slot))
+            throw new VirtualPortalException("slot empty");
+    }
+
+    private async Task AnswerAsync(bool canFail = true)
+    {
+        await Task.Delay(Delay);
+        if (!IsOnline)
+            throw new VirtualPortalException("offline");
+        if (!canFail || NextFailure is not { } failure)
+            return;
+
+        NextFailure = null;
+        throw new VirtualPortalException(failure);
+    }
+}

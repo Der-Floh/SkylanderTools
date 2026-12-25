@@ -10,4 +10,5 @@
   <Project Path="VirtualSkylanderPortal.Gui.CrossPlatform/VirtualSkylanderPortal.Gui.CrossPlatform.csproj" />
   <Project Path="VirtualSkylanderPortal.Gui.Win/VirtualSkylanderPortal.Gui.Win.csproj" />
   <Project Path="VirtualSkylanderPortal.RPCS3/VirtualSkylanderPortal.RPCS3.csproj" />
+  <Project Path="VirtualSkylanderPortal.Test.Unit/VirtualSkylanderPortal.Test.Unit.csproj" />
 </Solution>
