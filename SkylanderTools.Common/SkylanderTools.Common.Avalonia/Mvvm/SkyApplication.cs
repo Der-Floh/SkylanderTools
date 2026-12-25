@@ -2,9 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Notifications;
-#if NETSTANDARD2_0
-using Avalonia.Data.Core.Plugins;
-#endif
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -47,7 +44,6 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
 
     private void Start()
     {
-        DisableDuplicateValidation();
         KeepDropdownSelections();
         var services = BuildServices();
         ReportUnexpectedErrors(services);
@@ -106,18 +102,9 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
             logger.LogCritical(e.ExceptionObject as Exception, "The app is closing because of an unexpected error");
     }
 
-    // Since Avalonia 12, a Ctrl+click on the selected entry of a dropdown empties it.
+    // A Ctrl+click on the selected entry of a dropdown empties it.
     private static void KeepDropdownSelections()
         => InputElement.PointerReleasedEvent.AddClassHandler<ComboBoxItem>(
             (item, e) => e.Handled |= item.IsSelected && e.KeyModifiers != KeyModifiers.None,
             RoutingStrategies.Tunnel);
-
-    private static void DisableDuplicateValidation()
-    {
-#if NETSTANDARD2_0
-        // Avalonia 11 validates data annotations on top of the MVVM toolkit. Avalonia 12 no longer does.
-        foreach (var plugin in BindingPlugins.DataValidators.OfType<DataAnnotationsValidationPlugin>().ToArray())
-            BindingPlugins.DataValidators.Remove(plugin);
-#endif
-    }
 }

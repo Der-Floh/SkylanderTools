@@ -5,7 +5,6 @@ using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
 using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
-using SkylanderTools.Common.Avalonia.Utilities;
 
 namespace SkylanderTools.Common.Avalonia.DependencyInjection;
 
@@ -26,7 +25,7 @@ public static class ServiceCollectionExtensions
         {
             // AddConsole() queues writes on a background Thread, which single-threaded WASM can't
             // start (throws PlatformNotSupportedException) - use a synchronous logger there instead.
-            if (PlatformInfo.IsBrowser)
+            if (OperatingSystem.IsBrowser())
                 builder.AddProvider(new SyncConsoleLoggerProvider());
             else
                 builder.AddConsole();

@@ -1,28 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <StripSymbols>true</StripSymbols>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
-
-  <!-- netstandard2.0 feeds the net48 Windows shell; it has no Unix sockets, which only net10.0 needs. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="Meziantou.Polyfill" Version="1.0.177">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="VirtualSkylanderPortal.Tests" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../VirtualSkylanderPortal.Core/VirtualSkylanderPortal.Core.csproj" />
+    <ProjectReference Include="..\VirtualSkylanderPortal.Core\VirtualSkylanderPortal.Core.csproj" />
   </ItemGroup>
-
 </Project>

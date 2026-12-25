@@ -2,25 +2,38 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
 
 jobs:
-  build-test:
-    runs-on: windows-latest
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
         with:
-          dotnet-version: "10.0.x"
-
-      - name: Compile (all heads via NUKE)
-        run: ./build.cmd Compile
+          dotnet-version: 11.0.x
 
       - name: Test
-        run: ./build.cmd Test
+        run: dotnet test SkylanderTools.slnx -c Release -clp:ForceConsoleColor

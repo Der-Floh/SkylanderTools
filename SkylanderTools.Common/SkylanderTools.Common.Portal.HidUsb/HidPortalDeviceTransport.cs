@@ -12,7 +12,7 @@ namespace SkylanderTools.Common.Portal.HidUsb;
 /// Talks to a portal device over HID, cross-platform via HidSharp for enumeration, opening and
 /// reading (interrupt IN works everywhere). The write is the only platform-specific part: this
 /// device has no interrupt OUT endpoint, so the report must go over the control endpoint as a
-/// SET_REPORT transfer. On Windows a raw <c>WriteFile</c> (what HidSharp's <see cref="Stream.Write"/>
+/// SET_REPORT transfer. On Windows a raw <c>WriteFile</c> (what HidSharp's <see cref="Stream.Write(byte[], int, int)"/>
 /// uses) times out indefinitely, so writes go through a direct <c>HidD_SetOutputReport</c> P/Invoke.
 /// On Linux/macOS the kernel's hidraw <c>write()</c> already falls back to SET_REPORT for
 /// endpoint-less devices, so HidSharp's stream write is exactly right there.

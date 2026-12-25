@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="360" d:DesignHeight="600"
+             x:Class="VirtualSkylanderPortal.Views.SkylanderPortalView"
+             x:DataType="vm:SkylanderPortalViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.slot">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        </Style>
+        <Style Selector="ContentPresenter.dropTarget:not(.dragged) Border.slot">
+            <Setter Property="BorderThickness" Value="3"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="4">
+
+        <TextBlock Grid.Row="0" Text="Selected Skylanders"
+                   FontWeight="SemiBold" Margin="4,4,4,6"/>
+
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Slots}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="2" Columns="2"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PortalSlotViewModel">
+                    <Border Classes="slot" Width="110" Height="120" Margin="4" CornerRadius="6" Cursor="Hand">
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Remove from Portal" Command="{Binding RemoveCommand}"/>
+                            </ContextMenu>
+                        </Border.ContextMenu>
+                        <Panel Background="Transparent">
+                            <StackPanel IsVisible="{Binding IsOccupied}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                                <Image Source="{Binding Figure.IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
+                                       Width="64" Height="64" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding Figure.Name}" TextAlignment="Center"
+                                           TextWrapping="Wrap" MaxWidth="100"
+                                           HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock IsVisible="{Binding !IsOccupied}" Text="Empty Slot"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Opacity="0.4" FontSize="11"/>
+                        </Panel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Image Grid.Row="2"
+               Source="/Assets/icon.png"
+               Stretch="Uniform" Margin="8"/>
+
+        <StackPanel Grid.Row="3" Margin="4,4,4,4" Spacing="2">
+            <TextBlock Text="{Binding StatusText}" FontSize="11" Opacity="0.7"/>
+            <TextBlock Text="Drag a Skylander onto a slot, or right-click to add/remove"
+                       FontSize="10" Opacity="0.5"/>
+        </StackPanel>
+
+    </Grid>
+
+</UserControl>

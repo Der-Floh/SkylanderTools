@@ -3,9 +3,6 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
-# PupNet Deploy output (Linux packages) and Advanced Installer build output
-Deploy/
-*-SetupFiles/
 
 # User-specific files
 *.rsuser

@@ -83,7 +83,7 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
     public async Task SerializeAsync(SkyFile file, Stream stream, SkyFileFormat? format = null, CancellationToken cancellationToken = default)
     {
         var data = Serialize(file, format);
-        await stream.WriteAsync(data, 0, data.Length, cancellationToken).ConfigureAwait(false);
+        await stream.WriteAsync(data, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>

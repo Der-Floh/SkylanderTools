@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:figures="using:VirtualSkylanderPortal.Service.FigureServ"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             xmlns:views="using:VirtualSkylanderPortal.Views"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="600"
+             x:Class="VirtualSkylanderPortal.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="ContentPresenter.dragged">
+            <Setter Property="Opacity" Value="0.35"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+
+            <DockPanel Grid.Row="0" Margin="8,8,8,0">
+                <TextBlock DockPanel.Dock="Left" Text="Game:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox ItemsSource="{Binding Games}"
+                          SelectedItem="{Binding SelectedGame}"
+                          MinWidth="220"/>
+            </DockPanel>
+
+            <Grid Grid.Row="1" ColumnDefinitions="2*,Auto,1.2*">
+                <views:SkylanderListView Grid.Column="0" DataContext="{Binding Figures}"/>
+
+                <GridSplitter Grid.Column="1" Width="6" ResizeDirection="Columns"
+                              ResizeBehavior="PreviousAndNext" Background="{DynamicResource BorderColor}"/>
+
+                <views:SkylanderPortalView Grid.Column="2" DataContext="{Binding Portal}"/>
+            </Grid>
+
+        </Grid>
+
+        <Canvas IsHitTestVisible="False">
+            <Image Name="DragPreview" x:DataType="figures:FigureItem"
+                   Source="{Binding IconPath, Converter={StaticResource AssetPathToBitmapConverter}}"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"
+                   Width="64" Height="64" Opacity="0.72" IsVisible="False"/>
+        </Canvas>
+    </Panel>
+
+</UserControl>

@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
+             x:Class="SkylanderTools.Editor.Views.VehicleEditorView"
+             x:DataType="editors:VehicleEditorViewModel">
+
+    <Grid ColumnDefinitions="*,Auto,*" Margin="12">
+
+        <!-- Stats -->
+        <StackPanel Grid.Column="0" Spacing="12" Background="{DynamicResource RegionColor}">
+            <views:FigureIdentityView/>
+            <TextBlock Text="Stats" FontSize="16" FontWeight="SemiBold"/>
+
+            <views:InfoRow Icon="{StaticResource ExperienceIcon}">
+                <StackPanel Spacing="4">
+                    <Panel>
+                        <TextBlock Text="Experience" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding Figure.Level, StringFormat='Level {0}'}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                    </Panel>
+                    <NumericUpDown Value="{Binding Figure.Experience, Converter={StaticResource NumericToDecimalConverter}}"
+                                   Minimum="0" Maximum="199535" Increment="1000"/>
+                </StackPanel>
+            </views:InfoRow>
+
+            <views:InfoRow Icon="{StaticResource GoldIcon}" Label="Gearbits (max 33000)">
+                <NumericUpDown Value="{Binding Figure.Gearbits, Converter={StaticResource NumericToDecimalConverter}}"
+                               Minimum="0" Maximum="65535" Increment="100"/>
+            </views:InfoRow>
+
+            <views:InfoRow Icon="{StaticResource TimeOnPortalIcon}" Label="Cumulative Seconds">
+                <NumericUpDown Value="{Binding Figure.CumulativeSeconds, Converter={StaticResource NumericToDecimalConverter}}"
+                               Minimum="0" Maximum="4294967295" Increment="60"/>
+            </views:InfoRow>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Figure.ShieldLevel, StringFormat='Shield Level: {0} / 5'}" Opacity="0.7"/>
+                <TextBlock Text="{Binding Figure.WeaponLevel, StringFormat='Weapon Level: {0} / 5'}" Opacity="0.7"/>
+                <TextBlock Text="Upgrade Flags (raw)"/>
+                <NumericUpDown Value="{Binding Figure.VehicleFlags, Converter={StaticResource NumericToDecimalConverter}}"
+                               Minimum="0" Maximum="16777215" Increment="1"/>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Figure.PerformanceMod, StringFormat='Performance Mod: {0}'}" Opacity="0.7"/>
+                <TextBlock Text="{Binding Figure.SpecialtyMod, StringFormat='Specialty Mod: {0}'}" Opacity="0.7"/>
+                <TextBlock Text="{Binding Figure.Horn, StringFormat='Horn: {0}'}" Opacity="0.7"/>
+                <TextBlock Text="Mod Flags (raw)"/>
+                <NumericUpDown Value="{Binding Figure.ModFlags, Converter={StaticResource NumericToDecimalConverter}}"
+                               Minimum="0" Maximum="65535" Increment="1"/>
+            </StackPanel>
+        </StackPanel>
+
+        <GridSplitter Grid.Column="1" Width="2" ResizeDirection="Columns" Margin="10,0" ResizeBehavior="PreviousAndNext"
+                      Background="{DynamicResource BorderColor}"/>
+
+        <!-- Cosmetics + timestamps -->
+        <StackPanel Grid.Column="2" Spacing="12" Margin="0,0,8,0" Background="{DynamicResource RegionColor}">
+            <TextBlock Text="Cosmetics" FontSize="16" FontWeight="SemiBold"/>
+
+            <views:InfoRow Icon="{StaticResource DecorationIcon}" Label="Decoration" Content="{Binding Decoration}"/>
+            <views:InfoRow Icon="{StaticResource TopperIcon}" Label="Topper" Content="{Binding Topper}"/>
+            <views:InfoRow Icon="{StaticResource NeonIcon}" Label="Neon" Content="{Binding Neon}"/>
+            <views:InfoRow Icon="{StaticResource ShoutIcon}" Label="Shout" Content="{Binding Shout}"/>
+
+            <TextBlock Text="Timestamps" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
+
+            <views:InfoRow Icon="{StaticResource LastPlayedIcon}" Label="Last Placed" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding LastPlaced.Display}" EditContent="{Binding LastPlaced}"/>
+
+            <views:InfoRow Icon="{StaticResource FirstPlayedIcon}" Label="Last Reset" IsEditing="{Binding IsAdvancedEditMode}"
+                           DisplayContent="{Binding LastReset.Display}" EditContent="{Binding LastReset}"/>
+        </StackPanel>
+    </Grid>
+
+</UserControl>

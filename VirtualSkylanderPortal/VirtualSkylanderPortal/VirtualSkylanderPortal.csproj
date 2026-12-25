@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Svg.Controls.Skia.Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Assets\SkylanderTools.Common.Avalonia.Assets.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia\SkylanderTools.Common.Avalonia.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Controller\SkylanderTools.Common.Controller.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Edit\SkylanderTools.Common.Edit.csproj" />
+    <ProjectReference Include="..\VirtualSkylanderPortal.Core\VirtualSkylanderPortal.Core.csproj" />
+  </ItemGroup>
+</Project>

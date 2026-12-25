@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/SkylanderTools.Common/">
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Avalonia.Assets/SkylanderTools.Common.Avalonia.Assets.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Avalonia/SkylanderTools.Common.Avalonia.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Controller.Sdl3/SkylanderTools.Common.Controller.Sdl3.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Controller/SkylanderTools.Common.Controller.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Edit.Tests/SkylanderTools.Common.Edit.Tests.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Edit/SkylanderTools.Common.Edit.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Portal.HidUsb/SkylanderTools.Common.Portal.HidUsb.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Portal.LibUsb/SkylanderTools.Common.Portal.LibUsb.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Portal.Tests/SkylanderTools.Common.Portal.Tests.csproj" />
+    <Project Path="SkylanderTools.Common/SkylanderTools.Common.Portal/SkylanderTools.Common.Portal.csproj" />
+  </Folder>
+  <Folder Name="/SkylanderTools.Editor/">
+    <Project Path="SkylanderTools.Editor/SkylanderTools.Cli/SkylanderTools.Cli.csproj" />
+    <Project Path="SkylanderTools.Editor/SkylanderTools.Editor.Browser/SkylanderTools.Editor.Browser.csproj" />
+    <Project Path="SkylanderTools.Editor/SkylanderTools.Editor.Desktop/SkylanderTools.Editor.Desktop.csproj" />
+    <Project Path="SkylanderTools.Editor/SkylanderTools.Editor.Tests/SkylanderTools.Editor.Tests.csproj" />
+    <Project Path="SkylanderTools.Editor/SkylanderTools.Editor/SkylanderTools.Editor.csproj" />
+  </Folder>
+  <Folder Name="/VirtualSkylanderPortal/">
+    <Project Path="VirtualSkylanderPortal/VirtualSkylanderPortal.Core/VirtualSkylanderPortal.Core.csproj" />
+    <Project Path="VirtualSkylanderPortal/VirtualSkylanderPortal.Desktop/VirtualSkylanderPortal.Desktop.csproj" />
+    <Project Path="VirtualSkylanderPortal/VirtualSkylanderPortal.RPCS3/VirtualSkylanderPortal.RPCS3.csproj" />
+    <Project Path="VirtualSkylanderPortal/VirtualSkylanderPortal.Tests/VirtualSkylanderPortal.Tests.csproj" />
+    <Project Path="VirtualSkylanderPortal/VirtualSkylanderPortal/VirtualSkylanderPortal.csproj" />
+  </Folder>
+</Solution>

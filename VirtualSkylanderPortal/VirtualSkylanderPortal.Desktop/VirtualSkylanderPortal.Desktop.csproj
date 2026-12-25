@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\VirtualSkylanderPortal\Assets\icon.ico</ApplicationIcon>
+    <Product>Virtual Skylander Portal</Product>
+    <AssemblyTitle>Virtual Skylander Portal</AssemblyTitle>
+    <Description>Puts Skylanders figures on the virtual portal of the RPCS3 emulator.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Controller.Sdl3\SkylanderTools.Common.Controller.Sdl3.csproj" />
+    <ProjectReference Include="..\VirtualSkylanderPortal\VirtualSkylanderPortal.csproj" />
+    <ProjectReference Include="..\VirtualSkylanderPortal.RPCS3\VirtualSkylanderPortal.RPCS3.csproj" />
+  </ItemGroup>
+</Project>
