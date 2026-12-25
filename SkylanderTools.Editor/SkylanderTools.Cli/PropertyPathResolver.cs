@@ -33,6 +33,9 @@ internal static class PropertyPathResolver
         for (var i = 0; i < segments.Length; i++)
         {
             var segment = segments[i];
+            if (current is null)
+                return (false, null, $"Property '{segment}' can't be read, because {segments[i - 1]} is null.");
+
             var property = currentType.GetProperty(segment, LookupFlags);
 
             if (property is null && i == 0)

@@ -30,7 +30,7 @@ internal sealed class Program
         ("BaseName", "BaseName", new Option<bool>("--basename", "-b") { Description = "Print the figure's stable catalog base name" }),
         ("Variant", "Variant", new Option<bool>("--variant", "-r") { Description = "Print the figure's raw variant id" }),
         ("Series", "Entry.Game", new Option<bool>("--series", "-s") { Description = "Print the figure's game/series (raw enum name)" }),
-        ("Element", "Element", new Option<bool>("--element", "-e") { Description = "Print the figure's element (raw enum name)" }),
+        ("Element", "Entry.Element", new Option<bool>("--element", "-e") { Description = "Print the figure's element (raw enum name)" }),
         ("Nickname", "Nickname", new Option<bool>("--nickname", "-n") { Description = "Print the figure's nickname" }),
         ("WebCode", "WebCode", new Option<bool>("--webcode", "-w") { Description = "Print the figure's web code" }),
     ];
