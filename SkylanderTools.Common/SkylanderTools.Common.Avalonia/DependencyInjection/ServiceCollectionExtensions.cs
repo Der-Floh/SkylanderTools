@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
+using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
 using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
@@ -8,15 +9,18 @@ using SkylanderTools.Common.Avalonia.Utilities;
 
 namespace SkylanderTools.Common.Avalonia.DependencyInjection;
 
-/// <summary>Registers the cross-cutting Avalonia infrastructure (logging + notification/storage/top-level
-/// services) shared by every Avalonia app in the solution.</summary>
+/// <summary>Registers the cross-cutting services shared by every Avalonia app in the solution.</summary>
 public static class ServiceCollectionExtensions
 {
-    /// <summary>Registers logging plus the notification, storage, and top-level services shared by
-    /// every Avalonia app.</summary>
+#if DEBUG
+    private const LogLevel MinimumLogLevel = LogLevel.Debug;
+#else
+    private const LogLevel MinimumLogLevel = LogLevel.Warning;
+#endif
+
+    /// <summary>Registers logging plus the notification, storage, launcher and top-level services.</summary>
     /// <param name="services">The service collection to add to.</param>
-    /// <param name="minLevel">The minimum log level for the console logger.</param>
-    public static IServiceCollection AddCommonAvaloniaServices(this IServiceCollection services, LogLevel minLevel)
+    public static IServiceCollection AddCommonAvaloniaServices(this IServiceCollection services)
     {
         services.AddLogging(builder =>
         {
@@ -27,11 +31,12 @@ public static class ServiceCollectionExtensions
             else
                 builder.AddConsole();
 
-            builder.SetMinimumLevel(minLevel);
+            builder.SetMinimumLevel(MinimumLogLevel);
         });
 
         services.AddSingleton<ITopLevelProvider, TopLevelProvider>();
         services.AddSingleton<IStorageService, StorageService>();
+        services.AddSingleton<ILauncherService, LauncherService>();
         services.AddSingleton<INotificationService, NotificationService>();
 
         return services;

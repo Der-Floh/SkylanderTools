@@ -1,35 +1,27 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using Microsoft.Extensions.Logging;
+
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Utilities;
 
 namespace SkylanderTools.Common.Avalonia.Mvvm;
 
-/// <summary>Marker interface for app view models, used by the <c>ViewLocator</c> to match them.</summary>
-public interface IViewModelBase { }
-
-/// <summary>Base class for view models: observable-object support plus guarded async execution that
-/// surfaces failures as error notifications.</summary>
-public abstract class ViewModelBase : ObservableObject, IViewModelBase
+/// <summary>Base class for view models that run fallible work: failures are logged and shown to the user
+/// instead of being lost.</summary>
+/// <param name="notificationService">The service used to tell the user about failures.</param>
+/// <param name="logger">The logger that receives the details of failures.</param>
+public abstract class ViewModelBase(INotificationService notificationService, ILogger logger) : ObservableObject
 {
-    private readonly INotificationService? _notificationService;
+    /// <summary>The service used to tell the user about results and failures.</summary>
+    protected INotificationService Notifications { get; } = notificationService;
 
-    /// <summary>Creates a view model without notification support (e.g. design-time).</summary>
-    protected ViewModelBase() { }
-
-    /// <summary>Creates a view model that reports guarded-execution failures via the notification service.</summary>
-    /// <param name="notificationService">The service used to show error toasts on failure.</param>
-    protected ViewModelBase(INotificationService notificationService)
-    {
-        _notificationService = notificationService;
-    }
-
-    /// <summary>Set <paramref name="browserFireAndForget"/> for any command whose <paramref name="action"/>
-    /// can open a file/folder picker. Non-Chromium browsers never resolve the picker's Task when the
-    /// user cancels it, which would otherwise leave the owning AsyncRelayCommand stuck "running"
-    /// forever (button permanently disabled). With the flag set, this returns a completed Task
-    /// immediately on browser while the real work still runs to completion in the background.</summary>
-    public Task RunGuardedAsync(Func<Task> action, bool browserFireAndForget = false)
+    /// <summary>Runs <paramref name="action"/> and reports its failure, if any.</summary>
+    /// <param name="action">The work to run.</param>
+    /// <param name="browserFireAndForget">Set this for any command whose <paramref name="action"/> can open a
+    /// file/folder picker. Non-Chromium browsers never resolve the picker's task when the user cancels it,
+    /// which would otherwise leave the owning command stuck "running" forever.</param>
+    protected Task RunGuardedAsync(Func<Task> action, bool browserFireAndForget = false)
     {
         var task = ExecuteGuardedAsync(action);
         return browserFireAndForget && PlatformInfo.IsBrowser
@@ -45,7 +37,8 @@ public abstract class ViewModelBase : ObservableObject, IViewModelBase
         }
         catch (Exception ex)
         {
-            _notificationService?.ShowError(ex.Message);
+            logger.LogError(ex, "An action of {ViewModel} failed", GetType().Name);
+            Notifications.ShowError(ex.Message);
         }
     }
 }

@@ -1,55 +1,44 @@
 using Avalonia.Platform.Storage;
 
-using Microsoft.Extensions.Logging;
-
 using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
 
 namespace SkylanderTools.Common.Avalonia.Service.StorageServ;
 
 /// <inheritdoc cref="IStorageService"/>
-/// <summary>Creates the service resolving pickers through <paramref name="topLevelProvider"/>.</summary>
-public sealed class StorageService(ITopLevelProvider topLevelProvider, ILogger<StorageService> logger) : IStorageService
+/// <summary>Creates the service on top of the app's root view.</summary>
+/// <param name="topLevelProvider">Provides the root view that gives access to the platform's storage.</param>
+public sealed class StorageService(ITopLevelProvider topLevelProvider) : IStorageService
 {
-    /// <inheritdoc/>
-    public IStorageProvider StorageProvider => field ??= topLevelProvider.GetTopLevel().StorageProvider;
+    private const string DownloadsFolderName = "Downloads";
+
+    private IStorageProvider StorageProvider => topLevelProvider.GetTopLevel().StorageProvider;
 
     /// <inheritdoc/>
-    public bool CanOpenFiles => StorageProvider.CanOpen;
-
-    /// <inheritdoc/>
-    public bool CanOpenFolders => StorageProvider.CanPickFolder;
-
-    /// <inheritdoc/>
-    public bool CanSaveFiles => StorageProvider.CanSave;
-
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<IStorageFile>> OpenFilePickerAsync(FilePickerOpenOptions options)
+    public async Task<IStorageFile?> PickFileAsync(FilePickerOpenOptions options)
     {
-        logger.LogDebug("Opening file picker: title={Title}", options.Title);
-        var result = await StorageProvider.OpenFilePickerAsync(options);
-        logger.LogDebug("File picker returned {Count} file(s)", result.Count);
-        return result;
+        if (!StorageProvider.CanOpen)
+            throw new NotSupportedException("Opening files isn't supported in this environment.");
+
+        options.AllowMultiple = false;
+        var files = await StorageProvider.OpenFilePickerAsync(options);
+        return files.FirstOrDefault();
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<IStorageFolder>> OpenFolderPickerAsync(FolderPickerOpenOptions options)
-    {
-        logger.LogDebug("Opening folder picker: title={Title}", options.Title);
-        var result = await StorageProvider.OpenFolderPickerAsync(options);
-        logger.LogDebug("Folder picker returned {Count} folder(s)", result.Count);
-        return result;
-    }
+    public Task<IStorageFile?> PickSaveFileAsync(FilePickerSaveOptions options)
+        => StorageProvider.CanSave
+            ? StorageProvider.SaveFilePickerAsync(options)
+            : throw new NotSupportedException("Saving files isn't supported in this environment.");
 
     /// <inheritdoc/>
-    public async Task<IStorageFile?> SaveFilePickerAsync(FilePickerSaveOptions options)
-    {
-        logger.LogDebug("Opening save file picker: title={Title}", options.Title);
-        var result = await StorageProvider.SaveFilePickerAsync(options);
-        logger.LogDebug("Save file picker returned: {FileName}", result?.Name);
-        return result;
-    }
+    public Task<IStorageFile?> GetFileAsync(string path)
+        => StorageProvider.TryGetFileFromPathAsync(Path.GetFullPath(path));
 
     /// <inheritdoc/>
-    public Task<IStorageFile?> TryGetFileFromPathAsync(string absolutePath)
-        => StorageProvider.TryGetFileFromPathAsync(new Uri(absolutePath));
+    public async Task<string> GetDownloadsFolderAsync()
+    {
+        var folder = await StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Downloads);
+        return folder?.TryGetLocalPath()
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), DownloadsFolderName);
+    }
 }
