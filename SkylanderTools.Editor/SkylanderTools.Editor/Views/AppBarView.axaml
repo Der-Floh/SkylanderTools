@@ -11,7 +11,10 @@
 
     <shared:AppBar>
         <shared:TitleBarPanel>
-            <Image Classes="app-icon" Source="/Assets/icon-x256.png"/>
+            <Panel Classes="app-icon">
+                <Image Source="/Assets/icon-x256.png" IsVisible="{Binding #FigurePicture.Source, Converter={x:Static ObjectConverters.IsNull}}"/>
+                <shared:AssetImage Name="FigurePicture" Picture="{Binding Document.Info.Picture}"/>
+            </Panel>
             <TextBlock Classes="app-name" Text="{Binding AppName}"/>
             <Button Classes="tonal" Command="{Binding Document.PickFileCommand}" ToolTip.Tip="Open a figure file" AutomationProperties.Name="Open">
                 <StackPanel Classes="icon-label">

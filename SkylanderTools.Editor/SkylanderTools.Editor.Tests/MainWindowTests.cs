@@ -210,6 +210,27 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task TheIcons_ShowTheOpenFigure() => RunAsync(async (window, viewModel, _) =>
+    {
+        PictureCache.Store = new SinglePixelPictureStore();
+        var appIcon = window.Icon;
+        var images = GetVisible<Panel>(window).Single(panel => panel.Classes.Contains("app-icon")).Children;
+        var figureImage = Assert.IsType<AssetImage>(images[1]);
+        Assert.NotNull(appIcon);
+        Assert.True(images[0].IsVisible);
+
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        while (window.Icon == appIcon)
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(images[0].IsVisible);
+        Assert.Equal(viewModel.Document.Info!.Picture, figureImage.Picture);
+        Assert.NotNull(figureImage.Source);
+        PictureCache.Store = null;
+    });
+
+    [AvaloniaFact]
     public Task EverythingToClick_HasTheHandCursor() => RunAsync(async (window, viewModel, services) =>
     {
         services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
