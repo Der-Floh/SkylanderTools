@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
+using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
 using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
@@ -19,6 +20,8 @@ public sealed partial class AppContainer : UserControl
     private readonly IAppearanceService _appearance;
     private readonly INotificationService _notifications;
     private readonly ITopLevelProvider _topLevelProvider;
+
+    static AppContainer() => WheelScrolling.Enable();
 
     public AppContainer(Control content, IAppearanceService appearance, INotificationService notifications, IDialogService dialogs, ITopLevelProvider topLevelProvider)
     {

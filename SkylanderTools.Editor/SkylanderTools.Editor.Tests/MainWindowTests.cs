@@ -54,6 +54,30 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task ScrollingWithTheMouseWheel_DoesNotChangeAFigure() => RunAsync(async (window, viewModel, services) =>
+    {
+        services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
+
+        foreach (var characterId in new[] { TestFigures.Spyro, TestFigures.JetStream, TestFigures.BitersBane, TestFigures.MagicCrystal })
+        {
+            await OpenAsync(viewModel, characterId);
+            var fields = GetVisible<Control>(window).Where(control => control is ComboBox or NumericUpDown or CalendarDatePicker or TimePicker or NumberSlider).ToList();
+            Assert.NotEmpty(fields);
+            foreach (var field in fields)
+            {
+                field.BringIntoView();
+                (field.Focusable ? field : field.GetVisualDescendants().OfType<Control>().First(control => control.Focusable)).Focus();
+                Dispatcher.UIThread.RunJobs();
+                window.MouseWheel(GetBounds(field, window).Center, new Vector(0, 1));
+                window.MouseWheel(GetBounds(field, window).Center, new Vector(0, -1));
+                window.MouseWheel(GetBounds(field, window).Center, new Vector(0, -1));
+
+                Assert.False(viewModel.Document.HasChanges, $"Scrolling across a {field.GetType().Name} changed figure {characterId}.");
+            }
+        }
+    });
+
+    [AvaloniaFact]
     public Task ShowingATrapAfterAnotherOne_KeepsValuesTheCatalogDoesNotKnow() => RunAsync(async (window, viewModel, _) =>
     {
         var trap = TestFigures.Create<TrapFile>(TestFigures.BitersBane);

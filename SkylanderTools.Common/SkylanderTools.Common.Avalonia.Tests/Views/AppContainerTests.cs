@@ -4,6 +4,7 @@ using Avalonia.Controls.Notifications;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -39,6 +40,54 @@ public sealed class AppContainerTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(800, content.Bounds.Width);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void MouseWheel_ScrollsThePageAcrossItsFields()
+    {
+        Control[] fields =
+        [
+            new ComboBox { ItemsSource = new[] { "One", "Two", "Three" }, SelectedIndex = 1 },
+            new CalendarDatePicker { SelectedDate = new DateTime(2011, 11, 13) },
+            new NumericUpDown { Value = 5 },
+        ];
+        var page = new StackPanel();
+        page.Children.AddRange(fields);
+        page.Children.Add(new Border { Height = 5000 });
+        var scroller = new ScrollViewer { Content = page };
+        var window = Show(scroller);
+
+        foreach (var field in fields)
+        {
+            scroller.Offset = default;
+            (field.Focusable ? field : field.GetVisualDescendants().OfType<TextBox>().Single()).Focus();
+            Dispatcher.UIThread.RunJobs();
+            window.MouseWheel(field.TranslatePoint(new Point(field.Bounds.Width / 2, field.Bounds.Height / 2), window)!.Value, new Vector(0, -1));
+
+            Assert.True(scroller.Offset.Y > 0, $"The page doesn't scroll across a {field.GetType().Name}.");
+        }
+
+        Assert.Equal(1, ((ComboBox)fields[0]).SelectedIndex);
+        Assert.Equal(new DateTime(2011, 11, 13), ((CalendarDatePicker)fields[1]).SelectedDate);
+        Assert.Equal(5, ((NumericUpDown)fields[2]).Value);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void MouseWheel_StillScrollsAnOpenDropdown()
+    {
+        var box = new ComboBox { ItemsSource = Enumerable.Range(1, 200).ToList(), SelectedIndex = 0, MaxDropDownHeight = 200 };
+        var window = Show(box);
+        box.IsDropDownOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        var list = box.GetLogicalDescendants().OfType<ComboBoxItem>().First().FindAncestorOfType<ScrollViewer>()!;
+        var root = TopLevel.GetTopLevel(list)!;
+
+        root.MouseWheel(list.TranslatePoint(new Point(20, 50), root)!.Value, new Vector(0, -3));
+
+        Assert.True(list.Offset.Y > 0);
+        Assert.Equal(0, box.SelectedIndex);
         window.Close();
     }
 
