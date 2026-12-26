@@ -27,10 +27,7 @@
                         <DataTemplate DataType="editors:HatViewModel">
                             <RadioButton Classes="hat" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Hat.Name}">
                                 <StackPanel>
-                                    <Panel>
-                                        <shared:SvgIcon Source="{StaticResource HatIcon}" IsVisible="{Binding Hat.Picture, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                        <shared:AssetImage Picture="{Binding Hat.Picture}" RenderOptions.BitmapInterpolationMode="HighQuality"/>
-                                    </Panel>
+                                    <shared:AssetImage Picture="{Binding Hat.Picture}"/>
                                     <TextBlock Text="{Binding Hat.Name}"/>
                                 </StackPanel>
                             </RadioButton>

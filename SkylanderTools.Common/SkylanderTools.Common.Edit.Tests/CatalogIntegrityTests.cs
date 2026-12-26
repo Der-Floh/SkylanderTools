@@ -101,6 +101,22 @@ public class CatalogIntegrityTests
         Assert.Empty(shared);
     }
 
+    [Fact]
+    public void Hats_HaveArtworkOfTheirOwn()
+    {
+        var hats = SkyFileTestHelper.CreateRepository().GetHats().Select(hat => $"Hat/{hat.Id}.webp").Prepend("Hat/0.webp");
+
+        AssertEachHasItsOwnArtwork("Hat", hats);
+    }
+
+    private static void AssertEachHasItsOwnArtwork(string folder, IEnumerable<string> names)
+    {
+        var files = Directory.GetFiles(GetArtworkPath(folder)).Select(path => $"{folder}/{Path.GetFileName(path)}").ToList();
+
+        Assert.Equal(names.Order(StringComparer.Ordinal), files.Order(StringComparer.Ordinal));
+        Assert.Equal(files.Count, files.Select(name => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(name))))).Distinct().Count());
+    }
+
     private static string GetFigure(SkyObjectEntry entry)
         => entry is SkylanderEntry { SubType: SkylanderSubType.Swappable }
             ? entry.DisplayName!.Replace(" (Top)", "").Replace(" (Bottom)", "")
