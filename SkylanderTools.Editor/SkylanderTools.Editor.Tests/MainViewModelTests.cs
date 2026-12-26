@@ -2,6 +2,7 @@ using Avalonia.Headless.XUnit;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Editor.Tests.Fakes;
@@ -101,6 +102,20 @@ public sealed class MainViewModelTests : IDisposable
         await OpenAsync(TestFigures.Spyro);
 
         Assert.Equal(SkylanderElement.Magic, appearance.Element);
+    }
+
+    [AvaloniaFact]
+    public async Task AnotherHatDesign_ReachesTheOpenFigure()
+    {
+        await OpenAsync(TestFigures.Spyro);
+        var editor = Assert.IsType<SkylanderEditorViewModel>(_viewModel.Document.Editor);
+        Assert.Equal("Hat/0.webp", editor.Hat.Selected?.Picture);
+
+        _viewModel.Settings.SelectedHatDesign = _viewModel.Settings.HatDesigns.Single(design => design.Value == HatDesign.Original);
+
+        Assert.Equal("Hat/Original/0.webp", editor.Hat.Selected?.Picture);
+        Assert.Same(editor, _viewModel.Document.Editor);
+        Assert.False(_viewModel.Document.HasChanges);
     }
 
     private Task OpenAsync(ushort characterId)

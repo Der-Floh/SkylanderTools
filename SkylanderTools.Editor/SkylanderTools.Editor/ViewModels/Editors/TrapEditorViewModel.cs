@@ -11,6 +11,7 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 /// <summary>The editor of a trap: the current villain and the cache of earlier ones.</summary>
 public sealed partial class TrapEditorViewModel : FigureEditorViewModel
 {
+    private readonly IFigureCatalogService _catalog;
     private TrappedVillain _savedVillain;
 
     /// <param name="figure">The figure under edit.</param>
@@ -18,12 +19,13 @@ public sealed partial class TrapEditorViewModel : FigureEditorViewModel
     /// <param name="advancedMode">Not used by traps, which have no values that the game counts by itself.</param>
     public TrapEditorViewModel(TrapFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
     {
+        _catalog = catalog;
         Figure = figure;
         _savedVillain = figure.ActiveVillain.Clone();
 
         var villains = catalog.GetVillains();
         VillainCount = villains.Count(villain => villain.Id != 0);
-        var hats = catalog.GetHats(upToGame: SkylanderGame.TrapTeam);
+        var hats = GetHats();
         var trinkets = catalog.GetTrinkets();
 
         ActiveVillain = new(figure.ActiveVillain, villains, hats, trinkets);
@@ -79,6 +81,16 @@ public sealed partial class TrapEditorViewModel : FigureEditorViewModel
             Figure.ApplyVillainSwap(_savedVillain);
         _savedVillain = villain.Clone();
     }
+
+    /// <inheritdoc/>
+    public override void RefreshPictures()
+    {
+        var hats = GetHats();
+        foreach (var villain in CachedVillains.Prepend(ActiveVillain))
+            villain.Hat.Replace(hats);
+    }
+
+    private IReadOnlyList<FigureOption> GetHats() => _catalog.GetHats(upToGame: SkylanderGame.TrapTeam);
 
     private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
     {

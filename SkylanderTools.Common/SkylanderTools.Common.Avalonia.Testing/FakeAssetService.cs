@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
@@ -17,7 +18,7 @@ public sealed class FakeAssetService : ISkyAssetService
 
     public string GetGameSymbol(SkylanderGame game) => game.ToString();
 
-    public string? GetHatPicture(int hatId) => null;
+    public string? GetHatPicture(int hatId, HatDesign design) => $"{design} {hatId}";
 
     public string? GetPerformanceModPicture(int vehicleId, int mod) => null;
 

@@ -94,7 +94,7 @@ public class CatalogIntegrityTests
             .DistinctBy(GetArtworkName)
             .Where(e => File.Exists(GetArtworkPath(GetArtworkName(e))))
             .Where(e => !FiguresWithIdenticalLook.Contains(GetArtworkName(e)))
-            .GroupBy(e => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(GetArtworkName(e))))), GetFigure)
+            .GroupBy(e => GetArtworkHash(GetArtworkName(e)), GetFigure)
             .Where(figures => figures.Distinct().Count() > 1)
             .Select(figures => string.Join(" / ", figures));
 
@@ -107,6 +107,16 @@ public class CatalogIntegrityTests
         var hats = SkyFileTestHelper.CreateRepository().GetHats().Select(hat => $"Hat/{hat.Id}.webp").Prepend("Hat/0.webp");
 
         AssertEachHasItsOwnArtwork("Hat", hats);
+    }
+
+    [Fact]
+    public void OriginalHats_AreOlderPicturesOfHatsThatWereRedesigned()
+    {
+        var originals = GetArtworkNames("Hat/Original");
+
+        Assert.NotEmpty(originals);
+        Assert.All(originals, name => Assert.True(File.Exists(GetArtworkPath(name.Replace("Original/", string.Empty)))));
+        AssertNoneIsStoredTwice([.. originals, .. GetArtworkNames("Hat")]);
     }
 
     [Fact]
@@ -137,11 +147,19 @@ public class CatalogIntegrityTests
 
     private static void AssertEachHasItsOwnArtwork(string folder, IEnumerable<string> names)
     {
-        var files = Directory.GetFiles(GetArtworkPath(folder)).Select(path => $"{folder}/{Path.GetFileName(path)}").ToList();
+        var files = GetArtworkNames(folder);
 
         Assert.Equal(names.Order(StringComparer.Ordinal), files.Order(StringComparer.Ordinal));
-        Assert.Equal(files.Count, files.Select(name => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(name))))).Distinct().Count());
+        AssertNoneIsStoredTwice(files);
     }
+
+    private static void AssertNoneIsStoredTwice(IReadOnlyList<string> names)
+        => Assert.Equal(names.Count, names.Select(GetArtworkHash).Distinct().Count());
+
+    private static IReadOnlyList<string> GetArtworkNames(string folder)
+        => [.. Directory.GetFiles(GetArtworkPath(folder)).Select(path => $"{folder}/{Path.GetFileName(path)}")];
+
+    private static string GetArtworkHash(string name) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(name))));
 
     private static string GetFigure(SkyObjectEntry entry)
         => entry is SkylanderEntry { SubType: SkylanderSubType.Swappable }

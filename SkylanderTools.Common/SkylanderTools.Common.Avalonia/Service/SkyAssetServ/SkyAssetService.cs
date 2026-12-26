@@ -1,5 +1,6 @@
 using Avalonia.Platform;
 
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
@@ -40,7 +41,8 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
         _ => throw new NotSupportedException($"Unsupported game: {game}"),
     };
 
-    public string? GetHatPicture(int hatId) => FindPicture($"Hat/{hatId}.webp");
+    public string? GetHatPicture(int hatId, HatDesign design)
+        => (design == HatDesign.Original ? FindPicture($"Hat/Original/{hatId}.webp") : null) ?? FindPicture($"Hat/{hatId}.webp");
 
     public string? GetPerformanceModPicture(int vehicleId, int mod) => FindPicture($"VehicleMods/{vehicleId}_Performance_{mod}.webp");
 

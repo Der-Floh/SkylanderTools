@@ -1,6 +1,8 @@
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Extensions;
+using SkylanderTools.Editor.Tests.Fakes;
 using SkylanderTools.Editor.ViewModels.Editors;
 
 using Xunit;
@@ -12,9 +14,10 @@ public sealed class HatsViewModelTests
     private const string CowboyHat = "Cowboy Hat";
 
     private readonly SkylanderFile _figure = TestFigures.Create<SkylanderFile>(TestFigures.Spyro);
+    private readonly FakeAppearanceService _appearance = new();
     private readonly SkylanderEditorViewModel _editor;
 
-    public HatsViewModelTests() => _editor = new(_figure, TestFigures.Catalog, new AdvancedModeViewModel());
+    public HatsViewModelTests() => _editor = new(_figure, TestFigures.CreateCatalog(_appearance), new AdvancedModeViewModel());
 
     private HatsViewModel Hats => _editor.Hats;
 
@@ -86,6 +89,23 @@ public sealed class HatsViewModelTests
 
         AssertSelected(CowboyHat);
         Assert.Equal([CowboyHat], changes);
+    }
+
+    [Fact]
+    public void AnotherDesign_OnlyChangesThePictures()
+    {
+        Find(CowboyHat).IsSelected = true;
+        Hats.SearchText = "cow";
+        var hats = Hats.VisibleHats;
+        Assert.Equal("Newest 22", _editor.Hat.Selected?.Picture);
+
+        _appearance.Apply(new AppearanceSettings { HatDesign = HatDesign.Original });
+        _editor.RefreshPictures();
+
+        Assert.Same(hats, Hats.VisibleHats);
+        AssertSelected(CowboyHat);
+        Assert.Equal("Original 22", _editor.Hat.Selected?.Picture);
+        Assert.Equal("Original 22", Find(CowboyHat).Option.Picture);
     }
 
     [Fact]

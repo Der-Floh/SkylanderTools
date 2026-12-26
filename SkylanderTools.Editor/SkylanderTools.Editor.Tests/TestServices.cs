@@ -25,6 +25,6 @@ internal static class TestServices
             .AddSingleton<IAppearanceService, FakeAppearanceService>()
             .AddSingleton<INotificationService, FakeNotificationService>()
             .AddSingleton<IPortalConnectionService, FakePortalConnectionService>()
-            .AddSingleton<IPictureStore, EmptyPictureStore>()
+            .AddSingleton<IPictureStore, SinglePixelPictureStore>()
             .BuildServiceProvider();
 }

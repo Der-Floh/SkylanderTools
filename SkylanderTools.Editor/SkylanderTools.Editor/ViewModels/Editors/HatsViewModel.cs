@@ -48,6 +48,14 @@ public sealed partial class HatsViewModel : ObservableObject
     /// <summary>How many hats are visible, as text.</summary>
     public string Summary => IsFiltered ? $"{VisibleHats.Count(hat => hat.Option.Game is not null)} of {_hatCount} hats" : $"{_hatCount} hats";
 
+    /// <summary>Shows the hats in another design.</summary>
+    /// <param name="hats">The same hats in the same order.</param>
+    public void Replace(IReadOnlyList<FigureOption> hats)
+    {
+        foreach (var (hat, option) in _hats.Zip(hats))
+            hat.Option = option;
+    }
+
     /// <summary>Drops all filters and the search.</summary>
     [RelayCommand]
     private void ShowAll()

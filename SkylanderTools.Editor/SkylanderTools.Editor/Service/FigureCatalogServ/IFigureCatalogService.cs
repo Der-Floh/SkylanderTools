@@ -11,7 +11,7 @@ public interface IFigureCatalogService
     /// <param name="file">The loaded figure.</param>
     FigureInfo GetInfo(SkyFile file);
 
-    /// <summary>Gets the hats a figure can wear, starting with "No Hat".</summary>
+    /// <summary>Gets the hats a figure can wear, starting with "No Hat", in the design that the user chose.</summary>
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
     IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null);
 

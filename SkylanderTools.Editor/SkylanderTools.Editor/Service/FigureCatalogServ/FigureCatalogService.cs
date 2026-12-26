@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
@@ -12,7 +13,8 @@ namespace SkylanderTools.Editor.Service.FigureCatalogServ;
 /// <summary>Creates the service over the catalog and the shared artwork.</summary>
 /// <param name="repository">The catalog.</param>
 /// <param name="assetService">Finds the pictures.</param>
-public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAssetService assetService) : IFigureCatalogService
+/// <param name="appearance">Tells which design of the hats the user wants to see.</param>
+public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAssetService assetService, IAppearanceService appearance) : IFigureCatalogService
 {
     private const string NotAvailable = "N/A";
     private const string LightCoreTag = "LightCore";
@@ -37,8 +39,8 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null)
-        => [CreateOption(0, "No Hat", assetService.GetHatPicture), .. repository.GetHats(upToGame)
-            .Select(hat => CreateOption(hat.Id, hat.DisplayName, assetService.GetHatPicture) with { Game = hat.Game })];
+        => [CreateOption(0, "No Hat", GetHatPicture), .. repository.GetHats(upToGame)
+            .Select(hat => CreateOption(hat.Id, hat.DisplayName, GetHatPicture) with { Game = hat.Game })];
 
     /// <inheritdoc/>
     public string GetGameSymbol(SkylanderGame game) => assetService.GetGameSymbol(game);
@@ -110,6 +112,8 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             && !entry.Variants.Contains(LightCoreTag)
             && repository.Games.Any(game => game.Game == entry.Game && game.SupportsWowPow)
             && repository.FindFirstGame(baseName) < entry.Game;
+
+    private string? GetHatPicture(int hatId) => assetService.GetHatPicture(hatId, appearance.HatDesign);
 
     private static IReadOnlyList<FigureOption> CreateModOptions(IReadOnlyList<string> names, Func<int, string?> findPicture)
         => [.. names.Select((name, mod) => CreateOption(mod, name, findPicture) with { Note = GetModNote(mod, names.Count) })];

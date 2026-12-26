@@ -43,6 +43,9 @@ public abstract partial class FigureEditorViewModel : ObservableObject
     /// <param name="snapshot">The copy that was saved.</param>
     public virtual void HandleSaved(SkyFile snapshot) { }
 
+    /// <summary>Shows the pictures again after the user chose another design in the settings.</summary>
+    public virtual void RefreshPictures() { }
+
     /// <summary>Signals that the figure was changed.</summary>
     protected void RaiseChanged() => Changed?.Invoke();
 

@@ -16,7 +16,11 @@ public sealed class AppearanceService : IAppearanceService
 
     public event EventHandler? ScaleChanged;
 
+    public event EventHandler? HatDesignChanged;
+
     public double Scale { get; private set; } = 1;
+
+    public HatDesign HatDesign { get; private set; }
 
     private static SkyTheme? Theme => Application.Current?.Styles.OfType<SkyTheme>().FirstOrDefault();
 
@@ -32,6 +36,7 @@ public sealed class AppearanceService : IAppearanceService
         _colors = settings.Colors;
         ApplyColors();
         ApplyScale(settings.ScalePercent / PercentPerScale);
+        ApplyHatDesign(settings.HatDesign);
     }
 
     public void SetElement(SkylanderElement? element)
@@ -53,6 +58,15 @@ public sealed class AppearanceService : IAppearanceService
 
         Scale = scale;
         ScaleChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ApplyHatDesign(HatDesign design)
+    {
+        if (design == HatDesign)
+            return;
+
+        HatDesign = design;
+        HatDesignChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private static ThemeVariant ToThemeVariant(AppTheme theme) => theme switch

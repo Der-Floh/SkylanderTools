@@ -1,9 +1,11 @@
+using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
 using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Service.SkyFileFactory;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
+using SkylanderTools.Editor.Tests.Fakes;
 
 namespace SkylanderTools.Editor.Tests;
 
@@ -23,7 +25,9 @@ internal static class TestFigures
 
     public static ISkyFileSerializer Serializer { get; } = new SkyFileSerializer(Repository);
 
-    public static IFigureCatalogService Catalog { get; } = new FigureCatalogService(Repository, new FakeAssetService());
+    public static IFigureCatalogService Catalog { get; } = CreateCatalog(new FakeAppearanceService());
+
+    public static IFigureCatalogService CreateCatalog(IAppearanceService appearance) => new FigureCatalogService(Repository, new FakeAssetService(), appearance);
 
     public static byte[] CreateDump(ushort characterId)
         => Serializer.Serialize(new SkyFileFactory(Serializer).Create(characterId, Repository.FindEntry(characterId)?.VariantNumber ?? 0));

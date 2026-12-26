@@ -10,11 +10,14 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 /// <summary>The editor of a Skylander: hats, progress, upgrades, Heroic Challenges, quests and play history.</summary>
 public sealed class SkylanderEditorViewModel : FigureEditorViewModel
 {
+    private readonly IFigureCatalogService _catalog;
+
     /// <param name="figure">The figure under edit.</param>
     /// <param name="catalog">Provides the names, pictures and choices.</param>
     /// <param name="advancedMode">Whether the values the game counts by itself can be edited.</param>
     public SkylanderEditorViewModel(SkylanderFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
     {
+        _catalog = catalog;
         Figure = figure;
         LevelStarts = LevelProgress.GetLevelStarts(SkylanderLevels.MaxLevel, figure.GiantsExperienceCap);
         var hats = catalog.GetHats();
@@ -63,6 +66,14 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
         EditorPage.Quests when Quests.HasQuests => Quests,
         _ => base.GetPage(page),
     };
+
+    /// <inheritdoc/>
+    public override void RefreshPictures()
+    {
+        var hats = _catalog.GetHats();
+        Hat.Replace(hats);
+        Hats.Replace(hats);
+    }
 
     private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
     {

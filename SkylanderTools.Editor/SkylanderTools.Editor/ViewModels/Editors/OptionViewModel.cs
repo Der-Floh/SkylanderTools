@@ -5,7 +5,7 @@ using SkylanderTools.Editor.Service.FigureCatalogServ;
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <summary>A choice that is shown as a tile instead of an entry in a dropdown.</summary>
-public sealed class OptionViewModel : ObservableObject
+public sealed partial class OptionViewModel : ObservableObject
 {
     private readonly OptionSelectorViewModel _selector;
 
@@ -13,12 +13,14 @@ public sealed class OptionViewModel : ObservableObject
     /// <param name="selector">What the choice belongs to.</param>
     public OptionViewModel(FigureOption option, OptionSelectorViewModel selector)
     {
-        Option = option;
         _selector = selector;
+        Option = option;
         selector.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsSelected));
     }
 
-    public FigureOption Option { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSelected))]
+    public partial FigureOption Option { get; set; }
 
     /// <summary>Whether the figure has this choice. It only loses it to another one.</summary>
     public bool IsSelected

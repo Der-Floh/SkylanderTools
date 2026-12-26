@@ -26,6 +26,13 @@
                         </DockPanel>
                         <TextBlock Classes="help" Text="“Element” colours the app like the element of the open figure."/>
                     </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding HasHats}">
+                        <DockPanel Classes="choice">
+                            <TextBlock Text="Hats"/>
+                            <ListBox Classes="segmented" ItemsSource="{Binding HatDesigns}" SelectedItem="{Binding SelectedHatDesign}"/>
+                        </DockPanel>
+                        <TextBlock Classes="help" Text="“Original” shows every hat as in the game it comes from."/>
+                    </StackPanel>
                     <DockPanel Classes="choice">
                         <TextBlock Text="Density"/>
                         <ListBox Classes="segmented" ItemsSource="{Binding Densities}" SelectedItem="{Binding SelectedDensity}"/>
