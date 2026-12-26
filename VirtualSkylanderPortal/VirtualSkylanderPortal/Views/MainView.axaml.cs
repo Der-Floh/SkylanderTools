@@ -21,7 +21,8 @@ public sealed partial class MainView : UserControl
 
     private IPointer? _pointer;
     private Point _pressPosition;
-    private ContentPresenter? _source;
+    private IFigureSource? _source;
+    private ContentPresenter? _sourceContainer;
     private ContentPresenter? _target;
 
     public MainView()
@@ -52,12 +53,13 @@ public sealed partial class MainView : UserControl
 
         _pointer = e.Pointer;
         _pressPosition = e.GetPosition(this);
-        _source = FindContainer<IFigureSource>(e.Source);
+        _sourceContainer = FindContainer<IFigureSource>(e.Source);
+        _source = _sourceContainer?.Content as IFigureSource;
     }
 
     private void OnMoved(object? sender, PointerEventArgs e)
     {
-        if (e.Pointer != _pointer || _source?.Content is not IFigureSource { Figure: { } figure })
+        if (e.Pointer != _pointer || _source?.Figure is not { } figure)
             return;
 
         var position = e.GetPosition(this);
@@ -78,8 +80,8 @@ public sealed partial class MainView : UserControl
         if (e.Pointer != _pointer)
             return;
 
-        if (DragPreview.IsVisible && _source?.Content is IFigureSource source && DataContext is MainViewModel viewModel)
-            _ = viewModel.Portal.DropAsync(source, _target?.Content as PortalSlotViewModel);
+        if (DragPreview.IsVisible && _source is not null && DataContext is MainViewModel viewModel)
+            _ = viewModel.Portal.DropAsync(_source, _target?.Content as PortalSlotViewModel);
         EndDrag();
     }
 
@@ -87,7 +89,7 @@ public sealed partial class MainView : UserControl
     {
         // Taking the pointer away from the card keeps the end of the drag from counting as a click.
         pointer.Capture(this);
-        _source?.Classes.Add(DraggedClass);
+        _sourceContainer?.Classes.Add(DraggedClass);
         DragPreview.DataContext = figure;
         DragPreview.IsVisible = true;
     }
@@ -95,7 +97,8 @@ public sealed partial class MainView : UserControl
     private void EndDrag()
     {
         SetTarget(null);
-        _source?.Classes.Remove(DraggedClass);
+        _sourceContainer?.Classes.Remove(DraggedClass);
+        _sourceContainer = null;
         _source = null;
         _pointer = null;
         DragPreview.IsVisible = false;

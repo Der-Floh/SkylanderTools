@@ -1,6 +1,8 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -59,7 +61,7 @@ public sealed class MainWindowTests
     [AvaloniaFact]
     public Task DraggingAFigureOffThePortal_RemovesIt() => RunAsync(window =>
     {
-        ViewModel(window).Figures.VisibleItems[0].ToggleCommand.Execute(null);
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("0:0/0", _portal.Content);
 
@@ -73,8 +75,8 @@ public sealed class MainWindowTests
     [AvaloniaFact]
     public Task ASecondFinger_DoesNotDisturbTheDrag() => RunAsync(window =>
     {
-        ViewModel(window).Figures.VisibleItems[0].ToggleCommand.Execute(null);
-        ViewModel(window).Figures.VisibleItems[1].ToggleCommand.Execute(null);
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+        ViewModel(window).Figures.Current.VisibleItems[1].ToggleCommand.Execute(null);
         var (first, second) = (CreateFinger(), CreateFinger());
         var (slot, otherSlot) = (GetSlots(window)[0], GetSlots(window)[1]);
         var outside = Center(window, GetCards(window)[0]);
@@ -114,7 +116,7 @@ public sealed class MainWindowTests
         Click(window, card);
         Assert.Equal("0:0/0", _portal.Content);
         Assert.False(GetDragPreview(window).IsVisible);
-        Assert.True(ViewModel(window).Figures.VisibleItems[0].IsPlaced);
+        Assert.True(ViewModel(window).Figures.Current.VisibleItems[0].IsPlaced);
 
         Click(window, card);
         Assert.Empty(_portal.Content);
@@ -168,7 +170,7 @@ public sealed class MainWindowTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.False(ViewModel(window).IsSettingsOpen);
-        Assert.All(ViewModel(window).Figures.VisibleItems, item => Assert.Contains("Bash", item.Figure.Name));
+        Assert.All(ViewModel(window).Figures.Current.VisibleItems, item => Assert.Contains("Bash", item.Figure.Name));
     });
 
     [AvaloniaFact]
@@ -196,14 +198,99 @@ public sealed class MainWindowTests
 
         Perform(ControllerAction.TogglePortalMode);
         Perform(ControllerAction.MoveRight);
-        var before = Assert.Single(GetCards(window), card => card.IsHighlighted);
+        var before = Assert.Single(GetCards(window), IsHighlighted);
         var start = Center(window, before);
 
         Perform(ControllerAction.MoveDown);
-        var after = Assert.Single(GetCards(window), card => card.IsHighlighted);
+        var after = Assert.Single(GetCards(window), IsHighlighted);
 
         Assert.Equal(start.X, Center(window, after).X);
         Assert.True(Center(window, after).Y > start.Y);
+    });
+
+    [AvaloniaFact]
+    public Task MovingThroughTheWholeListWithAController_KeepsTheSelectedCardVisible() => RunAsync(window =>
+    {
+        ViewModel(window).SelectedGame = ViewModel(window).Games.Single(game => game.Info.Game == SkylanderGame.TrapTeam);
+        Dispatcher.UIThread.RunJobs();
+        var list = ViewModel(window).Figures.Current;
+        var scroller = GetScroller(window);
+        Perform(ControllerAction.TogglePortalMode);
+
+        while (list.HighlightedItem != list.VisibleItems[^1])
+        {
+            Perform(ControllerAction.MoveDown);
+            var card = Assert.Single(GetCards(window), IsHighlighted);
+            var top = card.TranslatePoint(default, scroller)!.Value.Y;
+            Assert.InRange(top, -1, scroller.Bounds.Height - card.Bounds.Height + 1);
+        }
+
+        Assert.True(scroller.Offset.Y > 0);
+    });
+
+    [AvaloniaFact]
+    public Task SwitchingTheGame_KeepsFiltersAndScrollPosition() => RunAsync(window =>
+    {
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Click(window, Center(window, GetElementFilter(window, "Water")));
+        Click(window, Center(window, GetElementFilter(window, "Fire")));
+        Assert.True(GetElementFilter(window, "Water").IsChecked);
+        window.MouseWheel(Center(window, GetCards(window)[0]), new Vector(0, -4));
+        Dispatcher.UIThread.RunJobs();
+        var offset = GetScroller(window).Offset;
+        Assert.True(offset.Y > 0);
+
+        SelectGame(window, SkylanderGame.Giants);
+        Assert.False(GetElementFilter(window, "Water").IsChecked);
+        Assert.Equal(default, GetScroller(window).Offset);
+
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Assert.True(GetElementFilter(window, "Water").IsChecked);
+        Assert.True(GetElementFilter(window, "Fire").IsChecked);
+        Assert.Equal(offset, GetScroller(window).Offset);
+
+        Click(window, Center(window, GetElementFilter(window, "Fire")));
+        Assert.Equal(default, GetScroller(window).Offset);
+    });
+
+    [AvaloniaFact]
+    public Task SearchingInAnotherGame_OnlyMovesAListThatChanged() => RunAsync(window =>
+    {
+        var figures = ViewModel(window).Figures;
+        SelectGame(window, SkylanderGame.TrapTeam);
+        window.MouseWheel(Center(window, GetCards(window)[0]), new Vector(0, -4));
+        Dispatcher.UIThread.RunJobs();
+        var offset = GetScroller(window).Offset;
+        Assert.True(offset.Y > 0);
+
+        SelectGame(window, SkylanderGame.Giants);
+        figures.Search.Text = "a";
+        figures.Search.Text = string.Empty;
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Assert.Equal(offset, GetScroller(window).Offset);
+
+        SelectGame(window, SkylanderGame.Giants);
+        figures.Search.Text = "a";
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Assert.All(figures.Current.VisibleItems, item => Assert.True(item.Search("a")));
+        Assert.True(GetScroller(window).Extent.Height > GetScroller(window).Viewport.Height + offset.Y);
+        Assert.Equal(default, GetScroller(window).Offset);
+    });
+
+    [AvaloniaFact]
+    public Task OnlyTheCardsNearTheVisibleOnes_Exist() => RunAsync(window =>
+    {
+        SelectGame(window, SkylanderGame.TrapTeam);
+        var figures = ViewModel(window).Figures.Current.VisibleItems;
+        var cards = GetCards(window);
+        Assert.InRange(cards.Count, 10, figures.Count / 2);
+        Assert.Equal(figures.Take(cards.Count), cards.Select(card => card.DataContext));
+
+        GetScroller(window).ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains(GetCards(window), card => card.DataContext == figures[^1]);
+        Assert.InRange(GetCards(window).Count, 10, figures.Count / 2);
     });
 
     [AvaloniaFact]
@@ -221,7 +308,7 @@ public sealed class MainWindowTests
     public Task ChangingTheGame_RemovesTheFiguresOfTheOldOne() => RunAsync(window =>
     {
         _portal.Load(3, 1, 0);
-        ViewModel(window).Figures.VisibleItems[0].ToggleCommand.Execute(null);
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
 
         Perform(ControllerAction.TogglePortalMode);
         Perform(ControllerAction.PreviousGame);
@@ -287,6 +374,12 @@ public sealed class MainWindowTests
         return Task.CompletedTask;
     }
 
+    private static void SelectGame(MainWindow window, SkylanderGame game)
+    {
+        ViewModel(window).SelectedGame = ViewModel(window).Games.Single(item => item.Info.Game == game);
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private void Perform(ControllerAction action)
     {
         _controller.Perform(action);
@@ -320,8 +413,19 @@ public sealed class MainWindowTests
 
     private static MainViewModel ViewModel(MainWindow window) => (MainViewModel)window.DataContext!;
 
+    private static SkylanderListView GetList(MainWindow window)
+        => window.GetVisualDescendants().OfType<SkylanderListView>().Single(list => list.IsEffectivelyVisible);
+
     private static IReadOnlyList<SkylanderItemView> GetCards(MainWindow window)
-        => [.. window.GetVisualDescendants().OfType<SkylanderItemView>()];
+        => [.. GetList(window).GetVisualDescendants().OfType<SkylanderItemView>().Where(card => card.IsEffectivelyVisible)
+            .OrderBy(card => card.TranslatePoint(default, window)!.Value.Y).ThenBy(card => card.TranslatePoint(default, window)!.Value.X)];
+
+    private static bool IsHighlighted(SkylanderItemView card) => ((SkylanderItemViewModel)card.DataContext!).IsHighlighted;
+
+    private static ScrollViewer GetScroller(MainWindow window) => GetList(window).GetVisualDescendants().OfType<TileList>().Single().FindAncestorOfType<ScrollViewer>()!;
+
+    private static ToggleButton GetElementFilter(MainWindow window, string name)
+        => GetList(window).GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Classes.Contains("element") && AutomationProperties.GetName(button) == name);
 
     private static IReadOnlyList<ContentPresenter> GetSlots(MainWindow window)
         => [.. window.GetVisualDescendants().OfType<ContentPresenter>().Where(presenter => presenter.Content is PortalSlotViewModel)];

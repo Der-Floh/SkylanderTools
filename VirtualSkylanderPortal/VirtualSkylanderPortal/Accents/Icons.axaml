@@ -5,7 +5,6 @@
     <controls:SvgIconSource x:Key="ConnectedIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/link.svg"/>
     <controls:SvgIconSource x:Key="DisconnectedIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/link_off.svg"/>
     <controls:SvgIconSource x:Key="FigureIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Symbols/Types/Skylander.svg"/>
-    <controls:SvgIconSource x:Key="SearchIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/search.svg"/>
     <controls:SvgIconSource x:Key="VariantIcon" Outlined="avares://VirtualSkylanderPortal/Assets/Icons/styler.svg"/>
 
 </ResourceDictionary>

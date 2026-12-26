@@ -1,10 +1,11 @@
-using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Text.RegularExpressions;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
+using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
@@ -16,39 +17,53 @@ namespace VirtualSkylanderPortal.ViewModels;
 /// <summary>The figures of a game, with filters, a search and a selection for controllers.</summary>
 public sealed partial class SkylanderListViewModel : ObservableObject
 {
-    private readonly IFigureService _figureService;
     private readonly ISkyAssetService _assetService;
     private readonly SkylanderPortalViewModel _portal;
-    private IReadOnlyList<SkylanderItemViewModel> _items = [];
+    private readonly FigureSearchViewModel _search;
+    private readonly IReadOnlyList<SkylanderItemViewModel> _items;
+    private SkylanderItemViewModel? _lastHighlightedItem;
 
+    /// <param name="game">The game whose figures are listed.</param>
     /// <param name="figureService">Provides the figures.</param>
     /// <param name="assetService">Provides the symbols of the filters.</param>
     /// <param name="portal">The portal that figures are put on.</param>
-    public SkylanderListViewModel(IFigureService figureService, ISkyAssetService assetService, SkylanderPortalViewModel portal)
+    /// <param name="search">The search that narrows the list down.</param>
+    public SkylanderListViewModel(SkylanderGame game, IFigureService figureService, ISkyAssetService assetService, SkylanderPortalViewModel portal, FigureSearchViewModel search)
     {
-        _figureService = figureService;
+        Game = game;
         _assetService = assetService;
         _portal = portal;
+        _search = search;
+        _items = [.. figureService.GetFigures(game).Select(group => new SkylanderItemViewModel(group, portal))];
+        Elements = CreateElementFilters();
+        Kinds = CreateKindFilters();
+        Refresh();
+
+        Elements.Changed += Refresh;
+        Kinds.Changed += Refresh;
+        search.PropertyChanged += OnSearchChanged;
         portal.FiguresChanged += UpdatePlaced;
     }
 
-    /// <summary>The filters by element.</summary>
+    public SkylanderGame Game { get; }
+
+    /// <summary>Whether this is the list that is shown.</summary>
     [ObservableProperty]
-    public partial FilterGroupViewModel Elements { get; private set; } = new([]);
+    public partial bool IsShown { get; private set; } = true;
+
+    /// <summary>The filters by element.</summary>
+    public FilterGroupViewModel Elements { get; }
 
     /// <summary>The filters by type and subtype.</summary>
-    [ObservableProperty]
-    public partial FilterGroupViewModel Kinds { get; private set; } = new([]);
+    public FilterGroupViewModel Kinds { get; }
 
     /// <summary>The cards that match the filters and the search.</summary>
-    public ObservableCollection<SkylanderItemViewModel> VisibleItems { get; } = [];
-
-    /// <summary>The text to search for.</summary>
     [ObservableProperty]
-    public partial string SearchText { get; set; } = string.Empty;
+    [NotifyPropertyChangedFor(nameof(HasNoMatches))]
+    public partial IReadOnlyList<SkylanderItemViewModel> VisibleItems { get; private set; } = [];
 
     /// <summary>Whether the filters or the search can hide figures.</summary>
-    public bool IsFiltered => Elements.HasSelection || Kinds.HasSelection || SearchText.Trim().Length > 0;
+    public bool IsFiltered => Elements.HasSelection || Kinds.HasSelection || SearchText.Length > 0;
 
     public bool HasNoMatches => VisibleItems.Count == 0;
 
@@ -66,33 +81,36 @@ public sealed partial class SkylanderListViewModel : ObservableObject
     /// <summary>How many cards fit next to each other. Set by the view.</summary>
     public int ColumnCount { get; set; } = 1;
 
-    /// <summary>Shows the figures of <paramref name="game"/>.</summary>
-    public void Load(SkylanderGame game)
+    private string SearchText => _search.Text.Trim();
+
+    /// <summary>Shows the list as it was left, unless other figures match the search now.</summary>
+    public void Show()
     {
-        var isNavigating = IsNavigating;
-        _items = [.. _figureService.GetFigures(game).Select(group => new SkylanderItemViewModel(group, _portal))];
-
-        Elements = CreateElementFilters();
-        Kinds = CreateKindFilters();
-        Elements.Changed += Refresh;
-        Kinds.Changed += Refresh;
-
-        HighlightedItem = null;
+        IsShown = true;
         Refresh();
-        if (isNavigating)
-            StartNavigation();
     }
 
-    /// <summary>Selects the first card, so that a controller can take over.</summary>
+    /// <summary>Hides the list, which also ends the use of a controller.</summary>
+    public void Hide()
+    {
+        StopNavigation();
+        IsShown = false;
+    }
+
+    /// <summary>Selects the card that was selected last, or the first one, so that a controller can take over.</summary>
     /// <returns>Whether there is a card to select.</returns>
     public bool StartNavigation()
     {
-        HighlightedItem = VisibleItems.FirstOrDefault();
+        HighlightedItem = VisibleItems.FirstOrDefault(item => item == _lastHighlightedItem) ?? VisibleItems.FirstOrDefault();
         return IsNavigating;
     }
 
     /// <summary>Ends the use of a controller.</summary>
-    public void StopNavigation() => HighlightedItem = null;
+    public void StopNavigation()
+    {
+        _lastHighlightedItem = HighlightedItem ?? _lastHighlightedItem;
+        HighlightedItem = null;
+    }
 
     /// <summary>Moves the selection of the controller by whole columns or rows.</summary>
     /// <param name="action">The direction.</param>
@@ -109,7 +127,7 @@ public sealed partial class SkylanderListViewModel : ObservableObject
             ControllerAction.MoveDown => ColumnCount,
             _ => 0,
         };
-        var index = VisibleItems.IndexOf(HighlightedItem) + offset;
+        var index = VisibleItems.ToList().IndexOf(HighlightedItem) + offset;
         if (index >= 0)
             HighlightedItem = VisibleItems[Math.Min(index, VisibleItems.Count - 1)];
     }
@@ -122,7 +140,7 @@ public sealed partial class SkylanderListViewModel : ObservableObject
     [RelayCommand]
     private void ShowAll()
     {
-        SearchText = string.Empty;
+        _search.Text = string.Empty;
         Elements.Clear();
         Kinds.Clear();
     }
@@ -130,17 +148,19 @@ public sealed partial class SkylanderListViewModel : ObservableObject
     private FilterGroupViewModel CreateElementFilters()
         => new([.. _items.Select(item => item.Entry.Element).OfType<SkylanderElement>().Distinct()
             .OrderBy(element => element.ToString(), StringComparer.Ordinal)
-            .Select(element => new FilterTagViewModel(element.ToString(), _assetService.GetElementSymbol(element), entry => entry.Element == element))]);
+            .Select(element => new FilterTagViewModel(element, element.ToString(), _assetService.GetElementSymbol(element)))]);
 
     // Figures without a subtype are named after their type.
     private FilterGroupViewModel CreateKindFilters()
-        => new([.. _items.Select(item => (item.Entry.Type, SubType: item.Entry.SubTypeTag)).Distinct()
+        => new([.. _items.Select(item => GetKind(item.Entry)).Distinct()
             .OrderBy(kind => kind.Type)
             .ThenBy(kind => kind.SubType, StringComparer.Ordinal)
             .Select(kind => new FilterTagViewModel(
+                kind,
                 GetKindName(kind.SubType ?? kind.Type.ToString()),
-                kind.SubType is null ? _assetService.GetTypeSymbol(kind.Type) : _assetService.GetSubTypeSymbol(kind.SubType),
-                entry => entry.Type == kind.Type && entry.SubTypeTag == kind.SubType))]);
+                kind.SubType is null ? _assetService.GetTypeSymbol(kind.Type) : _assetService.GetSubTypeSymbol(kind.SubType)))]);
+
+    private static (SkyObjectType Type, string? SubType) GetKind(SkyObjectEntry entry) => (entry.Type, entry.SubTypeTag);
 
     private static string GetKindName(string kind)
         => kind == nameof(SkylanderSubType.Swappable) ? "SWAP Force" : WordBoundary.Replace(kind, " ");
@@ -150,31 +170,25 @@ public sealed partial class SkylanderListViewModel : ObservableObject
 
     private void Refresh()
     {
-        var search = SearchText.Trim();
         var matches = _items
-            .Where(item => item.Search(search))
-            .Where(item => Elements.Matches(item.Entry) && Kinds.Matches(item.Entry))
+            .Where(item => item.Search(SearchText))
+            .Where(item => Elements.Matches(item.Entry.Element) && Kinds.Matches(GetKind(item.Entry)))
             .ToList();
 
-        ShowOnly(matches);
+        // A new list would start at its top again.
+        if (!matches.SequenceEqual(VisibleItems))
+            VisibleItems = matches;
         if (HighlightedItem is not null && !matches.Contains(HighlightedItem))
             StartNavigation();
         OnPropertyChanged(nameof(IsFiltered));
-        OnPropertyChanged(nameof(HasNoMatches));
         OnPropertyChanged(nameof(Summary));
     }
 
-    // Cards that stay visible are kept, because creating all of them again for every typed letter is slow.
-    private void ShowOnly(IReadOnlyList<SkylanderItemViewModel> items)
+    // A hidden list can't scroll to its top, so it has to wait until it is shown again.
+    private void OnSearchChanged(object? sender, PropertyChangedEventArgs e)
     {
-        foreach (var item in VisibleItems.Except(items).ToList())
-            VisibleItems.Remove(item);
-
-        for (var i = 0; i < items.Count; i++)
-        {
-            if (i == VisibleItems.Count || VisibleItems[i] != items[i])
-                VisibleItems.Insert(i, items[i]);
-        }
+        if (IsShown)
+            Refresh();
     }
 
     private void UpdatePlaced()
@@ -182,8 +196,6 @@ public sealed partial class SkylanderListViewModel : ObservableObject
         foreach (var item in _items)
             item.UpdatePlaced();
     }
-
-    partial void OnSearchTextChanged(string value) => Refresh();
 
     partial void OnHighlightedItemChanged(SkylanderItemViewModel? oldValue, SkylanderItemViewModel? newValue)
     {

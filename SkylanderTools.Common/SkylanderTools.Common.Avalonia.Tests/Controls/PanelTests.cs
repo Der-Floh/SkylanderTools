@@ -25,7 +25,7 @@ public sealed class PanelTests
 
         Arrange(panel, width, 1000);
 
-        Assert.Equal(expectedColumns, panel.ColumnCount);
+        Assert.Equal(expectedColumns, panel.Children.Count(tile => tile.Bounds.Y == 0));
         Assert.All(panel.Children, tile => Assert.Equal(expectedTileWidth, tile.Bounds.Width, precision: 1));
         Assert.Equal(width, panel.Children[expectedColumns - 1].Bounds.Right, precision: 1);
     }

@@ -1,16 +1,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
-using SkylanderTools.Common.Core.Data.Catalog;
+namespace SkylanderTools.Common.Avalonia.ViewModels;
 
-namespace VirtualSkylanderPortal.ViewModels;
-
-/// <summary>Filters that belong together, for example all elements. Figures of any selected kind match, and as long as
-/// none is selected, all of them do.</summary>
+/// <summary>Filters that belong together, for example all elements. Items of any selected kind match, and as long as none is
+/// selected, all of them do.</summary>
 public sealed class FilterGroupViewModel : ObservableObject
 {
     private bool _isClearing;
 
-    /// <summary>Raised when other figures match.</summary>
+    /// <summary>Raised when other items match.</summary>
     public event Action? Changed;
 
     public FilterGroupViewModel(IReadOnlyList<FilterTagViewModel> tags)
@@ -27,7 +25,8 @@ public sealed class FilterGroupViewModel : ObservableObject
 
     public bool HasSelection => Tags.Any(tag => tag.IsSelected);
 
-    public bool Matches(SkyObjectEntry entry) => !HasSelection || Tags.Any(tag => tag.IsSelected && tag.AppliesTo(entry));
+    /// <summary>Whether items of a kind are shown.</summary>
+    public bool Matches(object? kind) => !HasSelection || Tags.Any(tag => tag.IsSelected && tag.Kind.Equals(kind));
 
     public void Clear()
     {

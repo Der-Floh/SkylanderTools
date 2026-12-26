@@ -392,6 +392,56 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
+    <Style Selector="TextBox.search">
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighestBrush}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="InnerLeftContent">
+            <Template>
+                <controls:SvgIcon Classes="lead" Source="{StaticResource SearchIcon}"/>
+            </Template>
+        </Setter>
+        <Setter Property="InnerRightContent">
+            <Template>
+                <m3c:IconButton Command="{Binding $parent[TextBox].Clear}" ToolTip.Tip="Clear the search"
+                                IsVisible="{Binding $parent[TextBox].Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <controls:SvgIcon Source="{StaticResource CloseIcon}"/>
+                </m3c:IconButton>
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="TextBox.search controls|SvgIcon.lead">
+        <Setter Property="Margin" Value="14,0,8,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+    </Style>
+    <Style Selector="TextBox.search m3c|IconButton">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+    </Style>
+    <Style Selector="ScrollViewer.filter-row">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style Selector="StackPanel.summary">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="8"/>
+        <Setter Property="MinHeight" Value="36"/>
+    </Style>
+    <Style Selector="StackPanel.no-matches">
+        <Setter Property="Margin" Value="24,64"/>
+        <Setter Property="Spacing" Value="8"/>
+    </Style>
+    <Style Selector="StackPanel.no-matches > :is(Control)">
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="StackPanel.no-matches > Button">
+        <Setter Property="Margin" Value="0,8,0,0"/>
+    </Style>
+
     <Style Selector="ListBox.segmented">
         <Setter Property="SelectionMode" Value="Single,AlwaysSelected"/>
         <Setter Property="AutoScrollToSelectedItem" Value="False"/>
@@ -615,6 +665,9 @@
     </Style>
     <Style Selector="controls|AdaptivePanel.app.narrow m3c|NavigationBar.bottom">
         <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="controls|AdaptivePanel.app.narrow ScrollViewer.filter-row">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden"/>
     </Style>
     <Style Selector="controls|AdaptivePanel.app.narrow Border.dialog">
         <Setter Property="Width" Value="NaN"/>

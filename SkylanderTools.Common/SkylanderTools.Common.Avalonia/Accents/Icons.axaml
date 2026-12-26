@@ -9,6 +9,7 @@
     <controls:SvgIconSource x:Key="ForwardIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/chevron_right.svg"/>
     <controls:SvgIconSource x:Key="InfoIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/info.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/info_filled.svg"/>
     <controls:SvgIconSource x:Key="PortalIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Symbols/Portal.svg"/>
+    <controls:SvgIconSource x:Key="SearchIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/search.svg"/>
     <controls:SvgIconSource x:Key="SettingsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/settings.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/settings_filled.svg"/>
 
 </ResourceDictionary>

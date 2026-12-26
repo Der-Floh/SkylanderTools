@@ -41,9 +41,6 @@ public sealed class TilePanel : Panel
         set => SetValue(RowSpacingProperty, value);
     }
 
-    /// <summary>How many columns there are right now.</summary>
-    public int ColumnCount { get; private set; } = 1;
-
     protected override Size MeasureOverride(Size availableSize)
     {
         var columns = CountColumns(availableSize.Width);
@@ -59,7 +56,7 @@ public sealed class TilePanel : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var columns = ColumnCount = CountColumns(finalSize.Width);
+        var columns = CountColumns(finalSize.Width);
         var tileWidth = GetTileWidth(finalSize.Width, columns);
         var top = 0.0;
         foreach (var row in GetRows(columns))

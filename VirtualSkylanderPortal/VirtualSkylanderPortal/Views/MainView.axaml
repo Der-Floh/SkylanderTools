@@ -30,7 +30,18 @@
                                 <shared:LabeledField DockPanel.Dock="Top" Classes="game narrow-only" Label="Game">
                                     <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" DisplayMemberBinding="{Binding Title}"/>
                                 </shared:LabeledField>
-                                <views:SkylanderListView DataContext="{Binding Figures}"/>
+                                <ItemsControl ItemsSource="{Binding Figures.Opened}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Panel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:SkylanderListViewModel">
+                                            <views:SkylanderListView IsVisible="{Binding IsShown}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </DockPanel>
                         </Border>
                     </DockPanel>
@@ -50,12 +61,12 @@
                 </Panel>
             </DockPanel>
 
-            <Border Grid.Row="2" Classes="status-bar" Classes.controller="{Binding Figures.IsNavigating}">
+            <Border Grid.Row="2" Classes="status-bar" Classes.controller="{Binding Figures.Current.IsNavigating}">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.Updates.Version}"/>
                     <Panel>
-                        <TextBlock Text="{Binding Portal.StatusText}" IsVisible="{Binding !Figures.IsNavigating}"/>
-                        <ItemsControl ItemsSource="{Binding ControllerHints}" IsVisible="{Binding Figures.IsNavigating}">
+                        <TextBlock Text="{Binding Portal.StatusText}" IsVisible="{Binding !Figures.Current.IsNavigating}"/>
+                        <ItemsControl ItemsSource="{Binding ControllerHints}" IsVisible="{Binding Figures.Current.IsNavigating}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Orientation="Horizontal" Spacing="20"/>

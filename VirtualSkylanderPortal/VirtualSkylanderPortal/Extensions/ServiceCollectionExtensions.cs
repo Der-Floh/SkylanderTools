@@ -33,7 +33,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFigureService, FigureService>();
 
         services.AddSingleton<MainViewModel>();
-        services.AddSingleton<SkylanderListViewModel>();
+        services.AddSingleton<SkylanderListsViewModel>();
         services.AddSingleton<SkylanderPortalViewModel>();
 
         return services;

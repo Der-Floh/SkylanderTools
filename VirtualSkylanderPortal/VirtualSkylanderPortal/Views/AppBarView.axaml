@@ -13,17 +13,7 @@
         <shared:TitleBarPanel>
             <Image Classes="app-icon" Source="/Assets/icon-x256.png"/>
             <TextBlock Classes="app-name" Text="{Binding AppName}"/>
-            <TextBox Classes="search" Text="{Binding Figures.SearchText}" PlaceholderText="Search Skylanders">
-                <TextBox.InnerLeftContent>
-                    <shared:SvgIcon Classes="lead" Source="{StaticResource SearchIcon}"/>
-                </TextBox.InnerLeftContent>
-                <TextBox.InnerRightContent>
-                    <m3c:IconButton Command="{Binding $parent[TextBox].Clear}" ToolTip.Tip="Clear the search"
-                                    IsVisible="{Binding Figures.SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                        <shared:SvgIcon Source="{StaticResource CloseIcon}"/>
-                    </m3c:IconButton>
-                </TextBox.InnerRightContent>
-            </TextBox>
+            <TextBox Classes="search" Text="{Binding Figures.Search.Text}" PlaceholderText="Search Skylanders"/>
             <Border shared:TitleBarPanel.Part="Trailing" Classes="connection" Classes.offline="{Binding Portal.IsOffline}" ToolTip.Tip="{Binding Portal.ConnectionText}">
                 <StackPanel Classes="icon-label">
                     <shared:SvgIcon Source="{StaticResource ConnectedIcon}" IsVisible="{Binding Portal.IsConnected}"/>

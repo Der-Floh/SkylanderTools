@@ -1,5 +1,3 @@
-using System.ComponentModel;
-
 using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -27,7 +25,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public MainViewModel(
         AppInfo app,
         IFigureService figureService,
-        SkylanderListViewModel figures,
+        SkylanderListsViewModel figures,
         SkylanderPortalViewModel portal,
         SettingsViewModel settings,
         IEnumerable<IControllerService> controllerServices,
@@ -45,7 +43,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         NavigationItems = [.. Games, _settingsItem];
         SelectedGame = Games[0];
         SelectedItem = SelectedGame;
-        Figures.PropertyChanged += OnFiguresChanged;
+        // The search box is always there, but the settings would hide what it finds.
+        Figures.Search.PropertyChanged += (_, _) => CloseSettings();
 
         foreach (var controller in _controllerServices)
         {
@@ -58,7 +57,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string AppName { get; }
 
     /// <summary>The figures to choose from.</summary>
-    public SkylanderListViewModel Figures { get; }
+    public SkylanderListsViewModel Figures { get; }
 
     /// <summary>The portal the figures are placed on.</summary>
     public SkylanderPortalViewModel Portal { get; }
@@ -113,7 +112,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedGameChanged(GameItemViewModel oldValue, GameItemViewModel newValue)
     {
-        Figures.Load(newValue.Info.Game);
+        Figures.Show(newValue.Info.Game);
         SelectedItem = newValue;
 
         // Figures of another game would only confuse the emulated one. At the start there is no other game yet.
@@ -121,21 +120,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _ = Portal.RemoveGameAsync(oldValue.Info.Game);
     }
 
-    private void OnFiguresChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        // The search box is always there, but the settings would hide what it finds.
-        if (e.PropertyName == nameof(SkylanderListViewModel.SearchText))
-            CloseSettings();
-    }
-
     private void OnControllerAction(object? sender, ControllerAction action)
         => Dispatcher.UIThread.Post(() => Handle(action));
 
     private void Handle(ControllerAction action)
     {
-        if (Figures.HighlightedItem is not { } item)
+        var figures = Figures.Current;
+        if (figures.HighlightedItem is not { } item)
         {
-            if (action == ControllerAction.TogglePortalMode && Figures.StartNavigation())
+            if (action == ControllerAction.TogglePortalMode && figures.StartNavigation())
             {
                 CloseSettings();
                 _topLevelProvider.ActivateMainWindow();
@@ -146,10 +139,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         switch (action)
         {
             case ControllerAction.TogglePortalMode or ControllerAction.ExitPortalMode:
-                Figures.StopNavigation();
+                figures.StopNavigation();
                 break;
             case ControllerAction.Confirm:
-                _ = Figures.ToggleHighlightedAsync();
+                _ = figures.ToggleHighlightedAsync();
                 break;
             case ControllerAction.NextVariant:
                 item.ChooseNextVariant();
@@ -161,7 +154,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 SelectGame(offset: 1);
                 break;
             default:
-                Figures.MoveHighlight(action);
+                figures.MoveHighlight(action);
                 break;
         }
     }

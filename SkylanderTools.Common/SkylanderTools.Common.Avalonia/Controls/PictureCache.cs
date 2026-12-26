@@ -13,7 +13,7 @@ public static class PictureCache
     /// <summary>Where the pictures come from. Set by the app when it starts, since controls can't be given services.</summary>
     public static IPictureStore? Store { get; set; }
 
-    /// <summary>Loads a picture, which finishes at once if it is known already or part of the app.</summary>
+    /// <summary>Loads a picture, which finishes at once if it is known already.</summary>
     /// <returns>The picture, or <see langword="null"/> while the app has no store.</returns>
     public static async ValueTask<Bitmap?> GetAsync(string name)
     {
@@ -35,7 +35,7 @@ public static class PictureCache
         try
         {
             await using var stream = await store.OpenAsync(name);
-            var picture = new Bitmap(stream);
+            var picture = await Task.Run(() => new Bitmap(stream));
             Pictures[name] = new WeakReference<Bitmap>(picture);
             return picture;
         }
