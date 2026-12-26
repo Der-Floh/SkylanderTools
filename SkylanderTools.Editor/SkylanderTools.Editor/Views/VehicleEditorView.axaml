@@ -19,21 +19,11 @@
             <Border Classes="card">
                 <StackPanel Classes="form">
                     <TextBlock Classes="card-title" Text="Progress"/>
-                    <shared:TilePanel Classes="columns-2">
-                        <StackPanel Classes="level-field">
-                            <shared:LabeledField Label="Experience">
-                                <NumericUpDown Value="{Binding Figure.Experience, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="{Binding Source={x:Static figures:VehicleFile.MaxExperience}}" Increment="1000"/>
-                            </shared:LabeledField>
-                            <ProgressBar Maximum="1" Value="{Binding Level.NextLevelShare, Mode=OneWay}"/>
-                            <TextBlock Classes="help" Text="{Binding Level.NextLevelText}"/>
-                        </StackPanel>
-                        <StackPanel Classes="level-field">
-                            <shared:LabeledField Label="Gearbits">
-                                <NumericUpDown Value="{Binding Figure.Gearbits, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="65535" Increment="100"/>
-                            </shared:LabeledField>
-                            <TextBlock Classes="help" Text="The game itself stops at 33,000."/>
-                        </StackPanel>
-                    </shared:TilePanel>
+                    <StackPanel>
+                        <shared:NumberSlider Label="Experience" Marks="{Binding LevelStarts}" Value="{Binding Figure.Experience}"/>
+                        <TextBlock Classes="help" Text="{Binding Level.NextLevelText}"/>
+                    </StackPanel>
+                    <shared:NumberSlider Label="Gearbits" Maximum="33000" Value="{Binding Figure.Gearbits}"/>
                 </StackPanel>
             </Border>
 

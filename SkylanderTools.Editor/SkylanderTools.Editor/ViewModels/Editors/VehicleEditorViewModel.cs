@@ -47,6 +47,9 @@ public sealed class VehicleEditorViewModel : FigureEditorViewModel
     public IReadOnlyList<UpgradeLevelViewModel> Upgrades =>
         [new("Shield", "ShieldIcon", Figure.ShieldLevel), new("Weapon", "BattleIcon", Figure.WeaponLevel)];
 
+    /// <summary>The experience at which every level starts.</summary>
+    public IReadOnlyList<double> LevelStarts { get; } = LevelProgress.GetLevelStarts(VehicleFile.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap);
+
     /// <inheritdoc/>
     public override LevelProgress Level
         => LevelProgress.Create(Figure.Level, VehicleFile.MaxLevel, Figure.Experience, SkylanderLevels.EarlyFigureGiantsExperienceCap);

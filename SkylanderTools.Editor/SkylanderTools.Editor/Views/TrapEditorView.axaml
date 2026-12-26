@@ -59,9 +59,7 @@
                     <TextBlock Classes="card-title" Text="Trap"/>
                     <shared:TilePanel Classes="columns-3">
                         <shared:LabeledField Label="Default villain" Content="{Binding DefaultVillain}"/>
-                        <shared:LabeledField Label="Different villains caught">
-                            <NumericUpDown Value="{Binding Figure.UniqueVillainsCaptured, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="255"/>
-                        </shared:LabeledField>
+                        <shared:NumberSlider Label="Different villains caught" Maximum="{Binding VillainCount}" Value="{Binding Figure.UniqueVillainsCaptured}"/>
                         <controls:Fact Label="Pre-trapped villain" Icon="{StaticResource VillainIcon}" Content="{Binding PreTrappedVillain}"/>
                     </shared:TilePanel>
                 </StackPanel>

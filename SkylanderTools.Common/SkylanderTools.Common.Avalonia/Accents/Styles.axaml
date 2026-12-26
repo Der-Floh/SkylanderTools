@@ -161,6 +161,28 @@
             </Style>
         </ControlTheme>
 
+        <ControlTheme x:Key="{x:Type controls:NumberSlider}" TargetType="controls:NumberSlider">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <StackPanel>
+                        <DockPanel Classes="header">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                                <Panel>
+                                    <TextBlock Text="{TemplateBinding MaximumText}" FontFeatures="+tnum" Margin="9,0" Opacity="0" IsHitTestVisible="False"/>
+                                    <TextBox Name="PART_Input" AutomationProperties.Name="{TemplateBinding Label}" TextInputOptions.ContentType="Digits" TextAlignment="Right" FontFeatures="+tnum" FontSize="14"
+                                             Height="28" MinHeight="0" MinWidth="44" Padding="8,0" BorderBrush="{DynamicResource Md3OutlineVariantBrush}"/>
+                                </Panel>
+                                <TextBlock Classes="damp" Text="/"/>
+                                <TextBlock Classes="damp" Text="{TemplateBinding MaximumText}" FontFeatures="+tnum"/>
+                            </StackPanel>
+                            <TextBlock Text="{TemplateBinding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <controls:TouchSlider Name="PART_Slider" AutomationProperties.Name="{TemplateBinding Label}"/>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
         <!-- For buttons that hold more than a label, such as a whole card. -->
         <ControlTheme x:Key="TileButton" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>

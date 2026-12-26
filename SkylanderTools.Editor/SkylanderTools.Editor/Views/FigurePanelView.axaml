@@ -16,7 +16,7 @@
     <Grid Classes="figure-panel" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
         <Panel Classes="portrait" Classes.bare="{Binding Editor.Level, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}">
             <Ellipse Classes="ring"/>
-            <Arc Classes="ring" StartAngle="-90" SweepAngle="{Binding Editor.Level.LevelAngle, FallbackValue=0}"/>
+            <Arc Classes="ring" StartAngle="-90" SweepAngle="{Binding Editor.Level.RingAngle, FallbackValue=0}"/>
             <shared:AssetImage Picture="{Binding Info.Picture}"/>
             <Border Classes="level">
                 <TextBlock Text="{Binding Editor.Level.LevelText}"/>

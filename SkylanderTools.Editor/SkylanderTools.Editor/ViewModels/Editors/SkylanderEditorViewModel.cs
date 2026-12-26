@@ -16,6 +16,7 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
     public SkylanderEditorViewModel(SkylanderFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
     {
         Figure = figure;
+        LevelStarts = LevelProgress.GetLevelStarts(SkylanderLevels.MaxLevel, figure.GiantsExperienceCap);
         Hat = new(catalog.GetHats(), () => figure.HatEquipId, id => figure.HatEquipId = (ushort)id);
         Upgrades = new(figure, catalog.GetUpgradeTreeShape(figure.Entry));
         Challenges = new(figure, catalog.GetHeroicChallenges(), advancedMode);
@@ -42,6 +43,9 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
     public QuestsViewModel Quests { get; }
 
     public PlayHistoryViewModel History { get; }
+
+    /// <summary>The experience at which every level starts.</summary>
+    public IReadOnlyList<double> LevelStarts { get; }
 
     /// <inheritdoc/>
     public override LevelProgress Level

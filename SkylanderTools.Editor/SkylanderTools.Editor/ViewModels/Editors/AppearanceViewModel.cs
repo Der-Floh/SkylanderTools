@@ -29,7 +29,7 @@ public sealed class AppearanceViewModel : ObservableObject
             .Where(index => CyosAppearance.Schema[index].Name != CyosAppearance.BattleClassField)
             .Select(index => new AppearanceValueViewModel(appearance, index))
             .ToLookup(value => FindGroup(value.Name));
-        Groups = [.. GroupOrder.Select(group => new AppearanceGroupViewModel(group, [.. values[group]], hasSliders: group == SizeGroup))];
+        Groups = [.. GroupOrder.Select(group => new AppearanceGroupViewModel(group, [.. values[group]], isOpen: group == SizeGroup))];
 
         foreach (var value in Groups.SelectMany(group => group.Values))
             value.PropertyChanged += (_, _) => Changed?.Invoke();

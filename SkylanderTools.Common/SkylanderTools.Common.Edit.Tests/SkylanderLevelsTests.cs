@@ -60,10 +60,10 @@ public class SkylanderLevelsTests
     }
 
     [Fact]
-    public void MaxExperience_ReachesTheHighestLevelOfEveryFigure()
+    public void GetExperience_ReachesTheHighestLevelOfEveryFigure()
     {
         Assert.Equal(514035u, SkylanderLevels.GetExperience(SkylanderLevels.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap));
-        Assert.Equal(199535u, VehicleFile.MaxExperience);
+        Assert.Equal(199535u, SkylanderLevels.GetExperience(VehicleFile.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap));
     }
 
     [Fact]

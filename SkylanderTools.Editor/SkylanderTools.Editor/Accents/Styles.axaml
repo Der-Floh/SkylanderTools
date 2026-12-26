@@ -205,7 +205,7 @@
     <Style Selector="StackPanel.level-field">
         <Setter Property="Spacing" Value="6"/>
     </Style>
-    <Style Selector="StackPanel.level-field > ProgressBar, StackPanel.level-field > TextBlock">
+    <Style Selector="StackPanel.level-field > TextBlock">
         <Setter Property="Margin" Value="2,0"/>
     </Style>
     <Style Selector="DockPanel.option">
@@ -300,13 +300,12 @@
         <Setter Property="HorizontalSpacing" Value="16"/>
         <Setter Property="MinHeight" Value="52"/>
     </Style>
-    <Style Selector="DockPanel.quest > StackPanel">
+    <Style Selector="DockPanel.quest StackPanel.progress">
         <Setter Property="Spacing" Value="6"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="DockPanel.quest NumericUpDown">
-        <Setter Property="Width" Value="120"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
+    <Style Selector="DockPanel.quest shared|NumberSlider">
+        <Setter Property="Margin" Value="0,4"/>
     </Style>
 
     <Style Selector="shared|TilePanel.apart">
@@ -411,7 +410,7 @@
     <Style Selector="ToggleButton.fold:checked shared|SvgIcon">
         <Setter Property="RenderTransform" Value="rotate(180deg)"/>
     </Style>
-    <Style Selector="Panel.fold-content">
+    <Style Selector="ItemsControl.fold-content">
         <Setter Property="Margin" Value="0,24,0,0"/>
     </Style>
 

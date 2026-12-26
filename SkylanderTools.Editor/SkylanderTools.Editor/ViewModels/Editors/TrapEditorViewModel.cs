@@ -22,6 +22,7 @@ public sealed partial class TrapEditorViewModel : FigureEditorViewModel
         _savedVillain = figure.ActiveVillain.Clone();
 
         var villains = catalog.GetVillains();
+        VillainCount = villains.Count(villain => villain.Id != 0);
         var hats = catalog.GetHats(upToGame: SkylanderGame.TrapTeam);
         var trinkets = catalog.GetTrinkets();
 
@@ -53,6 +54,9 @@ public sealed partial class TrapEditorViewModel : FigureEditorViewModel
 
     /// <summary>The villain the trap falls back to while it is empty.</summary>
     public OptionSelectorViewModel DefaultVillain { get; }
+
+    /// <summary>How many different villains there are to catch.</summary>
+    public int VillainCount { get; }
 
     /// <summary>Whether the trap was sold with a villain inside.</summary>
     public string PreTrappedVillain => Figure.HasPreTrappedVillain ? "Yes" : "No";

@@ -26,6 +26,12 @@
     <Style Selector="ComboBoxItem, MenuItem">
         <Setter Property="MinHeight" Value="36"/>
     </Style>
+    <Style Selector="Slider:horizontal, Slider:horizontal /template/ Grid">
+        <Setter Property="MinHeight" Value="32"/>
+    </Style>
+    <Style Selector="Slider:horizontal /template/ RepeatButton, Slider:horizontal /template/ Thumb, Slider:horizontal /template/ Thumb /template/ Border#Knob">
+        <Setter Property="Height" Value="32"/>
+    </Style>
     <Style Selector="controls|SettingSwitch">
         <Setter Property="MinHeight" Value="44"/>
         <Setter Property="Padding" Value="16,4"/>

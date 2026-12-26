@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -86,23 +87,61 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
-    public Task AnEmptiedNumberField_ShowsItsValueAgain() => RunAsync(async (window, viewModel, _) =>
+    public Task AnEmptiedNumberField_ShowsItsValueAgain() => RunAsync(async (window, viewModel, services) =>
     {
+        services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
         await OpenAsync(viewModel, TestFigures.Spyro);
-        var gold = GetField(window, "Gold");
-        Type(window, gold, "77");
+        var time = GetField(window, "Time on portal (seconds)");
+        Type(window, time, "77");
 
-        gold.SelectAll();
+        time.SelectAll();
         window.KeyPressQwerty(PhysicalKey.Delete, RawInputModifiers.None);
         Dispatcher.UIThread.RunJobs();
-        Assert.True(string.IsNullOrEmpty(gold.Text));
+        Assert.True(string.IsNullOrEmpty(time.Text));
         GetField(window, "Nickname").Focus();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal("77", gold.Text);
-        Assert.Equal(77, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).Gold);
-        Type(window, gold, "78");
-        Assert.Equal(78, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).Gold);
+        Assert.Equal("77", time.Text);
+        Assert.Equal(77u, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).TimeOnPortalSeconds);
+        Type(window, time, "78");
+        Assert.Equal(78u, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).TimeOnPortalSeconds);
+    });
+
+    [AvaloniaFact]
+    public Task DraggingTheExperience_ChangesTheLevelAndTheRing() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        var figure = Assert.IsType<SkylanderFile>(viewModel.Document.Figure);
+        var slider = GetNumberSlider(window, "Experience").GetVisualDescendants().OfType<Slider>().Single();
+        var ring = GetVisible<Arc>(window).Single();
+        Assert.Equal((1, 0), (figure.Level, ring.SweepAngle));
+
+        Click(window, slider);
+        Assert.InRange(figure.Level, 15, 16);
+        Assert.Equal(viewModel.Document.Editor!.Level!.RingAngle, ring.SweepAngle);
+        Assert.True(viewModel.Document.HasChanges);
+
+        window.KeyPressQwerty(PhysicalKey.End, RawInputModifiers.None);
+        Assert.Equal((30, 360), (figure.Level, ring.SweepAngle));
+    });
+
+    [AvaloniaFact]
+    public Task Quests_HaveSlidersOnlyInAdvancedMode() => RunAsync(async (window, viewModel, services) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        viewModel.Navigation.Selected = viewModel.Navigation.Items.Single(item => item.Page == EditorPage.Quests);
+        Dispatcher.UIThread.RunJobs();
+        var quests = GetVisible<QuestsView>(window).Single();
+        Assert.Empty(GetVisible<NumberSlider>(quests));
+        Assert.Empty(GetVisible<ToggleSwitch>(quests));
+
+        services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(8, GetVisible<NumberSlider>(quests).Count());
+        Assert.Equal(4, GetVisible<ToggleSwitch>(quests).Count());
+
+        Type(window, GetField(window, "Monster Masher"), "250");
+        Assert.Equal(250, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).MonsterMasherProgress);
     });
 
     [AvaloniaFact]
@@ -198,7 +237,12 @@ public sealed class MainWindowTests
     private static Rect GetBounds(Visual visual, Visual window) => new Rect(visual.Bounds.Size).TransformToAABB(visual.TransformToVisual(window)!.Value);
 
     private static TextBox GetField(MainWindow window, string label)
-        => GetVisible<LabeledField>(window).Single(field => field.Label == label).GetVisualDescendants().OfType<TextBox>().Single();
+    {
+        Visual field = GetVisible<LabeledField>(window).SingleOrDefault(field => field.Label == label) is { } labeled ? labeled : GetNumberSlider(window, label);
+        return field.GetVisualDescendants().OfType<TextBox>().Single();
+    }
+
+    private static NumberSlider GetNumberSlider(MainWindow window, string label) => GetVisible<NumberSlider>(window).Single(slider => slider.Label == label);
 
     private static void Type(MainWindow window, TextBox textBox, string text)
     {

@@ -137,10 +137,20 @@ public class FigureEditorTests
         var editor = CreateSkylanderEditor(TestFigures.Spyro);
         editor.Figure.Experience = 1600;
 
-        Assert.Equal(new LevelProgress(2, 2 / 30.0, 0.5, "600 more to level 3"), editor.Level);
+        Assert.Equal(new LevelProgress(2, 0.5, "600 more to level 3"), editor.Level);
 
-        editor.Figure.Experience = editor.Figure.MaxExperience;
-        Assert.Equal(new LevelProgress(30, 1, 1, "Highest level"), editor.Level);
+        editor.Figure.Experience = (uint)editor.LevelStarts[^1];
+        Assert.Equal(new LevelProgress(30, 1, "Highest level"), editor.Level);
+    }
+
+    [Fact]
+    public void Ring_FillsWithEveryPointAndStartsAgainWithEveryLevel()
+    {
+        var skylander = CreateSkylanderEditor(TestFigures.Spyro);
+        AssertRing(skylander, skylander.LevelStarts, 30, experience => skylander.Figure.Experience = experience);
+
+        var vehicle = new VehicleEditorViewModel(TestFigures.Create<VehicleFile>(TestFigures.JetStream), TestFigures.Catalog, new AdvancedModeViewModel());
+        AssertRing(vehicle, vehicle.LevelStarts, 20, experience => vehicle.Figure.Experience = experience);
     }
 
     [Fact]
@@ -170,4 +180,25 @@ public class FigureEditorTests
 
     private static SkylanderEditorViewModel CreateSkylanderEditor(ushort characterId)
         => new(TestFigures.Create<SkylanderFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());
+
+    private static void AssertRing(FigureEditorViewModel editor, IReadOnlyList<double> levelStarts, int maxLevel, Action<uint> setExperience)
+    {
+        Assert.Equal(maxLevel, levelStarts.Count);
+        for (var level = 1; level < maxLevel; level++)
+        {
+            var (start, nextStart) = ((uint)levelStarts[level - 1], (uint)levelStarts[level]);
+            Assert.Equal(0, GetRingAngle(start, level));
+            Assert.InRange(GetRingAngle(start + 1, level), double.Epsilon, 1);
+            Assert.InRange(GetRingAngle(nextStart - 1, level), GetRingAngle(nextStart - 2, level) + double.Epsilon, 348);
+        }
+
+        Assert.Equal(360, GetRingAngle((uint)levelStarts[^1], maxLevel));
+
+        double GetRingAngle(uint experience, int expectedLevel)
+        {
+            setExperience(experience);
+            Assert.Equal(expectedLevel, editor.Level?.Level);
+            return editor.Level!.RingAngle;
+        }
+    }
 }

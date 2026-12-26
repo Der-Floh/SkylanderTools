@@ -5,8 +5,8 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 /// <summary>Values of an Imaginator's appearance that belong together.</summary>
 /// <param name="name">The name of the group.</param>
 /// <param name="values">The values.</param>
-/// <param name="hasSliders">Whether the values are sizes, which sliders show best.</param>
-public sealed partial class AppearanceGroupViewModel(string name, IReadOnlyList<AppearanceValueViewModel> values, bool hasSliders) : ObservableObject
+/// <param name="isOpen">Whether the values are shown right away.</param>
+public sealed partial class AppearanceGroupViewModel(string name, IReadOnlyList<AppearanceValueViewModel> values, bool isOpen) : ObservableObject
 {
     public string Name { get; } = name;
 
@@ -14,8 +14,6 @@ public sealed partial class AppearanceGroupViewModel(string name, IReadOnlyList<
 
     public string Summary { get; } = $"{values.Count} values";
 
-    public bool HasSliders { get; } = hasSliders;
-
     [ObservableProperty]
-    public partial bool IsOpen { get; set; } = hasSliders;
+    public partial bool IsOpen { get; set; } = isOpen;
 }

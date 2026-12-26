@@ -19,9 +19,7 @@
                 <StackPanel Classes="form">
                     <TextBlock Classes="card-title" Text="Imaginator"/>
                     <shared:TilePanel Classes="columns-3">
-                        <shared:LabeledField Label="Money">
-                            <NumericUpDown Value="{Binding Figure.Money, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="65535" Increment="100"/>
-                        </shared:LabeledField>
+                        <shared:NumberSlider Label="Money" Maximum="65535" Value="{Binding Figure.Money}"/>
                         <shared:LabeledField Label="Battle class" Content="{Binding BattleClass}"/>
                         <StackPanel Classes="level-field">
                             <shared:LabeledField Label="Element" Content="{Binding Element}"/>

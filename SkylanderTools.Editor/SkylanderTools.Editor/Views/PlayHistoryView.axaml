@@ -37,9 +37,8 @@
                 <shared:LabeledField Label="{Binding Last.TimeLabel}">
                     <TimePicker SelectedTime="{Binding Last.Time}"/>
                 </shared:LabeledField>
-                <shared:LabeledField Label="Enemies defeated" IsVisible="{Binding DefeatedEnemies, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <NumericUpDown Value="{Binding DefeatedEnemies.Value, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="{Binding DefeatedEnemies.Maximum, FallbackValue=0}"/>
-                </shared:LabeledField>
+                <shared:NumberSlider Label="Enemies defeated" Maximum="{Binding DefeatedEnemies.Maximum, FallbackValue=0}" Value="{Binding DefeatedEnemies.Value}"
+                                     IsVisible="{Binding DefeatedEnemies, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </shared:TilePanel>
         </StackPanel>
     </Border>

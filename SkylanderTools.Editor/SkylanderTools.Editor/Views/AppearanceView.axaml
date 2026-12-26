@@ -34,40 +34,18 @@
                                         <TextBlock Classes="card-title" Text="{Binding Name}"/>
                                     </DockPanel>
                                 </ToggleButton>
-                                <Panel Classes="fold-content" IsVisible="{Binding IsOpen}">
-                                    <ItemsControl ItemsSource="{Binding Values}" IsVisible="{Binding HasSliders}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <shared:TilePanel Classes="columns-2"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate DataType="editors:AppearanceValueViewModel">
-                                                <StackPanel Spacing="4">
-                                                    <DockPanel Classes="header">
-                                                        <TextBlock Classes="damp" Text="{Binding Value}"/>
-                                                        <TextBlock Text="{Binding Name}"/>
-                                                    </DockPanel>
-                                                    <Slider Minimum="0" Maximum="{Binding Maximum}" Value="{Binding Value}" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="{Binding Name}"/>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <ItemsControl ItemsSource="{Binding Values}" IsVisible="{Binding !HasSliders}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <shared:TilePanel MinTileWidth="176" ColumnSpacing="16" RowSpacing="16"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate DataType="editors:AppearanceValueViewModel">
-                                                <shared:LabeledField Label="{Binding Name}">
-                                                    <NumericUpDown Value="{Binding Value, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="{Binding Maximum}"/>
-                                                </shared:LabeledField>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </Panel>
+                                <ItemsControl Classes="fold-content" ItemsSource="{Binding Values}" IsVisible="{Binding IsOpen}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <shared:TilePanel Classes="columns-2"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="editors:AppearanceValueViewModel">
+                                            <shared:NumberSlider Label="{Binding Name}" Maximum="{Binding Maximum}" Value="{Binding Value}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
                     </DataTemplate>
