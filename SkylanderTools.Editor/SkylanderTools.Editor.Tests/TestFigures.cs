@@ -14,6 +14,7 @@ internal static class TestFigures
     public const ushort BlastZoneTop = 2004;
     public const ushort Chopscotch = 603;
     public const ushort JetStream = 3220;
+    public const ushort DoomJet = 3497;
     public const ushort BitersBane = 210;
     public const ushort MagicCrystal = 680;
     public const ushort AnvilRain = 200;
@@ -25,7 +26,7 @@ internal static class TestFigures
     public static IFigureCatalogService Catalog { get; } = new FigureCatalogService(Repository, new FakeAssetService());
 
     public static byte[] CreateDump(ushort characterId)
-        => Serializer.Serialize(new SkyFileFactory(Serializer).Create(characterId, 0));
+        => Serializer.Serialize(new SkyFileFactory(Serializer).Create(characterId, Repository.FindEntry(characterId)?.VariantNumber ?? 0));
 
     public static TFile Create<TFile>(ushort characterId) where TFile : SkyFile
         => (TFile)Serializer.Deserialize(CreateDump(characterId));

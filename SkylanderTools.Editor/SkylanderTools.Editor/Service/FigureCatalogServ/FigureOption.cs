@@ -7,7 +7,8 @@ namespace SkylanderTools.Editor.Service.FigureCatalogServ;
 /// <param name="Name">The name shown to the user.</param>
 /// <param name="Picture">The name of the picture, or <see langword="null"/> if there is none.</param>
 /// <param name="Game">The game that a hat comes from.</param>
-public sealed record FigureOption(int Id, string Name, string? Picture = null, SkylanderGame? Game = null);
+/// <param name="Note">What is special about the choice, or <see langword="null"/> if there is nothing to tell.</param>
+public sealed record FigureOption(int Id, string Name, string? Picture = null, SkylanderGame? Game = null, string? Note = null);
 
 /// <summary>The choices for the looks of a vehicle.</summary>
 /// <param name="Decorations">The selectable decorations.</param>
@@ -19,3 +20,12 @@ public sealed record VehicleOptions(
     IReadOnlyList<FigureOption> Toppers,
     IReadOnlyList<FigureOption> Neons,
     IReadOnlyList<FigureOption> Shouts);
+
+/// <summary>The mods that fit on a vehicle.</summary>
+/// <param name="Performance">The selectable performance mods.</param>
+/// <param name="Specialty">The selectable specialty mods.</param>
+/// <param name="Horns">The selectable horns.</param>
+public sealed record VehicleModOptions(
+    IReadOnlyList<FigureOption> Performance,
+    IReadOnlyList<FigureOption> Specialty,
+    IReadOnlyList<FigureOption> Horns);

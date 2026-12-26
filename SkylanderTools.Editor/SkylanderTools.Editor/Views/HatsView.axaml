@@ -24,11 +24,11 @@
             <ScrollViewer>
                 <shared:TileList Classes="hats" ItemsSource="{Binding VisibleHats}">
                     <shared:TileList.ItemTemplate>
-                        <DataTemplate DataType="editors:HatViewModel">
-                            <RadioButton Classes="hat" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Hat.Name}">
+                        <DataTemplate DataType="editors:OptionViewModel">
+                            <RadioButton Classes="option hat" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Option.Name}">
                                 <StackPanel>
-                                    <shared:AssetImage Picture="{Binding Hat.Picture}"/>
-                                    <TextBlock Text="{Binding Hat.Name}"/>
+                                    <shared:AssetImage Picture="{Binding Option.Picture}"/>
+                                    <TextBlock Text="{Binding Option.Name}"/>
                                 </StackPanel>
                             </RadioButton>
                         </DataTemplate>

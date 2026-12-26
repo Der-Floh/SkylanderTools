@@ -1,5 +1,7 @@
 using System.ComponentModel;
 
+using CommunityToolkit.Mvvm.ComponentModel;
+
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
@@ -20,6 +22,8 @@ public sealed class VehicleEditorViewModel : FigureEditorViewModel
         Topper = new(options.Toppers, () => figure.Topper, id => figure.Topper = (byte)id);
         Neon = new(options.Neons, () => figure.Neon, id => figure.Neon = (byte)id);
         Shout = new(options.Shouts, () => figure.Shout, id => figure.Shout = (byte)id);
+        if (catalog.GetVehicleMods(figure.Entry) is { } mods)
+            Mods = new(figure, mods);
 
         History = new(
             new("Last reset", () => figure.LastReset, value => figure.LastReset = value),
@@ -41,6 +45,9 @@ public sealed class VehicleEditorViewModel : FigureEditorViewModel
 
     public OptionSelectorViewModel Shout { get; }
 
+    /// <summary>The mods, or <see langword="null"/> if none fit on the vehicle.</summary>
+    public VehicleModsViewModel? Mods { get; }
+
     public PlayHistoryViewModel History { get; }
 
     /// <summary>The bought upgrades.</summary>
@@ -54,11 +61,16 @@ public sealed class VehicleEditorViewModel : FigureEditorViewModel
     public override LevelProgress Level
         => LevelProgress.Create(Figure.Level, VehicleFile.MaxLevel, Figure.Experience, SkylanderLevels.EarlyFigureGiantsExperienceCap);
 
+    /// <inheritdoc/>
+    public override ObservableObject? GetPage(EditorPage page) => page == EditorPage.Mods ? Mods : base.GetPage(page);
+
     private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(VehicleFile.Experience))
             OnPropertyChanged(nameof(Level));
         else if (e.PropertyName == nameof(VehicleFile.VehicleFlags))
             OnPropertyChanged(nameof(Upgrades));
+        else if (e.PropertyName == nameof(VehicleFile.ModFlags))
+            Mods?.Refresh();
     }
 }

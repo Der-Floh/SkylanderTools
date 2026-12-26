@@ -24,6 +24,7 @@
     <controls:SvgIconSource x:Key="InfoIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/info.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/info_filled.svg"/>
     <controls:SvgIconSource x:Key="LastPlayedIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/calendar_month.svg"/>
     <controls:SvgIconSource x:Key="MedalIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/social_leaderboard.svg"/>
+    <controls:SvgIconSource x:Key="ModsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/build.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/build_filled.svg"/>
     <controls:SvgIconSource x:Key="OpenIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/folder_open.svg"/>
     <controls:SvgIconSource x:Key="QuestsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/history_edu.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/history_edu_filled.svg"/>
     <controls:SvgIconSource x:Key="ResetIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/undo.svg"/>

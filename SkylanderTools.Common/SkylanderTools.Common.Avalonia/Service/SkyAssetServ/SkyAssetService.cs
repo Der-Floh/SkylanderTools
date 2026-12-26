@@ -42,6 +42,12 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 
     public string? GetHatPicture(int hatId) => FindPicture($"Hat/{hatId}.webp");
 
+    public string? GetPerformanceModPicture(int vehicleId, int mod) => FindPicture($"VehicleMods/{vehicleId}_Performance_{mod}.webp");
+
+    public string? GetSpecialtyModPicture(int vehicleId, int mod) => FindPicture($"VehicleMods/{vehicleId}_Specialty_{mod}.webp");
+
+    public string? GetHornPicture(int horn) => FindPicture($"VehicleMods/Horn_{horn}.webp");
+
     public string? GetTrinketPicture(int trinketId) => FindPicture($"Trinkets/{trinketId}.webp");
 
     public string? GetVillainPicture(int villainId) => FindPicture($"Villains/{villainId}.webp");

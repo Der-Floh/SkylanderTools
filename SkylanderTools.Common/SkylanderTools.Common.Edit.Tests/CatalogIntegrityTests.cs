@@ -109,6 +109,32 @@ public class CatalogIntegrityTests
         AssertEachHasItsOwnArtwork("Hat", hats);
     }
 
+    [Fact]
+    public void VehicleMods_ComeInFoursAndHaveArtworkOfTheirOwn()
+    {
+        var vehicles = Entries.OfType<VehicleEntry>().Where(vehicle => vehicle.Mods is not null).ToList();
+        var horns = Enumerable.Range(0, 4).Select(horn => $"VehicleMods/Horn_{horn}.webp");
+        var mods = vehicles.Select(vehicle => vehicle.Id).Distinct().SelectMany(id => Enumerable.Range(0, 4)
+            .SelectMany(mod => new[] { $"VehicleMods/{id}_Performance_{mod}.webp", $"VehicleMods/{id}_Specialty_{mod}.webp" }));
+
+        Assert.All(vehicles, vehicle =>
+        {
+            Assert.Equal(4, vehicle.Mods!.Performance.Distinct().Count());
+            Assert.Equal(4, vehicle.Mods.Specialty.Distinct().Count());
+            Assert.Equal(4, vehicle.Mods.Horn.Distinct().Count());
+        });
+        AssertEachHasItsOwnArtwork("VehicleMods", [.. horns, .. mods]);
+    }
+
+    [Fact]
+    public void VariantsOfAVehicle_HaveTheSameMods()
+    {
+        var modsByVehicle = Entries.OfType<VehicleEntry>().Where(vehicle => vehicle.Mods is not null).GroupBy(vehicle => vehicle.Id);
+
+        Assert.All(modsByVehicle, vehicles => Assert.Single(vehicles
+            .Select(vehicle => string.Join('|', [.. vehicle.Mods!.Performance, .. vehicle.Mods.Specialty, .. vehicle.Mods.Horn])).Distinct()));
+    }
+
     private static void AssertEachHasItsOwnArtwork(string folder, IEnumerable<string> names)
     {
         var files = Directory.GetFiles(GetArtworkPath(folder)).Select(path => $"{folder}/{Path.GetFileName(path)}").ToList();
