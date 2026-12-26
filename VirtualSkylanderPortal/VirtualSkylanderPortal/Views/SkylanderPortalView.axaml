@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="392" d:DesignHeight="700"
+             x:Class="VirtualSkylanderPortal.Views.SkylanderPortalView"
+             x:DataType="vm:SkylanderPortalViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="portal-panel">
+            <DockPanel Classes="header">
+                <TextBlock Classes="damp" Text="{Binding Summary}" IsVisible="{Binding IsConnected}"/>
+                <TextBlock Classes="card-title" Text="On the portal"/>
+            </DockPanel>
+
+            <Panel Classes="disc" Classes.offline="{Binding IsOffline}">
+                <Image Source="/Assets/portal.webp"/>
+                <ItemsControl ItemsSource="{Binding Slots}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Classes="slots"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:PortalSlotViewModel">
+                            <Panel Classes="slot" Classes.occupied="{Binding IsOccupied}">
+                                <Panel Classes="free" IsVisible="{Binding !IsOccupied}">
+                                    <Ellipse/>
+                                    <TextBlock Text="{Binding Number}"/>
+                                </Panel>
+                                <Panel IsVisible="{Binding IsOccupied}">
+                                    <Panel.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Take off the portal" Command="{Binding RemoveCommand}"/>
+                                        </ContextMenu>
+                                    </Panel.ContextMenu>
+                                    <shared:AssetImage Picture="{Binding Figure.Picture}"/>
+                                    <Border Classes="tag">
+                                        <TextBlock Text="{Binding Figure.Name}"/>
+                                    </Border>
+                                    <m3c:IconButton Classes="remove" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveLabel}">
+                                        <shared:SvgIcon Source="{StaticResource CloseIcon}"/>
+                                    </m3c:IconButton>
+                                </Panel>
+                                <Ellipse Classes="target-ring"/>
+                            </Panel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Panel>
+
+            <Panel Classes="hint">
+                <TextBlock Classes="damp" IsVisible="{Binding !IsOffline}"
+                           Text="Click a figure to put it on the portal and click it again to take it off. You can also drag it onto a place."/>
+            </Panel>
+            <Border Classes="offline-help" IsVisible="{Binding IsOffline}">
+                <StackPanel>
+                    <TextBlock Classes="title" Text="RPCS3 isn’t connected"/>
+                    <TextBlock Text="1.  In RPCS3, open Manage → Network Services → Skylanders Portal IPC."/>
+                    <TextBlock Text="2.  Tick “Enable Skylanders Portal Server”."/>
+                    <TextBlock Text="3.  Restart RPCS3. This app then connects by itself."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

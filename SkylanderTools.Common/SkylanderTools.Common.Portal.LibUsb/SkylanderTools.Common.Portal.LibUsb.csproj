@@ -1,25 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <StripSymbols>true</StripSymbols>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LibUsbDotNet" Version="3.0.224" />
+    <PackageReference Include="LibUsbDotNet" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../SkylanderTools.Common.Portal/SkylanderTools.Common.Portal.csproj" />
+    <ProjectReference Include="..\SkylanderTools.Common.Portal\SkylanderTools.Common.Portal.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="runtimes/win-x64/native/libusb-1.0.dll" LogicalName="native-libusb-1.0.dll" />
-    <None Include="runtimes/win-x86/native/libusb-1.0.dll" />
-  </ItemGroup>
-
 </Project>

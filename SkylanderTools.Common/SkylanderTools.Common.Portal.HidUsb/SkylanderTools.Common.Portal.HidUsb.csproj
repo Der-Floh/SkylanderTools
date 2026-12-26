@@ -1,20 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <StripSymbols>true</StripSymbols>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="HidSharp" Version="2.1.0" />
+    <PackageReference Include="HidSharp" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../SkylanderTools.Common.Portal/SkylanderTools.Common.Portal.csproj" />
+    <ProjectReference Include="..\SkylanderTools.Common.Portal\SkylanderTools.Common.Portal.csproj" />
   </ItemGroup>
-
 </Project>

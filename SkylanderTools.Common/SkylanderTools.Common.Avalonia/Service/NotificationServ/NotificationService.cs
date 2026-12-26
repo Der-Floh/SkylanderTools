@@ -7,64 +7,71 @@ using Microsoft.Extensions.Logging;
 namespace SkylanderTools.Common.Avalonia.Service.NotificationServ;
 
 /// <inheritdoc cref="INotificationService"/>
-/// <summary>Creates the service with the logger used for notification diagnostics.</summary>
-/// <param name="logger">The logger that records every notification.</param>
 public sealed class NotificationService(ILogger<NotificationService> logger) : INotificationService
 {
     private const string ClickableClass = "clickable";
-    private static readonly TimeSpan ExtraTimeToClick = TimeSpan.FromSeconds(5);
 
-    private readonly Queue<Notification> _pendingNotifications = new();
+    private static readonly TimeSpan ReadingTime = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ReadingTimeWithClick = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan UntilClosed = TimeSpan.Zero;
+
+    private readonly Queue<Action<WindowNotificationManager>> _waiting = new();
     private WindowNotificationManager? _manager;
 
-    /// <inheritdoc/>
     public void Setup(WindowNotificationManager notificationManager)
-        => notificationManager.Loaded += OnManagerLoaded;
+    {
+        ArgumentNullException.ThrowIfNull(notificationManager);
+        if (notificationManager.IsLoaded)
+            Use(notificationManager);
+        else
+            notificationManager.Loaded += OnManagerLoaded;
+    }
 
-    /// <inheritdoc/>
     public void ShowSuccess(string message, string title = "Success", Action? onClick = null)
-        => Show(NotificationType.Success, title, message, onClick);
+        => ShowMessage(NotificationType.Success, title, message, onClick);
 
-    /// <inheritdoc/>
     public void ShowWarning(string message, string title = "Warning", Action? onClick = null)
-        => Show(NotificationType.Warning, title, message, onClick);
+        => ShowMessage(NotificationType.Warning, title, message, onClick);
 
-    /// <inheritdoc/>
-    public void ShowError(string message, string title = "Error")
-        => Show(NotificationType.Error, title, message, onClick: null);
+    public void ShowError(string message, string title = "Error") => ShowMessage(NotificationType.Error, title, message, onClick: null);
+
+    public void ShowNotice(object notice, NotificationType type)
+    {
+        ArgumentNullException.ThrowIfNull(notice);
+        logger.LogDebug("Notice: {Notice}", notice.GetType().Name);
+        Show(manager => manager.Show(notice, type, UntilClosed));
+    }
+
+    private void ShowMessage(NotificationType type, string title, string message, Action? onClick)
+    {
+        logger.LogDebug("Notification: type={Type}, title={Title}, message={Message}", type, title, message);
+        var expiration = onClick is null ? ReadingTime : ReadingTimeWithClick;
+        string[] classes = onClick is null ? [] : [ClickableClass];
+        Show(manager => manager.Show(new Notification(title, message, type), type, expiration, onClick, onClose: null, classes));
+    }
+
+    private void Show(Action<WindowNotificationManager> show)
+    {
+        // Posting instead of waiting keeps background threads from blocking on a busy window.
+        if (!Dispatcher.UIThread.CheckAccess())
+            Dispatcher.UIThread.Post(() => Show(show));
+        else if (_manager is null)
+            _waiting.Enqueue(show);
+        else
+            show(_manager);
+    }
 
     private void OnManagerLoaded(object? sender, RoutedEventArgs e)
     {
-        _manager = (WindowNotificationManager)sender!;
-        _manager.Loaded -= OnManagerLoaded;
-
-        while (_pendingNotifications.Count != 0)
-            Show(_pendingNotifications.Dequeue());
+        var manager = (WindowNotificationManager)sender!;
+        manager.Loaded -= OnManagerLoaded;
+        Use(manager);
     }
 
-    private void Show(NotificationType type, string title, string message, Action? onClick)
+    private void Use(WindowNotificationManager manager)
     {
-        logger.LogDebug("Notification: type={Type}, title={Title}, message={Message}", type, title, message);
-        var notification = new Notification(title, message, type, onClick: onClick);
-
-        // Posting instead of waiting keeps background threads from blocking on a busy window.
-        if (Dispatcher.UIThread.CheckAccess())
-            Show(notification);
-        else
-            Dispatcher.UIThread.Post(() => Show(notification));
-    }
-
-    private void Show(Notification notification)
-    {
-        if (_manager is null)
-        {
-            _pendingNotifications.Enqueue(notification);
-            return;
-        }
-
-        var isClickable = notification.OnClick is not null;
-        var expiration = notification.Expiration + (isClickable ? ExtraTimeToClick : TimeSpan.Zero);
-        _manager.Show(notification, notification.Type, expiration, notification.OnClick, notification.OnClose,
-            isClickable ? [ClickableClass] : null);
+        _manager = manager;
+        while (_waiting.TryDequeue(out var show))
+            show(manager);
     }
 }

@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.SkylanderEditorView"
+             x:DataType="editors:SkylanderEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <views:AdvancedModeBannerView DataContext="{Binding AdvancedMode}"/>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Progress"/>
+                    <StackPanel>
+                        <shared:NumberSlider Label="Experience" Marks="{Binding LevelStarts}" Value="{Binding Figure.Experience}"/>
+                        <TextBlock Classes="help" Text="{Binding Level.NextLevelText}"/>
+                    </StackPanel>
+                    <shared:TilePanel Classes="columns-2">
+                        <shared:NumberSlider Label="Gold" Maximum="65000" Value="{Binding Figure.Gold}"/>
+                        <shared:NumberSlider Label="Hero points" Maximum="999" Value="{Binding Figure.HeroPoints}"/>
+                    </shared:TilePanel>
+                </StackPanel>
+            </Border>
+
+            <views:UpgradeTreeView DataContext="{Binding Upgrades}"/>
+
+            <shared:TilePanel Classes="columns-2">
+                <controls:PageLink Title="Heroic Challenges" Icon="{StaticResource ChallengesIcon}" Summary="{Binding Challenges.Summary}" Share="{Binding Challenges.CompletedShare}"
+                                   Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Challenges}"/>
+                <controls:PageLink Title="Quests" Icon="{StaticResource QuestsIcon}" Summary="{Binding Quests.Summary}" Share="{Binding Quests.CompletedShare}"
+                                   Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Quests}" IsVisible="{Binding Quests.HasQuests}"/>
+            </shared:TilePanel>
+
+            <views:PlayHistoryView DataContext="{Binding History}"/>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

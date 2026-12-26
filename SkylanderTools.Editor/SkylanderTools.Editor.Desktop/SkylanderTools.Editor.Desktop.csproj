@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\SkylanderTools.Editor\Assets\icon.ico</ApplicationIcon>
+    <Product>SkylanderTools Editor</Product>
+    <AssemblyTitle>SkylanderTools Editor</AssemblyTitle>
+    <Description>Editor for the save data of Skylanders figures.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Desktop\SkylanderTools.Common.Avalonia.Desktop.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.HidUsb\SkylanderTools.Common.Portal.HidUsb.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.LibUsb\SkylanderTools.Common.Portal.LibUsb.csproj" />
+    <ProjectReference Include="..\SkylanderTools.Editor\SkylanderTools.Editor.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.LibUsb\LibUsb.targets" />
+</Project>

@@ -1,0 +1,18 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m3="using:Material3.Avalonia"
+        x:Class="SkylanderTools.Common.Avalonia.Accents.SkyTheme">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Accents/Themes.axaml"/>
+                <ResourceInclude Source="/Accents/Icons.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <m3:MaterialTheme SeedColor="#00adb5"/>
+    <StyleInclude Source="/Accents/Styles.axaml"/>
+
+</Styles>

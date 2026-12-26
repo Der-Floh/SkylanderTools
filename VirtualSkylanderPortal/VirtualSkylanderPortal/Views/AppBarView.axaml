@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="56"
+             x:Class="VirtualSkylanderPortal.Views.AppBarView"
+             x:DataType="vm:MainViewModel">
+
+    <shared:AppBar>
+        <shared:TitleBarPanel>
+            <Image Classes="app-icon" Source="/Assets/icon-x256.png"/>
+            <TextBlock Classes="app-name" Text="{Binding AppName}"/>
+            <TextBox Classes="search" Text="{Binding Figures.Search.Text}" PlaceholderText="Search Skylanders"/>
+            <Border shared:TitleBarPanel.Part="Trailing" Classes="connection" Classes.offline="{Binding Portal.IsOffline}" ToolTip.Tip="{Binding Portal.ConnectionText}">
+                <StackPanel Classes="icon-label">
+                    <shared:SvgIcon Source="{StaticResource ConnectedIcon}" IsVisible="{Binding Portal.IsConnected}"/>
+                    <shared:SvgIcon Source="{StaticResource DisconnectedIcon}" IsVisible="{Binding !Portal.IsConnected}"/>
+                    <TextBlock Classes="wide-only" Text="{Binding Portal.ConnectionText}"/>
+                </StackPanel>
+            </Border>
+            <m3c:IconButton shared:TitleBarPanel.Part="Trailing" Classes="narrow-only" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Settings">
+                <shared:SvgIcon Source="{StaticResource SettingsIcon}"/>
+            </m3c:IconButton>
+            <Border shared:TitleBarPanel.Part="Trailing" Classes="caption-space"/>
+        </shared:TitleBarPanel>
+    </shared:AppBar>
+
+</UserControl>

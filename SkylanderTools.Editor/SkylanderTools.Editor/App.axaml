@@ -1,0 +1,41 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:accents="using:SkylanderTools.Common.Avalonia.Accents"
+             xmlns:catalog="using:SkylanderTools.Editor.Service.FigureCatalogServ"
+             xmlns:converters="using:SkylanderTools.Editor.Converters"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             x:Class="SkylanderTools.Editor.App">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Accents/Icons.axaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <converters:DurationConverter x:Key="DurationConverter"/>
+            <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <views:FreshDataTemplate DataType="editors:OptionSelectorViewModel">
+            <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate DataType="catalog:FigureOption">
+                        <DockPanel Classes="option">
+                            <shared:AssetImage Picture="{Binding Picture}" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            <TextBlock Text="{Binding Name}"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </views:FreshDataTemplate>
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <accents:SkyTheme/>
+        <StyleInclude Source="/Accents/Styles.axaml"/>
+    </Application.Styles>
+
+</Application>

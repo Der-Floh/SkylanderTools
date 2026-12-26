@@ -2,34 +2,22 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Avalonia: SkylanderTools.Editor.Gui.Desktop",
+            "name": "Avalonia: SkylanderTools.Editor.Desktop",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/SkylanderTools.Editor/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Desktop/SkylanderTools.Editor.Gui.CrossPlatform.Desktop.csproj"
+            "projectPath": "${workspaceFolder}/SkylanderTools.Editor/SkylanderTools.Editor.Desktop/SkylanderTools.Editor.Desktop.csproj"
         },
         {
-            "name": "Avalonia: SkylanderTools.Editor.Gui.Browser",
+            "name": "Avalonia: SkylanderTools.Editor.Browser",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/SkylanderTools.Editor/SkylanderTools.Editor.Gui.CrossPlatform/SkylanderTools.Editor.Gui.CrossPlatform.Browser/SkylanderTools.Editor.Gui.CrossPlatform.Browser.csproj"
+            "projectPath": "${workspaceFolder}/SkylanderTools.Editor/SkylanderTools.Editor.Browser/SkylanderTools.Editor.Browser.csproj"
         },
         {
-            "name": "Avalonia: SkylanderTools.Editor.Win",
+            "name": "Avalonia: VirtualSkylanderPortal.Desktop",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/SkylanderTools.Editor/SkylanderTools.Editor.Gui.Win/SkylanderTools.Editor.Gui.Win.csproj"
-        },
-        {
-            "name": "Avalonia: VirtualSkylanderPortal.Gui.CrossPlatform",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "${workspaceFolder}/VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.CrossPlatform/VirtualSkylanderPortal.Gui.CrossPlatform.csproj"
-        },
-        {
-            "name": "Avalonia: VirtualSkylanderPortal.Gui.Win",
-            "type": "dotnet",
-            "request": "launch",
-            "projectPath": "${workspaceFolder}/VirtualSkylanderPortal/VirtualSkylanderPortal.Gui.Win/VirtualSkylanderPortal.Gui.Win.csproj"
-        },
+            "projectPath": "${workspaceFolder}/VirtualSkylanderPortal/VirtualSkylanderPortal.Desktop/VirtualSkylanderPortal.Desktop.csproj"
+        }
     ]
 }

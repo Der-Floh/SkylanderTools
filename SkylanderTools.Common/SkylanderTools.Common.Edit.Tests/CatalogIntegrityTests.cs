@@ -1,0 +1,115 @@
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+
+using SkylanderTools.Common.Core.Data.Catalog;
+
+using Xunit;
+
+namespace SkylanderTools.Common.Edit.Tests;
+
+public class CatalogIntegrityTests
+{
+    private static readonly HashSet<string> FiguresWithoutArtwork =
+    [
+        "Skylander/505_0x3000.webp",
+        "Skylander/514_0x3000.webp",
+        "Skylander/519_0x3000.webp",
+        "Skylander/526_0x0000.webp",
+        "Skylander/540_0x1000.webp",
+        "Skylander/541_0x1000.webp",
+        "Skylander/542_0x1000.webp",
+        "Skylander/543_0x3000.webp",
+        "Skylander/3527_0x4100.webp",
+        "Item/308_0x3000.webp",
+        "Vehicle/3224_0x401f.webp",
+        "CreationCrystal/660_0x5001.webp",
+        "CreationCrystal/660_0x5002.webp",
+        "CreationCrystal/660_0x5003.webp",
+        "CreationCrystal/661_0x5004.webp",
+        "CreationCrystal/661_0x5005.webp",
+        "CreationCrystal/661_0x5006.webp",
+        "CreationCrystal/661_0x5007.webp",
+    ];
+
+    private static readonly HashSet<string> FiguresWithIdenticalLook =
+    [
+        "Item/235_0x5017.webp",
+        "Item/235_0x5019.webp",
+    ];
+
+    private static readonly IReadOnlyList<SkyObjectEntry> Entries =
+    [
+        .. SkyFileTestHelper.CreateRepository().Games.SelectMany(game => new IEnumerable<SkyObjectEntry>[]
+        {
+            game.Skylanders,
+            game.Items,
+            game.Traps,
+            game.Vehicles,
+            game.CreationCrystals,
+        }).SelectMany(entries => entries),
+    ];
+
+    [Fact]
+    public void SharedIds_ResolveToTheOnlyNonPhysicalFigure()
+    {
+        var repository = SkyFileTestHelper.CreateRepository();
+        var figuresBySharedId = Entries.GroupBy(e => (e.Id, e.VariantId)).Where(g => g.Count() > 1);
+
+        Assert.All(figuresBySharedId, figures =>
+        {
+            var expected = Assert.Single(figures, f => f.Existence is not SkyExistence.Physical);
+            var resolved = repository.FindEntry((ushort)figures.Key.Id!, Convert.ToUInt16(figures.Key.VariantId, 16));
+
+            Assert.Equal(expected.DisplayName, resolved?.DisplayName);
+        });
+    }
+
+    [Fact]
+    public void HeroicChallenges_UseEveryKnownBitOnce()
+    {
+        var bits = SkyFileTestHelper.CreateRepository().Games
+            .SelectMany(g => g.HeroicChallenges)
+            .Select(c => c.Bit)
+            .OrderBy(bit => bit);
+
+        Assert.Equal([.. Enumerable.Range(0, 40), .. Enumerable.Range(46, 10)], bits);
+    }
+
+    [Fact]
+    public void NormalFigures_HaveArtwork()
+    {
+        var missing = Entries
+            .Where(e => e.Existence is SkyExistence.Normal)
+            .Select(GetArtworkName)
+            .Where(name => !File.Exists(GetArtworkPath(name)))
+            .Except(FiguresWithoutArtwork);
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void Figures_DoNotShareArtwork()
+    {
+        var shared = Entries
+            .DistinctBy(GetArtworkName)
+            .Where(e => File.Exists(GetArtworkPath(GetArtworkName(e))))
+            .Where(e => !FiguresWithIdenticalLook.Contains(GetArtworkName(e)))
+            .GroupBy(e => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(GetArtworkName(e))))), GetFigure)
+            .Where(figures => figures.Distinct().Count() > 1)
+            .Select(figures => string.Join(" / ", figures));
+
+        Assert.Empty(shared);
+    }
+
+    private static string GetFigure(SkyObjectEntry entry)
+        => entry is SkylanderEntry { SubType: SkylanderSubType.Swappable }
+            ? entry.DisplayName!.Replace(" (Top)", "").Replace(" (Bottom)", "")
+            : GetArtworkName(entry);
+
+    private static string GetArtworkName(SkyObjectEntry entry) => $"{entry.Type}/{entry.Id}_{entry.VariantId}.webp";
+
+    private static string GetArtworkPath(string name)
+        => Path.Combine(GetTestDirectory(), "..", "SkylanderTools.Common.Avalonia.Assets", "Assets", "SkyAssets", name);
+
+    private static string GetTestDirectory([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
+}

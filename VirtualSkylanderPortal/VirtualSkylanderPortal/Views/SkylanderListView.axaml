@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
+             xmlns:sharedVm="using:SkylanderTools.Common.Avalonia.ViewModels"
+             xmlns:views="using:VirtualSkylanderPortal.Views"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="700"
+             x:Class="VirtualSkylanderPortal.Views.SkylanderListView"
+             x:DataType="vm:SkylanderListViewModel">
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Classes="filters">
+            <ScrollViewer Classes="filter-row">
+                <ItemsControl Classes="elements" Classes.filtering="{Binding Elements.HasSelection}" ItemsSource="{Binding Elements.Tags}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="8" LineSpacing="8"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="sharedVm:FilterTagViewModel">
+                            <ToggleButton Classes="element" IsChecked="{Binding IsSelected}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                <shared:SvgIcon Path="{Binding Symbol}"/>
+                            </ToggleButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <sharedViews:FilterChipsView DataContext="{Binding Kinds}"/>
+            <StackPanel Classes="summary">
+                <TextBlock Classes="damp" Text="{Binding Summary}"/>
+                <Button Classes="text" Content="Show all" Command="{Binding ShowAllCommand}" IsVisible="{Binding IsFiltered}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Panel>
+            <ScrollViewer>
+                <shared:TileList Classes="cards" ItemsSource="{Binding VisibleItems}" CurrentItem="{Binding HighlightedItem}" ColumnCount="{Binding ColumnCount}">
+                    <shared:TileList.ItemTemplate>
+                        <DataTemplate DataType="vm:SkylanderItemViewModel">
+                            <views:SkylanderItemView/>
+                        </DataTemplate>
+                    </shared:TileList.ItemTemplate>
+                </shared:TileList>
+            </ScrollViewer>
+            <StackPanel Classes="no-matches" IsVisible="{Binding HasNoMatches}">
+                <TextBlock Classes="title" Text="Nothing found"/>
+                <TextBlock Classes="damp" Text="No figure of this game matches your search and filters."/>
+                <Button Classes="tonal" Content="Show all" Command="{Binding ShowAllCommand}"/>
+            </StackPanel>
+        </Panel>
+    </DockPanel>
+
+</UserControl>

@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.CreationCrystalEditorView"
+             x:DataType="editors:CreationCrystalEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <views:AdvancedModeBannerView DataContext="{Binding AdvancedMode}"/>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Imaginator"/>
+                    <shared:TilePanel Classes="columns-3">
+                        <shared:NumberSlider Label="Money" Maximum="65535" Value="{Binding Figure.Money}"/>
+                        <shared:LabeledField Label="Battle class" Content="{Binding BattleClass}"/>
+                        <StackPanel Classes="level-field">
+                            <shared:LabeledField Label="Element" Content="{Binding Element}"/>
+                            <TextBlock Classes="help" Text="Only 3D-printed Imaginators use this. A crystal has its own element."/>
+                        </StackPanel>
+                    </shared:TilePanel>
+                </StackPanel>
+            </Border>
+
+            <controls:PageLink Title="Appearance" Icon="{StaticResource AppearanceIcon}" Summary="{Binding Appearance.Summary}"
+                               Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Appearance}"/>
+
+            <views:PlayHistoryView DataContext="{Binding History}"/>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

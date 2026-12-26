@@ -31,33 +31,27 @@ internal sealed class Rpcs3Client(EndPoint endPoint, TimeSpan timeout)
 
         try
         {
-            // Closing the socket ends whatever it is waiting for, on every framework.
-            using (deadline.Token.Register(socket.Dispose))
-            {
-                await socket.ConnectAsync(endPoint).ConfigureAwait(false);
-                deadline.CancelAfter(timeout);
-                return await ExchangeAsync(socket, command).ConfigureAwait(false);
-            }
+            await socket.ConnectAsync(endPoint, deadline.Token).ConfigureAwait(false);
+            deadline.CancelAfter(timeout);
+            return await ExchangeAsync(socket, command, deadline.Token).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is SocketException or IOException or ObjectDisposedException)
+        catch (Exception ex) when (ex is SocketException or IOException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             throw new VirtualPortalException("RPCS3 is offline or its Skylanders portal server is not enabled.", ex);
         }
     }
 
-    private static async Task<IReadOnlyList<string>> ExchangeAsync(Socket socket, string command)
+    private static async Task<IReadOnlyList<string>> ExchangeAsync(Socket socket, string command, CancellationToken cancellationToken)
     {
         using var stream = new NetworkStream(socket);
 
         // The server stops reading at the first line break. A second one would be left unread, which makes
         // Windows reset the connection before the answer arrives.
-        var request = Utf8.GetBytes(command + '\n');
-        await stream.WriteAsync(request, 0, request.Length).ConfigureAwait(false);
+        await stream.WriteAsync(Utf8.GetBytes(command + '\n'), cancellationToken).ConfigureAwait(false);
 
         using var reader = new StreamReader(stream, Utf8);
         var lines = new List<string>();
-        while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line)
+        while (await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false) is { } line)
         {
             if (line.StartsWith(Failure, StringComparison.Ordinal))
                 throw new VirtualPortalException($"RPCS3 refused the request: {line[Failure.Length..].Trim()}.");

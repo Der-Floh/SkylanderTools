@@ -1,0 +1,10 @@
+<sharedViews:AppWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
+                       xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+                       x:Class="VirtualSkylanderPortal.Views.MainWindow"
+                       x:DataType="vm:MainViewModel"
+                       Title="{Binding AppName}"
+                       Icon="/Assets/icon.ico"
+                       Width="1280" Height="800" MinWidth="380" MinHeight="480"
+                       WindowStartupLocation="CenterScreen"/>

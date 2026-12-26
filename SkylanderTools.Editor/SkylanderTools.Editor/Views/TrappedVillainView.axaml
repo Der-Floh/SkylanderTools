@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="180"
+             x:Class="SkylanderTools.Editor.Views.TrappedVillainView"
+             x:DataType="editors:TrappedVillainViewModel">
+
+    <shared:TilePanel Classes="columns-2">
+        <shared:LabeledField Label="Villain" Content="{Binding Type}"/>
+        <shared:LabeledField Label="Nickname">
+            <TextBox Text="{Binding Villain.Nickname}" MaxLength="{x:Static figures:TrappedVillain.MaxNicknameLength}" PlaceholderText="No nickname"/>
+        </shared:LabeledField>
+        <shared:LabeledField Label="Hat" Content="{Binding Hat}"/>
+        <shared:LabeledField Label="Trinket" Content="{Binding Trinket}"/>
+        <shared:SettingSwitch Classes="field" Content="Evolved" IsChecked="{Binding Villain.Evolved}"/>
+    </shared:TilePanel>
+
+</UserControl>

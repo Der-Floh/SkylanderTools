@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="150" d:DesignHeight="180"
+             x:Class="VirtualSkylanderPortal.Views.SkylanderItemView"
+             x:DataType="vm:SkylanderItemViewModel">
+
+    <Panel>
+        <Button Classes="figure" Classes.placed="{Binding IsPlaced}" Classes.highlighted="{Binding IsHighlighted}" Command="{Binding ToggleCommand}"
+                AutomationProperties.Name="{Binding Entry.DisplayName}" AutomationProperties.HelpText="{Binding ToggleLabel}">
+            <Button.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{Binding ToggleLabel}" Command="{Binding ToggleCommand}"/>
+                </ContextMenu>
+            </Button.ContextMenu>
+            <StackPanel>
+                <shared:AssetImage Picture="{Binding Figure.Picture}"/>
+                <TextBlock Text="{Binding Figure.Name}"/>
+            </StackPanel>
+        </Button>
+        <Panel Classes="figure-marks">
+            <Border Classes="badge" IsVisible="{Binding IsPlaced}">
+                <shared:SvgIcon Source="{StaticResource CheckIcon}"/>
+            </Border>
+            <m3c:IconButton Classes="variants" IsVisible="{Binding HasVariants}" ToolTip.Tip="{Binding VariantHint}">
+                <m3c:IconButton.Flyout>
+                    <MenuFlyout ItemsSource="{Binding Variants}" ItemContainerTheme="{StaticResource VariantMenuItem}" Placement="BottomEdgeAlignedRight"/>
+                </m3c:IconButton.Flyout>
+                <shared:SvgIcon Source="{StaticResource VariantIcon}"/>
+            </m3c:IconButton>
+        </Panel>
+    </Panel>
+
+</UserControl>

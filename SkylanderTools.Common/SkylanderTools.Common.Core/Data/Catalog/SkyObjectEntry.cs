@@ -69,7 +69,7 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
 
     /// <summary>The relative path of this entry's picture within the shared artwork.</summary>
     [JsonIgnore]
-    public string IconPath => $"{Type}/{Id}_{VariantId}.png";
+    public string IconPath => $"{Type}/{Id}_{VariantId}.webp";
 
     // " (Top)"/" (Bottom)" marks a SWAP Force half - keep it after the variant tags, not folded in.
     private string BuildFileName()

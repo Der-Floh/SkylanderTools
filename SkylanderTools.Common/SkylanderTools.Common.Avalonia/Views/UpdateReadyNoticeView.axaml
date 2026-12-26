@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="120"
+             x:Class="SkylanderTools.Common.Avalonia.Views.UpdateReadyNoticeView"
+             x:DataType="vm:UpdateReadyNoticeViewModel">
+
+    <!-- The notification area draws text with a template of its own, which would also change the labels of the buttons. -->
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="x:String">
+            <TextBlock Text="{Binding}"/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <StackPanel Classes="notice">
+        <TextBlock Classes="title" Text="Update ready"/>
+        <TextBlock Text="{Binding Message}"/>
+        <WrapPanel Classes="actions">
+            <Button Content="Restart now" Command="{Binding RestartCommand}" NotificationCard.CloseOnClick="True"/>
+            <Button Classes="text" Content="Later" NotificationCard.CloseOnClick="True"/>
+        </WrapPanel>
+    </StackPanel>
+
+</UserControl>

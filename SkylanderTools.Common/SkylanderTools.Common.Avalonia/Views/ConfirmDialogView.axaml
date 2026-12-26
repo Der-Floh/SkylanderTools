@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="SkylanderTools.Common.Avalonia.Views.ConfirmDialogView"
+             x:DataType="vm:ConfirmDialogViewModel"
+             KeyboardNavigation.TabNavigation="Cycle">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}"/>
+    </UserControl.KeyBindings>
+
+    <Panel>
+        <Border Classes="scrim"/>
+        <Border Classes="dialog">
+            <StackPanel Classes="form">
+                <TextBlock Classes="page-title" Text="{Binding Title}"/>
+                <TextBlock Classes="damp" Text="{Binding Message}"/>
+                <WrapPanel Classes="actions" HorizontalAlignment="Right">
+                    <Button Name="CancelButton" Classes="text" Content="Cancel" Command="{Binding CancelCommand}"/>
+                    <Button Classes="text" Content="{Binding ConfirmLabel}" Command="{Binding ConfirmCommand}"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </Panel>
+
+</UserControl>

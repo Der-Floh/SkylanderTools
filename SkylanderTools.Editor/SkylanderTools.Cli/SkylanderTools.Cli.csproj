@@ -1,34 +1,30 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <AssemblyName>SkylanderTools.Cli</AssemblyName>
-    <RootNamespace>SkylanderTools.Cli</RootNamespace>
-    <PublishAot>true</PublishAot>
+    <AssemblyName>skylandertools-cli</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <StripSymbols>true</StripSymbols>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>SkylanderTools CLI</Product>
+    <AssemblyTitle>SkylanderTools CLI</AssemblyTitle>
+    <Description>Reads the save data of Skylanders figures without the editor.</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.CommandLine" Version="2.0.5" />
+    <EmbeddedResource Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Assets\Assets\SkyAssets\**" LogicalName="SkyAssets/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../SkylanderTools.Common/SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
-    <ProjectReference Include="../../SkylanderTools.Common/SkylanderTools.Common.Edit/SkylanderTools.Common.Edit.csproj" />
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Edit\SkylanderTools.Common.Edit.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <TrimmerRootAssembly Include="SkylanderTools.Common.Core" />
   </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="../../SkylanderTools.Common/SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/**" LogicalName="SkyAssets/%(RecursiveDir)%(Filename)%(Extension)" />
-  </ItemGroup>
-
 </Project>

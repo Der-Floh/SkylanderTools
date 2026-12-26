@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedConverters="using:SkylanderTools.Common.Avalonia.Converters"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.QuestsView"
+             x:DataType="editors:QuestsViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="DockPanel.quest shared|NumberSlider, DockPanel.quest > ToggleSwitch">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="ItemsControl.editable DockPanel.quest.counter shared|NumberSlider, ItemsControl.editable DockPanel.quest:not(.counter) > ToggleSwitch">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+        <Style Selector="ItemsControl.editable DockPanel.quest.counter StackPanel.progress">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <DockPanel Classes="header">
+                <TextBlock Classes="damp" Text="{Binding Summary}"/>
+                <TextBlock Classes="page-title" Text="Quests"/>
+            </DockPanel>
+            <ProgressBar Maximum="1" Value="{Binding CompletedShare, Mode=OneWay}"/>
+            <TextBlock Classes="damp" Text="{Binding AdvancedMode.LockHint}"/>
+            <ItemsControl ItemsSource="{Binding Groups}" Classes.editable="{Binding AdvancedMode.IsOn}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <shared:TilePanel Classes="columns-2"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="editors:QuestGroupViewModel">
+                        <Border Classes="card">
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="card-title" Text="{Binding Title}"/>
+                                <ItemsControl ItemsSource="{Binding Quests}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="editors:QuestViewModel">
+                                            <DockPanel Classes="quest" Classes.counter="{Binding IsCounter}">
+                                                <shared:SvgIcon Classes="large" Source="{Binding IconKey, Converter={x:Static sharedConverters:ResourceKeyConverter.Instance}}"/>
+                                                <ToggleSwitch DockPanel.Dock="Right" AutomationProperties.Name="{Binding Label}" IsChecked="{Binding IsComplete}"
+                                                              OnContent="{x:Null}" OffContent="{x:Null}"/>
+                                                <Panel>
+                                                    <StackPanel Classes="progress">
+                                                        <DockPanel Classes="header">
+                                                            <TextBlock Classes="damp" Text="{Binding Status}"/>
+                                                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                                        </DockPanel>
+                                                        <ProgressBar Maximum="{Binding Maximum}" Value="{Binding Value, Mode=OneWay}"/>
+                                                    </StackPanel>
+                                                    <shared:NumberSlider Label="{Binding Label}" Maximum="{Binding Maximum}" Value="{Binding Value}"/>
+                                                </Panel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

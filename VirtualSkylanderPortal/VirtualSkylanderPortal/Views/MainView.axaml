@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:figures="using:VirtualSkylanderPortal.Service.FigureServ"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
+             xmlns:views="using:VirtualSkylanderPortal.Views"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="VirtualSkylanderPortal.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+    <Panel>
+        <Grid RowDefinitions="Auto,*,Auto">
+            <views:AppBarView/>
+
+            <DockPanel Grid.Row="1">
+                <Border DockPanel.Dock="Left" Classes="rail-column">
+                    <m3c:NavigationRail Classes="rail wide" ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedItem}"/>
+                </Border>
+                <Panel>
+                    <DockPanel IsVisible="{Binding !IsSettingsOpen}">
+                        <Border Classes="side-panel">
+                            <views:SkylanderPortalView DataContext="{Binding Portal}"/>
+                        </Border>
+                        <Border Classes="page-area">
+                            <DockPanel>
+                                <shared:LabeledField DockPanel.Dock="Top" Classes="game narrow-only" Label="Game">
+                                    <ComboBox ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}" DisplayMemberBinding="{Binding Title}"/>
+                                </shared:LabeledField>
+                                <ItemsControl ItemsSource="{Binding Figures.Opened}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Panel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:SkylanderListViewModel">
+                                            <views:SkylanderListView IsVisible="{Binding IsShown}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                        </Border>
+                    </DockPanel>
+                    <Border Classes="page-area" IsVisible="{Binding IsSettingsOpen}">
+                        <shared:AdaptivePanel Classes="page" NarrowWidth="540">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Top" Classes="text back narrow-only" Command="{Binding CloseSettingsCommand}">
+                                    <StackPanel Classes="icon-label">
+                                        <shared:SvgIcon Source="{StaticResource BackIcon}"/>
+                                        <TextBlock Text="Back to the figures"/>
+                                    </StackPanel>
+                                </Button>
+                                <sharedViews:SettingsView DataContext="{Binding Settings}"/>
+                            </DockPanel>
+                        </shared:AdaptivePanel>
+                    </Border>
+                </Panel>
+            </DockPanel>
+
+            <Border Grid.Row="2" Classes="status-bar" Classes.controller="{Binding Figures.Current.IsNavigating}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.Updates.Version}"/>
+                    <Panel>
+                        <TextBlock Text="{Binding Portal.StatusText}" IsVisible="{Binding !Figures.Current.IsNavigating}"/>
+                        <ItemsControl ItemsSource="{Binding ControllerHints}" IsVisible="{Binding Figures.Current.IsNavigating}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="20"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:KeyHint">
+                                    <StackPanel Classes="key-hint">
+                                        <Border>
+                                            <TextBlock Text="{Binding Key}"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding Text}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Canvas IsHitTestVisible="False">
+            <shared:AssetImage Name="DragPreview" Classes="drag-preview" x:DataType="figures:FigureItem" Picture="{Binding Picture}" IsVisible="False"/>
+        </Canvas>
+    </Panel>
+
+</UserControl>

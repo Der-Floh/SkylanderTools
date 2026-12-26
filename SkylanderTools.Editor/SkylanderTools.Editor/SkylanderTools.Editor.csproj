@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- AVLN3001: views that need services get them through their constructor. -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Material3.Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia\SkylanderTools.Common.Avalonia.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Edit\SkylanderTools.Common.Edit.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal\SkylanderTools.Common.Portal.csproj" />
+  </ItemGroup>
+</Project>

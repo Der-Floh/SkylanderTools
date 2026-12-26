@@ -1,0 +1,543 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:SkylanderTools.Editor.Controls"
+        xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+        xmlns:views="using:SkylanderTools.Editor.Views">
+
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type controls:Fact}" TargetType="controls:Fact">
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" MinHeight="{TemplateBinding MinHeight}">
+                        <shared:SvgIcon Classes="large" Source="{TemplateBinding Icon}" Path="{TemplateBinding Symbol}" Foreground="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Classes="help" Text="{TemplateBinding Label}"/>
+                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type controls:PageLink}" TargetType="controls:PageLink">
+            <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding $self.Title}"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"/>
+                        <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False"/>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Margin="{TemplateBinding Padding}">
+                            <shared:SvgIcon Classes="large" Source="{TemplateBinding Icon}" Foreground="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Classes="title" Text="{TemplateBinding Title}"/>
+                                <TextBlock Classes="damp" Text="{TemplateBinding Summary}"/>
+                                <ProgressBar Name="PART_Share" Margin="0,8,0,0" Maximum="1" Value="{Binding Share, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=0}"
+                                             IsVisible="{TemplateBinding Share, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            </StackPanel>
+                            <shared:SvgIcon Grid.Column="2" Source="{StaticResource ForwardIcon}" Foreground="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+                        </Grid>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.08"/>
+            </Style>
+            <Style Selector="^:pressed /template/ Border#PART_StateLayer, ^:focus-visible /template/ Border#PART_StateLayer">
+                <Setter Property="Opacity" Value="0.1"/>
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="TextBlock.location">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style Selector="ScrollViewer.body">
+        <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+    </Style>
+    <Style Selector="Border.side-panel">
+        <Setter Property="DockPanel.Dock" Value="Left"/>
+        <Setter Property="Width" Value="304"/>
+    </Style>
+    <Style Selector="ContentControl.page-host">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    </Style>
+
+    <Style Selector="Grid.figure-panel">
+        <Setter Property="Margin" Value="16,20,16,8"/>
+        <Setter Property="ColumnSpacing" Value="16"/>
+    </Style>
+    <Style Selector="Grid.figure-panel > Border.banner, Grid.figure-panel > StackPanel.facts, Grid.figure-panel > Border.panel-end">
+        <Setter Property="Margin" Value="0,16,0,0"/>
+    </Style>
+    <Style Selector="Grid.figure-panel > ContentControl.identity">
+        <Setter Property="Margin" Value="0,20,0,0"/>
+    </Style>
+    <Style Selector="Panel.portrait">
+        <Setter Property="Grid.ColumnSpan" Value="2"/>
+        <Setter Property="Width" Value="184"/>
+        <Setter Property="Height" Value="184"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Panel.portrait > shared|AssetImage">
+        <Setter Property="Margin" Value="14"/>
+    </Style>
+    <Style Selector="Panel.portrait > :is(Shape).ring">
+        <Setter Property="StrokeThickness" Value="6"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+    </Style>
+    <Style Selector="Panel.portrait > Ellipse.ring">
+        <Setter Property="Stroke" Value="{DynamicResource Md3SurfaceContainerHighestBrush}"/>
+    </Style>
+    <Style Selector="Panel.portrait > Arc.ring">
+        <Setter Property="Stroke" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+    <Style Selector="Panel.portrait > Border.level">
+        <Setter Property="Background" Value="{DynamicResource Md3PrimaryBrush}"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="12,4"/>
+        <Setter Property="Margin" Value="0,0,0,-8"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </Style>
+    <Style Selector="Panel.portrait > Border.level > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnPrimaryBrush}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="Panel.portrait.bare > :is(Shape), Panel.portrait.bare > Border.level">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Panel.portrait.bare > shared|AssetImage">
+        <Setter Property="Margin" Value="0"/>
+    </Style>
+    <Style Selector="StackPanel.names">
+        <Setter Property="Grid.Row" Value="1"/>
+        <Setter Property="Grid.ColumnSpan" Value="2"/>
+        <Setter Property="Margin" Value="0,16,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="StackPanel.names > TextBlock">
+        <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="StackPanel.names > TextBlock.damp">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="UniformGrid.identity">
+        <Setter Property="Columns" Value="1"/>
+        <Setter Property="RowSpacing" Value="16"/>
+        <Setter Property="ColumnSpacing" Value="12"/>
+    </Style>
+    <Style Selector="StackPanel.facts">
+        <Setter Property="Spacing" Value="4"/>
+    </Style>
+    <Style Selector="Border.panel-end">
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Padding" Value="0,8,0,0"/>
+    </Style>
+
+    <Style Selector="StackPanel.start">
+        <Setter Property="MaxWidth" Value="640"/>
+        <Setter Property="Margin" Value="24"/>
+        <Setter Property="Spacing" Value="16"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Panel.drop">
+        <Setter Property="MinHeight" Value="300"/>
+    </Style>
+    <Style Selector="Panel.drop > Rectangle">
+        <Setter Property="Stroke" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="StrokeThickness" Value="2"/>
+        <Setter Property="StrokeDashArray" Value="4,3"/>
+        <Setter Property="RadiusX" Value="28"/>
+        <Setter Property="RadiusY" Value="28"/>
+    </Style>
+    <Style Selector="Panel.drop.solid > Rectangle">
+        <Setter Property="StrokeDashArray" Value="{x:Null}"/>
+    </Style>
+    <Style Selector="views|MainView.drag-over Panel.drop > Rectangle">
+        <Setter Property="Stroke" Value="{DynamicResource Md3PrimaryBrush}"/>
+        <Setter Property="Fill" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+    </Style>
+    <Style Selector="Panel.drop > StackPanel">
+        <Setter Property="Spacing" Value="8"/>
+        <Setter Property="Margin" Value="32"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Panel.drop > StackPanel > TextBlock">
+        <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Panel.drop > StackPanel > Button">
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,16,0,0"/>
+    </Style>
+    <Style Selector="Border.drop-icon">
+        <Setter Property="Width" Value="72"/>
+        <Setter Property="Height" Value="72"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="Background" Value="{DynamicResource Md3PrimaryContainerBrush}"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource Md3OnPrimaryContainerBrush}"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style Selector="Border.drop-icon > shared|SvgIcon">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+    </Style>
+    <Style Selector="shared|SvgIcon.portal">
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="StackPanel.level-field">
+        <Setter Property="Spacing" Value="6"/>
+    </Style>
+    <Style Selector="StackPanel.level-field > TextBlock">
+        <Setter Property="Margin" Value="2,0"/>
+    </Style>
+    <Style Selector="DockPanel.option">
+        <Setter Property="HorizontalSpacing" Value="8"/>
+    </Style>
+    <Style Selector="DockPanel.option > shared|AssetImage">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="28"/>
+    </Style>
+    <Style Selector="DockPanel.option > TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style Selector="ListBox.path">
+        <Setter Property="Width" Value="420"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="StackPanel.tree">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="6"/>
+    </Style>
+    <Style Selector="StackPanel.tree > :is(Control)">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Path.fork">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="92"/>
+        <Setter Property="Stroke" Value="{DynamicResource Md3OutlineBrush}"/>
+        <Setter Property="StrokeThickness" Value="2"/>
+    </Style>
+    <Style Selector="ItemsControl.lane">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ItemsControl.lane.off">
+        <Setter Property="Opacity" Value="0.55"/>
+    </Style>
+    <Style Selector="Border.connector">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="2"/>
+        <Setter Property="Background" Value="{DynamicResource Md3OutlineBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.node">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="MinWidth" Value="40"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.node.outlined">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+    </Style>
+    <Style Selector="ItemsControl.last Button.node">
+        <Setter Property="MinWidth" Value="88"/>
+    </Style>
+
+    <Style Selector="ToggleButton.tile">
+        <Setter Property="Theme" Value="{StaticResource TileButton}"/>
+        <Setter Property="MinHeight" Value="60"/>
+        <Setter Property="Padding" Value="8,6,12,6"/>
+    </Style>
+    <Style Selector="ToggleButton.tile DockPanel">
+        <Setter Property="HorizontalSpacing" Value="12"/>
+    </Style>
+    <Style Selector="ToggleButton.tile TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="LineHeight" Value="18"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ToggleButton.tile shared|AssetImage">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Height" Value="46"/>
+        <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+    <Style Selector="ToggleButton.tile:checked shared|AssetImage">
+        <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="ToggleButton.tile shared|SvgIcon.mark">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OutlineBrush}"/>
+    </Style>
+    <Style Selector="ToggleButton.tile:checked shared|SvgIcon.mark">
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="StackPanel.list-head">
+        <Setter Property="MaxWidth" Value="1080"/>
+        <Setter Property="Margin" Value="24,20,24,0"/>
+        <Setter Property="Spacing" Value="12"/>
+    </Style>
+    <!-- A hat is as high as its picture with two lines of text, which every name fits into. -->
+    <Style Selector="shared|TileList.hats">
+        <Setter Property="MaxWidth" Value="1080"/>
+        <Setter Property="Margin" Value="24,8,24,24"/>
+        <Setter Property="MinTileWidth" Value="120"/>
+        <Setter Property="TileHeight" Value="108"/>
+        <Setter Property="Spacing" Value="8"/>
+    </Style>
+    <Style Selector="RadioButton.hat">
+        <Setter Property="Theme" Value="{StaticResource TileButton}"/>
+        <Setter Property="Padding" Value="4,12,4,4"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="RadioButton.hat:checked">
+        <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSecondaryContainerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3PrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+    <Style Selector="RadioButton.hat > StackPanel">
+        <Setter Property="Spacing" Value="6"/>
+    </Style>
+    <Style Selector="RadioButton.hat > StackPanel > Panel">
+        <Setter Property="Width" Value="48"/>
+        <Setter Property="Height" Value="48"/>
+    </Style>
+    <Style Selector="RadioButton.hat shared|SvgIcon">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OutlineBrush}"/>
+    </Style>
+    <Style Selector="RadioButton.hat TextBlock">
+        <Setter Property="LineHeight" Value="18"/>
+        <Setter Property="MaxLines" Value="2"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style Selector="DockPanel.quest">
+        <Setter Property="HorizontalSpacing" Value="16"/>
+        <Setter Property="MinHeight" Value="52"/>
+    </Style>
+    <Style Selector="DockPanel.quest StackPanel.progress">
+        <Setter Property="Spacing" Value="6"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="DockPanel.quest shared|NumberSlider">
+        <Setter Property="Margin" Value="0,4"/>
+    </Style>
+
+    <Style Selector="shared|TilePanel.apart">
+        <Setter Property="ColumnSpacing" Value="56"/>
+        <Setter Property="RowSpacing" Value="0"/>
+    </Style>
+    <Style Selector="DockPanel.quest > shared|SvgIcon, DockPanel.upgrade-level > shared|SvgIcon">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+    </Style>
+    <Style Selector="DockPanel.upgrade-level">
+        <Setter Property="HorizontalSpacing" Value="16"/>
+        <Setter Property="MinHeight" Value="44"/>
+    </Style>
+    <Style Selector="DockPanel.upgrade-level > ItemsControl">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.pip">
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="Height" Value="10"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighestBrush}"/>
+    </Style>
+    <Style Selector="Border.pip.full">
+        <Setter Property="Background" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="DockPanel.villain">
+        <Setter Property="HorizontalSpacing" Value="24"/>
+        <Setter Property="VerticalSpacing" Value="16"/>
+    </Style>
+    <Style Selector="Panel.face">
+        <Setter Property="Width" Value="136"/>
+        <Setter Property="Height" Value="136"/>
+    </Style>
+    <Style Selector="Panel.face.small">
+        <Setter Property="Width" Value="72"/>
+        <Setter Property="Height" Value="72"/>
+    </Style>
+    <Style Selector="Panel.face > shared|SvgIcon">
+        <Setter Property="Width" Value="48"/>
+        <Setter Property="Height" Value="48"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OutlineBrush}"/>
+    </Style>
+    <Style Selector="Panel.face.small > shared|SvgIcon">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+    </Style>
+    <Style Selector="shared|SettingSwitch.field">
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="MinHeight" Value="40"/>
+    </Style>
+    <Style Selector="ListBox.slots">
+        <Setter Property="SelectionMode" Value="AlwaysSelected"/>
+        <Setter Property="AutoScrollToSelectedItem" Value="False"/>
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Classes="slots"/>
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="UniformGrid.slots">
+        <Setter Property="Columns" Value="5"/>
+        <Setter Property="ColumnSpacing" Value="8"/>
+        <Setter Property="RowSpacing" Value="8"/>
+    </Style>
+    <Style Selector="ListBox.slots ListBoxItem">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Padding" Value="8,10,8,8"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="ListBox.slots TextBlock">
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style Selector="ToggleButton.fold">
+        <Setter Property="Theme" Value="{StaticResource TileButton}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Padding" Value="8"/>
+        <Setter Property="Margin" Value="-8"/>
+        <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+    <Style Selector="ToggleButton.fold shared|SvgIcon">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
+            </Transitions>
+        </Setter>
+        <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+    </Style>
+    <Style Selector="ToggleButton.fold:checked shared|SvgIcon">
+        <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+    </Style>
+    <Style Selector="ItemsControl.fold-content">
+        <Setter Property="Margin" Value="0,24,0,0"/>
+    </Style>
+
+    <Style Selector="shared|AdaptivePanel.tree.narrow StackPanel.tree">
+        <Setter Property="Orientation" Value="Vertical"/>
+        <Setter Property="Spacing" Value="14"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.tree.narrow StackPanel.tree > :is(Control)">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.tree.narrow Path.fork">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow ListBox.path">
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow UniformGrid.slots">
+        <Setter Property="Columns" Value="3"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow StackPanel.list-head">
+        <Setter Property="Margin" Value="16,16,16,0"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow shared|TileList.hats">
+        <Setter Property="Margin" Value="16,8,16,16"/>
+        <Setter Property="MinTileWidth" Value="100"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow RadioButton.hat">
+        <Setter Property="Padding" Value="2,12,2,4"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow DockPanel.villain > Panel.face">
+        <Setter Property="DockPanel.Dock" Value="Top"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow StackPanel.start Border.card Button">
+        <Setter Property="DockPanel.Dock" Value="Bottom"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow ScrollViewer.body">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.side-panel">
+        <Setter Property="DockPanel.Dock" Value="Top"/>
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="CornerRadius" Value="0,0,28,28"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Grid.figure-panel">
+        <Setter Property="Margin" Value="16,16,16,12"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait">
+        <Setter Property="Grid.ColumnSpan" Value="1"/>
+        <Setter Property="Width" Value="96"/>
+        <Setter Property="Height" Value="96"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait > shared|AssetImage">
+        <Setter Property="Margin" Value="8"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait > Border.level">
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Margin" Value="0,0,0,-6"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait > Border.level > TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.names">
+        <Setter Property="Grid.Row" Value="0"/>
+        <Setter Property="Grid.Column" Value="1"/>
+        <Setter Property="Grid.ColumnSpan" Value="1"/>
+        <Setter Property="Margin" Value="0"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.names > TextBlock">
+        <Setter Property="TextAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.names > TextBlock.damp">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow UniformGrid.identity">
+        <Setter Property="Columns" Value="2"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Grid.figure-panel > StackPanel.facts">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.panel-end">
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+
+</Styles>

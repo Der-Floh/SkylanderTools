@@ -18,7 +18,7 @@ internal sealed class Program
         Description = "Print an arbitrary property by dotted path (e.g. 'DisplayName', 'Entry.Game'). Repeatable.",
         AllowMultipleArgumentsPerToken = false,
     };
-    private static readonly Option<bool> GetIconOption = new("--geticon", "-i") { Description = "Print the figure's icon as raw PNG bytes (to stdout, or --output/-o)" };
+    private static readonly Option<bool> GetIconOption = new("--geticon", "-i") { Description = "Print the figure's picture as raw WebP bytes (to stdout, or --output/-o)" };
     private static readonly Option<string?> OutputOption = new("--output", "-o") { Description = "File path to write --geticon's bytes to, instead of stdout" };
     private static readonly Option<bool> JsonOption = new("--json", "-j") { Description = "Emit requested fields as a single JSON object instead of plain text" };
 

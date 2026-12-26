@@ -72,5 +72,5 @@ public sealed partial class SkyObjectGameData : ObservableObject
     public IEnumerable<SkyObjectEntry> Entries => [.. Skylanders, .. Items, .. Vehicles, .. Traps, .. CreationCrystals];
 
     /// <inheritdoc/>
-    public override string ToString() => Game.DisplayName;
+    public override string ToString() => Game.Title;
 }

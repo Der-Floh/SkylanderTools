@@ -33,6 +33,8 @@ public static class SkylanderLevels
     /// vehicle levels are based on.</summary>
     public const uint EarlyFigureGiantsExperienceCap = 65535;
 
+    private const uint SharedLevelsExperience = SpyrosAdventureExperienceCap + GiantsExperienceCap;
+
     private const int YearCodeShift = 12;
     private const int SwapForceYearCode = 2;
 
@@ -48,10 +50,18 @@ public static class SkylanderLevels
     /// <returns>The level, from 1 to <see cref="MaxLevel"/>.</returns>
     public static int GetLevel(uint experience, uint giantsExperienceCap = GiantsExperienceCap)
     {
-        const uint sharedLevelsEnd = SpyrosAdventureExperienceCap + GiantsExperienceCap;
-        if (experience > sharedLevelsEnd)
-            experience = Math.Max(sharedLevelsEnd, experience - (giantsExperienceCap - GiantsExperienceCap));
+        if (experience > SharedLevelsExperience)
+            experience = Math.Max(SharedLevelsExperience, experience - (giantsExperienceCap - GiantsExperienceCap));
 
         return Array.FindLastIndex(Thresholds, threshold => experience >= threshold) + 1;
+    }
+
+    /// <summary>Computes the experience total that is needed to reach a level.</summary>
+    /// <param name="level">The level, from 1 to <see cref="MaxLevel"/>.</param>
+    /// <param name="giantsExperienceCap">The figure's cap for the Giants share of its experience.</param>
+    public static uint GetExperience(int level, uint giantsExperienceCap = GiantsExperienceCap)
+    {
+        var threshold = Thresholds[level - 1];
+        return threshold > SharedLevelsExperience ? threshold + giantsExperienceCap - GiantsExperienceCap : threshold;
     }
 }

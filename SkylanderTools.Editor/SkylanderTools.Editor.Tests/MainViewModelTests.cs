@@ -1,0 +1,109 @@
+using Avalonia.Headless.XUnit;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Editor.Tests.Fakes;
+using SkylanderTools.Editor.ViewModels;
+using SkylanderTools.Editor.ViewModels.Editors;
+using SkylanderTools.Editor.ViewModels.Pages;
+
+using Xunit;
+
+namespace SkylanderTools.Editor.Tests;
+
+public sealed class MainViewModelTests : IDisposable
+{
+    private readonly FakeFigureFileService _files = new();
+    private readonly ServiceProvider _services;
+    private readonly MainViewModel _viewModel;
+
+    public MainViewModelTests()
+    {
+        _services = TestServices.Create(_files);
+        _viewModel = _services.GetRequiredService<MainViewModel>();
+    }
+
+    public void Dispose() => _services.Dispose();
+
+    [AvaloniaFact]
+    public async Task Pages_DependOnTheTypeOfTheFigure()
+    {
+        Assert.IsType<StartPageViewModel>(_viewModel.CurrentPage);
+        Assert.Equal([EditorPage.Figure, EditorPage.Settings], GetPages());
+
+        await OpenAsync(TestFigures.Spyro);
+        Assert.IsType<SkylanderEditorViewModel>(_viewModel.CurrentPage);
+        Assert.Equal([EditorPage.Figure, EditorPage.Hats, EditorPage.Challenges, EditorPage.Quests, EditorPage.Settings], GetPages());
+
+        await OpenAsync(TestFigures.Chopscotch);
+        Assert.Equal([EditorPage.Figure, EditorPage.Hats, EditorPage.Challenges, EditorPage.Settings], GetPages());
+
+        await OpenAsync(TestFigures.MagicCrystal);
+        Assert.IsType<CreationCrystalEditorViewModel>(_viewModel.CurrentPage);
+        Assert.Equal([EditorPage.Figure, EditorPage.Appearance, EditorPage.Settings], GetPages());
+
+        await OpenAsync(TestFigures.AnvilRain);
+        Assert.IsType<ReadOnlyFigurePageViewModel>(_viewModel.CurrentPage);
+        Assert.Equal([EditorPage.Figure, EditorPage.Settings], GetPages());
+        Assert.Equal("Item", _viewModel.Navigation.Items[0].Title);
+    }
+
+    [AvaloniaFact]
+    public async Task OpeningAFigure_ShowsItsPage()
+    {
+        _viewModel.Navigation.GoTo(EditorPage.Settings);
+        Assert.Same(_viewModel.Settings, _viewModel.CurrentPage);
+
+        await OpenAsync(TestFigures.Spyro);
+
+        Assert.Equal(EditorPage.Figure, _viewModel.Navigation.Page);
+        Assert.True(_viewModel.IsFigurePanelVisible);
+        Assert.Equal("SkylanderTools Editor - Spyro", _viewModel.Title);
+    }
+
+    [AvaloniaFact]
+    public async Task Reset_StaysOnThePage()
+    {
+        await OpenAsync(TestFigures.Spyro);
+        var editor = Assert.IsType<SkylanderEditorViewModel>(_viewModel.Document.Editor);
+        editor.ShowPageCommand.Execute(EditorPage.Quests);
+        Assert.Same(editor.Quests, _viewModel.CurrentPage);
+        editor.Quests.Groups[0].Quests[0].Value = 5;
+
+        _viewModel.Document.ResetCommand.Execute(null);
+
+        Assert.Equal(EditorPage.Quests, _viewModel.Navigation.Page);
+        Assert.Equal(0, Assert.IsType<QuestsViewModel>(_viewModel.CurrentPage).Groups[0].Quests[0].Value);
+    }
+
+    [AvaloniaFact]
+    public void PortalMode_WaitsForAFigure()
+    {
+        _viewModel.Navigation.GoTo(EditorPage.Settings);
+
+        _viewModel.Document.IsPortalMode = true;
+
+        Assert.IsType<WaitingPageViewModel>(_viewModel.CurrentPage);
+        Assert.False(_viewModel.IsFigurePanelVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task OpenFigure_GivesTheAppItsElement()
+    {
+        var appearance = Assert.IsType<FakeAppearanceService>(_services.GetRequiredService<IAppearanceService>());
+
+        await OpenAsync(TestFigures.Spyro);
+
+        Assert.Equal(SkylanderElement.Magic, appearance.Element);
+    }
+
+    private Task OpenAsync(ushort characterId)
+    {
+        _files.Files["figure.sky"] = TestFigures.CreateDump(characterId);
+        return _viewModel.Document.OpenAsync("figure.sky");
+    }
+
+    private IEnumerable<EditorPage> GetPages() => _viewModel.Navigation.Items.Where(item => item.IsAvailable).Select(item => item.Page);
+}

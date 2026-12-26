@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
-using SkylanderTools.Common.Avalonia.Utilities;
 
 namespace SkylanderTools.Common.Avalonia.Mvvm;
 
@@ -24,7 +23,7 @@ public abstract class ViewModelBase(INotificationService notificationService, IL
     protected Task RunGuardedAsync(Func<Task> action, bool browserFireAndForget = false)
     {
         var task = ExecuteGuardedAsync(action);
-        return browserFireAndForget && PlatformInfo.IsBrowser
+        return browserFireAndForget && OperatingSystem.IsBrowser()
             ? Task.CompletedTask
             : task;
     }

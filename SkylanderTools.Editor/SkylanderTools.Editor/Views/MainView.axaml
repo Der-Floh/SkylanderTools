@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:pages="using:SkylanderTools.Editor.ViewModels.Pages"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
+             xmlns:sharedVm="using:SkylanderTools.Common.Avalonia.ViewModels"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="SkylanderTools.Editor.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             DragDrop.AllowDrop="True"
+             DragDrop.DragEnter="OnDragOver"
+             DragDrop.DragOver="OnDragOver"
+             DragDrop.DragLeave="OnDragLeave"
+             DragDrop.Drop="OnDrop">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <views:AppBarView/>
+
+        <DockPanel Grid.Row="1">
+            <Border DockPanel.Dock="Left" Classes="rail-column">
+                <m3c:NavigationRail Classes="rail" ItemsSource="{Binding Navigation.Items}" SelectedItem="{Binding Navigation.Selected}"/>
+            </Border>
+            <m3c:NavigationBar DockPanel.Dock="Bottom" Classes="bottom" ItemsSource="{Binding Navigation.Items}" SelectedItem="{Binding Navigation.Selected}"/>
+
+            <ScrollViewer Name="Body" Classes="body">
+                <DockPanel>
+                    <Border Classes="side-panel" IsVisible="{Binding IsFigurePanelVisible}">
+                        <ScrollViewer>
+                            <views:FigurePanelView DataContext="{Binding Document}"/>
+                        </ScrollViewer>
+                    </Border>
+                    <shared:AdaptivePanel Classes="page" NarrowWidth="540">
+                        <ContentControl Classes="page-host" Content="{Binding CurrentPage}" PropertyChanged="OnPageHostPropertyChanged">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate DataType="pages:StartPageViewModel">
+                                    <views:StartView/>
+                                </DataTemplate>
+                                <DataTemplate DataType="pages:WaitingPageViewModel">
+                                    <views:WaitingView/>
+                                </DataTemplate>
+                                <DataTemplate DataType="pages:ReadOnlyFigurePageViewModel">
+                                    <StackPanel Classes="page">
+                                        <Border Classes="banner">
+                                            <TextBlock Text="This kind of figure stores nothing that can be changed."/>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                                <views:PageTemplate DataType="editors:SkylanderEditorViewModel">
+                                    <views:SkylanderEditorView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:VehicleEditorViewModel">
+                                    <views:VehicleEditorView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:TrapEditorViewModel">
+                                    <views:TrapEditorView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:CreationCrystalEditorViewModel">
+                                    <views:CreationCrystalEditorView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:HatsViewModel">
+                                    <views:HatsView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:HeroicChallengesViewModel">
+                                    <views:HeroicChallengesView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:QuestsViewModel">
+                                    <views:QuestsView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:AppearanceViewModel">
+                                    <views:AppearanceView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="sharedVm:SettingsViewModel">
+                                    <sharedViews:SettingsView/>
+                                </views:PageTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+                    </shared:AdaptivePanel>
+                </DockPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <Border Grid.Row="2" Classes="status-bar">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.Updates.Version}"/>
+                <TextBlock Text="{Binding Document.StatusText}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+
+</UserControl>

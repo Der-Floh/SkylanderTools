@@ -1,9 +1,0 @@
-<Solution>
-  <Project Path="SkylanderTools.Common.Core/SkylanderTools.Common.Core.csproj" />
-  <Project Path="SkylanderTools.Common.Edit/SkylanderTools.Common.Edit.csproj" />
-  <Project Path="SkylanderTools.Common.Edit.Test.Unit/SkylanderTools.Common.Edit.Test.Unit.csproj" />
-  <Project Path="SkylanderTools.Common.Portal/SkylanderTools.Common.Portal.csproj" />
-  <Project Path="SkylanderTools.Common.Portal.HidUsb/SkylanderTools.Common.Portal.HidUsb.csproj" />
-  <Project Path="SkylanderTools.Common.Portal.LibUsb/SkylanderTools.Common.Portal.LibUsb.csproj" />
-  <Project Path="SkylanderTools.Common.Portal.Test.Unit/SkylanderTools.Common.Portal.Test.Unit.csproj" />
-</Solution>

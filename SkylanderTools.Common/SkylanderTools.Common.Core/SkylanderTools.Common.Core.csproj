@@ -1,27 +1,13 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <AssemblyName>SkylanderTools.Common.Core</AssemblyName>
-    <RootNamespace>SkylanderTools.Common.Core</RootNamespace>
-    <StripSymbols>true</StripSymbols>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Meziantou.Polyfill" Version="1.0.177">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <EmbeddedResource Include="Resources\database.jsonc" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resources/database.jsonc" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
-
 </Project>

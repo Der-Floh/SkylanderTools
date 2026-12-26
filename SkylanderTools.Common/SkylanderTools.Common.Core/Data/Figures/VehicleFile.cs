@@ -5,6 +5,9 @@ namespace SkylanderTools.Common.Core.Data.Figures;
 /// <summary>An in-memory model of a SuperChargers vehicle's `.sky` save file.</summary>
 public sealed partial class VehicleFile : SkyFile
 {
+    /// <summary>The highest level a vehicle can reach.</summary>
+    public const int MaxLevel = 20;
+
     private const uint ShieldBits = 0b00_0001_1111;
     private const uint WeaponBits = 0b11_1110_0000;
 

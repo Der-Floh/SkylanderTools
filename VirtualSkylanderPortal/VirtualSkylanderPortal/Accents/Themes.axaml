@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- For what is drawn on the picture of the portal, which looks the same in both themes. -->
+    <SolidColorBrush x:Key="PortalInkColor">#10262b</SolidColorBrush>
+    <SolidColorBrush x:Key="PortalInkColorDamp">#8c10262b</SolidColorBrush>
+
+</ResourceDictionary>

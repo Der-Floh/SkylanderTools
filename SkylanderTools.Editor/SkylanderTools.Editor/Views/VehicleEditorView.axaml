@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedConverters="using:SkylanderTools.Common.Avalonia.Converters"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.VehicleEditorView"
+             x:DataType="editors:VehicleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <views:AdvancedModeBannerView DataContext="{Binding AdvancedMode}"/>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Progress"/>
+                    <StackPanel>
+                        <shared:NumberSlider Label="Experience" Marks="{Binding LevelStarts}" Value="{Binding Figure.Experience}"/>
+                        <TextBlock Classes="help" Text="{Binding Level.NextLevelText}"/>
+                    </StackPanel>
+                    <shared:NumberSlider Label="Gearbits" Maximum="33000" Value="{Binding Figure.Gearbits}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Upgrades"/>
+                    <ItemsControl ItemsSource="{Binding Upgrades}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <shared:TilePanel Classes="columns-2 apart"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="editors:UpgradeLevelViewModel">
+                                <DockPanel Classes="upgrade-level">
+                                    <shared:SvgIcon Classes="large" Source="{Binding IconKey, Converter={x:Static sharedConverters:ResourceKeyConverter.Instance}}"/>
+                                    <TextBlock DockPanel.Dock="Right" Classes="damp" Text="{Binding Text}"/>
+                                    <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Pips}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="6"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="x:Boolean">
+                                                <Border Classes="pip" Classes.full="{Binding}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <shared:TilePanel Classes="columns-3">
+                        <controls:Fact Label="Performance mod" Icon="{StaticResource PerformanceIcon}" Content="{Binding Figure.PerformanceMod}"/>
+                        <controls:Fact Label="Specialty mod" Icon="{StaticResource SpecialtyIcon}" Content="{Binding Figure.SpecialtyMod}"/>
+                        <controls:Fact Label="Horn" Icon="{StaticResource HornIcon}" Content="{Binding Figure.Horn}"/>
+                    </shared:TilePanel>
+                    <shared:TilePanel Classes="columns-2" IsVisible="{Binding AdvancedMode.IsOn}">
+                        <shared:LabeledField Label="Upgrade flags (raw)">
+                            <NumericUpDown Value="{Binding Figure.VehicleFlags, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="16777215"/>
+                        </shared:LabeledField>
+                        <shared:LabeledField Label="Mod flags (raw)">
+                            <NumericUpDown Value="{Binding Figure.ModFlags, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="65535"/>
+                        </shared:LabeledField>
+                    </shared:TilePanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Looks"/>
+                    <shared:TilePanel Classes="columns-2">
+                        <shared:LabeledField Label="Decoration" Content="{Binding Decoration}"/>
+                        <shared:LabeledField Label="Topper" Content="{Binding Topper}"/>
+                        <shared:LabeledField Label="Neon" Content="{Binding Neon}"/>
+                        <shared:LabeledField Label="Shout" Content="{Binding Shout}"/>
+                    </shared:TilePanel>
+                </StackPanel>
+            </Border>
+
+            <views:PlayHistoryView DataContext="{Binding History}"/>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

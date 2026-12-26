@@ -1,0 +1,48 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Editor.Service.FigureCatalogServ;
+
+namespace SkylanderTools.Editor.ViewModels.Editors;
+
+/// <summary>The editor of a Creation Crystal: money, nickname, battle class, appearance and play history.</summary>
+public sealed class CreationCrystalEditorViewModel : FigureEditorViewModel
+{
+    /// <param name="figure">The figure under edit.</param>
+    /// <param name="catalog">Provides the names, pictures and choices.</param>
+    /// <param name="advancedMode">Whether the values the game counts by itself can be edited.</param>
+    public CreationCrystalEditorViewModel(CreationCrystalFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
+    {
+        Figure = figure;
+        Element = new(catalog.GetImaginatorElements(), () => figure.Element, id => figure.Element = (byte)id);
+        BattleClass = new(catalog.GetBattleClasses(), () => figure.Appearance.BattleClass, id =>
+        {
+            figure.Appearance.BattleClass = id;
+            RaiseChanged();
+        });
+        Appearance = new(figure.Appearance);
+        Appearance.Changed += RaiseChanged;
+        History = new(
+            new("Last reset", () => figure.LastReset, value => figure.LastReset = value),
+            new("Last placed", () => figure.LastPlaced, value => figure.LastPlaced = value),
+            () => figure.CumulativeSeconds,
+            value => figure.CumulativeSeconds = value,
+            advancedMode);
+    }
+
+    /// <summary>The figure under edit.</summary>
+    public CreationCrystalFile Figure { get; }
+
+    /// <summary>The element that is stored for 3D-printed Imaginators.</summary>
+    public OptionSelectorViewModel Element { get; }
+
+    /// <summary>The battle class of the Imaginator.</summary>
+    public OptionSelectorViewModel BattleClass { get; }
+
+    public AppearanceViewModel Appearance { get; }
+
+    public PlayHistoryViewModel History { get; }
+
+    /// <inheritdoc/>
+    public override ObservableObject? GetPage(EditorPage page) => page == EditorPage.Appearance ? Appearance : base.GetPage(page);
+}

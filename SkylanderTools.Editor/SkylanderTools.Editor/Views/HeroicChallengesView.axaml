@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.HeroicChallengesView"
+             x:DataType="editors:HeroicChallengesViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <DockPanel Classes="header">
+                <TextBlock Classes="damp" Text="{Binding Summary}"/>
+                <TextBlock Classes="page-title" Text="Heroic Challenges"/>
+            </DockPanel>
+            <ProgressBar Maximum="1" Value="{Binding CompletedShare, Mode=OneWay}"/>
+            <TextBlock Classes="damp" Text="{Binding AdvancedMode.LockHint}"/>
+            <ItemsControl ItemsSource="{Binding Challenges}" IsEnabled="{Binding AdvancedMode.IsOn}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <shared:TilePanel MinTileWidth="228" ColumnSpacing="8" RowSpacing="8"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="editors:HeroicChallengeViewModel">
+                        <ToggleButton Classes="tile" IsChecked="{Binding IsComplete}" AutomationProperties.Name="{Binding Name}">
+                            <DockPanel>
+                                <shared:AssetImage Picture="{Binding Picture}"/>
+                                <shared:SvgIcon DockPanel.Dock="Right" Classes="large mark" Source="{StaticResource CompletionIcon}"/>
+                                <TextBlock Text="{Binding Name}"/>
+                            </DockPanel>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

@@ -154,7 +154,10 @@ public sealed partial class SkylanderFile : SkyFile
     public int UpgradesPurchasedCount => BitCounter.Count(UpgradesPurchased);
 
     /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
-    public int Level => SkylanderLevels.GetLevel(Experience, SkylanderLevels.GetGiantsExperienceCap(Variant));
+    public int Level => SkylanderLevels.GetLevel(Experience, GiantsExperienceCap);
+
+    /// <summary>The most experience that Giants stores on this figure, which moves its higher levels.</summary>
+    public uint GiantsExperienceCap => SkylanderLevels.GetGiantsExperienceCap(Variant);
 
     internal SkylanderFile(byte[] rawData) : base(rawData) { }
 }

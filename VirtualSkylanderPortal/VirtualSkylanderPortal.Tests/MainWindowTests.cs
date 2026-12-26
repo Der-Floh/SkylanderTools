@@ -1,0 +1,456 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+
+using Material3.Avalonia.Controls;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using SkylanderTools.Common.Avalonia.Controls;
+using SkylanderTools.Common.Avalonia.DependencyInjection;
+using SkylanderTools.Common.Avalonia.Repository.AppDataRepo;
+using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
+using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Avalonia.Testing;
+using SkylanderTools.Common.Avalonia.Views;
+using SkylanderTools.Common.Controller;
+using SkylanderTools.Common.Core.Data;
+
+using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Extensions;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
+using VirtualSkylanderPortal.Tests.Fakes;
+using VirtualSkylanderPortal.ViewModels;
+using VirtualSkylanderPortal.Views;
+
+using Xunit;
+
+namespace VirtualSkylanderPortal.Tests;
+
+public sealed class MainWindowTests
+{
+    private readonly FakeVirtualPortal _portal = new();
+    private readonly FakeControllerService _controller = new();
+
+    [AvaloniaFact]
+    public Task DraggingACardOntoASlot_PlacesTheFigure() => RunAsync(window =>
+    {
+        var view = window.GetVisualDescendants().OfType<MainView>().Single();
+        var card = Center(window, GetCards(window)[0]);
+        var slot = GetSlots(window)[2];
+
+        window.MouseDown(card, MouseButton.Left);
+        window.MouseMove(Center(window, slot));
+
+        Assert.Contains("drop-target", slot.Classes);
+        Assert.True(GetDragPreview(window).IsVisible);
+        Assert.Equal(nameof(StandardCursorType.Hand), view.Cursor?.ToString());
+
+        window.MouseUp(Center(window, slot), MouseButton.Left);
+
+        Assert.Equal("2:0/0", _portal.Content);
+        Assert.DoesNotContain("drop-target", slot.Classes);
+        Assert.Null(view.Cursor);
+    });
+
+    [AvaloniaFact]
+    public Task DraggingAFigureOffThePortal_RemovesIt() => RunAsync(window =>
+    {
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("0:0/0", _portal.Content);
+
+        window.MouseDown(Center(window, GetSlots(window)[0]), MouseButton.Left);
+        window.MouseMove(Center(window, GetCards(window)[0]));
+        window.MouseUp(Center(window, GetCards(window)[0]), MouseButton.Left);
+
+        Assert.Empty(_portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task ASecondFinger_DoesNotDisturbTheDrag() => RunAsync(window =>
+    {
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+        ViewModel(window).Figures.Current.VisibleItems[1].ToggleCommand.Execute(null);
+        var (first, second) = (CreateFinger(), CreateFinger());
+        var (slot, otherSlot) = (GetSlots(window)[0], GetSlots(window)[1]);
+        var outside = Center(window, GetCards(window)[0]);
+
+        Touch(window, InputElement.PointerPressedEvent, slot, first, Center(window, slot));
+        Touch(window, InputElement.PointerMovedEvent, slot, first, outside);
+        Touch(window, InputElement.PointerPressedEvent, otherSlot, second, Center(window, otherSlot));
+        Touch(window, InputElement.PointerReleasedEvent, otherSlot, second, Center(window, otherSlot));
+        Assert.Contains("dragged", slot.Classes);
+        Touch(window, InputElement.PointerReleasedEvent, slot, first, outside);
+
+        Assert.Equal("1:1/0", _portal.Content);
+        Assert.DoesNotContain("dragged", slot.Classes);
+    });
+
+    [AvaloniaFact]
+    public Task ARightClickWhileDragging_DoesNotDropTheFigure() => RunAsync(window =>
+    {
+        var card = Center(window, GetCards(window)[0]);
+        var slot = Center(window, GetSlots(window)[2]);
+
+        window.MouseDown(card, MouseButton.Left);
+        window.MouseMove(slot, RawInputModifiers.LeftMouseButton);
+        window.MouseDown(slot, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+        window.MouseUp(slot, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+        Assert.Empty(_portal.Content);
+        window.MouseUp(slot, MouseButton.Left);
+
+        Assert.Equal("2:0/0", _portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task ClickingACard_PutsItsFigureOnThePortalAndTakesItOff() => RunAsync(window =>
+    {
+        var card = Center(window, GetCards(window)[0]);
+
+        Click(window, card);
+        Assert.Equal("0:0/0", _portal.Content);
+        Assert.False(GetDragPreview(window).IsVisible);
+        Assert.True(ViewModel(window).Figures.Current.VisibleItems[0].IsPlaced);
+
+        Click(window, card);
+        Assert.Empty(_portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task AnUnsteadyClick_IsStillAClick() => RunAsync(window =>
+    {
+        var card = Center(window, GetCards(window)[0]);
+
+        window.MouseDown(card, MouseButton.Left);
+        window.MouseMove(card + new Point(2, 2));
+        window.MouseUp(card + new Point(2, 2), MouseButton.Left);
+
+        Assert.Equal("0:0/0", _portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task DroppingACardWhereItCameFrom_ChangesNothing() => RunAsync(window =>
+    {
+        var card = Center(window, GetCards(window)[0]);
+
+        window.MouseDown(card, MouseButton.Left);
+        window.MouseMove(card + new Point(40, 0));
+        window.MouseMove(card);
+        window.MouseUp(card, MouseButton.Left);
+
+        Assert.Empty(_portal.Content);
+        Assert.False(GetDragPreview(window).IsVisible);
+    });
+
+    [AvaloniaFact]
+    public Task RemoveButton_TakesTheFigureOffThePortal() => RunAsync(window =>
+    {
+        Click(window, Center(window, GetCards(window)[0]));
+
+        Click(window, Center(window, GetSlots(window)[0].GetVisualDescendants().OfType<IconButton>().Single()));
+
+        Assert.Empty(_portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task Settings_MakeWayForTheFiguresOnceASearchBegins() => RunAsync(window =>
+    {
+        Click(window, Center(window, window.GetVisualDescendants().OfType<NavigationRailItem>().Last()));
+        Assert.True(ViewModel(window).IsSettingsOpen);
+        Assert.False(window.GetVisualDescendants().OfType<SkylanderListView>().Single().IsEffectivelyVisible);
+
+        window.GetVisualDescendants().OfType<TextBox>().Single(box => box.Classes.Contains("search")).Focus();
+        window.KeyTextInput("bash");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(ViewModel(window).IsSettingsOpen);
+        Assert.All(ViewModel(window).Figures.Current.VisibleItems, item => Assert.Contains("Bash", item.Figure.Name));
+    });
+
+    [AvaloniaFact]
+    public Task NarrowWindow_ShowsThePortalAsAStripBelowTheFigures() => RunAsync(window =>
+    {
+        window.Width = 420;
+        Dispatcher.UIThread.RunJobs();
+
+        var slots = GetSlots(window).Select(slot => Center(window, slot)).ToList();
+        Assert.Single(slots.Select(slot => slot.Y).Distinct());
+        Assert.All(GetCards(window).Take(3), card => Assert.True(Center(window, card).Y < slots[0].Y));
+        Assert.True(window.GetVisualDescendants().OfType<LabeledField>().Single(field => field.Label == "Game").IsEffectivelyVisible);
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<NavigationRailItem>(), item => item.IsEffectivelyVisible);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(700)]
+    [InlineData(1190)]
+    [InlineData(1800)]
+    public Task MovingDownWithAController_SelectsTheCardBelow(int windowWidth) => RunAsync(window =>
+    {
+        window.Width = windowWidth;
+        ViewModel(window).SelectedGame = ViewModel(window).Games.Single(game => game.Info.Game == SkylanderGame.Imaginators);
+        Dispatcher.UIThread.RunJobs();
+
+        Perform(ControllerAction.TogglePortalMode);
+        Perform(ControllerAction.MoveRight);
+        var before = Assert.Single(GetCards(window), IsHighlighted);
+        var start = Center(window, before);
+
+        Perform(ControllerAction.MoveDown);
+        var after = Assert.Single(GetCards(window), IsHighlighted);
+
+        Assert.Equal(start.X, Center(window, after).X);
+        Assert.True(Center(window, after).Y > start.Y);
+    });
+
+    [AvaloniaFact]
+    public Task MovingThroughTheWholeListWithAController_KeepsTheSelectedCardVisible() => RunAsync(window =>
+    {
+        ViewModel(window).SelectedGame = ViewModel(window).Games.Single(game => game.Info.Game == SkylanderGame.TrapTeam);
+        Dispatcher.UIThread.RunJobs();
+        var list = ViewModel(window).Figures.Current;
+        var scroller = GetScroller(window);
+        Perform(ControllerAction.TogglePortalMode);
+
+        while (list.HighlightedItem != list.VisibleItems[^1])
+        {
+            Perform(ControllerAction.MoveDown);
+            var card = Assert.Single(GetCards(window), IsHighlighted);
+            var top = card.TranslatePoint(default, scroller)!.Value.Y;
+            Assert.InRange(top, -1, scroller.Bounds.Height - card.Bounds.Height + 1);
+        }
+
+        Assert.True(scroller.Offset.Y > 0);
+    });
+
+    [AvaloniaFact]
+    public Task SwitchingTheGame_KeepsFiltersAndScrollPosition() => RunAsync(window =>
+    {
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Click(window, Center(window, GetElementFilter(window, "Water")));
+        Click(window, Center(window, GetElementFilter(window, "Fire")));
+        Assert.True(GetElementFilter(window, "Water").IsChecked);
+        window.MouseWheel(Center(window, GetCards(window)[0]), new Vector(0, -4));
+        Dispatcher.UIThread.RunJobs();
+        var offset = GetScroller(window).Offset;
+        Assert.True(offset.Y > 0);
+
+        SelectGame(window, SkylanderGame.Giants);
+        Assert.False(GetElementFilter(window, "Water").IsChecked);
+        Assert.Equal(default, GetScroller(window).Offset);
+
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Assert.True(GetElementFilter(window, "Water").IsChecked);
+        Assert.True(GetElementFilter(window, "Fire").IsChecked);
+        Assert.Equal(offset, GetScroller(window).Offset);
+
+        Click(window, Center(window, GetElementFilter(window, "Fire")));
+        Assert.Equal(default, GetScroller(window).Offset);
+    });
+
+    [AvaloniaFact]
+    public Task SearchingInAnotherGame_OnlyMovesAListThatChanged() => RunAsync(window =>
+    {
+        var figures = ViewModel(window).Figures;
+        SelectGame(window, SkylanderGame.TrapTeam);
+        window.MouseWheel(Center(window, GetCards(window)[0]), new Vector(0, -4));
+        Dispatcher.UIThread.RunJobs();
+        var offset = GetScroller(window).Offset;
+        Assert.True(offset.Y > 0);
+
+        SelectGame(window, SkylanderGame.Giants);
+        figures.Search.Text = "a";
+        figures.Search.Text = string.Empty;
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Assert.Equal(offset, GetScroller(window).Offset);
+
+        SelectGame(window, SkylanderGame.Giants);
+        figures.Search.Text = "a";
+        SelectGame(window, SkylanderGame.TrapTeam);
+        Assert.All(figures.Current.VisibleItems, item => Assert.True(item.Search("a")));
+        Assert.True(GetScroller(window).Extent.Height > GetScroller(window).Viewport.Height + offset.Y);
+        Assert.Equal(default, GetScroller(window).Offset);
+    });
+
+    [AvaloniaFact]
+    public Task OnlyTheCardsNearTheVisibleOnes_Exist() => RunAsync(window =>
+    {
+        SelectGame(window, SkylanderGame.TrapTeam);
+        var figures = ViewModel(window).Figures.Current.VisibleItems;
+        var cards = GetCards(window);
+        Assert.InRange(cards.Count, 10, figures.Count / 2);
+        Assert.Equal(figures.Take(cards.Count), cards.Select(card => card.DataContext));
+
+        GetScroller(window).ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains(GetCards(window), card => card.DataContext == figures[^1]);
+        Assert.InRange(GetCards(window).Count, 10, figures.Count / 2);
+    });
+
+    [AvaloniaFact]
+    public Task ConfirmingWithAController_PlacesTheFigure() => RunAsync(_ =>
+    {
+        Perform(ControllerAction.Confirm);
+        Assert.Empty(_portal.Content);
+
+        Perform(ControllerAction.TogglePortalMode);
+        Perform(ControllerAction.Confirm);
+        Assert.Equal("0:0/0", _portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task ChangingTheGame_RemovesTheFiguresOfTheOldOne() => RunAsync(window =>
+    {
+        _portal.Load(3, 1, 0);
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+
+        Perform(ControllerAction.TogglePortalMode);
+        Perform(ControllerAction.PreviousGame);
+
+        Assert.Equal(SkylanderGame.Imaginators, ViewModel(window).SelectedGame.Info.Game);
+        Assert.Equal("3:1/0", _portal.Content);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(1190)]
+    [InlineData(420)]
+    public Task EverythingToClick_HasTheHandCursor(int windowWidth) => RunAsync(window =>
+    {
+        window.Width = windowWidth;
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(nameof(StandardCursorType.Hand), HandCursorCheck.GetCursor(GetSlots(window)[0], window));
+        Assert.Equal(nameof(StandardCursorType.Arrow), HandCursorCheck.GetCursor(GetSlots(window)[1], window));
+        foreach (var item in ViewModel(window).NavigationItems)
+        {
+            ViewModel(window).SelectedItem = item;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(HandCursorCheck.FindOtherCursors(window));
+        }
+    });
+
+    [AvaloniaFact]
+    public Task CtrlClickOnTheSelectedGame_KeepsIt() => RunAsync(window =>
+    {
+        window.Width = 420;
+        Dispatcher.UIThread.RunJobs();
+        var games = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.IsEffectivelyVisible);
+        games.IsDropDownOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        var selected = window.GetVisualDescendants().OfType<ComboBoxItem>().Single(item => item.IsSelected);
+
+        window.MouseDown(Center(window, selected), MouseButton.Left, RawInputModifiers.Control);
+        window.MouseUp(Center(window, selected), MouseButton.Left, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(ViewModel(window).Games[0], games.SelectedItem);
+        Assert.Equal(ViewModel(window).Games[0], ViewModel(window).SelectedGame);
+    });
+
+    [AvaloniaFact]
+    public Task VariantButton_OffersEveryVariant() => RunAsync(window =>
+    {
+        ViewModel(window).SelectedGame = ViewModel(window).Games.Single(game => game.Info.Game == SkylanderGame.TrapTeam);
+        Dispatcher.UIThread.RunJobs();
+        var card = GetCards(window).First(card => ((SkylanderItemViewModel)card.DataContext!).HasVariants);
+        var viewModel = (SkylanderItemViewModel)card.DataContext!;
+
+        card.GetVisualDescendants().OfType<IconButton>().Single().Flyout!.ShowAt(card);
+        Dispatcher.UIThread.RunJobs();
+
+        var items = window.GetVisualDescendants().OfType<MenuItem>().ToList();
+        Assert.Equal(viewModel.Variants.Select(variant => variant.Label), items.Select(item => item.Header));
+        Assert.Equal(viewModel.Variants.Select(variant => variant.ChooseCommand), items.Select(item => item.Command));
+    });
+
+    private Task RunAsync(Action<MainWindow> test)
+    {
+        using var services = new ServiceCollection()
+            .AddCommonAvaloniaServices()
+            .AddVirtualPortalServices()
+            .AddSingleton<IAppDataStore, MemoryAppDataStore>()
+            .AddSingleton<IPictureStore, EmptyPictureStore>()
+            .AddSingleton<IVirtualPortal>(_portal)
+            .AddSingleton<IVirtualFigureStore>(new FakeFigureStore(_portal))
+            .AddSingleton<INotificationService, FakeNotificationService>()
+            .AddSingleton<IControllerService>(_controller)
+            .BuildServiceProvider();
+
+        var window = ActivatorUtilities.CreateInstance<MainWindow>(services);
+        window.Content = ActivatorUtilities.CreateInstance<AppContainer>(services, new MainView { DataContext = window.DataContext });
+        (window.Width, window.Height) = (1190, 890);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        test(window);
+        window.Close();
+        return Task.CompletedTask;
+    }
+
+    private static void SelectGame(MainWindow window, SkylanderGame game)
+    {
+        ViewModel(window).SelectedGame = ViewModel(window).Games.Single(item => item.Info.Game == game);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private void Perform(ControllerAction action)
+    {
+        _controller.Perform(action);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void Click(MainWindow window, Point position)
+    {
+        window.MouseDown(position, MouseButton.Left);
+        window.MouseUp(position, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static AssetImage GetDragPreview(MainWindow window)
+        => window.GetVisualDescendants().OfType<AssetImage>().Single(image => image.Name == "DragPreview");
+
+    private static Pointer CreateFinger() => new(Pointer.GetNextFreeId(), PointerType.Touch, isPrimary: false);
+
+    private static void Touch(MainWindow window, RoutedEvent routedEvent, Control target, Pointer finger, Point position)
+    {
+        var isDown = routedEvent != InputElement.PointerReleasedEvent;
+        var properties = new PointerPointProperties(
+            isDown ? RawInputModifiers.LeftMouseButton : RawInputModifiers.None,
+            isDown ? PointerUpdateKind.LeftButtonPressed : PointerUpdateKind.LeftButtonReleased);
+        target.RaiseEvent(routedEvent == InputElement.PointerPressedEvent
+            ? new PointerPressedEventArgs(target, finger, window, position, 0, properties, KeyModifiers.None)
+            : isDown
+                ? new PointerEventArgs(routedEvent, target, finger, window, position, 0, properties, KeyModifiers.None)
+                : new PointerReleasedEventArgs(target, finger, window, position, 0, properties, KeyModifiers.None, MouseButton.Left));
+    }
+
+    private static MainViewModel ViewModel(MainWindow window) => (MainViewModel)window.DataContext!;
+
+    private static SkylanderListView GetList(MainWindow window)
+        => window.GetVisualDescendants().OfType<SkylanderListView>().Single(list => list.IsEffectivelyVisible);
+
+    private static IReadOnlyList<SkylanderItemView> GetCards(MainWindow window)
+        => [.. GetList(window).GetVisualDescendants().OfType<SkylanderItemView>().Where(card => card.IsEffectivelyVisible)
+            .OrderBy(card => card.TranslatePoint(default, window)!.Value.Y).ThenBy(card => card.TranslatePoint(default, window)!.Value.X)];
+
+    private static bool IsHighlighted(SkylanderItemView card) => ((SkylanderItemViewModel)card.DataContext!).IsHighlighted;
+
+    private static ScrollViewer GetScroller(MainWindow window) => GetList(window).GetVisualDescendants().OfType<TileList>().Single().FindAncestorOfType<ScrollViewer>()!;
+
+    private static ToggleButton GetElementFilter(MainWindow window, string name)
+        => GetList(window).GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Classes.Contains("element") && AutomationProperties.GetName(button) == name);
+
+    private static IReadOnlyList<ContentPresenter> GetSlots(MainWindow window)
+        => [.. window.GetVisualDescendants().OfType<ContentPresenter>().Where(presenter => presenter.Content is PortalSlotViewModel)];
+
+    private static Point Center(MainWindow window, Visual visual)
+        => visual.TranslatePoint(new Rect(visual.Bounds.Size).Center, window)!.Value;
+}

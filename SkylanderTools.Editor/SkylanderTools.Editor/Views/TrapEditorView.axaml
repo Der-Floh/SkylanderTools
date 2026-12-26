@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.TrapEditorView"
+             x:DataType="editors:TrapEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Trapped villain"/>
+                    <DockPanel Classes="villain">
+                        <Panel Classes="face">
+                            <shared:SvgIcon Source="{StaticResource VillainIcon}" IsVisible="{Binding ActiveVillain.Type.Selected.Picture, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}"/>
+                            <shared:AssetImage Picture="{Binding ActiveVillain.Type.Selected.Picture}"/>
+                        </Panel>
+                        <views:TrappedVillainView DataContext="{Binding ActiveVillain}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <DockPanel Classes="header">
+                        <TextBlock Classes="damp" Text="The trap remembers the last five"/>
+                        <TextBlock Classes="card-title" Text="Earlier villains"/>
+                    </DockPanel>
+                    <ListBox Classes="slots" ItemsSource="{Binding CachedVillains}" SelectedItem="{Binding SelectedCachedVillain}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="editors:TrappedVillainViewModel">
+                                <StackPanel Spacing="4">
+                                    <Panel Classes="face small">
+                                        <shared:SvgIcon Source="{StaticResource VillainIcon}" IsVisible="{Binding Type.Selected.Picture, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}"/>
+                                        <shared:AssetImage Picture="{Binding Type.Selected.Picture}"/>
+                                    </Panel>
+                                    <TextBlock Text="{Binding Type.Selected.Name}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <ContentControl Content="{Binding SelectedCachedVillain}" HorizontalContentAlignment="Stretch">
+                        <ContentControl.ContentTemplate>
+                            <views:FreshDataTemplate DataType="editors:TrappedVillainViewModel">
+                                <views:TrappedVillainView/>
+                            </views:FreshDataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Trap"/>
+                    <shared:TilePanel Classes="columns-3">
+                        <shared:LabeledField Label="Default villain" Content="{Binding DefaultVillain}"/>
+                        <shared:NumberSlider Label="Different villains caught" Maximum="{Binding VillainCount}" Value="{Binding Figure.UniqueVillainsCaptured}"/>
+                        <controls:Fact Label="Pre-trapped villain" Icon="{StaticResource VillainIcon}" Content="{Binding PreTrappedVillain}"/>
+                    </shared:TilePanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

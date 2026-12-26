@@ -1,9 +1,22 @@
 <Project>
-
-  <!-- Without these lists, the package adds every missing API to every netstandard2.0 library, about 900 KB each. -->
   <PropertyGroup>
-    <MeziantouPolyfill_IncludedPolyfills>T:System.Index|T:System.Range|T:System.Runtime.CompilerServices.|T:System.Diagnostics.CodeAnalysis.|M:System.IO.</MeziantouPolyfill_IncludedPolyfills>
-    <MeziantouPolyfill_ExcludedPolyfills>T:System.Runtime.CompilerServices.DefaultInterpolatedStringHandler</MeziantouPolyfill_ExcludedPolyfills>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <DebugType>embedded</DebugType>
+    <!-- AVLN3001: windows and views that need services get them in their constructor and are created by the DI container. -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <Product>SkylanderTools</Product>
+    <Company>Der_Floh</Company>
+    <Authors>Der_Floh</Authors>
+    <Copyright>Copyright © 2026 Der_Floh</Copyright>
+    <Version>0.0.0</Version>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
 </Project>

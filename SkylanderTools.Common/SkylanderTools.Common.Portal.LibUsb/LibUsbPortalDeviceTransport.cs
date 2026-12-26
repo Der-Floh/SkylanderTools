@@ -2,6 +2,8 @@ using LibUsbDotNet;
 using LibUsbDotNet.LibUsb;
 using LibUsbDotNet.Main;
 
+using Microsoft.Extensions.Logging;
+
 using SkylanderTools.Common.Portal.Transport;
 
 namespace SkylanderTools.Common.Portal.LibUsb;
@@ -19,10 +21,10 @@ namespace SkylanderTools.Common.Portal.LibUsb;
 /// byte - unlike the HID API, which synthesizes one. This transport normalizes at its own boundary:
 /// <see cref="Write"/> strips the shared 33-byte format's synthetic byte[0] before sending;
 /// <see cref="TryRead"/> prepends a synthetic 0x00, so the Protocol layer never needs to know which
-/// driver is in use. Requires the native libusb-1.0 library at runtime (bundled next to the app on
-/// Windows; <c>libusb-1.0.so.0</c> on Linux, present by default on desktop distros).
+/// driver is in use. Needs the native libusb-1.0 library, which comes with the app on Windows and with the
+/// system on Linux. Where it is missing, the transport finds no portal.
 /// </remarks>
-public sealed class LibUsbPortalDeviceTransport : IPortalDeviceTransport
+public sealed class LibUsbPortalDeviceTransport(ILogger<LibUsbPortalDeviceTransport> logger) : IPortalDeviceTransport
 {
     private const int ReportLength = 33;
     private const int RawPayloadLength = 32;
@@ -37,6 +39,7 @@ public sealed class LibUsbPortalDeviceTransport : IPortalDeviceTransport
     private IUsbDevice? _device;
     private UsbEndpointReader? _reader;
     private int _claimedInterface = -1;
+    private bool _isLibraryMissing;
 
     /// <inheritdoc/>
     public string DriverName => "LibUsb";
@@ -50,9 +53,9 @@ public sealed class LibUsbPortalDeviceTransport : IPortalDeviceTransport
         if (IsOpen)
             return true;
 
-        LibUsbNativeBootstrap.Initialize();
+        if (CreateContext() is not { } context)
+            return false;
 
-        var context = new UsbContext();
         IUsbDevice? device = null;
         try
         {
@@ -84,6 +87,23 @@ public sealed class LibUsbPortalDeviceTransport : IPortalDeviceTransport
             device?.Dispose();
             context.Dispose();
             return false;
+        }
+    }
+
+    private UsbContext? CreateContext()
+    {
+        if (_isLibraryMissing)
+            return null;
+
+        try
+        {
+            return new UsbContext();
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or TypeInitializationException)
+        {
+            _isLibraryMissing = true;
+            logger.LogWarning(ex, "Portals can't be found through libusb, as libusb-1.0 is not installed");
+            return null;
         }
     }
 
