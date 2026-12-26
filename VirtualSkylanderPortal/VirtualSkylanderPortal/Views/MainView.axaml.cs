@@ -16,6 +16,7 @@ namespace VirtualSkylanderPortal.Views;
 public sealed partial class MainView : UserControl
 {
     private const double DragThreshold = 5;
+    private const string DraggingClass = "dragging";
     private const string DraggedClass = "dragged";
     private const string DropTargetClass = "drop-target";
 
@@ -89,6 +90,7 @@ public sealed partial class MainView : UserControl
     {
         // Taking the pointer away from the card keeps the end of the drag from counting as a click.
         pointer.Capture(this);
+        Classes.Add(DraggingClass);
         _sourceContainer?.Classes.Add(DraggedClass);
         DragPreview.DataContext = figure;
         DragPreview.IsVisible = true;
@@ -97,6 +99,7 @@ public sealed partial class MainView : UserControl
     private void EndDrag()
     {
         SetTarget(null);
+        Classes.Remove(DraggingClass);
         _sourceContainer?.Classes.Remove(DraggedClass);
         _sourceContainer = null;
         _source = null;

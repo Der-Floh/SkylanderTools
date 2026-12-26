@@ -43,6 +43,7 @@ public sealed class MainWindowTests
     [AvaloniaFact]
     public Task DraggingACardOntoASlot_PlacesTheFigure() => RunAsync(window =>
     {
+        var view = window.GetVisualDescendants().OfType<MainView>().Single();
         var card = Center(window, GetCards(window)[0]);
         var slot = GetSlots(window)[2];
 
@@ -51,11 +52,13 @@ public sealed class MainWindowTests
 
         Assert.Contains("drop-target", slot.Classes);
         Assert.True(GetDragPreview(window).IsVisible);
+        Assert.Equal(nameof(StandardCursorType.Hand), view.Cursor?.ToString());
 
         window.MouseUp(Center(window, slot), MouseButton.Left);
 
         Assert.Equal("2:0/0", _portal.Content);
         Assert.DoesNotContain("drop-target", slot.Classes);
+        Assert.Null(view.Cursor);
     });
 
     [AvaloniaFact]
@@ -324,6 +327,9 @@ public sealed class MainWindowTests
     {
         window.Width = windowWidth;
         ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(nameof(StandardCursorType.Hand), HandCursorCheck.GetCursor(GetSlots(window)[0], window));
+        Assert.Equal(nameof(StandardCursorType.Arrow), HandCursorCheck.GetCursor(GetSlots(window)[1], window));
         foreach (var item in ViewModel(window).NavigationItems)
         {
             ViewModel(window).SelectedItem = item;

@@ -26,7 +26,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:PortalSlotViewModel">
-                            <Panel Classes="slot">
+                            <Panel Classes="slot" Classes.occupied="{Binding IsOccupied}">
                                 <Panel Classes="free" IsVisible="{Binding !IsOccupied}">
                                     <Ellipse/>
                                     <TextBlock Text="{Binding Number}"/>

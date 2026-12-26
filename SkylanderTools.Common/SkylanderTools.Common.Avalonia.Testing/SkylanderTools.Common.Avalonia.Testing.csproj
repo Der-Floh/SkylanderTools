@@ -4,6 +4,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\SkylanderTools.Common.Avalonia\SkylanderTools.Common.Avalonia.csproj" />
   </ItemGroup>
 </Project>
