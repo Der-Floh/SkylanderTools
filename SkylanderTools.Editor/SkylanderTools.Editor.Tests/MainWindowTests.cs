@@ -171,6 +171,19 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task AdvancedMode_StaysOnWhileAFigureWithoutItIsOpen() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        Click(window, GetVisible<SettingSwitch>(window).Single());
+
+        await OpenAsync(viewModel, TestFigures.AnvilRain);
+        Assert.Empty(GetVisible<SettingSwitch>(window));
+
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        Assert.True(GetVisible<SettingSwitch>(window).Single().IsChecked);
+    });
+
+    [AvaloniaFact]
     public Task ClickOnAnotherPath_MarksOnlyBoughtUpgrades() => RunAsync(async (window, viewModel, _) =>
     {
         await OpenAsync(viewModel, TestFigures.Spyro);
