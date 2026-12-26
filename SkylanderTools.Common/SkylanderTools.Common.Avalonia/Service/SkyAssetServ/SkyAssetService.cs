@@ -9,7 +9,7 @@ namespace SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 /// <inheritdoc cref="ISkyAssetService"/>
 public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 {
-    private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Symbols/";
+    private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Icons/Skylanders/";
     private const string PlaceholderPicture = "Placeholder.webp";
     private const string PlaceholderSymbol = SymbolsUri + "Placeholder.svg";
 
@@ -17,9 +17,17 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 
     public string GetElementSymbol(SkylanderElement element) => $"{SymbolsUri}Elements/{element}.svg";
 
-    public string GetTypeSymbol(SkyObjectType type) => FindSymbol($"Types/{type}.svg");
+    public string GetTypeSymbol(SkyObjectType type) => FindSymbol(type switch
+    {
+        SkyObjectType.Item => nameof(ItemSubType.MagicItem),
+        _ => type.ToString(),
+    });
 
-    public string GetSubTypeSymbol(string subType) => FindSymbol($"SubTypes/{subType}.svg");
+    public string GetSubTypeSymbol(string subType) => FindSymbol(subType switch
+    {
+        nameof(SkylanderSubType.Mini) => nameof(SkylanderSubType.Sidekick),
+        _ => subType,
+    });
 
     public string GetGameSymbol(SkylanderGame game) => game switch
     {
@@ -40,5 +48,9 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 
     private string? FindPicture(string name) => pictures.Contains(name) ? name : null;
 
-    private static string FindSymbol(string name) => AssetLoader.Exists(new Uri(SymbolsUri + name)) ? SymbolsUri + name : PlaceholderSymbol;
+    private static string FindSymbol(string name)
+    {
+        var path = $"{SymbolsUri}{name}.svg";
+        return AssetLoader.Exists(new Uri(path)) ? path : PlaceholderSymbol;
+    }
 }
