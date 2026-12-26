@@ -221,7 +221,7 @@
     <Style Selector="TextBox">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
     </Style>
-    <Style Selector=":is(Button):not(RepeatButton), ButtonSpinner /template/ RepeatButton, ComboBox, :is(ComboBoxItem), :is(ListBoxItem), :is(MenuItem)">
+    <Style Selector=":is(Button):not(RepeatButton), ButtonSpinner /template/ RepeatButton, ComboBox, :is(ComboBoxItem), :is(ListBoxItem), :is(MenuItem), Slider">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Popup">

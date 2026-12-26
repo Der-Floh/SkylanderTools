@@ -14,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.Service.DialogServ;
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Avalonia.Views;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Tests.Fakes;
@@ -206,6 +207,23 @@ public sealed class MainWindowTests
         var quests = GetVisible<QuestsView>(window).Single();
         Assert.True(GetBounds(panel, window).Bottom <= GetBounds(quests, window).Top);
         Assert.InRange(GetBounds(panel, window).Width, 400, 420);
+    });
+
+    [AvaloniaFact]
+    public Task EverythingToClick_HasTheHandCursor() => RunAsync(async (window, viewModel, services) =>
+    {
+        services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
+        Assert.Empty(HandCursorCheck.FindOtherCursors(window));
+        foreach (var characterId in new[] { TestFigures.Spyro, TestFigures.JetStream, TestFigures.BitersBane, TestFigures.MagicCrystal })
+        {
+            await OpenAsync(viewModel, characterId);
+            foreach (var item in viewModel.Navigation.Items.Where(item => item.IsAvailable))
+            {
+                viewModel.Navigation.Selected = item;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Empty(HandCursorCheck.FindOtherCursors(window));
+            }
+        }
     });
 
     [AvaloniaTheory]

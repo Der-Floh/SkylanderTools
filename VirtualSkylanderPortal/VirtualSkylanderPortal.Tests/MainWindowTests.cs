@@ -317,6 +317,21 @@ public sealed class MainWindowTests
         Assert.Equal("3:1/0", _portal.Content);
     });
 
+    [AvaloniaTheory]
+    [InlineData(1190)]
+    [InlineData(420)]
+    public Task EverythingToClick_HasTheHandCursor(int windowWidth) => RunAsync(window =>
+    {
+        window.Width = windowWidth;
+        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+        foreach (var item in ViewModel(window).NavigationItems)
+        {
+            ViewModel(window).SelectedItem = item;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(HandCursorCheck.FindOtherCursors(window));
+        }
+    });
+
     [AvaloniaFact]
     public Task CtrlClickOnTheSelectedGame_KeepsIt() => RunAsync(window =>
     {
