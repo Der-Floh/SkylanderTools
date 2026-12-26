@@ -48,7 +48,7 @@ public sealed partial class OptionSelectorViewModel : ObservableObject
     {
         _knownOptions = options;
 
-        // A dropdown reads its new selection while it loses the old one, when it can't show it yet, and misses it afterwards.
+        // Without an empty list in between, the dropdown already reads the new selection while it has the old choices, doesn't find it there and stays empty.
         Options = [];
         Refresh();
     }
