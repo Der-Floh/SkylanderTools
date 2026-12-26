@@ -296,6 +296,50 @@
         <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
     </Style>
 
+    <Style Selector="StackPanel.list-head">
+        <Setter Property="MaxWidth" Value="1080"/>
+        <Setter Property="Margin" Value="24,20,24,0"/>
+        <Setter Property="Spacing" Value="12"/>
+    </Style>
+    <!-- A hat is as high as its picture with two lines of text, which every name fits into. -->
+    <Style Selector="shared|TileList.hats">
+        <Setter Property="MaxWidth" Value="1080"/>
+        <Setter Property="Margin" Value="24,8,24,24"/>
+        <Setter Property="MinTileWidth" Value="120"/>
+        <Setter Property="TileHeight" Value="108"/>
+        <Setter Property="Spacing" Value="8"/>
+    </Style>
+    <Style Selector="RadioButton.hat">
+        <Setter Property="Theme" Value="{StaticResource TileButton}"/>
+        <Setter Property="Padding" Value="4,12,4,4"/>
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="RadioButton.hat:checked">
+        <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSecondaryContainerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3PrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+    </Style>
+    <Style Selector="RadioButton.hat > StackPanel">
+        <Setter Property="Spacing" Value="6"/>
+    </Style>
+    <Style Selector="RadioButton.hat > StackPanel > Panel">
+        <Setter Property="Width" Value="48"/>
+        <Setter Property="Height" Value="48"/>
+    </Style>
+    <Style Selector="RadioButton.hat shared|SvgIcon">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OutlineBrush}"/>
+    </Style>
+    <Style Selector="RadioButton.hat TextBlock">
+        <Setter Property="LineHeight" Value="18"/>
+        <Setter Property="MaxLines" Value="2"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
     <Style Selector="DockPanel.quest">
         <Setter Property="HorizontalSpacing" Value="16"/>
         <Setter Property="MinHeight" Value="52"/>
@@ -430,6 +474,16 @@
     </Style>
     <Style Selector="shared|AdaptivePanel.page.narrow UniformGrid.slots">
         <Setter Property="Columns" Value="3"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow StackPanel.list-head">
+        <Setter Property="Margin" Value="16,16,16,0"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow shared|TileList.hats">
+        <Setter Property="Margin" Value="16,8,16,16"/>
+        <Setter Property="MinTileWidth" Value="100"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow RadioButton.hat">
+        <Setter Property="Padding" Value="2,12,2,4"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.page.narrow DockPanel.villain > Panel.face">
         <Setter Property="DockPanel.Dock" Value="Top"/>

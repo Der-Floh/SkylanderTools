@@ -15,6 +15,8 @@ public sealed class FakeAssetService : ISkyAssetService
 
     public string GetSubTypeSymbol(string subType) => subType;
 
+    public string GetGameSymbol(SkylanderGame game) => game.ToString();
+
     public string? GetHatPicture(int hatId) => null;
 
     public string? GetTrinketPicture(int trinketId) => null;

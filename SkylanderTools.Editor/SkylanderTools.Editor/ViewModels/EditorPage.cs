@@ -4,6 +4,7 @@ namespace SkylanderTools.Editor.ViewModels;
 public enum EditorPage
 {
     Figure,
+    Hats,
     Challenges,
     Quests,
     Appearance,

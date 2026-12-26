@@ -15,6 +15,9 @@ public interface IFigureCatalogService
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
     IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null);
 
+    /// <summary>Finds the symbol of a game.</summary>
+    string GetGameSymbol(SkylanderGame game);
+
     /// <summary>Gets the trinkets a figure can wear.</summary>
     IReadOnlyList<FigureOption> GetTrinkets();
 

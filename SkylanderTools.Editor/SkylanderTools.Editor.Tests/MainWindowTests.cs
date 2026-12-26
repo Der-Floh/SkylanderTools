@@ -210,6 +210,62 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task HatPage_PutsTheHatOn() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        ShowPage(viewModel, EditorPage.Hats);
+        var tiles = GetVisible<RadioButton>(window).ToList();
+        Assert.InRange(tiles.Count, 20, 100);
+        Assert.True(tiles[0].IsChecked);
+
+        window.GetVisualDescendants().OfType<TextBox>().Single(box => box.Classes.Contains("search")).Focus();
+        window.KeyTextInput("cowboy");
+        Dispatcher.UIThread.RunJobs();
+        Click(window, GetVisible<RadioButton>(window).Single());
+
+        var editor = Assert.IsType<SkylanderEditorViewModel>(viewModel.Document.Editor);
+        Assert.Equal("Cowboy Hat", editor.Hat.Selected?.Name);
+        Assert.True(viewModel.Document.HasChanges);
+        Assert.Same(editor.Hat.Selected, GetVisible<ComboBox>(window).Single().SelectedItem);
+
+        viewModel.Document.ResetCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        ShowPage(viewModel, EditorPage.Hats);
+        Assert.Equal("No Hat", Assert.Single(GetVisible<RadioButton>(window), tile => tile.IsChecked == true).GetVisualDescendants().OfType<TextBlock>().Single().Text);
+        Assert.False(viewModel.Document.HasChanges);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(1280)]
+    [InlineData(420)]
+    public Task APage_IsAsItWasLeftWhenItIsShownAgain(int windowWidth) => RunAsync(async (window, viewModel, _) =>
+    {
+        window.Width = windowWidth;
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        ShowPage(viewModel, EditorPage.Hats);
+        Click(window, GetVisible<FilterChip>(window).Single(chip => Equals(chip.Content, "Trap Team")));
+        GetPageScroller(window).Offset = new Vector(0, 700);
+        Dispatcher.UIThread.RunJobs();
+        var hats = GetVisible<RadioButton>(window).Select(tile => tile.DataContext).ToList();
+
+        ShowPage(viewModel, EditorPage.Challenges);
+        Assert.Empty(GetVisible<HatsView>(window));
+        Assert.Equal(0, GetPageScroller(window).Offset.Y);
+        GetPageScroller(window).Offset = new Vector(0, 300);
+        ShowPage(viewModel, EditorPage.Hats);
+        Assert.Equal(700, GetPageScroller(window).Offset.Y);
+        Assert.Equal(hats, GetVisible<RadioButton>(window).Select(tile => tile.DataContext));
+        ShowPage(viewModel, EditorPage.Challenges);
+        Assert.Equal(300, GetPageScroller(window).Offset.Y);
+        Assert.False(viewModel.Document.HasChanges);
+
+        await OpenAsync(viewModel, TestFigures.Chopscotch);
+        ShowPage(viewModel, EditorPage.Hats);
+        Assert.Equal(0, GetPageScroller(window).Offset.Y);
+        Assert.Contains("266 hats", GetVisible<TextBlock>(window).Select(text => text.Text));
+    });
+
+    [AvaloniaFact]
     public Task TheIcons_ShowTheOpenFigure() => RunAsync(async (window, viewModel, _) =>
     {
         PictureCache.Store = new SinglePixelPictureStore();
@@ -293,6 +349,16 @@ public sealed class MainWindowTests
         await viewModel.Document.OpenAsync("figure.sky");
         Dispatcher.UIThread.RunJobs();
     }
+
+    private static void ShowPage(MainViewModel viewModel, EditorPage page)
+    {
+        viewModel.Navigation.GoTo(page);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    // Around the page in the narrow layout, and in the page otherwise.
+    private static ScrollViewer GetPageScroller(MainWindow window)
+        => GetVisible<ScrollViewer>(window).Last(scroller => scroller.Extent.Height > scroller.Viewport.Height);
 
     private static IEnumerable<T> GetVisible<T>(Visual root) where T : Visual
         => root.GetVisualDescendants().OfType<T>().Where(visual => visual.IsEffectivelyVisible);

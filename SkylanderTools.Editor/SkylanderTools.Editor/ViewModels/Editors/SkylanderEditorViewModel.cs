@@ -7,7 +7,7 @@ using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
-/// <summary>The editor of a Skylander: hat, progress, upgrades, Heroic Challenges, quests and play history.</summary>
+/// <summary>The editor of a Skylander: hats, progress, upgrades, Heroic Challenges, quests and play history.</summary>
 public sealed class SkylanderEditorViewModel : FigureEditorViewModel
 {
     /// <param name="figure">The figure under edit.</param>
@@ -17,7 +17,9 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
     {
         Figure = figure;
         LevelStarts = LevelProgress.GetLevelStarts(SkylanderLevels.MaxLevel, figure.GiantsExperienceCap);
-        Hat = new(catalog.GetHats(), () => figure.HatEquipId, id => figure.HatEquipId = (ushort)id);
+        var hats = catalog.GetHats();
+        Hat = new(hats, () => figure.HatEquipId, id => figure.HatEquipId = (ushort)id);
+        Hats = new(hats, Hat, catalog);
         Upgrades = new(figure, catalog.GetUpgradeTreeShape(figure.Entry));
         Challenges = new(figure, catalog.GetHeroicChallenges(), advancedMode);
         Quests = new(figure, advancedMode);
@@ -35,6 +37,8 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
     public SkylanderFile Figure { get; }
 
     public OptionSelectorViewModel Hat { get; }
+
+    public HatsViewModel Hats { get; }
 
     public UpgradeTreeViewModel Upgrades { get; }
 
@@ -54,6 +58,7 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
     /// <inheritdoc/>
     public override ObservableObject? GetPage(EditorPage page) => page switch
     {
+        EditorPage.Hats => Hats,
         EditorPage.Challenges => Challenges,
         EditorPage.Quests when Quests.HasQuests => Quests,
         _ => base.GetPage(page),

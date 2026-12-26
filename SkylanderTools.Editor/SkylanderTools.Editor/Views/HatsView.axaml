@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.HatsView"
+             x:DataType="editors:HatsViewModel">
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Classes="list-head">
+            <TextBlock Classes="page-title" Text="Hats"/>
+            <TextBox Classes="search" Text="{Binding SearchText}" PlaceholderText="Search hats"/>
+            <sharedViews:FilterChipsView DataContext="{Binding Games}"/>
+            <StackPanel Classes="summary">
+                <TextBlock Classes="damp" Text="{Binding Summary}"/>
+                <Button Classes="text" Content="Show all" Command="{Binding ShowAllCommand}" IsVisible="{Binding IsFiltered}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Panel>
+            <ScrollViewer>
+                <shared:TileList Classes="hats" ItemsSource="{Binding VisibleHats}">
+                    <shared:TileList.ItemTemplate>
+                        <DataTemplate DataType="editors:HatViewModel">
+                            <RadioButton Classes="hat" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Hat.Name}">
+                                <StackPanel>
+                                    <Panel>
+                                        <shared:SvgIcon Source="{StaticResource HatIcon}" IsVisible="{Binding Hat.Picture, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                        <shared:AssetImage Picture="{Binding Hat.Picture}" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                                    </Panel>
+                                    <TextBlock Text="{Binding Hat.Name}"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </shared:TileList.ItemTemplate>
+                </shared:TileList>
+            </ScrollViewer>
+            <StackPanel Classes="no-matches" IsVisible="{Binding HasNoMatches}">
+                <TextBlock Classes="title" Text="Nothing found"/>
+                <TextBlock Classes="damp" Text="No hat matches your search and filters."/>
+                <Button Classes="tonal" Content="Show all" Command="{Binding ShowAllCommand}"/>
+            </StackPanel>
+        </Panel>
+    </DockPanel>
+
+</UserControl>

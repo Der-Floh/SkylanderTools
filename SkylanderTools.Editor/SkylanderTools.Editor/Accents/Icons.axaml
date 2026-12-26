@@ -14,6 +14,7 @@
     <controls:SvgIconSource x:Key="FigureIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Symbols/Types/Skylander.svg"/>
     <controls:SvgIconSource x:Key="FirstPlayedIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/date_range.svg"/>
     <controls:SvgIconSource x:Key="FoodIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/cookie.svg"/>
+    <controls:SvgIconSource x:Key="HatIcon" Outlined="avares://SkylanderTools.Editor/Assets/Symbols/Hat.svg" Filled="avares://SkylanderTools.Editor/Assets/Symbols/HatFilled.svg"/>
     <controls:SvgIconSource x:Key="HornIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/campaign.svg"/>
     <controls:SvgIconSource x:Key="LastPlayedIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/calendar_month.svg"/>
     <controls:SvgIconSource x:Key="MedalIcon" Outlined="avares://SkylanderTools.Editor/Assets/Icons/social_leaderboard.svg"/>

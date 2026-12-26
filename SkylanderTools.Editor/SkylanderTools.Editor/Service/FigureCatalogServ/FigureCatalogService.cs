@@ -37,7 +37,11 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null)
-        => [new FigureOption(0, "No Hat"), .. repository.GetHats(upToGame).Select(hat => CreateOption(hat.Id, hat.DisplayName, assetService.GetHatPicture))];
+        => [CreateOption(0, "No Hat", assetService.GetHatPicture), .. repository.GetHats(upToGame)
+            .Select(hat => CreateOption(hat.Id, hat.DisplayName, assetService.GetHatPicture) with { Game = hat.Game })];
+
+    /// <inheritdoc/>
+    public string GetGameSymbol(SkylanderGame game) => assetService.GetGameSymbol(game);
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetTrinkets()

@@ -21,6 +21,17 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 
     public string GetSubTypeSymbol(string subType) => FindSymbol($"SubTypes/{subType}.svg");
 
+    public string GetGameSymbol(SkylanderGame game) => game switch
+    {
+        SkylanderGame.SpyrosAdventure => GetTypeSymbol(SkyObjectType.Skylander),
+        SkylanderGame.Giants => GetSubTypeSymbol(nameof(SkylanderSubType.Giant)),
+        SkylanderGame.SwapForce => GetSubTypeSymbol(nameof(SkylanderSubType.Swappable)),
+        SkylanderGame.TrapTeam => GetTypeSymbol(SkyObjectType.Trap),
+        SkylanderGame.Superchargers => GetTypeSymbol(SkyObjectType.Vehicle),
+        SkylanderGame.Imaginators => GetSubTypeSymbol(nameof(SkylanderSubType.Sensei)),
+        _ => throw new NotSupportedException($"Unsupported game: {game}"),
+    };
+
     public string? GetHatPicture(int hatId) => FindPicture($"Hat/{hatId}.webp");
 
     public string? GetTrinketPicture(int trinketId) => FindPicture($"Trinkets/{trinketId}.webp");

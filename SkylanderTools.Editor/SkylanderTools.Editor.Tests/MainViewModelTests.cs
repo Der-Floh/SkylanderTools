@@ -35,10 +35,10 @@ public sealed class MainViewModelTests : IDisposable
 
         await OpenAsync(TestFigures.Spyro);
         Assert.IsType<SkylanderEditorViewModel>(_viewModel.CurrentPage);
-        Assert.Equal([EditorPage.Figure, EditorPage.Challenges, EditorPage.Quests, EditorPage.Settings], GetPages());
+        Assert.Equal([EditorPage.Figure, EditorPage.Hats, EditorPage.Challenges, EditorPage.Quests, EditorPage.Settings], GetPages());
 
         await OpenAsync(TestFigures.Chopscotch);
-        Assert.Equal([EditorPage.Figure, EditorPage.Challenges, EditorPage.Settings], GetPages());
+        Assert.Equal([EditorPage.Figure, EditorPage.Hats, EditorPage.Challenges, EditorPage.Settings], GetPages());
 
         await OpenAsync(TestFigures.MagicCrystal);
         Assert.IsType<CreationCrystalEditorViewModel>(_viewModel.CurrentPage);

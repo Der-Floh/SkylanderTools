@@ -17,6 +17,7 @@ public sealed partial class NavigationViewModel : ObservableObject
         Items =
         [
             _figureItem,
+            new(EditorPage.Hats, "Hats", "HatIcon"),
             new(EditorPage.Challenges, "Challenges", "ChallengesIcon"),
             new(EditorPage.Quests, "Quests", "QuestsIcon"),
             new(EditorPage.Appearance, "Appearance", "AppearanceIcon"),

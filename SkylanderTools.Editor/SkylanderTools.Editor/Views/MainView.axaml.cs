@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -14,6 +16,7 @@ public sealed partial class MainView : UserControl
 {
     private const string DragOverClass = "drag-over";
 
+    private readonly ConditionalWeakTable<object, StrongBox<Vector>> _pageOffsets = [];
     private decimal? _emptiedValue;
 
     public MainView()
@@ -24,6 +27,30 @@ public sealed partial class MainView : UserControl
     }
 
     private FigureDocumentViewModel Document => ((MainViewModel)DataContext!).Document;
+
+    // In the narrow layout, one scroll viewer is around all pages. Each page has its own place in it and starts at the top.
+    private void OnPageHostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != ContentProperty)
+            return;
+
+        if (e.OldValue is not null)
+            _pageOffsets.AddOrUpdate(e.OldValue, new(Body.Offset));
+        Body.Offset = default;
+        if (e.NewValue is not null && _pageOffsets.TryGetValue(e.NewValue, out var offset))
+            ScrollAfterLayout(offset.Value);
+    }
+
+    private void ScrollAfterLayout(Vector offset)
+    {
+        Body.LayoutUpdated += OnLayoutUpdated;
+
+        void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            Body.LayoutUpdated -= OnLayoutUpdated;
+            Body.Offset = offset;
+        }
+    }
 
     private void OnNumberChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {

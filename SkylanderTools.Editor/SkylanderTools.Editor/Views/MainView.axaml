@@ -28,7 +28,7 @@
             </Border>
             <m3c:NavigationBar DockPanel.Dock="Bottom" Classes="bottom" ItemsSource="{Binding Navigation.Items}" SelectedItem="{Binding Navigation.Selected}"/>
 
-            <ScrollViewer Classes="body">
+            <ScrollViewer Name="Body" Classes="body">
                 <DockPanel>
                     <Border Classes="side-panel" IsVisible="{Binding IsFigurePanelVisible}">
                         <ScrollViewer>
@@ -36,7 +36,7 @@
                         </ScrollViewer>
                     </Border>
                     <shared:AdaptivePanel Classes="page" NarrowWidth="540">
-                        <ContentControl Classes="page-host" Content="{Binding CurrentPage}">
+                        <ContentControl Classes="page-host" Content="{Binding CurrentPage}" PropertyChanged="OnPageHostPropertyChanged">
                             <ContentControl.DataTemplates>
                                 <DataTemplate DataType="pages:StartPageViewModel">
                                     <views:StartView/>
@@ -51,30 +51,33 @@
                                         </Border>
                                     </StackPanel>
                                 </DataTemplate>
-                                <views:FreshDataTemplate DataType="editors:SkylanderEditorViewModel">
+                                <views:PageTemplate DataType="editors:SkylanderEditorViewModel">
                                     <views:SkylanderEditorView/>
-                                </views:FreshDataTemplate>
-                                <views:FreshDataTemplate DataType="editors:VehicleEditorViewModel">
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:VehicleEditorViewModel">
                                     <views:VehicleEditorView/>
-                                </views:FreshDataTemplate>
-                                <views:FreshDataTemplate DataType="editors:TrapEditorViewModel">
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:TrapEditorViewModel">
                                     <views:TrapEditorView/>
-                                </views:FreshDataTemplate>
-                                <views:FreshDataTemplate DataType="editors:CreationCrystalEditorViewModel">
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:CreationCrystalEditorViewModel">
                                     <views:CreationCrystalEditorView/>
-                                </views:FreshDataTemplate>
-                                <DataTemplate DataType="editors:HeroicChallengesViewModel">
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:HatsViewModel">
+                                    <views:HatsView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:HeroicChallengesViewModel">
                                     <views:HeroicChallengesView/>
-                                </DataTemplate>
-                                <DataTemplate DataType="editors:QuestsViewModel">
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:QuestsViewModel">
                                     <views:QuestsView/>
-                                </DataTemplate>
-                                <DataTemplate DataType="editors:AppearanceViewModel">
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:AppearanceViewModel">
                                     <views:AppearanceView/>
-                                </DataTemplate>
-                                <DataTemplate DataType="sharedVm:SettingsViewModel">
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="sharedVm:SettingsViewModel">
                                     <sharedViews:SettingsView/>
-                                </DataTemplate>
+                                </views:PageTemplate>
                             </ContentControl.DataTemplates>
                         </ContentControl>
                     </shared:AdaptivePanel>

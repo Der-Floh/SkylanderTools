@@ -19,6 +19,9 @@ public interface ISkyAssetService
     /// <summary>The symbol of a figure subtype, or a placeholder if it has none.</summary>
     string GetSubTypeSymbol(string subType);
 
+    /// <summary>The symbol of a game, which is that of the figures it introduced.</summary>
+    string GetGameSymbol(SkylanderGame game);
+
     /// <summary>The picture of a hat, or <see langword="null"/> if it has none.</summary>
     string? GetHatPicture(int hatId);
 
