@@ -14,7 +14,7 @@
     <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <!-- Has to match the HarfBuzzSharp that Svg.Controls.Skia.Avalonia brings along. -->
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="14.4.0" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0.100" />
     <PackageVersion Include="Material3.Avalonia" Version="0.2.0-preview.1" />
     <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.2" />
   </ItemGroup>
