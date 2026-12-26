@@ -415,82 +415,76 @@
         <Setter Property="Margin" Value="0,24,0,0"/>
     </Style>
 
-    <ContainerQuery Name="tree" Query="max-width:620">
-        <Style Selector="StackPanel.tree">
-            <Setter Property="Orientation" Value="Vertical"/>
-            <Setter Property="Spacing" Value="14"/>
-        </Style>
-        <Style Selector="StackPanel.tree > :is(Control)">
-            <Setter Property="HorizontalAlignment" Value="Left"/>
-        </Style>
-        <Style Selector="Path.fork">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-    </ContainerQuery>
-    <ContainerQuery Name="page" Query="max-width:540">
-        <Style Selector="ListBox.path">
-            <Setter Property="Width" Value="NaN"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="UniformGrid.slots">
-            <Setter Property="Columns" Value="3"/>
-        </Style>
-        <Style Selector="DockPanel.villain > Panel.face">
-            <Setter Property="DockPanel.Dock" Value="Top"/>
-        </Style>
-        <Style Selector="StackPanel.start Border.card Button">
-            <Setter Property="DockPanel.Dock" Value="Bottom"/>
-        </Style>
-    </ContainerQuery>
-    <ContainerQuery Name="app" Query="max-width:760">
-        <Style Selector="ScrollViewer.body">
-            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-        </Style>
-        <Style Selector="Border.side-panel">
-            <Setter Property="DockPanel.Dock" Value="Top"/>
-            <Setter Property="Width" Value="NaN"/>
-            <Setter Property="CornerRadius" Value="0,0,28,28"/>
-        </Style>
-        <Style Selector="Grid.figure-panel">
-            <Setter Property="Margin" Value="16,16,16,12"/>
-        </Style>
-        <Style Selector="Panel.portrait">
-            <Setter Property="Grid.ColumnSpan" Value="1"/>
-            <Setter Property="Width" Value="96"/>
-            <Setter Property="Height" Value="96"/>
-        </Style>
-        <Style Selector="Panel.portrait > shared|AssetImage">
-            <Setter Property="Margin" Value="8"/>
-        </Style>
-        <Style Selector="Panel.portrait > Border.level">
-            <Setter Property="Padding" Value="8,2"/>
-            <Setter Property="Margin" Value="0,0,0,-6"/>
-        </Style>
-        <Style Selector="Panel.portrait > Border.level > TextBlock">
-            <Setter Property="FontSize" Value="12"/>
-        </Style>
-        <Style Selector="StackPanel.names">
-            <Setter Property="Grid.Row" Value="0"/>
-            <Setter Property="Grid.Column" Value="1"/>
-            <Setter Property="Grid.ColumnSpan" Value="1"/>
-            <Setter Property="Margin" Value="0"/>
-        </Style>
-        <Style Selector="StackPanel.names > TextBlock">
-            <Setter Property="TextAlignment" Value="Left"/>
-        </Style>
-        <Style Selector="StackPanel.names > TextBlock.damp">
-            <Setter Property="IsVisible" Value="True"/>
-        </Style>
-        <Style Selector="UniformGrid.identity">
-            <Setter Property="Columns" Value="2"/>
-        </Style>
-        <Style Selector="Grid.figure-panel > StackPanel.facts">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-        <Style Selector="Border.panel-end">
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-        </Style>
-    </ContainerQuery>
+    <Style Selector="shared|AdaptivePanel.tree.narrow StackPanel.tree">
+        <Setter Property="Orientation" Value="Vertical"/>
+        <Setter Property="Spacing" Value="14"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.tree.narrow StackPanel.tree > :is(Control)">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.tree.narrow Path.fork">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow ListBox.path">
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow UniformGrid.slots">
+        <Setter Property="Columns" Value="3"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow DockPanel.villain > Panel.face">
+        <Setter Property="DockPanel.Dock" Value="Top"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow StackPanel.start Border.card Button">
+        <Setter Property="DockPanel.Dock" Value="Bottom"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow ScrollViewer.body">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.side-panel">
+        <Setter Property="DockPanel.Dock" Value="Top"/>
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="CornerRadius" Value="0,0,28,28"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Grid.figure-panel">
+        <Setter Property="Margin" Value="16,16,16,12"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait">
+        <Setter Property="Grid.ColumnSpan" Value="1"/>
+        <Setter Property="Width" Value="96"/>
+        <Setter Property="Height" Value="96"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait > shared|AssetImage">
+        <Setter Property="Margin" Value="8"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait > Border.level">
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Margin" Value="0,0,0,-6"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.portrait > Border.level > TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.names">
+        <Setter Property="Grid.Row" Value="0"/>
+        <Setter Property="Grid.Column" Value="1"/>
+        <Setter Property="Grid.ColumnSpan" Value="1"/>
+        <Setter Property="Margin" Value="0"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.names > TextBlock">
+        <Setter Property="TextAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.names > TextBlock.damp">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow UniformGrid.identity">
+        <Setter Property="Columns" Value="2"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Grid.figure-panel > StackPanel.facts">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.panel-end">
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
 
 </Styles>

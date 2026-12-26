@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="260"
              x:Class="SkylanderTools.Editor.Views.UpgradeTreeView"
              x:DataType="editors:UpgradeTreeViewModel">
@@ -24,7 +25,7 @@
                 <TextBlock Classes="card-title" Text="Upgrades"/>
             </DockPanel>
             <ListBox Classes="segmented path" ItemsSource="{Binding SkillPaths}" SelectedItem="{Binding SelectedSkillPath}" SelectionMode="Single"/>
-            <Panel Container.Name="tree" Container.Sizing="Width">
+            <shared:AdaptivePanel Classes="tree" NarrowWidth="620">
                 <StackPanel Classes="tree">
                     <ItemsControl Classes="lane" ItemsSource="{Binding BaseUpgrades}" ItemTemplate="{StaticResource SlotTemplate}"/>
                     <Path Classes="fork" Data="M0 46h8q6 0 6-6V26q0-6 6-6h8M8 46q6 0 6 6v14q0 6 6 6h8"/>
@@ -35,7 +36,7 @@
                     <Path Classes="fork" Data="M28 46h-8q-6 0-6-6V26q0-6-6-6H0M20 46q-6 0-6 6v14q0 6-6 6H0"/>
                     <ItemsControl Classes="lane last" ItemsSource="{Binding FinalUpgrades}" ItemTemplate="{StaticResource SlotTemplate}"/>
                 </StackPanel>
-            </Panel>
+            </shared:AdaptivePanel>
         </StackPanel>
     </Border>
 

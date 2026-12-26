@@ -366,6 +366,7 @@
     <Style Selector="DockPanel.choice > TextBlock">
         <Setter Property="DockPanel.Dock" Value="Left"/>
         <Setter Property="Width" Value="136"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
@@ -579,29 +580,25 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
-    <ContainerQuery Name="page" Query="max-width:540">
-        <Style Selector="StackPanel.page">
-            <Setter Property="Margin" Value="16"/>
-            <Setter Property="Spacing" Value="12"/>
-        </Style>
-        <Style Selector="DockPanel.choice > TextBlock">
-            <Setter Property="DockPanel.Dock" Value="Top"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
-        </Style>
-    </ContainerQuery>
-    <ContainerQuery Name="app" Query="max-width:760">
-        <Style Selector="TextBlock.wide-only, TextBlock.app-name, Border.status-bar, Border.rail-column">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-        <Style Selector="m3c|NavigationBar.bottom">
-            <Setter Property="IsVisible" Value="True"/>
-        </Style>
-        <Style Selector="Border.dialog">
-            <Setter Property="Width" Value="NaN"/>
-        </Style>
-        <Style Selector="NotificationCard">
-            <Setter Property="Width" Value="NaN"/>
-        </Style>
-    </ContainerQuery>
+    <Style Selector="controls|AdaptivePanel.page.narrow StackPanel.page">
+        <Setter Property="Margin" Value="16"/>
+        <Setter Property="Spacing" Value="12"/>
+    </Style>
+    <Style Selector="controls|AdaptivePanel.page.narrow DockPanel.choice > TextBlock">
+        <Setter Property="DockPanel.Dock" Value="Top"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style Selector="controls|AdaptivePanel.app.narrow TextBlock.wide-only, controls|AdaptivePanel.app.narrow TextBlock.app-name, controls|AdaptivePanel.app.narrow Border.status-bar, controls|AdaptivePanel.app.narrow Border.rail-column">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="controls|AdaptivePanel.app.narrow m3c|NavigationBar.bottom">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="controls|AdaptivePanel.app.narrow Border.dialog">
+        <Setter Property="Width" Value="NaN"/>
+    </Style>
+    <Style Selector="controls|AdaptivePanel.app.narrow NotificationCard">
+        <Setter Property="Width" Value="NaN"/>
+    </Style>
 
 </Styles>

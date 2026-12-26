@@ -34,16 +34,18 @@
                             </DockPanel>
                         </Border>
                     </DockPanel>
-                    <Border Classes="page-area" IsVisible="{Binding IsSettingsOpen}" Container.Name="page" Container.Sizing="Width">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Top" Classes="text back narrow-only" Command="{Binding CloseSettingsCommand}">
-                                <StackPanel Classes="icon-label">
-                                    <shared:SvgIcon Source="{StaticResource BackIcon}"/>
-                                    <TextBlock Text="Back to the figures"/>
-                                </StackPanel>
-                            </Button>
-                            <sharedViews:SettingsView DataContext="{Binding Settings}"/>
-                        </DockPanel>
+                    <Border Classes="page-area" IsVisible="{Binding IsSettingsOpen}">
+                        <shared:AdaptivePanel Classes="page" NarrowWidth="540">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Top" Classes="text back narrow-only" Command="{Binding CloseSettingsCommand}">
+                                    <StackPanel Classes="icon-label">
+                                        <shared:SvgIcon Source="{StaticResource BackIcon}"/>
+                                        <TextBlock Text="Back to the figures"/>
+                                    </StackPanel>
+                                </Button>
+                                <sharedViews:SettingsView DataContext="{Binding Settings}"/>
+                            </DockPanel>
+                        </shared:AdaptivePanel>
                     </Border>
                 </Panel>
             </DockPanel>

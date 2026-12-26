@@ -5,6 +5,7 @@
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:pages="using:SkylanderTools.Editor.ViewModels.Pages"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
              xmlns:sharedVm="using:SkylanderTools.Common.Avalonia.ViewModels"
              xmlns:views="using:SkylanderTools.Editor.Views"
@@ -34,47 +35,49 @@
                             <views:FigurePanelView DataContext="{Binding Document}"/>
                         </ScrollViewer>
                     </Border>
-                    <ContentControl Classes="page-host" Content="{Binding CurrentPage}" Container.Name="page" Container.Sizing="Width">
-                        <ContentControl.DataTemplates>
-                            <DataTemplate DataType="pages:StartPageViewModel">
-                                <views:StartView/>
-                            </DataTemplate>
-                            <DataTemplate DataType="pages:WaitingPageViewModel">
-                                <views:WaitingView/>
-                            </DataTemplate>
-                            <DataTemplate DataType="pages:ReadOnlyFigurePageViewModel">
-                                <StackPanel Classes="page">
-                                    <Border Classes="banner">
-                                        <TextBlock Text="This kind of figure stores nothing that can be changed."/>
-                                    </Border>
-                                </StackPanel>
-                            </DataTemplate>
-                            <views:FreshDataTemplate DataType="editors:SkylanderEditorViewModel">
-                                <views:SkylanderEditorView/>
-                            </views:FreshDataTemplate>
-                            <views:FreshDataTemplate DataType="editors:VehicleEditorViewModel">
-                                <views:VehicleEditorView/>
-                            </views:FreshDataTemplate>
-                            <views:FreshDataTemplate DataType="editors:TrapEditorViewModel">
-                                <views:TrapEditorView/>
-                            </views:FreshDataTemplate>
-                            <views:FreshDataTemplate DataType="editors:CreationCrystalEditorViewModel">
-                                <views:CreationCrystalEditorView/>
-                            </views:FreshDataTemplate>
-                            <DataTemplate DataType="editors:HeroicChallengesViewModel">
-                                <views:HeroicChallengesView/>
-                            </DataTemplate>
-                            <DataTemplate DataType="editors:QuestsViewModel">
-                                <views:QuestsView/>
-                            </DataTemplate>
-                            <DataTemplate DataType="editors:AppearanceViewModel">
-                                <views:AppearanceView/>
-                            </DataTemplate>
-                            <DataTemplate DataType="sharedVm:SettingsViewModel">
-                                <sharedViews:SettingsView/>
-                            </DataTemplate>
-                        </ContentControl.DataTemplates>
-                    </ContentControl>
+                    <shared:AdaptivePanel Classes="page" NarrowWidth="540">
+                        <ContentControl Classes="page-host" Content="{Binding CurrentPage}">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate DataType="pages:StartPageViewModel">
+                                    <views:StartView/>
+                                </DataTemplate>
+                                <DataTemplate DataType="pages:WaitingPageViewModel">
+                                    <views:WaitingView/>
+                                </DataTemplate>
+                                <DataTemplate DataType="pages:ReadOnlyFigurePageViewModel">
+                                    <StackPanel Classes="page">
+                                        <Border Classes="banner">
+                                            <TextBlock Text="This kind of figure stores nothing that can be changed."/>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                                <views:FreshDataTemplate DataType="editors:SkylanderEditorViewModel">
+                                    <views:SkylanderEditorView/>
+                                </views:FreshDataTemplate>
+                                <views:FreshDataTemplate DataType="editors:VehicleEditorViewModel">
+                                    <views:VehicleEditorView/>
+                                </views:FreshDataTemplate>
+                                <views:FreshDataTemplate DataType="editors:TrapEditorViewModel">
+                                    <views:TrapEditorView/>
+                                </views:FreshDataTemplate>
+                                <views:FreshDataTemplate DataType="editors:CreationCrystalEditorViewModel">
+                                    <views:CreationCrystalEditorView/>
+                                </views:FreshDataTemplate>
+                                <DataTemplate DataType="editors:HeroicChallengesViewModel">
+                                    <views:HeroicChallengesView/>
+                                </DataTemplate>
+                                <DataTemplate DataType="editors:QuestsViewModel">
+                                    <views:QuestsView/>
+                                </DataTemplate>
+                                <DataTemplate DataType="editors:AppearanceViewModel">
+                                    <views:AppearanceView/>
+                                </DataTemplate>
+                                <DataTemplate DataType="sharedVm:SettingsViewModel">
+                                    <sharedViews:SettingsView/>
+                                </DataTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+                    </shared:AdaptivePanel>
                 </DockPanel>
             </ScrollViewer>
         </DockPanel>

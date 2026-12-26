@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:dialogs="using:SkylanderTools.Common.Avalonia.Service.DialogServ"
              xmlns:views="using:SkylanderTools.Common.Avalonia.Views"
              xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels"
@@ -18,12 +19,12 @@
     </UserControl.DataTemplates>
 
     <LayoutTransformControl Name="Scaler">
-        <Panel Container.Name="app" Container.Sizing="Width">
+        <controls:AdaptivePanel Classes="app" NarrowWidth="760">
             <ContentControl Name="MainContent" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
             <WindowNotificationManager Name="NotificationArea" Position="BottomRight" MaxItems="3"/>
             <ContentControl Name="DialogArea" Content="{Binding Current}" x:DataType="dialogs:IDialogService"
                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-        </Panel>
+        </controls:AdaptivePanel>
     </LayoutTransformControl>
 
 </UserControl>

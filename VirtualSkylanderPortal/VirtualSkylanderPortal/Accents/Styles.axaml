@@ -313,69 +313,67 @@
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
 
-    <ContainerQuery Name="app" Query="max-width:760">
-        <Style Selector="shared|LabeledField.narrow-only, Button.narrow-only, m3c|IconButton.narrow-only">
-            <Setter Property="IsVisible" Value="True"/>
-        </Style>
-        <Style Selector="Panel.hint, StackPanel.portal-panel > DockPanel.header, Panel.disc > Image">
-            <Setter Property="IsVisible" Value="False"/>
-        </Style>
-        <Style Selector="TextBox.search">
-            <Setter Property="(shared:TitleBarPanel.Part)" Value="Fill"/>
-            <Setter Property="Width" Value="NaN"/>
-        </Style>
-        <Style Selector="Border.side-panel">
-            <Setter Property="DockPanel.Dock" Value="Bottom"/>
-            <Setter Property="Width" Value="NaN"/>
-            <Setter Property="CornerRadius" Value="28,28,0,0"/>
-            <Setter Property="BoxShadow" Value="{StaticResource Md3Elevation1}"/>
-        </Style>
-        <Style Selector="StackPanel.portal-panel">
-            <Setter Property="Margin" Value="16,14,16,16"/>
-        </Style>
-        <Style Selector="Panel.disc">
-            <Setter Property="Width" Value="NaN"/>
-            <Setter Property="Height" Value="90"/>
-        </Style>
-        <Style Selector="UniformGrid.slots">
-            <Setter Property="Columns" Value="4"/>
-            <Setter Property="Margin" Value="0"/>
-        </Style>
-        <Style Selector="Panel.slot">
-            <Setter Property="MaxWidth" Value="90"/>
-        </Style>
-        <Style Selector="Panel.free">
-            <Setter Property="Width" Value="72"/>
-            <Setter Property="Height" Value="72"/>
-        </Style>
-        <Style Selector="Panel.free > Ellipse">
-            <Setter Property="Stroke" Value="{DynamicResource Md3OutlineBrush}"/>
-        </Style>
-        <Style Selector="Panel.free > TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
-        </Style>
-        <Style Selector="StackPanel.filters">
-            <Setter Property="Margin" Value="12,14,12,0"/>
-        </Style>
-        <Style Selector="ScrollViewer.filter-row">
-            <Setter Property="HorizontalScrollBarVisibility" Value="Hidden"/>
-        </Style>
-        <Style Selector="ItemsControl.cards">
-            <Setter Property="Margin" Value="8,4,8,16"/>
-        </Style>
-        <Style Selector="shared|TilePanel.cards">
-            <Setter Property="MinTileWidth" Value="104"/>
-            <Setter Property="ColumnSpacing" Value="4"/>
-            <Setter Property="RowSpacing" Value="4"/>
-        </Style>
-        <Style Selector="Button.figure shared|AssetImage">
-            <Setter Property="Width" Value="88"/>
-            <Setter Property="Height" Value="88"/>
-        </Style>
-        <Style Selector="Panel.figure-marks">
-            <Setter Property="Width" Value="96"/>
-            <Setter Property="Height" Value="92"/>
-        </Style>
-    </ContainerQuery>
+    <Style Selector="shared|AdaptivePanel.app.narrow shared|LabeledField.narrow-only, shared|AdaptivePanel.app.narrow Button.narrow-only, shared|AdaptivePanel.app.narrow m3c|IconButton.narrow-only">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.hint, shared|AdaptivePanel.app.narrow StackPanel.portal-panel > DockPanel.header, shared|AdaptivePanel.app.narrow Panel.disc > Image">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow TextBox.search">
+        <Setter Property="(shared:TitleBarPanel.Part)" Value="Fill"/>
+        <Setter Property="Width" Value="NaN"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.side-panel">
+        <Setter Property="DockPanel.Dock" Value="Bottom"/>
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="CornerRadius" Value="28,28,0,0"/>
+        <Setter Property="BoxShadow" Value="{StaticResource Md3Elevation1}"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.portal-panel">
+        <Setter Property="Margin" Value="16,14,16,16"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.disc">
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="Height" Value="90"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow UniformGrid.slots">
+        <Setter Property="Columns" Value="4"/>
+        <Setter Property="Margin" Value="0"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.slot">
+        <Setter Property="MaxWidth" Value="90"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.free">
+        <Setter Property="Width" Value="72"/>
+        <Setter Property="Height" Value="72"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.free > Ellipse">
+        <Setter Property="Stroke" Value="{DynamicResource Md3OutlineBrush}"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.free > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.filters">
+        <Setter Property="Margin" Value="12,14,12,0"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow ScrollViewer.filter-row">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Hidden"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow ItemsControl.cards">
+        <Setter Property="Margin" Value="8,4,8,16"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow shared|TilePanel.cards">
+        <Setter Property="MinTileWidth" Value="104"/>
+        <Setter Property="ColumnSpacing" Value="4"/>
+        <Setter Property="RowSpacing" Value="4"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Button.figure shared|AssetImage">
+        <Setter Property="Width" Value="88"/>
+        <Setter Property="Height" Value="88"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.figure-marks">
+        <Setter Property="Width" Value="96"/>
+        <Setter Property="Height" Value="92"/>
+    </Style>
 
 </Styles>

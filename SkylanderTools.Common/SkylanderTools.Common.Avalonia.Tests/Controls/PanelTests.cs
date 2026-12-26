@@ -1,6 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
+using Avalonia.Styling;
+using Avalonia.Threading;
 
 using SkylanderTools.Common.Avalonia.Controls;
 
@@ -39,6 +42,30 @@ public sealed class PanelTests
         Assert.Equal(55, panel.DesiredSize.Height);
         Assert.Equal(new Rect(110, 0, 100, 40), panel.Children[2].Bounds);
         Assert.Equal(new Rect(0, 45, 100, 10), panel.Children[3].Bounds);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(541, false)]
+    [InlineData(540, true)]
+    [InlineData(100, true)]
+    public void AdaptivePanel_IsNarrowUpToItsLimit(double width, bool isNarrow)
+    {
+        var panel = new AdaptivePanel { NarrowWidth = 540 };
+        var styled = new Border();
+        panel.Children.Add(styled);
+        panel.Styles.Add(new Style(selector => selector.OfType<AdaptivePanel>().Class("narrow").Descendant().OfType<Border>())
+        {
+            Setters = { new Setter(Layoutable.HeightProperty, 20.0) },
+        });
+        var window = new Window { Width = width, Height = 300, Content = panel };
+
+        window.Show();
+
+        Assert.Equal(isNarrow ? 20 : 300, styled.Bounds.Height);
+        window.Width = isNarrow ? 600 : 500;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(isNarrow ? 300 : 20, styled.Bounds.Height);
+        window.Close();
     }
 
     [AvaloniaFact]
