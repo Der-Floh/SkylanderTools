@@ -19,6 +19,12 @@ public sealed class FakeAssetService : ISkyAssetService
 
     public string? GetHatPicture(int hatId) => null;
 
+    public string? GetPerformanceModPicture(int vehicleId, int mod) => null;
+
+    public string? GetSpecialtyModPicture(int vehicleId, int mod) => null;
+
+    public string? GetHornPicture(int horn) => null;
+
     public string? GetTrinketPicture(int trinketId) => null;
 
     public string? GetVillainPicture(int villainId) => null;

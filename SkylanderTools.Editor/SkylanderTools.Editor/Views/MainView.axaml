@@ -66,6 +66,9 @@
                                 <views:PageTemplate DataType="editors:HatsViewModel">
                                     <views:HatsView/>
                                 </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:VehicleModsViewModel">
+                                    <views:VehicleModsView/>
+                                </views:PageTemplate>
                                 <views:PageTemplate DataType="editors:HeroicChallengesViewModel">
                                     <views:HeroicChallengesView/>
                                 </views:PageTemplate>

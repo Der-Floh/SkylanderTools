@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using SkylanderTools.Common.Core.Data.Catalog;
+
 namespace SkylanderTools.Common.Core.Data.Figures;
 
 /// <summary>An in-memory model of a SuperChargers vehicle's `.sky` save file.</summary>
@@ -10,6 +12,10 @@ public sealed partial class VehicleFile : SkyFile
 
     private const uint ShieldBits = 0b00_0001_1111;
     private const uint WeaponBits = 0b11_1110_0000;
+    private const int ModMask = 0b1111;
+    private const int PerformanceShift = 0;
+    private const int SpecialtyShift = 4;
+    private const int HornShift = 8;
 
     /// <summary>Total vehicle experience. Unlike Skylanders, this is a single self-contained value.</summary>
     [ObservableProperty]
@@ -29,7 +35,8 @@ public sealed partial class VehicleFile : SkyFile
     [NotifyPropertyChangedFor(nameof(ShieldLevel), nameof(WeaponLevel))]
     public partial uint VehicleFlags { get; set; }
 
-    /// <summary>Packed performance/specialty/horn mod bits; see the decoded properties below.</summary>
+    /// <summary>Packed performance/specialty/horn mod bits; see <see cref="PerformanceMod"/>, <see cref="SpecialtyMod"/> and
+    /// <see cref="Horn"/>.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PerformanceMod), nameof(SpecialtyMod), nameof(Horn))]
     public partial ushort ModFlags { get; set; }
@@ -75,14 +82,30 @@ public sealed partial class VehicleFile : SkyFile
     /// <summary>Purchased weapon level (0-5), decoded from <see cref="VehicleFlags"/> bits 5-9.</summary>
     public int WeaponLevel => BitCounter.Count(VehicleFlags & WeaponBits);
 
-    /// <summary>Performance mod id, decoded from <see cref="ModFlags"/> bits 0-3.</summary>
-    public int PerformanceMod => ModFlags & 0x0F;
+    /// <summary>The place of the performance mod in <see cref="VehicleMods.Performance"/>, stored in <see cref="ModFlags"/> bits 0-3.</summary>
+    public int PerformanceMod
+    {
+        get => GetMod(PerformanceShift);
+        set => SetMod(PerformanceShift, value);
+    }
 
-    /// <summary>Specialty mod id, decoded from <see cref="ModFlags"/> bits 4-7.</summary>
-    public int SpecialtyMod => (ModFlags >> 4) & 0x0F;
+    /// <summary>The place of the specialty mod in <see cref="VehicleMods.Specialty"/>, stored in <see cref="ModFlags"/> bits 4-7.</summary>
+    public int SpecialtyMod
+    {
+        get => GetMod(SpecialtyShift);
+        set => SetMod(SpecialtyShift, value);
+    }
 
-    /// <summary>Horn id, decoded from <see cref="ModFlags"/> bits 8-11.</summary>
-    public int Horn => (ModFlags >> 8) & 0x0F;
+    /// <summary>The place of the horn in <see cref="VehicleMods.Horn"/>, stored in <see cref="ModFlags"/> bits 8-11.</summary>
+    public int Horn
+    {
+        get => GetMod(HornShift);
+        set => SetMod(HornShift, value);
+    }
 
     internal VehicleFile(byte[] rawData) : base(rawData) { }
+
+    private int GetMod(int shift) => (ModFlags >> shift) & ModMask;
+
+    private void SetMod(int shift, int mod) => ModFlags = (ushort)((ModFlags & ~(ModMask << shift)) | ((mod & ModMask) << shift));
 }

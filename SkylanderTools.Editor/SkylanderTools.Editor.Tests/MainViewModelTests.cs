@@ -40,6 +40,10 @@ public sealed class MainViewModelTests : IDisposable
         await OpenAsync(TestFigures.Chopscotch);
         Assert.Equal([EditorPage.Figure, EditorPage.Hats, EditorPage.Challenges, EditorPage.Settings], GetPages());
 
+        await OpenAsync(TestFigures.JetStream);
+        Assert.IsType<VehicleEditorViewModel>(_viewModel.CurrentPage);
+        Assert.Equal([EditorPage.Figure, EditorPage.Mods, EditorPage.Settings], GetPages());
+
         await OpenAsync(TestFigures.MagicCrystal);
         Assert.IsType<CreationCrystalEditorViewModel>(_viewModel.CurrentPage);
         Assert.Equal([EditorPage.Figure, EditorPage.Appearance, EditorPage.Settings], GetPages());

@@ -33,6 +33,10 @@ public interface IFigureCatalogService
     /// <summary>Gets the choices for the looks of a vehicle.</summary>
     VehicleOptions GetVehicleOptions();
 
+    /// <summary>Gets the mods that fit on a vehicle, or <see langword="null"/> if it has none.</summary>
+    /// <param name="entry">The vehicle's catalog entry, or <see langword="null"/> for an unknown vehicle.</param>
+    VehicleModOptions? GetVehicleMods(SkyObjectEntry? entry);
+
     /// <summary>Gets every Heroic Challenge, in the order of their completion bits.</summary>
     IReadOnlyList<HeroicChallengeInfo> GetHeroicChallenges();
 

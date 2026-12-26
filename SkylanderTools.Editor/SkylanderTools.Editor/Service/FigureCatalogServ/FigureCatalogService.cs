@@ -72,6 +72,15 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     }
 
     /// <inheritdoc/>
+    public VehicleModOptions? GetVehicleMods(SkyObjectEntry? entry)
+        => entry is VehicleEntry { Id: { } id, Mods: { } mods }
+            ? new VehicleModOptions(
+                CreateModOptions(mods.Performance, mod => assetService.GetPerformanceModPicture(id, mod)),
+                CreateModOptions(mods.Specialty, mod => assetService.GetSpecialtyModPicture(id, mod)),
+                [.. mods.Horn.Select((name, horn) => CreateOption(horn, name, assetService.GetHornPicture))])
+            : null;
+
+    /// <inheritdoc/>
     public IReadOnlyList<HeroicChallengeInfo> GetHeroicChallenges()
         => [.. repository.GetHeroicChallenges().Select(challenge => new HeroicChallengeInfo(
             challenge.ToString(),
@@ -101,6 +110,11 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             && !entry.Variants.Contains(LightCoreTag)
             && repository.Games.Any(game => game.Game == entry.Game && game.SupportsWowPow)
             && repository.FindFirstGame(baseName) < entry.Game;
+
+    private static IReadOnlyList<FigureOption> CreateModOptions(IReadOnlyList<string> names, Func<int, string?> findPicture)
+        => [.. names.Select((name, mod) => CreateOption(mod, name, findPicture) with { Note = GetModNote(mod, names.Count) })];
+
+    private static string? GetModNote(int mod, int count) => mod == 0 ? "Starter" : mod == count - 1 ? "SuperCharged" : null;
 
     private static IReadOnlyList<FigureOption> CreateOptions(IEnumerable<NamedCatalogEntry> entries, Func<int, string?>? findPicture = null)
         => [.. entries.Select(entry => CreateOption(entry.Id, entry.DisplayName, findPicture))];
