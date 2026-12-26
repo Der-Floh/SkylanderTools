@@ -7495,8 +7495,8 @@
                         ],
                         "horn": [
                             "Scream Screech",
-                            "Organ Blast",
                             "Underworld Hum",
+                            "Organ Blast",
                             "Spectral Spooker"
                         ]
                     },
@@ -7526,8 +7526,8 @@
                         ],
                         "horn": [
                             "Scream Screech",
-                            "Organ Blast",
                             "Underworld Hum",
+                            "Organ Blast",
                             "Spectral Spooker"
                         ]
                     },
@@ -7556,8 +7556,8 @@
                         ],
                         "horn": [
                             "Revving Gurgler",
-                            "High-Tide Honker",
                             "Ocean Buzz",
+                            "High-Tide Honker",
                             "Thumpback Call"
                         ]
                     },
@@ -7646,8 +7646,8 @@
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7677,8 +7677,8 @@
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7708,8 +7708,8 @@
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7739,8 +7739,8 @@
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7770,8 +7770,8 @@
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7802,8 +7802,8 @@
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7860,8 +7860,8 @@
                         ],
                         "horn": [
                             "Mammoth Toot",
-                            "Wrecking Racket",
                             "Builder Boom",
+                            "Wrecking Racket",
                             "Hornfoolery"
                         ]
                     },
@@ -7888,10 +7888,10 @@
                             "Percussion Pusher"
                         ],
                         "horn": [
-                            "Creepy Critter Call Horn",
                             "Decomposition Horn",
                             "Cacoffiny Horn",
-                            "Honk O' Ween Horn"
+                            "Honkoween Horn",
+                            "Creepy Critter Call Horn"
                         ]
                     },
                     "subType": null
@@ -8009,8 +8009,8 @@
                             "Aqua Splitter"
                         ],
                         "horn": [
+                            "Dolphin Disorienter Horn",
                             "Blaring Seahorn",
-                            "Dolphin Disorientor Horn",
                             "Lost at Sea Signal Horn",
                             "High Pressure Whistle Horn"
                         ]
@@ -8040,8 +8040,8 @@
                             "Aqua Splitter"
                         ],
                         "horn": [
+                            "Dolphin Disorienter Horn",
                             "Blaring Seahorn",
-                            "Dolphin Disorientor Horn",
                             "Lost at Sea Signal Horn",
                             "High Pressure Whistle Horn"
                         ]
@@ -8071,8 +8071,8 @@
                             "Aqua Splitter"
                         ],
                         "horn": [
+                            "Dolphin Disorienter Horn",
                             "Blaring Seahorn",
-                            "Dolphin Disorientor Horn",
                             "Lost at Sea Signal Horn",
                             "High Pressure Whistle Horn"
                         ]
@@ -8203,8 +8203,8 @@
                         ],
                         "horn": [
                             "Clink Clankers",
-                            "Widget Whir",
                             "Gilded Gizmo",
+                            "Widget Whir",
                             "Honkamajig"
                         ]
                     },
@@ -8234,8 +8234,8 @@
                         ],
                         "horn": [
                             "Clink Clankers",
-                            "Widget Whir",
                             "Gilded Gizmo",
+                            "Widget Whir",
                             "Honkamajig"
                         ]
                     },
@@ -8263,8 +8263,8 @@
                         ],
                         "horn": [
                             "Redirectors",
-                            "Battery Buzz",
                             "Shield Sirens",
+                            "Battery Buzz",
                             "Grinding Gears"
                         ]
                     },
@@ -8294,8 +8294,8 @@
                         ],
                         "horn": [
                             "Redirectors",
-                            "Battery Buzz",
                             "Shield Sirens",
+                            "Battery Buzz",
                             "Grinding Gears"
                         ]
                     },
@@ -8456,8 +8456,8 @@
                         ],
                         "horn": [
                             "Bristle Whistle",
-                            "Graffiti Clamor",
                             "Airbrush Horn",
+                            "Graffiti Clamor",
                             "Hue Tone"
                         ]
                     },
@@ -8487,8 +8487,8 @@
                         ],
                         "horn": [
                             "Bristle Whistle",
-                            "Graffiti Clamor",
                             "Airbrush Horn",
+                            "Graffiti Clamor",
                             "Hue Tone"
                         ]
                     },
@@ -8575,8 +8575,8 @@
                             "Bonus Stage Boosters"
                         ],
                         "horn": [
-                            "Tree Top Whistle Horn",
                             "Howling Horn",
+                            "Tree Top Whistle Horn",
                             "Factory Valve Horn",
                             "Old School Sound Horn"
                         ]
@@ -8606,8 +8606,8 @@
                             "Bonus Stage Boosters"
                         ],
                         "horn": [
-                            "Tree Top Whistle Horn",
                             "Howling Horn",
+                            "Tree Top Whistle Horn",
                             "Factory Valve Horn",
                             "Old School Sound Horn"
                         ]
@@ -8636,8 +8636,8 @@
                         ],
                         "horn": [
                             "Cricket Crackler",
-                            "Mantis Clack",
                             "Grasshopper Honker",
+                            "Mantis Clack",
                             "Ant Alarm"
                         ]
                     },
