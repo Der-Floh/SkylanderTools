@@ -662,7 +662,7 @@
                         "name": "Marauder",
                         "description": "Further develop Voodood's skills with the axe.",
                         "upgrades": [
-                            { "name": "Shaman Style", "description": "Press Attack 1, Attack 1, HOLD Attack 2 for Axe Spin. Press Attack 1, Attack 1, HOLD Attack 3 for Magic Axe." },
+                            { "name": "Shaman Style", "description": "Press Attack 1, Attack 1, HOLD Attack 2 for Axe Spin. Press Attack 1, Attack 1, HOLD Attack 3 for Magic Axe. In Spyro's Adventure and Trap Team, it is the other way round." },
                             { "name": "Legendary Blade", "description": "Axe attack deals even MORE increased damage." },
                             { "name": "Hyperwire", "description": "Zipline Axe travels much faster and deals increased damage." }
                         ]
@@ -830,9 +830,9 @@
                         "name": "Ultimate Spinner",
                         "description": "Further develop Wrecking Ball's Force Field Ball attack.",
                         "upgrades": [
-                            { "name": "Forcefield Blast", "description": "While in your Force Field Ball, press Attack 3 to create a force field explosion." },
+                            { "name": "Forcefield Blast", "description": "While in your Force Field Ball, press Attack 3 to create a force field explosion. In Spyro's Adventure, Giants and Trap Team, press Attack 2 instead." },
                             { "name": "Swath of Terror", "description": "Force Field Ball is larger and does even MORE increased damage." },
-                            { "name": "It's Gotta Go Somewhere", "description": "While in your Force Field Ball, press Attack 2 to create a powerful burp attack." }
+                            { "name": "It's Gotta Go Somewhere", "description": "While in your Force Field Ball, press Attack 2 to create a powerful burp attack. In Spyro's Adventure, Giants and Trap Team, press Attack 3 instead." }
                         ]
                     },
                     "soulGem": { "name": "Enemy Slurp", "description": "Can swallow smaller enemies and recover a small amount of health." }
@@ -2356,13 +2356,13 @@
                         { "name": "Ground Grinder", "description": "Hold Attack 1 to hit the ground so hard that it makes a crack in the ground that damages enemies." },
                         { "name": "Rockslide", "description": "Press Attack 3 to break apart into boulders running over anything in their path." },
                         { "name": "Super Crusher", "description": "Hammer does increased damage." },
-                        { "name": "Cavelight Blast", "description": "While holding Attack 2, press Attack 3 to launch a pulse of energy that damages enemies." }
+                        { "name": "Cavelight Blast", "description": "While holding Attack 2, press Attack 3 to launch a pulse of energy that damages enemies. In Giants and Trap Team, press Attack 1 instead." }
                     ],
                     "pathA": {
                         "name": "Rock Grinder",
                         "description": "Further develop Crusher's Hammer Attacks.",
                         "upgrades": [
-                            { "name": "Crusher Combos", "description": "Press Attack 1, Attack 1, HOLD Attack 3 for Hammer Throw. Press Attack 1, Attack 1, HOLD Attack 2 for 360 spin." },
+                            { "name": "Crusher Combos", "description": "Press Attack 1, Attack 1, HOLD Attack 3 for Hammer Throw. Press Attack 1, Attack 1, HOLD Attack 2 for 360 spin. In Giants and Trap Team, it is the other way round." },
                             { "name": "Hammer Daddy", "description": "Hammer takes the face of Crusher's father and does increased damage." },
                             { "name": "Triple Ground Grinder", "description": "Hold Attack 1 to hit the ground and make three cracks appear to damage enemies." }
                         ]
@@ -2372,7 +2372,7 @@
                         "description": "Further develop Crusher's Rockslide attacks.",
                         "upgrades": [
                             { "name": "Controlled Rockslide", "description": "Control the direction of your Rockslide attack." },
-                            { "name": "Boulder Bombs", "description": "While in a Rockslide, press Attack 2 to detonate boulders." },
+                            { "name": "Boulder Bombs", "description": "While in a Rockslide, press Attack 2 to detonate boulders. In Giants and Trap Team, press Attack 1 instead." },
                             { "name": "Bedrock Armor", "description": "Special rock from deep within the earth provides increased armor." }
                         ]
                     },
@@ -2587,7 +2587,7 @@
                         "description": "Bouncer can fire off more rockets for greater damage.",
                         "upgrades": [
                             { "name": "Double Targets", "description": "Now target six enemies at a time with laser-guided rockets." },
-                            { "name": "Rockets On Demand", "description": "While holding Attack 2, press Attack 3 to launch unlimited rockets." },
+                            { "name": "Rockets On Demand", "description": "While holding Attack 2, press Attack 3 to launch unlimited rockets. In Giants and Trap Team, press Attack 1 instead." },
                             { "name": "Atomic Clouds", "description": "Shoulder Rockets leave explosions that damage enemies." }
                         ]
                     },
@@ -2600,7 +2600,7 @@
                             { "name": "Laser Mines", "description": "While holding Attack 3, press Attack 1 to drop laser mines." }
                         ]
                     },
-                    "soulGem": { "name": "Fists of Destruction!", "description": "While holding Attack 1, press Attack 3 to fire off rocket-powered homing fists." }
+                    "soulGem": { "name": "Fists of Destruction!", "description": "While holding Attack 1, press Attack 3 to fire off rocket-powered homing fists. In Giants and Trap Team, press Attack 2 instead." }
                 },
                 {
                     "ids": [111],
@@ -2642,7 +2642,7 @@
                         "name": "Treefolk Charger",
                         "description": "Provides more upgrades to the Sequoia Stampede attacks.",
                         "upgrades": [
-                            { "name": "Titanic Elbow Drop", "description": "Press Attack 3 while charging to perform one serious elbow drop move." },
+                            { "name": "Titanic Elbow Drop", "description": "Press Attack 3 while charging to perform one serious elbow drop move. In Giants and Trap Team, press Attack 1 instead." },
                             { "name": "Lightfooted", "description": "Charge longer and faster, doing more damage in the process." },
                             { "name": "Ultimate Stampede", "description": "Sequoia Stampede attack does maximum damage." }
                         ]
@@ -2684,7 +2684,7 @@
                             { "name": "Paratrooper Invasion", "description": "Shoot three Mushroom Paratroopers at once." }
                         ]
                     },
-                    "soulGem": { "name": "Self-Slingshot", "description": "Hold Attack 1 to slingshot Shroomboom towards enemies." }
+                    "soulGem": { "name": "Self-Slingshot", "description": "Hold Attack 1 to slingshot Shroomboom towards enemies. In Giants, press Attack 2 while holding it, and in SWAP Force Attack 3." }
                 },
                 {
                     "ids": [114],
@@ -2754,7 +2754,7 @@
                         "name": "Treefolk Charger",
                         "description": "Provides more upgrades to the Sequoia Stampede attacks.",
                         "upgrades": [
-                            { "name": "Titanic Elbow Drop", "description": "Press Attack 3 while charging to perform one serious elbow drop move." },
+                            { "name": "Titanic Elbow Drop", "description": "Press Attack 3 while charging to perform one serious elbow drop move. In Trap Team, press Attack 1 instead." },
                             { "name": "Lightfooted", "description": "Charge longer and faster, doing more damage in the process." },
                             { "name": "Ultimate Stampede", "description": "Sequoia Stampede attack does maximum damage." }
                         ]
@@ -2860,8 +2860,8 @@
                 { "ids": [1], "name": "Super Baby!", "description": "Hold Attack 2 to combine regular babies into one Super Baby." },
                 { "ids": [3], "name": "BIG Bolt!", "description": "Hold Attack 1 to throw the biggest bolt of lightning known to man!" },
                 { "ids": [4], "name": "Rolling Thunder!", "description": "While rolling, press Attack 3 to launch into the air and slam down." },
-                { "ids": [5], "name": "Dive Burrow", "description": "While burrowed, press Jump to perform Dive Burrow and dive back underground." },
-                { "ids": [7], "name": "Pulse Power!", "description": "While using Energy Beam attack, press Attack 3 to send a powerful pulse down the beam." },
+                { "ids": [5], "name": "Dive Burrow", "description": "While burrowed, press Jump to perform Dive Burrow and dive back underground. In Giants and Trap Team, press Attack 2 while in the air." },
+                { "ids": [7], "name": "Pulse Power!", "description": "While using Energy Beam attack, press Attack 3 to send a powerful pulse down the beam. In Giants and Trap Team, press Attack 2 instead." },
                 { "ids": [9], "name": "Lava Barf!", "description": "Hold Attack 3 to charge up a powerful stream of projectile lava barf." },
                 { "ids": [10], "name": "Blue Flame!", "description": "After executing Flame Form or Mega Slam attacks, Ignitor leaves a trail of blue fire." },
                 { "ids": [11], "name": "Speed Demon!", "description": "While dashing, press Attack 1 to run even faster and leave a new flame trail." },
@@ -2877,7 +2877,7 @@
                 { "ids": [25], "name": "Target Lock!", "description": "Hold Attack 3 to bring up a targeting reticle, press Attack 1 to hit target with a fruit Mortar." },
                 { "ids": [26], "name": "Knife Blender!", "description": "Hold Attack 1 to unleash a mega 360-degree knife slash attack." },
                 { "ids": [27], "name": "Auto-Nuts!", "description": "Hold Attack 2 to rapidly spit out a series of nuts." },
-                { "ids": [29], "name": "Skull Buddy!", "description": "Hold Attack 2 to charge up the Skull Storm, then press Attack 3 to conjure a giant skull pal." },
+                { "ids": [29], "name": "Skull Buddy!", "description": "Hold Attack 2 to charge up the Skull Storm, then press Attack 3 to conjure a giant skull pal. In Giants and Trap Team, press Attack 1 instead." },
                 { "ids": [30], "name": "Shield Skewer!", "description": "Hold Attack 2 and press Attack 1 to burst forward in a mega shield bash attack." },
                 { "ids": [32], "name": "Lightning Rain!", "description": "While flying, press Attack 2 to bring a great lightning blast down from the sky." }
             ],
