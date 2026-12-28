@@ -12,7 +12,8 @@ public interface ISkylanderRepository
     /// <summary>Finds a single catalog entry for a physical character id, picking the lowest variant id
     /// unless <paramref name="variant"/> pins an exact one.</summary>
     /// <param name="characterId">The physical NFC character id.</param>
-    /// <param name="variant">The variant id to match exactly, or <see langword="null"/> to pick the lowest one.</param>
+    /// <param name="variant">The variant id, or <see langword="null"/> to pick the lowest one. Only its top four bits,
+    /// the year the figure was made, may differ, since some figures were made again later.</param>
     /// <returns>The matching entry, or <see langword="null"/> if none is found.</returns>
     SkyObjectEntry? FindEntry(ushort characterId, ushort? variant = null);
 

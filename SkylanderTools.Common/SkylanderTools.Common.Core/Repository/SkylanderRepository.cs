@@ -9,6 +9,7 @@ namespace SkylanderTools.Common.Core.Repository;
 public sealed class SkylanderRepository : ISkylanderRepository
 {
     private const string DatabaseFileName = "database.jsonc";
+    private const ushort VersionMask = 0x0FFF;
 
     private readonly Lazy<SkyObjectDatabase> _database = new(LoadDatabase);
     private readonly Lazy<ILookup<int, SkyObjectEntry>> _entriesById;
@@ -30,7 +31,8 @@ public sealed class SkylanderRepository : ISkylanderRepository
         var entries = _entriesById.Value[characterId];
         return variant is null
             ? entries.OrderBy(entry => entry.VariantNumber).FirstOrDefault()
-            : entries.FirstOrDefault(entry => entry.VariantNumber == variant);
+            : entries.FirstOrDefault(entry => entry.VariantNumber == variant)
+                ?? entries.FirstOrDefault(entry => (entry.VariantNumber & VersionMask) == (variant & VersionMask));
     }
 
     /// <inheritdoc/>
