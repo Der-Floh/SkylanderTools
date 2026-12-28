@@ -5059,6 +5059,9 @@
                 {
                     "id": 210,
                     "variantId": "0x3002",
+                    "otherVariantIds": [
+                        "0x3001"
+                    ],
                     "displayName": "Biter's Bane",
                     "baseName": "Biter's Bane",
                     "element": "Magic",
@@ -5449,6 +5452,9 @@
                 {
                     "id": 215,
                     "variantId": "0x3009",
+                    "otherVariantIds": [
+                        "0x3001"
+                    ],
                     "displayName": "Fire Flower",
                     "baseName": "Fire Flower",
                     "element": "Fire",
@@ -5596,6 +5602,9 @@
                 {
                     "id": 217,
                     "variantId": "0x3003",
+                    "otherVariantIds": [
+                        "0x3001"
+                    ],
                     "displayName": "Oak Eagle",
                     "baseName": "Oak Eagle",
                     "element": "Life",

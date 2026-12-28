@@ -32,6 +32,7 @@ public sealed class SkylanderRepository : ISkylanderRepository
         return variant is null
             ? entries.OrderBy(entry => entry.VariantNumber).FirstOrDefault()
             : entries.FirstOrDefault(entry => entry.VariantNumber == variant)
+                ?? entries.FirstOrDefault(entry => entry.WasAlsoMadeWith(variant))
                 ?? entries.FirstOrDefault(entry => (entry.VariantNumber & VersionMask) == (variant & VersionMask));
     }
 

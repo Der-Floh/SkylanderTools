@@ -30,10 +30,11 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
 
     /// <summary>The number that <see cref="VariantId"/> stands for, as it is stored on a figure.</summary>
     [JsonIgnore]
-    public ushort? VariantNumber
-        => VariantId is not null && ushort.TryParse(VariantId.Replace(HexPrefix, ""), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var number)
-            ? number
-            : null;
+    public ushort? VariantNumber => ParseNumber(VariantId);
+
+    /// <summary>Further variant ids that the same toy was made with.</summary>
+    [ObservableProperty]
+    public partial ObservableCollection<string> OtherVariantIds { get; set; } = [];
 
     /// <summary>The stable name identifying this character across every game it appears in, regardless of variant.</summary>
     [ObservableProperty]
@@ -50,6 +51,9 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
     /// <summary>How this entry exists in the real world (physical figure, prototype, digital-only, or placeholder). Defaults to <see cref="SkyExistence.Normal"/>.</summary>
     [ObservableProperty]
     public partial SkyExistence Existence { get; set; } = SkyExistence.Normal;
+
+    /// <summary>Whether <paramref name="variant"/> is one of the <see cref="OtherVariantIds"/>.</summary>
+    public bool WasAlsoMadeWith(ushort? variant) => OtherVariantIds.Any(id => ParseNumber(id) == variant);
 
     /// <summary>The broad object category this entry belongs to.</summary>
     public abstract SkyObjectType Type { get; }
@@ -70,6 +74,11 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
     /// <summary>The relative path of this entry's picture within the shared artwork.</summary>
     [JsonIgnore]
     public string IconPath => $"{Type}/{Id}_{VariantId}.webp";
+
+    private static ushort? ParseNumber(string? variantId)
+        => variantId is not null && ushort.TryParse(variantId.Replace(HexPrefix, ""), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : null;
 
     // " (Top)"/" (Bottom)" marks a SWAP Force half - keep it after the variant tags, not folded in.
     private string BuildFileName()
