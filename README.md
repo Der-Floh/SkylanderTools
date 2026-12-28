@@ -10,15 +10,16 @@ The repository ships **two applications**:
 
 | App                          | What it does                                                                                                                                                                                |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **SkylanderTools Editor**    | Read, edit and re-write Skylanders figure save data (`.sky` dumps and live figures on a USB Portal of Power) — gold, XP, hats, upgrade paths, quests, heroic challenges, nickname and more. |
+| **SkylanderTools Editor**    | Read, edit and re-write Skylanders figure save data (`.sky` dumps and live figures on a USB Portal of Power) — gold, XP, hats, upgrades, quests, heroic challenges, nickname and more.      |
 | **Virtual Skylander Portal** | Put Skylanders on the virtual Portal of Power of emulators (e.g. RPCS3) with a click, drag-and-drop or a controller — no physical portal required.                                          |
 
 ### [Open the Editor in the browser](https://der-floh.github.io/SkylanderTools) · [Download for Windows and Linux](#download)
 
 ## Features
 
-- Edit Skylanders: experience, gold, hero points, hats, upgrade path, quests, heroic challenges, nickname, timestamps
-- Edit trapped villains, vehicles with their mods, and Creation Crystals with their whole appearance
+- Edit Skylanders: experience, gold, hero points, hats, upgrades, quests, heroic challenges, nickname, timestamps
+- Edit trapped villains, vehicles with their mods, and Creation Crystals with their experience and whole appearance
+- Upgrades, quests, mods and the parts of Imaginators have the names that the games give them
 - Read and write **physical Portals of Power** over USB (HID and WinUSB/libusb drivers)
 - Place figures on the **virtual portal** of emulators with a click, drag-and-drop or a controller, with search and filters for every game
 - Windows and Linux on x64 and ARM64, and the Editor in the browser
