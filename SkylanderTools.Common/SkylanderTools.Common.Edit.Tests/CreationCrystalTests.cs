@@ -26,6 +26,7 @@ public class CreationCrystalTests
         // Arrange
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankCreationCrystalFile(serializer);
+        file.Experience = 1434377;
         file.Money = 4321;
         file.CumulativeSeconds = 98765;
         file.Element = 6;
@@ -37,6 +38,7 @@ public class CreationCrystalTests
         var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
+        Assert.Equal(1434377u, roundTripped.Experience);
         Assert.Equal((ushort)4321, roundTripped.Money);
         Assert.Equal(98765u, roundTripped.CumulativeSeconds);
         Assert.Equal(6, roundTripped.Element);

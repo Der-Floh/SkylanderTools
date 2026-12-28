@@ -8,6 +8,11 @@ public sealed partial class CreationCrystalFile : SkyFile
     /// <summary>The most characters a nickname can have.</summary>
     public const int MaxNicknameLength = 32;
 
+    /// <summary>Total experience earned.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Level))]
+    public partial uint Experience { get; set; }
+
     /// <summary>Money currently held.</summary>
     [ObservableProperty]
     public partial ushort Money { get; set; }
@@ -34,6 +39,9 @@ public sealed partial class CreationCrystalFile : SkyFile
 
     /// <summary>The bit-packed appearance data (weapons, body parts, colors, battle class, sound).</summary>
     public CyosAppearance Appearance { get; private set; } = new();
+
+    /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
+    public int Level => ImaginatorLevels.GetLevel(Experience);
 
     internal CreationCrystalFile(byte[] rawData) : base(rawData) { }
 

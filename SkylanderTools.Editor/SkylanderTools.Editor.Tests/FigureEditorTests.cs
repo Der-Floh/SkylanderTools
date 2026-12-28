@@ -151,6 +151,9 @@ public class FigureEditorTests
 
         var vehicle = new VehicleEditorViewModel(TestFigures.Create<VehicleFile>(TestFigures.JetStream), TestFigures.Catalog, new AdvancedModeViewModel());
         AssertRing(vehicle, vehicle.LevelStarts, 20, experience => vehicle.Figure.Experience = experience);
+
+        var crystal = new CreationCrystalEditorViewModel(TestFigures.Create<CreationCrystalFile>(TestFigures.MagicCrystal), TestFigures.Catalog, new AdvancedModeViewModel());
+        AssertRing(crystal, crystal.LevelStarts, 80, experience => crystal.Figure.Experience = experience);
     }
 
     [Fact]
