@@ -2,6 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:catalog="using:SkylanderTools.Editor.Service.FigureCatalogServ"
+             xmlns:converters="using:SkylanderTools.Editor.Converters"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
@@ -11,10 +13,10 @@
     <ScrollViewer>
         <StackPanel Classes="page">
             <TextBlock Classes="page-title" Text="Appearance"/>
-            <Border Classes="banner">
+            <Border Classes="banner" IsVisible="{Binding IsEmpty}">
                 <DockPanel>
                     <shared:SvgIcon Source="{StaticResource InfoIcon}"/>
-                    <TextBlock Text="What each number looks like in the game isn’t fully known yet."/>
+                    <TextBlock Text="This crystal is still empty. The game lets you create an Imaginator when you use it for the first time."/>
                 </DockPanel>
             </Border>
             <ItemsControl ItemsSource="{Binding Groups}">
@@ -34,17 +36,39 @@
                                         <TextBlock Classes="card-title" Text="{Binding Name}"/>
                                     </DockPanel>
                                 </ToggleButton>
-                                <ItemsControl Classes="fold-content" ItemsSource="{Binding Values}" IsVisible="{Binding IsOpen}">
+                                <ItemsControl Classes="fold-content" ItemsSource="{Binding Items}" IsVisible="{Binding IsOpen}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <shared:TilePanel Classes="columns-2"/>
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="editors:AppearanceValueViewModel">
+                                    <ItemsControl.DataTemplates>
+                                        <DataTemplate DataType="editors:AppearancePartViewModel">
+                                            <StackPanel Classes="part">
+                                                <shared:LabeledField Label="{Binding Name}" Content="{Binding Selector}"/>
+                                                <ItemsControl Classes="colours" ItemsSource="{Binding Colors}" IsVisible="{Binding Colors.Count}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate DataType="editors:AppearanceColorViewModel">
+                                                            <ComboBox Classes="colour" ItemsSource="{Binding Selector.Options}" SelectedItem="{Binding Selector.Selected}"
+                                                                      ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                                                <ComboBox.ItemTemplate>
+                                                                    <DataTemplate DataType="catalog:FigureOption">
+                                                                        <Panel Classes="swatch">
+                                                                            <Ellipse Fill="{Binding Color, Converter={x:Static converters:ColorCodeConverter.Instance}}"/>
+                                                                            <shared:SvgIcon Source="{StaticResource DefaultColorIcon}" IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                                        </Panel>
+                                                                    </DataTemplate>
+                                                                </ComboBox.ItemTemplate>
+                                                            </ComboBox>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                        <DataTemplate DataType="editors:AppearanceSizeViewModel">
                                             <shared:NumberSlider Label="{Binding Name}" Maximum="{Binding Maximum}" Value="{Binding Value}"/>
                                         </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
+                                    </ItemsControl.DataTemplates>
                                 </ItemsControl>
                             </StackPanel>
                         </Border>

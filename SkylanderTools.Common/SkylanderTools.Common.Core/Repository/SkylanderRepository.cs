@@ -53,8 +53,12 @@ public sealed class SkylanderRepository : ISkylanderRepository
         => [.. Games.SelectMany(game => game.Trinkets)];
 
     /// <inheritdoc/>
-    public IReadOnlyList<NamedCatalogEntry> GetBattleClasses()
+    public IReadOnlyList<BattleClassEntry> GetBattleClasses()
         => [.. Games.SelectMany(game => game.BattleClasses)];
+
+    /// <inheritdoc/>
+    public ImaginatorParts GetImaginatorParts()
+        => Games.Select(game => game.ImaginatorParts).OfType<ImaginatorParts>().FirstOrDefault() ?? new ImaginatorParts();
 
     /// <inheritdoc/>
     public IReadOnlyList<VillainEntry> GetVillains()

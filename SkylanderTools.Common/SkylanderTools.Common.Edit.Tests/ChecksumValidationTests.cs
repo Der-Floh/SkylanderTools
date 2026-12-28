@@ -67,8 +67,8 @@ public class ChecksumValidationTests
     {
         // Arrange
         var file = SkyFileTestHelper.CreateBlankCreationCrystalFile(_serializer);
-        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
-            file.Appearance.Values[i] = (1 << CyosAppearance.Schema[i].Bits) - 1;
+        foreach (var field in CyosAppearance.Fields)
+            file.Appearance[field] = CyosAppearance.GetUnsetValue(field);
 
         // Act
         var decrypted = SkyFileTestHelper.Decrypt(_serializer.Serialize(file));

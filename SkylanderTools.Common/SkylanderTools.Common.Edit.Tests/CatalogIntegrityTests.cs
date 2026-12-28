@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 
 using Xunit;
 
@@ -143,6 +144,65 @@ public class CatalogIntegrityTests
 
         Assert.All(modsByVehicle, vehicles => Assert.Single(vehicles
             .Select(vehicle => string.Join('|', [.. vehicle.Mods!.Performance, .. vehicle.Mods.Specialty, .. vehicle.Mods.Horn])).Distinct()));
+    }
+
+    [Fact]
+    public void BattleClasses_HaveWeaponsAndPowersOfTheirOwn()
+    {
+        var classes = SkyFileTestHelper.CreateRepository().GetBattleClasses().Where(battleClass => battleClass.Weapons.Count > 0).ToList();
+
+        Assert.Equal(10, classes.Count);
+        Assert.All(classes, battleClass =>
+        {
+            var weapons = battleClass.Weapons.Select(weapon => weapon.Id).ToList();
+            Assert.All(weapons, weapon => Assert.Equal(battleClass.Id, (weapon / 100) + 1));
+            Assert.Contains(battleClass.StartWeapon, weapons);
+            Assert.True(battleClass.StartSecondaryWeapon is not { } second || weapons.Contains(second));
+            Assert.Contains(battleClass.StartWeaponPower, battleClass.WeaponPowers.Select(power => power.Id));
+            Assert.Contains(battleClass.StartSecretTechnique, battleClass.SecretTechniques.Select(power => power.Id));
+        });
+        AssertCanBeStored(CyosField.Weapon, [.. classes.SelectMany(battleClass => battleClass.Weapons)]);
+        AssertCanBeStored(CyosField.WeaponPower, [.. classes.SelectMany(battleClass => battleClass.WeaponPowers)]);
+        AssertCanBeStored(CyosField.SecretTechnique, [.. classes.SelectMany(battleClass => battleClass.SecretTechniques)]);
+    }
+
+    [Fact]
+    public void ImaginatorParts_CanBeStoredAndHaveNames()
+    {
+        var parts = SkyFileTestHelper.CreateRepository().GetImaginatorParts();
+
+        AssertCanBeStored(CyosField.Head, parts.Heads);
+        AssertCanBeStored(CyosField.Eyes, parts.Eyes);
+        AssertCanBeStored(CyosField.Ears, parts.Ears);
+        AssertCanBeStored(CyosField.Chest, parts.Chests);
+        AssertCanBeStored(CyosField.Arms, parts.Arms);
+        AssertCanBeStored(CyosField.Legs, parts.Legs);
+        AssertCanBeStored(CyosField.Tail, parts.Tails);
+        AssertCanBeStored(CyosField.Headgear, parts.Headgear);
+        AssertCanBeStored(CyosField.Backpack, parts.Backpacks);
+        AssertCanBeStored(CyosField.ShoulderGuards, parts.ShoulderGuards);
+        AssertCanBeStored(CyosField.ArmGuards, parts.ArmGuards);
+        AssertCanBeStored(CyosField.LegGuards, parts.LegGuards);
+        AssertCanBeStored(CyosField.Aura, parts.Auras);
+        AssertCanBeStored(CyosField.CatchphraseStart, parts.CatchphraseStarts);
+        AssertCanBeStored(CyosField.CatchphraseEnd, parts.CatchphraseEnds);
+        AssertCanBeStored(CyosField.Voice, parts.Voices);
+        AssertCanBeStored(CyosField.VoiceEffect, parts.VoiceEffects);
+        AssertCanBeStored(CyosField.SoundEffects, parts.SoundEffects);
+        AssertCanBeStored(CyosField.Music, parts.Music);
+        AssertCanBeStored(CyosField.ElementalPower, [.. parts.ElementalPowers.Select(power => new NamedCatalogEntry { Id = power.Id, DisplayName = power.DisplayName })]);
+        Assert.All(parts.ElementalPowers.CountBy(power => power.Element), powers => Assert.Equal(8, powers.Value));
+        Assert.Equal(67, parts.Colors.Distinct().Count());
+        Assert.All(parts.Colors, color => Assert.Matches("^#[0-9A-F]{6}$", color));
+    }
+
+    private static void AssertCanBeStored(CyosField field, IReadOnlyCollection<NamedCatalogEntry> parts)
+    {
+        Assert.NotEmpty(parts);
+        Assert.All(parts, part => Assert.InRange(part.Id, 0, CyosAppearance.GetUnsetValue(field) - 1));
+        Assert.All(parts, part => Assert.False(string.IsNullOrWhiteSpace(part.DisplayName)));
+        Assert.Equal(parts.Count, parts.DistinctBy(part => part.Id).Count());
+        Assert.Equal(parts.Count, parts.DistinctBy(part => part.DisplayName).Count());
     }
 
     private static void AssertEachHasItsOwnArtwork(string folder, IEnumerable<string> names)

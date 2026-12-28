@@ -466,6 +466,85 @@
     </Style>
     <Style Selector="ItemsControl.fold-content">
         <Setter Property="Margin" Value="0,24,0,0"/>
+        <Setter Property="ClipToBounds" Value="False"/>
+    </Style>
+
+    <Style Selector="StackPanel.part">
+        <Setter Property="Spacing" Value="4"/>
+    </Style>
+    <Style Selector="ItemsControl.colours">
+        <Setter Property="Margin" Value="-5,0,0,0"/>
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ComboBox.colour">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <WrapPanel Width="296"/>
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Ellipse Name="PART_StateLayer" Fill="{TemplateBinding Foreground}" Opacity="0"/>
+                    <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding ItemTemplate}" Background="Transparent"/>
+                    <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}" IsLightDismissEnabled="True">
+                        <Border Background="{DynamicResource Md3SurfaceContainerBrush}" CornerRadius="12" Padding="8">
+                            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                        </Border>
+                    </Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ComboBox.colour ComboBoxItem">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Ellipse Name="PART_StateLayer" Fill="{TemplateBinding Foreground}" Opacity="0"/>
+                    <Ellipse Name="PART_Ring" Stroke="{DynamicResource Md3PrimaryBrush}" StrokeThickness="2" IsVisible="False"/>
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Background="Transparent"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <!-- Every four colours are shades of the same one. -->
+    <Style Selector="ComboBox.colour ComboBoxItem:nth-child(8n+4)">
+        <Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+    <Style Selector="ComboBox.colour ComboBoxItem:selected /template/ Ellipse#PART_Ring">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="ComboBox.colour:pointerover /template/ Ellipse#PART_StateLayer, ComboBox.colour ComboBoxItem:pointerover /template/ Ellipse#PART_StateLayer">
+        <Setter Property="Opacity" Value="0.16"/>
+    </Style>
+    <Style Selector="ComboBox.colour:focus-visible /template/ Ellipse#PART_StateLayer, ComboBox.colour ComboBoxItem:focus-visible /template/ Ellipse#PART_StateLayer">
+        <Setter Property="Opacity" Value="0.24"/>
+    </Style>
+    <Style Selector="Panel.swatch">
+        <Setter Property="Width" Value="26"/>
+        <Setter Property="Height" Value="26"/>
+    </Style>
+    <Style Selector="Panel.swatch > Ellipse">
+        <Setter Property="Stroke" Value="{DynamicResource Md3OutlineBrush}"/>
+        <Setter Property="StrokeThickness" Value="1"/>
+    </Style>
+    <Style Selector="Panel.swatch > shared|SvgIcon">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Height" Value="16"/>
     </Style>
 
     <Style Selector="shared|AdaptivePanel.tree.narrow StackPanel.tree">

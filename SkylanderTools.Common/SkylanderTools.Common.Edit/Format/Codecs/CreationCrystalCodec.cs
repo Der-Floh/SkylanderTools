@@ -28,8 +28,8 @@ internal sealed class CreationCrystalCodec()
         file.LastReset = main.ReadTimestamp(LastResetOffset);
 
         var reader = new SkyBitReader(main.ReadBytes(AppearanceOffset, CyosAppearance.ByteLength));
-        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
-            file.Appearance.Values[i] = reader.Read(CyosAppearance.Schema[i].Bits);
+        foreach (var field in CyosAppearance.Fields)
+            file.Appearance[field] = reader.Read(CyosAppearance.GetBitCount(field));
     }
 
     protected override void Write(CreationCrystalFile file, SaveData save)
@@ -45,8 +45,8 @@ internal sealed class CreationCrystalCodec()
 
         var appearance = main.ReadBytes(AppearanceOffset, CyosAppearance.ByteLength);
         var writer = new SkyBitWriter(appearance);
-        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
-            writer.Write(file.Appearance.Values[i], CyosAppearance.Schema[i].Bits);
+        foreach (var field in CyosAppearance.Fields)
+            writer.Write(file.Appearance[field], CyosAppearance.GetBitCount(field));
         main.WriteBytes(AppearanceOffset, appearance);
     }
 }

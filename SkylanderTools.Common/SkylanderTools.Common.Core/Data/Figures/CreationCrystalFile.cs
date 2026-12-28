@@ -37,8 +37,11 @@ public sealed partial class CreationCrystalFile : SkyFile
     [ObservableProperty]
     public partial DateTime? LastReset { get; set; }
 
-    /// <summary>The bit-packed appearance data (weapons, body parts, colors, battle class, sound).</summary>
+    /// <summary>The parts, colours, powers and sounds of the Imaginator.</summary>
     public CyosAppearance Appearance { get; private set; } = new();
+
+    /// <summary>The element that the Imaginator plays with: that of the crystal, or else the stored one.</summary>
+    public SkylanderElement? EffectiveElement => Entry?.Element ?? ParseStoredElement();
 
     /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
     public int Level => ImaginatorLevels.GetLevel(Experience);
@@ -52,4 +55,7 @@ public sealed partial class CreationCrystalFile : SkyFile
         clone.Appearance = Appearance.Clone();
         return clone;
     }
+
+    private SkylanderElement? ParseStoredElement()
+        => Enum.TryParse<SkylanderElement>(((ImaginatorElement)Element).ToString(), out var element) && Enum.IsDefined(element) ? element : null;
 }

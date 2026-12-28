@@ -31,7 +31,10 @@ public interface ISkylanderRepository
     IReadOnlyList<NamedCatalogEntry> GetTrinkets();
 
     /// <summary>Gets the selectable Imaginator battle classes.</summary>
-    IReadOnlyList<NamedCatalogEntry> GetBattleClasses();
+    IReadOnlyList<BattleClassEntry> GetBattleClasses();
+
+    /// <summary>Gets what self-made Imaginators can be put together from.</summary>
+    ImaginatorParts GetImaginatorParts();
 
     /// <summary>Gets the villains that can be trapped.</summary>
     IReadOnlyList<VillainEntry> GetVillains();

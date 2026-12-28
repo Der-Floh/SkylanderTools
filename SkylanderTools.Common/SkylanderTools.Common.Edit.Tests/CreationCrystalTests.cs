@@ -1,3 +1,5 @@
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Edit.Extensions;
 
@@ -72,21 +74,16 @@ public class CreationCrystalTests
         // Arrange: set each field to a distinct value that fits its bit width.
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankCreationCrystalFile(serializer);
-        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
-        {
-            var max = (1 << CyosAppearance.Schema[i].Bits) - 1;
-            file.Appearance.Values[i] = (i * 37 + 11) & max;
-        }
+        foreach (var field in CyosAppearance.Fields)
+            file.Appearance[field] = CreateValue(field);
 
         // Act
         var roundTripped = SkyFileTestHelper.RoundTrip(serializer, file);
 
         // Assert
-        for (var i = 0; i < CyosAppearance.Schema.Count; i++)
-        {
-            var max = (1 << CyosAppearance.Schema[i].Bits) - 1;
-            Assert.Equal((i * 37 + 11) & max, roundTripped.Appearance.Values[i]);
-        }
+        Assert.All(CyosAppearance.Fields, field => Assert.Equal(CreateValue(field), roundTripped.Appearance[field]));
+
+        static int CreateValue(CyosField field) => ((int)field * 37 + 11) & CyosAppearance.GetUnsetValue(field);
     }
 
     [Fact]
@@ -96,7 +93,7 @@ public class CreationCrystalTests
         var serializer = SkyFileTestHelper.CreateSerializer();
         var file = SkyFileTestHelper.CreateBlankCreationCrystalFile(serializer);
         file.Money = 100;
-        file.Appearance["Battle Class"] = 5;
+        file.Appearance.BattleClass = 5;
 
         // Act
         var serialized = serializer.Serialize(file, SkyFileFormat.NFC);
@@ -108,13 +105,38 @@ public class CreationCrystalTests
     }
 
     [Fact]
-    public void Schema_TotalBitsFitWithinTheCyosStruct()
-    {
-        // Guards the transcribed bit-width table against overrunning the packed region.
-        var totalBits = 0;
-        foreach (var field in CyosAppearance.Schema)
-            totalBits += field.Bits;
+    public void Appearance_FillsItsBytes()
+        => Assert.Equal(CyosAppearance.ByteLength, (CyosAppearance.Fields.Sum(CyosAppearance.GetBitCount) + 7) / 8);
 
-        Assert.True(totalBits <= CyosAppearance.ByteLength * 8, $"CYOS schema uses {totalBits} bits");
+    [Fact]
+    public void BattleClass_BringsTheWeaponsAndPowersThatGoWithIt()
+    {
+        var classes = SkyFileTestHelper.CreateRepository().GetBattleClasses();
+        var appearance = new CyosAppearance { [CyosField.Head] = 23 };
+
+        appearance.Apply(classes.Single(battleClass => battleClass.DisplayName == "Quickshot"));
+        Assert.Equal((3, 200, 200, 300, 22), GetClassValues());
+
+        appearance.Apply(classes.Single(battleClass => battleClass.DisplayName == "Bowslinger"));
+        Assert.Equal((2, 106, 1023, 0, 27), GetClassValues());
+        Assert.Equal(23, appearance[CyosField.Head]);
+
+        (int, int, int, int, int) GetClassValues() => (appearance.BattleClass, appearance[CyosField.Weapon], appearance[CyosField.SecondaryWeapon],
+            appearance[CyosField.WeaponPower], appearance[CyosField.SecretTechnique]);
+    }
+
+    [Fact]
+    public void EffectiveElement_IsThatOfTheCrystalOrElseTheStoredOne()
+    {
+        var file = SkyFileTestHelper.CreateBlankCreationCrystalFile(SkyFileTestHelper.CreateSerializer());
+        file.Element = (byte)ImaginatorElement.Undead;
+        file.Entry = new CreationCrystalEntry { Element = SkylanderElement.Magic };
+        Assert.Equal(SkylanderElement.Magic, file.EffectiveElement);
+
+        file.Entry = null;
+        Assert.Equal(SkylanderElement.Undead, file.EffectiveElement);
+
+        file.Element = (byte)ImaginatorElement.None;
+        Assert.Null(file.EffectiveElement);
     }
 }

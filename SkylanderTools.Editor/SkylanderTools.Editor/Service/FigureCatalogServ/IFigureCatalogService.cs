@@ -27,6 +27,18 @@ public interface IFigureCatalogService
     /// <summary>Gets the battle classes of Imaginators.</summary>
     IReadOnlyList<FigureOption> GetBattleClasses();
 
+    /// <summary>Finds a battle class by its number.</summary>
+    BattleClassEntry? FindBattleClass(int id);
+
+    /// <summary>Gets the weapons and powers of a battle class.</summary>
+    BattleClassOptions GetBattleClassOptions(int id);
+
+    /// <summary>Gets the Elemental Powers of an element.</summary>
+    IReadOnlyList<FigureOption> GetElementalPowers(SkylanderElement? element);
+
+    /// <summary>Gets the parts and sounds that every self-made Imaginator can have.</summary>
+    ImaginatorOptions GetImaginatorOptions();
+
     /// <summary>Gets the elements that can be stored for 3D-printed Imaginators.</summary>
     IReadOnlyList<FigureOption> GetImaginatorElements();
 

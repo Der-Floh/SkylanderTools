@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 using SkylanderTools.Editor.ViewModels.Editors;
@@ -152,18 +153,71 @@ public class FigureEditorTests
         var vehicle = new VehicleEditorViewModel(TestFigures.Create<VehicleFile>(TestFigures.JetStream), TestFigures.Catalog, new AdvancedModeViewModel());
         AssertRing(vehicle, vehicle.LevelStarts, 20, experience => vehicle.Figure.Experience = experience);
 
-        var crystal = new CreationCrystalEditorViewModel(TestFigures.Create<CreationCrystalFile>(TestFigures.MagicCrystal), TestFigures.Catalog, new AdvancedModeViewModel());
+        var crystal = CreateCrystalEditor(TestFigures.MagicCrystal);
         AssertRing(crystal, crystal.LevelStarts, 80, experience => crystal.Figure.Experience = experience);
     }
 
     [Fact]
-    public void Appearance_ShowsEveryValueOfTheFigureOnce()
+    public void Appearance_OffersEveryValueThatTheClassDoesNotDecideOnce()
     {
-        var appearance = new AppearanceViewModel(new CyosAppearance());
+        var figure = new CyosAppearance { BattleClass = 3 };
+        var items = new AppearanceViewModel(figure, SkylanderElement.Fire, TestFigures.Catalog).Groups.SelectMany(group => group.Items).ToList();
+        var selectors = items.OfType<AppearancePartViewModel>().SelectMany(part => part.Colors.Select(color => color.Selector).Prepend(part.Selector));
 
-        var shown = appearance.Groups.SelectMany(group => group.Values).Select(value => value.Name).Append(CyosAppearance.BattleClassField);
-        Assert.Equal(CyosAppearance.Schema.Select(field => field.Name).Order(), shown.Order());
-        Assert.All(appearance.Groups, group => Assert.NotEmpty(group.Values));
+        var changedFields = selectors.Select(selector => FindChange(() => selector.Selected = selector.Options.First(option => option != selector.Selected)))
+            .Concat(items.OfType<AppearanceSizeViewModel>().Select(size => FindChange(() => size.Value = size.Maximum)));
+
+        Assert.Equal(CyosAppearance.Fields.Except([CyosField.BattleClass, CyosField.SecondaryWeapon]), changedFields.Order());
+
+        CyosField FindChange(Action change)
+        {
+            var before = figure.Clone();
+            change();
+            return CyosAppearance.Fields.Single(field => figure[field] != before[field]);
+        }
+    }
+
+    [Fact]
+    public void Appearance_KeepsValuesThatHaveNoName()
+    {
+        var figure = new CyosAppearance { BattleClass = 1, [CyosField.Head] = 156, [CyosField.Headgear] = 1023 };
+        var body = new AppearanceViewModel(figure, SkylanderElement.Fire, TestFigures.Catalog).Groups[0];
+        var gear = new AppearanceViewModel(figure, SkylanderElement.Fire, TestFigures.Catalog).Groups[1];
+
+        Assert.Equal("Unknown (#156)", body.Items.OfType<AppearancePartViewModel>().Single(part => part.Name == "Head").Choice);
+        Assert.Equal("Not set", body.Items.OfType<AppearancePartViewModel>().Single(part => part.Name == "Chest").Choice);
+        Assert.Equal("Not set", gear.Items.OfType<AppearancePartViewModel>().Single(part => part.Name == "Headgear").Choice);
+    }
+
+    [Fact]
+    public void BattleClass_ChangesTheWeaponAndPowersOnOffer()
+    {
+        var crystal = CreateCrystalEditor(TestFigures.MagicCrystal);
+
+        crystal.BattleClass.Selected = crystal.BattleClass.Options.Single(option => option.Name == "Quickshot");
+        var powers = crystal.Appearance.Groups.Single(group => group.Name == "Powers");
+        Assert.Equal("Quad Cannons", crystal.Appearance.Groups.Single(group => group.Name == "Gear").Summary);
+        Assert.Equal("Marksman, Not set, Death Blossom", powers.Summary);
+        Assert.Equal([2, 9, 4], powers.Items.OfType<AppearancePartViewModel>().Select(part => part.Selector.Options.Count));
+
+        crystal.BattleClass.Selected = crystal.BattleClass.Options.Single(option => option.Name == "Knight");
+        Assert.Equal("Trusty Sword", crystal.Appearance.Groups.Single(group => group.Name == "Gear").Summary);
+        Assert.Equal("Duelist, Not set, Upper-Cutting Sword", powers.Summary);
+    }
+
+    [Fact]
+    public void ElementOfAPrintedImaginator_ChangesItsElementalPower()
+    {
+        var printed = CreateCrystalEditor(TestFigures.PrintedImaginator);
+        printed.Element.Selected = printed.Element.Options.Single(option => option.Name == "Earth");
+        Assert.Equal(100, printed.Figure.Appearance[CyosField.ElementalPower]);
+
+        printed.Element.Selected = printed.Element.Options.Single(option => option.Name == "Dark");
+        Assert.Equal(450, printed.Figure.Appearance[CyosField.ElementalPower]);
+
+        var crystal = CreateCrystalEditor(TestFigures.MagicCrystal);
+        crystal.Element.Selected = crystal.Element.Options.Single(option => option.Name == "Earth");
+        Assert.Equal(0, crystal.Figure.Appearance[CyosField.ElementalPower]);
     }
 
     [Fact]
@@ -174,12 +228,16 @@ public class FigureEditorTests
         var changes = 0;
         crystal.Changed += () => changes++;
 
-        crystal.Appearance.Groups[0].Values[0].Value = 5;
+        var head = crystal.Appearance.Groups[0].Items.OfType<AppearancePartViewModel>().First().Selector;
+        head.Selected = head.Options[5];
         crystal.BattleClass.Selected = crystal.BattleClass.Options[^1];
         crystal.Figure.Nickname = "CY";
 
         Assert.Equal(3, changes);
     }
+
+    private static CreationCrystalEditorViewModel CreateCrystalEditor(ushort characterId)
+        => new(TestFigures.Create<CreationCrystalFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());
 
     private static SkylanderEditorViewModel CreateSkylanderEditor(ushort characterId)
         => new(TestFigures.Create<SkylanderFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());

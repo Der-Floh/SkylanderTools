@@ -16,14 +16,23 @@ public sealed class CreationCrystalEditorViewModel : FigureEditorViewModel
     public CreationCrystalEditorViewModel(CreationCrystalFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
     {
         Figure = figure;
-        Element = new(catalog.GetImaginatorElements(), () => figure.Element, id => figure.Element = (byte)id);
+        Appearance = new(figure.Appearance, figure.EffectiveElement, catalog);
+        Appearance.Changed += RaiseChanged;
+        Element = new(catalog.GetImaginatorElements(), () => figure.Element, id =>
+        {
+            var previous = figure.EffectiveElement;
+            figure.Element = (byte)id;
+            if (figure.EffectiveElement != previous)
+                Appearance.ChangeElement(figure.EffectiveElement);
+        });
         BattleClass = new(catalog.GetBattleClasses(), () => figure.Appearance.BattleClass, id =>
         {
-            figure.Appearance.BattleClass = id;
-            RaiseChanged();
+            if (catalog.FindBattleClass(id) is not { } battleClass)
+                return;
+
+            figure.Appearance.Apply(battleClass);
+            Appearance.ShowBattleClass();
         });
-        Appearance = new(figure.Appearance);
-        Appearance.Changed += RaiseChanged;
         History = new(
             new("Last reset", () => figure.LastReset, value => figure.LastReset = value),
             new("Last placed", () => figure.LastPlaced, value => figure.LastPlaced = value),

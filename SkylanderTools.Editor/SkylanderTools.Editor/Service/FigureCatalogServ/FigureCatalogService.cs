@@ -57,7 +57,48 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             .OrderBy(villain => villain.Name, StringComparer.OrdinalIgnoreCase)];
 
     /// <inheritdoc/>
-    public IReadOnlyList<FigureOption> GetBattleClasses() => CreateOptions(repository.GetBattleClasses());
+    public IReadOnlyList<FigureOption> GetBattleClasses()
+        => [.. repository.GetBattleClasses().Select(battleClass => CreateOption(battleClass.Id, battleClass.DisplayName))];
+
+    /// <inheritdoc/>
+    public BattleClassEntry? FindBattleClass(int id) => repository.GetBattleClasses().FirstOrDefault(battleClass => battleClass.Id == id);
+
+    /// <inheritdoc/>
+    public BattleClassOptions GetBattleClassOptions(int id)
+        => FindBattleClass(id) is { } battleClass
+            ? new BattleClassOptions(CreateSortedOptions(battleClass.Weapons), CreateOptions(battleClass.WeaponPowers), CreateOptions(battleClass.SecretTechniques))
+            : new BattleClassOptions([], [], []);
+
+    /// <inheritdoc/>
+    public IReadOnlyList<FigureOption> GetElementalPowers(SkylanderElement? element)
+        => [.. repository.GetImaginatorParts().ElementalPowers.Where(power => power.Element == element).Select(power => CreateOption(power.Id, power.DisplayName))];
+
+    /// <inheritdoc/>
+    public ImaginatorOptions GetImaginatorOptions()
+    {
+        var parts = repository.GetImaginatorParts();
+        return new ImaginatorOptions(
+            CreateSortedOptions(parts.Heads),
+            CreateSortedOptions(parts.Eyes),
+            CreateSortedOptions(parts.Ears),
+            CreateSortedOptions(parts.Chests),
+            CreateSortedOptions(parts.Arms),
+            CreateSortedOptions(parts.Legs),
+            CreateSortedOptions(parts.Tails),
+            CreateSortedOptions(parts.Headgear),
+            CreateSortedOptions(parts.Backpacks),
+            CreateSortedOptions(parts.ShoulderGuards),
+            CreateSortedOptions(parts.ArmGuards),
+            CreateSortedOptions(parts.LegGuards),
+            CreateSortedOptions(parts.Auras),
+            CreateSortedOptions(parts.CatchphraseStarts),
+            CreateSortedOptions(parts.CatchphraseEnds),
+            CreateSortedOptions(parts.Voices),
+            CreateSortedOptions(parts.VoiceEffects),
+            CreateSortedOptions(parts.SoundEffects),
+            CreateSortedOptions(parts.Music),
+            [new FigureOption(0, "Default colour"), .. parts.Colors.Select((color, index) => new FigureOption(index + 1, $"Colour {index + 1}", Color: color))]);
+    }
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetImaginatorElements()
@@ -120,6 +161,10 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
     private static IReadOnlyList<FigureOption> CreateOptions(IEnumerable<NamedCatalogEntry> entries, Func<int, string?>? findPicture = null)
         => [.. entries.Select(entry => CreateOption(entry.Id, entry.DisplayName, findPicture))];
+
+    // Parts that stand for nothing special come first.
+    private static IReadOnlyList<FigureOption> CreateSortedOptions(IEnumerable<NamedCatalogEntry> entries)
+        => [.. CreateOptions(entries).OrderBy(option => option.Name is not ("None" or "Default")).ThenBy(option => option.Name, StringComparer.OrdinalIgnoreCase)];
 
     private static FigureOption CreateOption(int? id, string? name, Func<int, string?>? findPicture = null)
         => new(id ?? 0, name ?? $"#{id}", findPicture?.Invoke(id ?? 0));

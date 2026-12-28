@@ -52,7 +52,11 @@ public sealed partial class SkyObjectGameData : ObservableObject
     /// <summary>Selectable Imaginator battle classes (Imaginators only; empty otherwise).</summary>
     [JsonPropertyName("battleClasses")]
     [ObservableProperty]
-    public partial ObservableCollection<NamedCatalogEntry> BattleClasses { get; set; } = [];
+    public partial ObservableCollection<BattleClassEntry> BattleClasses { get; set; } = [];
+
+    /// <summary>The selectable parts of self-made Imaginators (Imaginators only; null otherwise).</summary>
+    [ObservableProperty]
+    public partial ImaginatorParts? ImaginatorParts { get; set; }
 
     /// <summary>This game's trappable villains (Trap Team only; empty otherwise).</summary>
     [JsonPropertyName("villains")]
