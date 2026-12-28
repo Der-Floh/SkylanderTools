@@ -18,9 +18,11 @@ public sealed record UpgradeTree(
 /// <summary>One of the two paths that a figure can take with its upgrades.</summary>
 /// <param name="Name">The name of the path.</param>
 /// <param name="Upgrades">Its upgrades.</param>
-public sealed record UpgradePathInfo(string Name, IReadOnlyList<UpgradeInfo> Upgrades);
+/// <param name="Description">What its upgrades improve, or <see langword="null"/> if that isn't known.</param>
+public sealed record UpgradePathInfo(string Name, IReadOnlyList<UpgradeInfo> Upgrades, string? Description = null);
 
 /// <summary>An upgrade of a figure.</summary>
 /// <param name="Name">The name of the upgrade.</param>
+/// <param name="Description">What it does, or <see langword="null"/> if that isn't known.</param>
 /// <param name="Picture">Its picture, or <see langword="null"/> if it has none.</param>
-public sealed record UpgradeInfo(string Name, string? Picture = null);
+public sealed record UpgradeInfo(string Name, string? Description = null, string? Picture = null);

@@ -178,10 +178,29 @@ public class CatalogIntegrityTests
         Assert.Distinct(upgrades.SelectMany(skylander => skylander.Ids));
         Assert.All(upgrades, skylander =>
         {
-            string[] names = [.. skylander.Base, .. skylander.PathA.Upgrades, .. skylander.PathB.Upgrades, skylander.SoulGem, skylander.SkyChi ?? "-"];
+            string[] names = [.. GetUpgrades(skylander).Select(upgrade => upgrade.DisplayName)];
             Assert.Distinct(names);
             Assert.NotEqual(skylander.PathA.DisplayName, skylander.PathB.DisplayName);
             Assert.All([.. names, skylander.PathA.DisplayName, skylander.PathB.DisplayName], name => Assert.Matches(@"^\S(.*\S)?$", name));
+        });
+    }
+
+    [Fact]
+    public void Upgrades_HaveADescriptionWithoutTheButtonSignsOfTheGames()
+    {
+        var games = SkyFileTestHelper.CreateRepository().Games;
+        var upgrades = games.SelectMany(game => game.Upgrades).ToList();
+        string[] descriptions =
+        [
+            .. upgrades.SelectMany(GetUpgrades).Select(upgrade => upgrade.Description),
+            .. upgrades.SelectMany(skylander => new[] { skylander.PathA.Description, skylander.PathB.Description }),
+            .. games.SelectMany(game => game.WowPows).Select(wowPow => wowPow.Description),
+        ];
+
+        Assert.All(descriptions, description =>
+        {
+            Assert.Matches(@"^[\w'""].*[.!?]$", description);
+            Assert.DoesNotMatch(@"[][{}<>`^~|_]|\s\s", description);
         });
     }
 
@@ -245,6 +264,9 @@ public class CatalogIntegrityTests
         Assert.Equal(67, parts.Colors.Distinct().Count());
         Assert.All(parts.Colors, color => Assert.Matches("^#[0-9A-F]{6}$", color));
     }
+
+    private static IEnumerable<UpgradeEntry> GetUpgrades(SkylanderUpgrades skylander)
+        => [.. skylander.Base, .. skylander.PathA.Upgrades, .. skylander.PathB.Upgrades, .. new[] { skylander.SoulGem, skylander.SkyChi }.OfType<UpgradeEntry>()];
 
     private static void AssertCanBeStored(CyosField field, IReadOnlyCollection<NamedCatalogEntry> parts)
     {

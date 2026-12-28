@@ -1,3 +1,5 @@
+using SkylanderTools.Editor.Service.FigureCatalogServ;
+
 using Xunit;
 
 namespace SkylanderTools.Editor.Tests;
@@ -24,6 +26,11 @@ public sealed class FigureCatalogServiceTests
     }
 
     [Fact]
+    public void WowPow_HasADescriptionLikeEveryOtherUpgrade()
+        => Assert.Equal("While flying, press Attack 2 to shoot fireballs and perform a flaming slam.",
+            TestFigures.Catalog.GetUpgradeTree(TestFigures.Repository.FindEntry(TestFigures.Spyro, 0x1801)).WowPow?.Description);
+
+    [Fact]
     public void Upgrades_HaveNumbersIfTheirNamesAreNotKnown()
-        => Assert.Equal("Upgrade 1", TestFigures.Catalog.GetUpgradeTree(entry: null).Base[0].Name);
+        => Assert.Equal(new UpgradeInfo("Upgrade 1"), TestFigures.Catalog.GetUpgradeTree(entry: null).Base[0]);
 }
