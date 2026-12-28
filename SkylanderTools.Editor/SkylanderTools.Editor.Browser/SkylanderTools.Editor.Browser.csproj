@@ -47,6 +47,7 @@
   <!-- The pictures make up most of the app, so they stay beside it and are downloaded when they are shown. -->
   <ItemGroup>
     <SkyPicture Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Assets\Assets\SkyAssets\**\*.webp" />
+    <SkyPicture Include="..\SkylanderTools.Editor.Assets\Assets\SkyAssets\**\*.webp" />
     <Content Include="@(SkyPicture)" Link="wwwroot\pictures\%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 

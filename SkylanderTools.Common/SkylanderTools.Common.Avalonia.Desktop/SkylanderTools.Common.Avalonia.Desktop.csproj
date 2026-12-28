@@ -18,6 +18,5 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SkylanderTools.Common.Avalonia\SkylanderTools.Common.Avalonia.csproj" />
-    <ProjectReference Include="..\SkylanderTools.Common.Avalonia.Assets\SkylanderTools.Common.Avalonia.Assets.csproj" />
   </ItemGroup>
 </Project>

@@ -18,6 +18,7 @@
   </Folder>
   <Folder Name="/SkylanderTools.Editor/">
     <Project Path="SkylanderTools.Editor/SkylanderTools.Cli/SkylanderTools.Cli.csproj" />
+    <Project Path="SkylanderTools.Editor/SkylanderTools.Editor.Assets/SkylanderTools.Editor.Assets.csproj" />
     <Project Path="SkylanderTools.Editor/SkylanderTools.Editor.Browser/SkylanderTools.Editor.Browser.csproj" />
     <Project Path="SkylanderTools.Editor/SkylanderTools.Editor.Desktop/SkylanderTools.Editor.Desktop.csproj" />
     <Project Path="SkylanderTools.Editor/SkylanderTools.Editor.Tests/SkylanderTools.Editor.Tests.csproj" />

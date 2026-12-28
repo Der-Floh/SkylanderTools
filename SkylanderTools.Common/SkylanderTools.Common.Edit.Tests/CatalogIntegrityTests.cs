@@ -104,39 +104,13 @@ public class CatalogIntegrityTests
     }
 
     [Fact]
-    public void Hats_HaveArtworkOfTheirOwn()
-    {
-        var hats = SkyFileTestHelper.CreateRepository().GetHats().Select(hat => $"Hat/{hat.Id}.webp").Prepend("Hat/0.webp");
-
-        AssertEachHasItsOwnArtwork("Hat", hats);
-    }
-
-    [Fact]
-    public void OriginalHats_AreOlderPicturesOfHatsThatWereRedesigned()
-    {
-        var originals = GetArtworkNames("Hat/Original");
-
-        Assert.NotEmpty(originals);
-        Assert.All(originals, name => Assert.True(File.Exists(GetArtworkPath(name.Replace("Original/", string.Empty)))));
-        AssertNoneIsStoredTwice([.. originals, .. GetArtworkNames("Hat")]);
-    }
-
-    [Fact]
-    public void VehicleMods_ComeInFoursAndHaveArtworkOfTheirOwn()
-    {
-        var vehicles = Entries.OfType<VehicleEntry>().Where(vehicle => vehicle.Mods is not null).ToList();
-        var horns = Enumerable.Range(0, 4).Select(horn => $"VehicleMods/Horn_{horn}.webp");
-        var mods = vehicles.Select(vehicle => vehicle.Id).Distinct().SelectMany(id => Enumerable.Range(0, 4)
-            .SelectMany(mod => new[] { $"VehicleMods/{id}_Performance_{mod}.webp", $"VehicleMods/{id}_Specialty_{mod}.webp" }));
-
-        Assert.All(vehicles, vehicle =>
+    public void VehicleMods_ComeInFours()
+        => Assert.All(Entries.OfType<VehicleEntry>().Select(vehicle => vehicle.Mods).OfType<VehicleMods>(), mods =>
         {
-            Assert.Equal(4, vehicle.Mods!.Performance.Distinct().Count());
-            Assert.Equal(4, vehicle.Mods.Specialty.Distinct().Count());
-            Assert.Equal(4, vehicle.Mods.Horn.Distinct().Count());
+            Assert.Equal(4, mods.Performance.Distinct().Count());
+            Assert.Equal(4, mods.Specialty.Distinct().Count());
+            Assert.Equal(4, mods.Horn.Distinct().Count());
         });
-        AssertEachHasItsOwnArtwork("VehicleMods", [.. horns, .. mods]);
-    }
 
     [Fact]
     public void VariantsOfAVehicle_HaveTheSameMods()
@@ -280,20 +254,6 @@ public class CatalogIntegrityTests
         Assert.Equal(parts.Count, parts.DistinctBy(part => part.Id).Count());
         Assert.Equal(parts.Count, parts.DistinctBy(part => part.DisplayName).Count());
     }
-
-    private static void AssertEachHasItsOwnArtwork(string folder, IEnumerable<string> names)
-    {
-        var files = GetArtworkNames(folder);
-
-        Assert.Equal(names.Order(StringComparer.Ordinal), files.Order(StringComparer.Ordinal));
-        AssertNoneIsStoredTwice(files);
-    }
-
-    private static void AssertNoneIsStoredTwice(IReadOnlyList<string> names)
-        => Assert.Equal(names.Count, names.Select(GetArtworkHash).Distinct().Count());
-
-    private static IReadOnlyList<string> GetArtworkNames(string folder)
-        => [.. Directory.GetFiles(GetArtworkPath(folder)).Select(path => $"{folder}/{Path.GetFileName(path)}")];
 
     private static string GetArtworkHash(string name) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(name))));
 

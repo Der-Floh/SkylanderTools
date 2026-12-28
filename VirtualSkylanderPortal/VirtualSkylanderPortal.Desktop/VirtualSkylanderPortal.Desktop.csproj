@@ -12,6 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Assets\SkylanderTools.Common.Avalonia.Assets.csproj" />
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia.Desktop\SkylanderTools.Common.Avalonia.Desktop.csproj" />
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Controller.Sdl3\SkylanderTools.Common.Controller.Sdl3.csproj" />
     <ProjectReference Include="..\VirtualSkylanderPortal\VirtualSkylanderPortal.csproj" />

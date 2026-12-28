@@ -4,7 +4,7 @@ using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 
 namespace SkylanderTools.Common.Avalonia.Assets;
 
-/// <summary>The pictures that are built into this library.</summary>
+/// <summary>The pictures of the figures, which are built into this library.</summary>
 public sealed class EmbeddedPictureStore : IPictureStore
 {
     private const string PicturesUri = "avares://SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/";
