@@ -1,5 +1,6 @@
 using System.Text;
 
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Common.Edit.Format.Codecs;
@@ -28,6 +29,7 @@ internal sealed class SkylanderCodec() : FigureCodec<SkylanderFile>(SaveLayout.F
     private const int GiantsQuestsOffset = 0x87;
     private const int SwapForceQuestsOffset = 0x97;
     private const int QuestsLength = 9;
+    private const int OwnQuestLength = 16;
 
     private const int FirstGiantsHat = 46;
     private const int FirstSwapForceHat = 97;
@@ -171,6 +173,12 @@ internal sealed class SkylanderCodec() : FigureCodec<SkylanderFile>(SaveLayout.F
         file.HeroicChallengerComplete = giants.ReadFlag();
         file.ArenaArtistComplete = giants.ReadFlag();
         file.ElementalistProgress = (ushort)giants.Read(13);
+        if (GetGiantsQuestLengths(file.Entry?.Element) is var (first, second))
+        {
+            file.GiantsElementalQuest1Progress = (ushort)giants.Read(first);
+            file.GiantsElementalQuest2Progress = (ushort)giants.Read(second);
+            file.GiantsOwnQuestProgress = (ushort)giants.Read(OwnQuestLength);
+        }
 
         var swapForce = new SkyBitReader(extension.ReadBytes(SwapForceQuestsOffset, QuestsLength));
         file.BadguyBasherProgress = (ushort)swapForce.Read(10);
@@ -179,6 +187,9 @@ internal sealed class SkylanderCodec() : FigureCodec<SkylanderFile>(SaveLayout.F
         file.TrueGladiatorProgress = (byte)swapForce.Read(4);
         file.TotallyMaxedOutComplete = swapForce.ReadFlag();
         file.SwapForceElementalistProgress = (ushort)swapForce.Read(13);
+        file.SwapForceElementalQuest1Progress = (ushort)swapForce.Read(8);
+        file.SwapForceElementalQuest2Progress = (ushort)swapForce.Read(9);
+        file.SwapForceOwnQuestProgress = (ushort)swapForce.Read(OwnQuestLength);
     }
 
     private static void WriteQuests(SkylanderFile file, SaveArea extension)
@@ -191,6 +202,12 @@ internal sealed class SkylanderCodec() : FigureCodec<SkylanderFile>(SaveLayout.F
         giants.WriteFlag(file.HeroicChallengerComplete);
         giants.WriteFlag(file.ArenaArtistComplete);
         giants.Write(file.ElementalistProgress, 13);
+        if (GetGiantsQuestLengths(file.Entry?.Element) is var (first, second))
+        {
+            giants.Write(file.GiantsElementalQuest1Progress, first);
+            giants.Write(file.GiantsElementalQuest2Progress, second);
+            giants.Write(file.GiantsOwnQuestProgress, OwnQuestLength);
+        }
         extension.WriteBytes(GiantsQuestsOffset, giantsQuests);
 
         var swapForceQuests = extension.ReadBytes(SwapForceQuestsOffset, QuestsLength);
@@ -201,8 +218,25 @@ internal sealed class SkylanderCodec() : FigureCodec<SkylanderFile>(SaveLayout.F
         swapForce.Write(file.TrueGladiatorProgress, 4);
         swapForce.WriteFlag(file.TotallyMaxedOutComplete);
         swapForce.Write(file.SwapForceElementalistProgress, 13);
+        swapForce.Write(file.SwapForceElementalQuest1Progress, 8);
+        swapForce.Write(file.SwapForceElementalQuest2Progress, 9);
+        swapForce.Write(file.SwapForceOwnQuestProgress, OwnQuestLength);
         extension.WriteBytes(SwapForceQuestsOffset, swapForceQuests);
     }
+
+    // Giants gives a quest only as many bits as its goal needs, so the place of the last quests depends on the element.
+    private static (int First, int Second)? GetGiantsQuestLengths(SkylanderElement? element) => element switch
+    {
+        SkylanderElement.Air => (5, 9),
+        SkylanderElement.Earth => (5, 5),
+        SkylanderElement.Fire => (5, 1),
+        SkylanderElement.Water => (1, 5),
+        SkylanderElement.Life => (8, 8),
+        SkylanderElement.Undead => (2, 1),
+        SkylanderElement.Magic => (5, 1),
+        SkylanderElement.Tech => (6, 5),
+        _ => null,
+    };
 
     private readonly record struct BitField(int Shift, int Count)
     {

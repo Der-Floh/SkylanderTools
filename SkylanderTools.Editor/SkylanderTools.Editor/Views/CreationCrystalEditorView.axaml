@@ -17,9 +17,20 @@
 
             <Border Classes="card">
                 <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Progress"/>
+                    <StackPanel>
+                        <shared:NumberSlider Label="Experience" Marks="{Binding LevelStarts}" Value="{Binding Figure.Experience}"/>
+                        <TextBlock Classes="help" Text="{Binding Level.NextLevelText}"/>
+                        <TextBlock Classes="help" Text="The game stops at level 15, plus one for every Sensei you have used."/>
+                    </StackPanel>
+                    <shared:NumberSlider Label="Money" Maximum="65535" Value="{Binding Figure.Money}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
                     <TextBlock Classes="card-title" Text="Imaginator"/>
-                    <shared:TilePanel Classes="columns-3">
-                        <shared:NumberSlider Label="Money" Maximum="65535" Value="{Binding Figure.Money}"/>
+                    <shared:TilePanel Classes="columns-2">
                         <shared:LabeledField Label="Battle class" Content="{Binding BattleClass}"/>
                         <StackPanel Classes="level-field">
                             <shared:LabeledField Label="Element" Content="{Binding Element}"/>

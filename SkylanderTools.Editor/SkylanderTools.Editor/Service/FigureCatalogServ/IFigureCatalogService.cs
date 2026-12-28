@@ -27,6 +27,18 @@ public interface IFigureCatalogService
     /// <summary>Gets the battle classes of Imaginators.</summary>
     IReadOnlyList<FigureOption> GetBattleClasses();
 
+    /// <summary>Finds a battle class by its number.</summary>
+    BattleClassEntry? FindBattleClass(int id);
+
+    /// <summary>Gets the weapons and powers of a battle class.</summary>
+    BattleClassOptions GetBattleClassOptions(int id);
+
+    /// <summary>Gets the Elemental Powers of an element.</summary>
+    IReadOnlyList<FigureOption> GetElementalPowers(SkylanderElement? element);
+
+    /// <summary>Gets the parts and sounds that every self-made Imaginator can have.</summary>
+    ImaginatorOptions GetImaginatorOptions();
+
     /// <summary>Gets the elements that can be stored for 3D-printed Imaginators.</summary>
     IReadOnlyList<FigureOption> GetImaginatorElements();
 
@@ -40,7 +52,17 @@ public interface IFigureCatalogService
     /// <summary>Gets every Heroic Challenge, in the order of their completion bits.</summary>
     IReadOnlyList<HeroicChallengeInfo> GetHeroicChallenges();
 
-    /// <summary>Gets the upgrades a figure offers.</summary>
+    /// <summary>Gets the quests that a game gives a figure, or none if it has none for it.</summary>
+    IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry? entry);
+
+    /// <summary>Finds the symbol of an element.</summary>
+    string GetElementSymbol(SkylanderElement element);
+
+    /// <summary>Gets the upgrades a figure offers. If their names aren't known, they are numbered.</summary>
     /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
-    UpgradeTreeShape GetUpgradeTreeShape(SkyObjectEntry? entry);
+    SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry);
+
+    /// <summary>Gets the name of the Wow Pow a figure offers, or <see langword="null"/> if it has none.</summary>
+    /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
+    string? GetWowPow(SkyObjectEntry? entry);
 }

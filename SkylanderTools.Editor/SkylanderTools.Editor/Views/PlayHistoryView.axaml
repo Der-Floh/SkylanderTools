@@ -17,7 +17,7 @@
                 <controls:Fact Label="{Binding First.Label}" Icon="{StaticResource FirstPlayedIcon}" Content="{Binding First.Display}"/>
                 <controls:Fact Label="{Binding Last.Label}" Icon="{StaticResource LastPlayedIcon}" Content="{Binding Last.Display}"/>
                 <controls:Fact Label="Time on portal" Icon="{StaticResource TimeIcon}" Content="{Binding SecondsOnPortal, Converter={StaticResource DurationConverter}}"/>
-                <controls:Fact Label="Enemies defeated" Icon="{StaticResource EnemyIcon}" Content="{Binding DefeatedEnemies?.Value}"
+                <controls:Fact Label="Enemies defeated" Icon="{StaticResource EnemyIcon}" Content="{Binding DefeatedEnemies?.ValueText}"
                                IsVisible="{Binding DefeatedEnemies, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </shared:TilePanel>
 

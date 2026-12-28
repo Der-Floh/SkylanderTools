@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using SkylanderTools.Common.Core.Data.Figures;
@@ -5,7 +7,7 @@ using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
-/// <summary>The editor of a Creation Crystal: money, nickname, battle class, appearance and play history.</summary>
+/// <summary>The editor of a Creation Crystal: progress, nickname, battle class, appearance and play history.</summary>
 public sealed class CreationCrystalEditorViewModel : FigureEditorViewModel
 {
     /// <param name="figure">The figure under edit.</param>
@@ -14,20 +16,30 @@ public sealed class CreationCrystalEditorViewModel : FigureEditorViewModel
     public CreationCrystalEditorViewModel(CreationCrystalFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : base(figure, advancedMode)
     {
         Figure = figure;
-        Element = new(catalog.GetImaginatorElements(), () => figure.Element, id => figure.Element = (byte)id);
+        Appearance = new(figure.Appearance, figure.EffectiveElement, catalog);
+        Appearance.Changed += RaiseChanged;
+        Element = new(catalog.GetImaginatorElements(), () => figure.Element, id =>
+        {
+            var previous = figure.EffectiveElement;
+            figure.Element = (byte)id;
+            if (figure.EffectiveElement != previous)
+                Appearance.ChangeElement(figure.EffectiveElement);
+        });
         BattleClass = new(catalog.GetBattleClasses(), () => figure.Appearance.BattleClass, id =>
         {
-            figure.Appearance.BattleClass = id;
-            RaiseChanged();
+            if (catalog.FindBattleClass(id) is not { } battleClass)
+                return;
+
+            figure.Appearance.Apply(battleClass);
+            Appearance.ShowBattleClass();
         });
-        Appearance = new(figure.Appearance);
-        Appearance.Changed += RaiseChanged;
         History = new(
             new("Last reset", () => figure.LastReset, value => figure.LastReset = value),
             new("Last placed", () => figure.LastPlaced, value => figure.LastPlaced = value),
             () => figure.CumulativeSeconds,
             value => figure.CumulativeSeconds = value,
             advancedMode);
+        figure.PropertyChanged += OnFigureChanged;
     }
 
     /// <summary>The figure under edit.</summary>
@@ -43,6 +55,18 @@ public sealed class CreationCrystalEditorViewModel : FigureEditorViewModel
 
     public PlayHistoryViewModel History { get; }
 
+    /// <summary>The experience at which every level starts.</summary>
+    public IReadOnlyList<double> LevelStarts { get; } = LevelProgress.GetLevelStarts(ImaginatorLevels.MaxLevel, ImaginatorLevels.GetExperience);
+
+    /// <inheritdoc/>
+    public override LevelProgress Level => LevelProgress.Create(Figure.Level, Figure.Experience, LevelStarts);
+
     /// <inheritdoc/>
     public override ObservableObject? GetPage(EditorPage page) => page == EditorPage.Appearance ? Appearance : base.GetPage(page);
+
+    private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(CreationCrystalFile.Experience))
+            OnPropertyChanged(nameof(Level));
+    }
 }

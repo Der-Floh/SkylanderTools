@@ -13,6 +13,7 @@
     <controls:SvgIconSource x:Key="CompletionIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/radio_button_unchecked.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/check_circle_filled.svg"/>
     <controls:SvgIconSource x:Key="ConnectedIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/link.svg"/>
     <controls:SvgIconSource x:Key="CopyIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/content_copy.svg"/>
+    <controls:SvgIconSource x:Key="DefaultColorIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/format_color_reset.svg"/>
     <controls:SvgIconSource x:Key="DisconnectedIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/link_off.svg"/>
     <controls:SvgIconSource x:Key="ElementIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/air.svg"/>
     <controls:SvgIconSource x:Key="EnemyIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/skull.svg"/>

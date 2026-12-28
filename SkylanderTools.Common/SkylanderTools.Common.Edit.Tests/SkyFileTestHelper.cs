@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Core.Repository;
@@ -29,6 +30,9 @@ internal static class SkyFileTestHelper
 
     internal static SkylanderFile CreateBlankSkylanderFile(ISkyFileSerializer serializer, ushort variant = 0)
         => (SkylanderFile)CreateBlankFile(serializer, UnknownCharacterId, variant);
+
+    internal static SkylanderFile CreateBlankSkylanderFile(ISkyFileSerializer serializer, SkyObjectEntry entry)
+        => (SkylanderFile)CreateBlankFile(serializer, (ushort)entry.Id!, (ushort)entry.VariantNumber!);
 
     internal static VehicleFile CreateBlankVehicleFile(ISkyFileSerializer serializer)
         => (VehicleFile)CreateBlankFile(serializer, VehicleCharacterId);

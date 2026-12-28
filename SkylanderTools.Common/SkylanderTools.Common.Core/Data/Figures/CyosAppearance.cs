@@ -1,138 +1,65 @@
+using SkylanderTools.Common.Core.Data.Catalog;
+
 namespace SkylanderTools.Common.Core.Data.Figures;
 
-/// <summary>One field in the CYOS (Imaginators) appearance struct: its name and bit width.</summary>
-/// <param name="name">The human-readable field name.</param>
-/// <param name="bits">The number of bits the field occupies in the packed stream.</param>
-public readonly struct CyosField(string name, int bits)
-{
-    /// <summary>The human-readable field name.</summary>
-    public string Name { get; } = name;
-
-    /// <summary>The number of bits the field occupies in the packed stream.</summary>
-    public int Bits { get; } = bits;
-}
-
-/// <summary>The bit-packed appearance data of a Creation Crystal Imaginator (weapons, body parts, colors,
-/// battle class, sound, and power flags), stored as one value per <see cref="Schema"/> field.</summary>
-/// <remarks>
-/// The exact field semantics come from the community format notes, which flag this struct as still being
-/// worked out - so treat individual field meanings as provisional. The bit widths and ordering are what
-/// make a load/save round-trip byte-exact, and those are pinned by <see cref="Schema"/>.
-/// </remarks>
+/// <summary>The packed data of a self-made Imaginator: its parts, colours, powers and sounds.</summary>
 public sealed class CyosAppearance
 {
-    /// <summary>The name of the field that holds the battle class.</summary>
-    public const string BattleClassField = "Battle Class";
-
-    /// <summary>The ordered field layout of the packed appearance stream.</summary>
-    public static IReadOnlyList<CyosField> Schema { get; } =
-    [
-        new("Primary Weapon", 10),
-        new("Secondary Weapon", 10),
-        new("Backpack", 10),
-        new("Headgear", 10),
-        new("Leg Guards", 10),
-        new("Arm Guards", 10),
-        new("Shoulder Guards", 10),
-        new("Ears", 10),
-        new("Lower Body Scale", 4),
-        new("Upper Body Scale", 4),
-        new("Height", 4),
-        new("Muscle Scale", 4),
-        new("Head Scale", 4),
-        new("Tail Width", 4),
-        new("Head", 10),
-        new("Torso", 10),
-        new("Arms", 10),
-        new("Legs/Tasset", 10),
-        new("Tail", 7),
-        new("Head Color 1", 7),
-        new("Head Color 2", 7),
-        new("Head Color 3", 7),
-        new("Head Color 4", 7),
-        new("Head Color 5", 7),
-        new("Ear Color", 7),
-        new("Arms Color 1", 7),
-        new("Arms Color 2", 7),
-        new("Arms Color 3", 7),
-        new("Arms Color 4", 7),
-        new("Arms Color 5", 7),
-        new("Torso Color 1", 7),
-        new("Torso Color 2", 7),
-        new("Torso Color 3", 7),
-        new("Torso Color 4", 7),
-        new("Torso Color 5", 7),
-        new("Legs Color 1", 7),
-        new("Legs Color 2", 7),
-        new("Legs Color 3", 7),
-        new("Legs Color 4", 7),
-        new("Legs Color 5", 7),
-        new("Eye Color 1", 7),
-        new("Eye Color 2", 7),
-        new("Tail Color 1", 7),
-        new("Tail Color 2", 7),
-        new("Ears Color 1", 7),
-        new("Ears Color 2", 7),
-        new("Ears Color 3", 7),
-        new("Headgear Color 1", 7),
-        new("Headgear Color 2", 7),
-        new("Headgear Color 3", 7),
-        new("Arm Guards Color 1", 7),
-        new("Arm Guards Color 2", 7),
-        new("Arm Guards Color 3", 7),
-        new("Shoulder Guards Color 1", 7),
-        new("Shoulder Guards Color 2", 7),
-        new("Shoulder Guards Color 3", 7),
-        new("Backpack Color 1", 7),
-        new("Backpack Color 2", 7),
-        new("Backpack Color 3", 7),
-        new("Leg Guards Color 1", 7),
-        new("Leg Guards Color 2", 7),
-        new("Leg Guards Color 3", 7),
-        new("Second Power Flags", 10),
-        new("Tertiary Power Flags", 10),
-        new(BattleClassField, 7),
-        new("Aura", 6),
-        new("Sound Effects", 8),
-        new("Eyes", 6),
-        new("Catchphrase 1", 8),
-        new("Catchphrase 2", 8),
-        new("Music", 8),
-        new("Voice", 8),
-        new("Voice Filter", 7),
-        new("Primary Power Flags", 9),
-    ];
-
-    /// <summary>The total number of bytes the packed appearance stream occupies.</summary>
+    /// <summary>The number of bytes that the packed data has.</summary>
     public const int ByteLength = 0x45;
 
-    /// <summary>The value of each <see cref="Schema"/> field, in the same order.</summary>
-    public int[] Values { get; private set; } = new int[Schema.Count];
+    /// <summary>The highest value of the body sizes.</summary>
+    public const int MaxSize = 8;
 
-    /// <summary>Gets or sets a field's value by its <see cref="Schema"/> name.</summary>
-    public int this[string fieldName]
+    /// <summary>Every field, in the order in which a figure stores them.</summary>
+    public static IReadOnlyList<CyosField> Fields { get; } = Enum.GetValues<CyosField>();
+
+    /// <summary>The value of each field, in the order of <see cref="Fields"/>.</summary>
+    public int[] Values { get; private set; } = new int[Fields.Count];
+
+    /// <summary>The value of a field.</summary>
+    public int this[CyosField field]
     {
-        get => Values[IndexOf(fieldName)];
-        set => Values[IndexOf(fieldName)] = value;
+        get => Values[(int)field];
+        set => Values[(int)field] = value;
     }
 
-    /// <summary>The battle class id, used to interpret several other fields (see the format notes).</summary>
+    /// <summary>The number of the battle class, which decides the weapons and most powers an Imaginator can have.</summary>
     public int BattleClass
     {
-        get => this[BattleClassField];
-        set => this[BattleClassField] = value;
+        get => this[CyosField.BattleClass];
+        set => this[CyosField.BattleClass] = value;
+    }
+
+    /// <summary>Gets the number of bits that a field has.</summary>
+    public static int GetBitCount(CyosField field) => field switch
+    {
+        >= CyosField.LowerBodySize and <= CyosField.TailSize => 4,
+        CyosField.Aura or CyosField.Eyes => 6,
+        >= CyosField.HeadSkinColor and <= CyosField.LegGuardsColor3 => 7,
+        CyosField.Tail or CyosField.BattleClass or CyosField.VoiceEffect => 7,
+        CyosField.SoundEffects or CyosField.CatchphraseStart or CyosField.CatchphraseEnd or CyosField.Music or CyosField.Voice => 8,
+        CyosField.WeaponPower => 9,
+        _ => 10,
+    };
+
+    /// <summary>Gets the value with which a field says that nothing was chosen, the highest one it can have.</summary>
+    public static int GetUnsetValue(CyosField field) => (1 << GetBitCount(field)) - 1;
+
+    /// <summary>Changes the battle class and, as only certain weapons and powers go with it, gives the Imaginator those that the
+    /// game starts the class with.</summary>
+    public void Apply(BattleClassEntry battleClass)
+    {
+        BattleClass = battleClass.Id;
+        if (battleClass.Weapons.Count == 0)
+            return;
+
+        this[CyosField.Weapon] = battleClass.StartWeapon;
+        this[CyosField.SecondaryWeapon] = battleClass.StartSecondaryWeapon ?? GetUnsetValue(CyosField.SecondaryWeapon);
+        this[CyosField.WeaponPower] = battleClass.StartWeaponPower;
+        this[CyosField.SecretTechnique] = battleClass.StartSecretTechnique;
     }
 
     /// <summary>Creates a deep copy of this appearance.</summary>
     public CyosAppearance Clone() => new() { Values = (int[])Values.Clone() };
-
-    private static int IndexOf(string fieldName)
-    {
-        for (var i = 0; i < Schema.Count; i++)
-        {
-            if (Schema[i].Name == fieldName)
-                return i;
-        }
-        throw new ArgumentOutOfRangeException(nameof(fieldName), fieldName, "Unknown CYOS field.");
-    }
 }

@@ -3,10 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace SkylanderTools.Common.Core.Data.Figures;
 
 /// <summary>An in-memory model of a Skylander figure's `.sky` save file.</summary>
-/// <remarks>
-/// Giants and SWAP Force each keep their quests in their own packed block. Both blocks end with counters
-/// for element-specific and individual quests, which are not modelled here and survive a save untouched.
-/// </remarks>
 public sealed partial class SkylanderFile : SkyFile
 {
     /// <summary>The most characters a nickname can have.</summary>
@@ -33,8 +29,9 @@ public sealed partial class SkylanderFile : SkyFile
     [ObservableProperty]
     public partial SkylanderSkillPath SkillPath { get; set; }
 
-    /// <summary>Bitmask of purchased upgrades: bits 0-3 are the base upgrades, bits 4-6 the upgrades of the
-    /// selected path, and bit 7 is the Soul Gem ability.</summary>
+    /// <summary>Bitmask of purchased upgrades, starting with the lowest bit: the four base upgrades, the three of
+    /// the selected path, and the Soul Gem. The halves of SWAP Force figures have only three base upgrades and two
+    /// on a path.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UpgradesPurchasedCount))]
     public partial byte UpgradesPurchased { get; set; }
@@ -83,6 +80,18 @@ public sealed partial class SkylanderFile : SkyFile
     [ObservableProperty]
     public partial ushort ElementalistProgress { get; set; }
 
+    /// <summary>Progress of the first Giants quest that depends on the element.</summary>
+    [ObservableProperty]
+    public partial ushort GiantsElementalQuest1Progress { get; set; }
+
+    /// <summary>Progress of the second Giants quest that depends on the element.</summary>
+    [ObservableProperty]
+    public partial ushort GiantsElementalQuest2Progress { get; set; }
+
+    /// <summary>Progress of the Giants quest that only this Skylander has.</summary>
+    [ObservableProperty]
+    public partial ushort GiantsOwnQuestProgress { get; set; }
+
     /// <summary>SWAP Force "Badguy Basher" quest progress, out of 1000.</summary>
     [ObservableProperty]
     public partial ushort BadguyBasherProgress { get; set; }
@@ -106,6 +115,18 @@ public sealed partial class SkylanderFile : SkyFile
     /// <summary>SWAP Force "Elementalist" quest progress, out of 7500.</summary>
     [ObservableProperty]
     public partial ushort SwapForceElementalistProgress { get; set; }
+
+    /// <summary>Progress of the first SWAP Force quest that depends on the element.</summary>
+    [ObservableProperty]
+    public partial ushort SwapForceElementalQuest1Progress { get; set; }
+
+    /// <summary>Progress of the second SWAP Force quest that depends on the element.</summary>
+    [ObservableProperty]
+    public partial ushort SwapForceElementalQuest2Progress { get; set; }
+
+    /// <summary>Progress of the SWAP Force quest that only this Skylander has.</summary>
+    [ObservableProperty]
+    public partial ushort SwapForceOwnQuestProgress { get; set; }
 
     /// <summary>Bitfield of platforms this figure has been used on, in the 2011 (SSA-era) games.</summary>
     [ObservableProperty]

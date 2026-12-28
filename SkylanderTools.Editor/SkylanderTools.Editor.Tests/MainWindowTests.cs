@@ -145,12 +145,12 @@ public sealed class MainWindowTests
         Assert.Equal((1, 0), (figure.Level, ring.SweepAngle));
 
         Click(window, slider);
-        Assert.InRange(figure.Level, 15, 16);
+        Assert.InRange(figure.Level, 10, 11);
         Assert.Equal(viewModel.Document.Editor!.Level!.RingAngle, ring.SweepAngle);
         Assert.True(viewModel.Document.HasChanges);
 
         window.KeyPressQwerty(PhysicalKey.End, RawInputModifiers.None);
-        Assert.Equal((30, 360), (figure.Level, ring.SweepAngle));
+        Assert.Equal((20, 360), (figure.Level, ring.SweepAngle));
     });
 
     [AvaloniaFact]
@@ -165,8 +165,8 @@ public sealed class MainWindowTests
 
         services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(8, GetVisible<NumberSlider>(quests).Count());
-        Assert.Equal(4, GetVisible<ToggleSwitch>(quests).Count());
+        Assert.Equal(10, GetVisible<NumberSlider>(quests).Count());
+        Assert.Equal(8, GetVisible<ToggleSwitch>(quests).Count());
 
         Type(window, GetField(window, "Monster Masher"), "250");
         Assert.Equal(250, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).MonsterMasherProgress);
@@ -189,7 +189,7 @@ public sealed class MainWindowTests
     public Task ClickOnAnotherPath_MarksOnlyBoughtUpgrades() => RunAsync(async (window, viewModel, _) =>
     {
         await OpenAsync(viewModel, TestFigures.Spyro);
-        var button = GetVisible<Button>(window).Single(button => button.DataContext is UpgradeSlotViewModel { Label: "5B" });
+        var button = GetVisible<Button>(window).Single(button => button.DataContext is UpgradeSlotViewModel { Name: "Stun Charge" });
 
         Click(window, button);
         Assert.DoesNotContain("unlocked", button.Classes);

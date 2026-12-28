@@ -55,11 +55,11 @@ public sealed class VehicleEditorViewModel : FigureEditorViewModel
         [new("Shield", "ShieldIcon", Figure.ShieldLevel), new("Weapon", "WeaponIcon", Figure.WeaponLevel)];
 
     /// <summary>The experience at which every level starts.</summary>
-    public IReadOnlyList<double> LevelStarts { get; } = LevelProgress.GetLevelStarts(VehicleFile.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap);
+    public IReadOnlyList<double> LevelStarts { get; } = LevelProgress.GetLevelStarts(SkylanderLevels.MaxLevel,
+        level => SkylanderLevels.GetExperience(level, SkylanderLevels.EarlyFigureGiantsExperienceCap));
 
     /// <inheritdoc/>
-    public override LevelProgress Level
-        => LevelProgress.Create(Figure.Level, VehicleFile.MaxLevel, Figure.Experience, SkylanderLevels.EarlyFigureGiantsExperienceCap);
+    public override LevelProgress Level => LevelProgress.Create(Figure.Level, Figure.Experience, LevelStarts);
 
     /// <inheritdoc/>
     public override ObservableObject? GetPage(EditorPage page) => page == EditorPage.Mods ? Mods : base.GetPage(page);

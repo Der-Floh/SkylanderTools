@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 using SkylanderTools.Editor.ViewModels.Editors;
@@ -52,32 +53,55 @@ public class FigureEditorTests
     }
 
     [Theory]
-    [InlineData(TestFigures.Spyro, 3, "Soul Gem")]
-    [InlineData(TestFigures.BlastZoneTop, 2, "Soul Gem")]
-    [InlineData(TestFigures.Chopscotch, 3, "Soul Gem", "Sky-Chi")]
-    public void UpgradeTree_FitsTheKindOfFigure(ushort characterId, int pathLength, params string[] finalUpgrades)
+    [InlineData(TestFigures.Spyro, 4, 3, "Soul Gem: Spyro's Earth Pound")]
+    [InlineData(TestFigures.BlastZoneTop, 3, 2, "Soul Gem: Bomb Party")]
+    [InlineData(TestFigures.Chopscotch, 4, 3, "Soul Gem: Hopscotch", "Sky-Chi: Skip-a-Head")]
+    public void UpgradeTree_FitsTheKindOfFigure(ushort characterId, int baseUpgrades, int pathLength, params string[] specials)
     {
         var upgrades = CreateSkylanderEditor(characterId).Upgrades;
 
-        Assert.Equal(4, upgrades.BaseUpgrades.Count);
-        Assert.Equal(pathLength, upgrades.PathAUpgrades.Count);
-        Assert.Equal(pathLength, upgrades.PathBUpgrades.Count);
-        Assert.Equal(finalUpgrades, upgrades.FinalUpgrades.Select(slot => slot.Label));
+        Assert.Equal(baseUpgrades, upgrades.Base.Slots.Count);
+        Assert.Equal(pathLength, upgrades.PathA.Slots.Count);
+        Assert.Equal(pathLength, upgrades.PathB.Slots.Count);
+        Assert.Equal(specials, upgrades.Specials.Select(group => $"{group.Title}: {group.Slots.Single().Name}"));
+        Assert.Equal($"0 of {baseUpgrades + pathLength + specials.Length} bought", upgrades.Summary);
+    }
+
+    [Theory]
+    [InlineData(TestFigures.Spyro, 0b1_111_1111)]
+    [InlineData(TestFigures.BlastZoneTop, 0b1_11_111)]
+    public void UpgradeTree_StoresItsUpgradesOneAfterAnother(ushort characterId, int allUpgrades)
+    {
+        var editor = CreateSkylanderEditor(characterId);
+        var upgrades = editor.Upgrades;
+        editor.Figure.SkillPath = SkylanderSkillPath.PathA;
+
+        var bits = upgrades.Base.Slots.Concat(upgrades.PathA.Slots).Append(upgrades.Specials[0].Slots[0]).Select(slot =>
+        {
+            var before = editor.Figure.UpgradesPurchased;
+            slot.ClickCommand.Execute(null);
+            return editor.Figure.UpgradesPurchased - before;
+        }).ToList();
+
+        Assert.Equal(Enumerable.Range(0, bits.Count).Select(bit => 1 << bit), bits);
+        Assert.Equal(allUpgrades, editor.Figure.UpgradesPurchased);
+        Assert.Equal($"{bits.Count} of {bits.Count} bought", upgrades.Summary);
     }
 
     [Fact]
     public void PathUpgrade_ChoosesThePathFirst()
     {
         var editor = CreateSkylanderEditor(TestFigures.Spyro);
-        var slot = editor.Upgrades.PathBUpgrades[0];
+        var slot = editor.Upgrades.PathB.Slots[0];
 
         slot.ClickCommand.Execute(null);
         Assert.Equal(SkylanderSkillPath.PathB, editor.Figure.SkillPath);
+        Assert.Equal("Blitz Spyro", editor.Upgrades.SelectedSkillPath?.Name);
         Assert.False(slot.IsUnlocked);
 
         slot.ClickCommand.Execute(null);
         Assert.True(slot.IsUnlocked);
-        Assert.False(editor.Upgrades.PathAUpgrades[0].IsUnlocked);
+        Assert.False(editor.Upgrades.PathA.Slots[0].IsUnlocked);
         Assert.Equal("1 of 8 bought", editor.Upgrades.Summary);
     }
 
@@ -90,6 +114,20 @@ public class FigureEditorTests
     }
 
     [Fact]
+    public void Quest_CountsInTheUnitOfItsGoal()
+    {
+        var editor = CreateSkylanderEditor(TestFigures.HotHead);
+        var quest = editor.Quests.Groups[1].Quests[^1];
+
+        editor.Figure.SwapForceOwnQuestProgress = 30000;
+        Assert.Equal(("Buggy Breakthrough", "2,500 / 5,000", false), (quest.Label, quest.Status, quest.IsComplete));
+
+        quest.Value = 5000;
+        Assert.Equal(60000, editor.Figure.SwapForceOwnQuestProgress);
+        Assert.True(quest.IsComplete);
+    }
+
+    [Fact]
     public void Quest_FollowsTheSameValueInTheStats()
     {
         var editor = CreateSkylanderEditor(TestFigures.Spyro);
@@ -97,11 +135,12 @@ public class FigureEditorTests
         var changes = new List<string?>();
         quest.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        editor.Figure.MonsterMasherProgress = 250;
+        editor.Figure.MonsterMasherProgress = 1000;
 
-        Assert.Equal("250 / 1,000", quest.Status);
-        Assert.Equal(250, editor.History.DefeatedEnemies?.Value);
+        Assert.Equal("1,000 / 1,000", quest.Status);
+        Assert.Equal("1,000", editor.History.DefeatedEnemies?.ValueText);
         Assert.Contains(nameof(QuestViewModel.Value), changes);
+        Assert.Contains(nameof(QuestViewModel.ValueText), changes);
         Assert.Contains(nameof(QuestViewModel.Status), changes);
     }
 
@@ -109,13 +148,13 @@ public class FigureEditorTests
     public void Quests_CountWhatIsCompleted()
     {
         var quests = CreateSkylanderEditor(TestFigures.Spyro).Quests;
-        Assert.Equal("0 of 12 completed", quests.Summary);
+        Assert.Equal("0 of 18 completed", quests.Summary);
 
         quests.Groups[0].Quests.Single(quest => quest.Label == "Chow Hound").Value = 50;
         quests.Groups[1].Quests.Single(quest => quest.Label == "Totally Maxed Out").IsComplete = true;
 
-        Assert.Equal("2 of 12 completed", quests.Summary);
-        Assert.Equal(2 / 12.0, quests.CompletedShare, precision: 6);
+        Assert.Equal("2 of 18 completed", quests.Summary);
+        Assert.Equal(2 / 18.0, quests.CompletedShare, precision: 6);
     }
 
     [Fact]
@@ -140,27 +179,83 @@ public class FigureEditorTests
         Assert.Equal(new LevelProgress(2, 0.5, "600 more to level 3"), editor.Level);
 
         editor.Figure.Experience = (uint)editor.LevelStarts[^1];
-        Assert.Equal(new LevelProgress(30, 1, "Highest level"), editor.Level);
+        Assert.Equal(new LevelProgress(20, 1, "Highest level"), editor.Level);
     }
 
     [Fact]
     public void Ring_FillsWithEveryPointAndStartsAgainWithEveryLevel()
     {
         var skylander = CreateSkylanderEditor(TestFigures.Spyro);
-        AssertRing(skylander, skylander.LevelStarts, 30, experience => skylander.Figure.Experience = experience);
+        AssertRing(skylander, skylander.LevelStarts, 20, experience => skylander.Figure.Experience = experience);
 
         var vehicle = new VehicleEditorViewModel(TestFigures.Create<VehicleFile>(TestFigures.JetStream), TestFigures.Catalog, new AdvancedModeViewModel());
         AssertRing(vehicle, vehicle.LevelStarts, 20, experience => vehicle.Figure.Experience = experience);
+
+        var crystal = CreateCrystalEditor(TestFigures.MagicCrystal);
+        AssertRing(crystal, crystal.LevelStarts, 80, experience => crystal.Figure.Experience = experience);
     }
 
     [Fact]
-    public void Appearance_ShowsEveryValueOfTheFigureOnce()
+    public void Appearance_OffersEveryValueThatTheClassDoesNotDecideOnce()
     {
-        var appearance = new AppearanceViewModel(new CyosAppearance());
+        var figure = new CyosAppearance { BattleClass = 3 };
+        var items = new AppearanceViewModel(figure, SkylanderElement.Fire, TestFigures.Catalog).Groups.SelectMany(group => group.Items).ToList();
+        var selectors = items.OfType<AppearancePartViewModel>().SelectMany(part => part.Colors.Select(color => color.Selector).Prepend(part.Selector));
 
-        var shown = appearance.Groups.SelectMany(group => group.Values).Select(value => value.Name).Append(CyosAppearance.BattleClassField);
-        Assert.Equal(CyosAppearance.Schema.Select(field => field.Name).Order(), shown.Order());
-        Assert.All(appearance.Groups, group => Assert.NotEmpty(group.Values));
+        var changedFields = selectors.Select(selector => FindChange(() => selector.Selected = selector.Options.First(option => option != selector.Selected)))
+            .Concat(items.OfType<AppearanceSizeViewModel>().Select(size => FindChange(() => size.Value = size.Maximum)));
+
+        Assert.Equal(CyosAppearance.Fields.Except([CyosField.BattleClass, CyosField.SecondaryWeapon]), changedFields.Order());
+
+        CyosField FindChange(Action change)
+        {
+            var before = figure.Clone();
+            change();
+            return CyosAppearance.Fields.Single(field => figure[field] != before[field]);
+        }
+    }
+
+    [Fact]
+    public void Appearance_KeepsValuesThatHaveNoName()
+    {
+        var figure = new CyosAppearance { BattleClass = 1, [CyosField.Head] = 156, [CyosField.Headgear] = 1023 };
+        var body = new AppearanceViewModel(figure, SkylanderElement.Fire, TestFigures.Catalog).Groups[0];
+        var gear = new AppearanceViewModel(figure, SkylanderElement.Fire, TestFigures.Catalog).Groups[1];
+
+        Assert.Equal("Unknown (#156)", body.Items.OfType<AppearancePartViewModel>().Single(part => part.Name == "Head").Choice);
+        Assert.Equal("Not set", body.Items.OfType<AppearancePartViewModel>().Single(part => part.Name == "Chest").Choice);
+        Assert.Equal("Not set", gear.Items.OfType<AppearancePartViewModel>().Single(part => part.Name == "Headgear").Choice);
+    }
+
+    [Fact]
+    public void BattleClass_ChangesTheWeaponAndPowersOnOffer()
+    {
+        var crystal = CreateCrystalEditor(TestFigures.MagicCrystal);
+
+        crystal.BattleClass.Selected = crystal.BattleClass.Options.Single(option => option.Name == "Quickshot");
+        var powers = crystal.Appearance.Groups.Single(group => group.Name == "Powers");
+        Assert.Equal("Quad Cannons", crystal.Appearance.Groups.Single(group => group.Name == "Gear").Summary);
+        Assert.Equal("Marksman, Not set, Death Blossom", powers.Summary);
+        Assert.Equal([2, 9, 4], powers.Items.OfType<AppearancePartViewModel>().Select(part => part.Selector.Options.Count));
+
+        crystal.BattleClass.Selected = crystal.BattleClass.Options.Single(option => option.Name == "Knight");
+        Assert.Equal("Trusty Sword", crystal.Appearance.Groups.Single(group => group.Name == "Gear").Summary);
+        Assert.Equal("Duelist, Not set, Upper-Cutting Sword", powers.Summary);
+    }
+
+    [Fact]
+    public void ElementOfAPrintedImaginator_ChangesItsElementalPower()
+    {
+        var printed = CreateCrystalEditor(TestFigures.PrintedImaginator);
+        printed.Element.Selected = printed.Element.Options.Single(option => option.Name == "Earth");
+        Assert.Equal(100, printed.Figure.Appearance[CyosField.ElementalPower]);
+
+        printed.Element.Selected = printed.Element.Options.Single(option => option.Name == "Dark");
+        Assert.Equal(450, printed.Figure.Appearance[CyosField.ElementalPower]);
+
+        var crystal = CreateCrystalEditor(TestFigures.MagicCrystal);
+        crystal.Element.Selected = crystal.Element.Options.Single(option => option.Name == "Earth");
+        Assert.Equal(0, crystal.Figure.Appearance[CyosField.ElementalPower]);
     }
 
     [Fact]
@@ -171,12 +266,16 @@ public class FigureEditorTests
         var changes = 0;
         crystal.Changed += () => changes++;
 
-        crystal.Appearance.Groups[0].Values[0].Value = 5;
+        var head = crystal.Appearance.Groups[0].Items.OfType<AppearancePartViewModel>().First().Selector;
+        head.Selected = head.Options[5];
         crystal.BattleClass.Selected = crystal.BattleClass.Options[^1];
         crystal.Figure.Nickname = "CY";
 
         Assert.Equal(3, changes);
     }
+
+    private static CreationCrystalEditorViewModel CreateCrystalEditor(ushort characterId)
+        => new(TestFigures.Create<CreationCrystalFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());
 
     private static SkylanderEditorViewModel CreateSkylanderEditor(ushort characterId)
         => new(TestFigures.Create<SkylanderFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());

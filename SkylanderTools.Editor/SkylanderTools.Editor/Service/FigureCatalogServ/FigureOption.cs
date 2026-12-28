@@ -8,7 +8,12 @@ namespace SkylanderTools.Editor.Service.FigureCatalogServ;
 /// <param name="Picture">The name of the picture, or <see langword="null"/> if there is none.</param>
 /// <param name="Game">The game that a hat comes from.</param>
 /// <param name="Note">What is special about the choice, or <see langword="null"/> if there is nothing to tell.</param>
-public sealed record FigureOption(int Id, string Name, string? Picture = null, SkylanderGame? Game = null, string? Note = null);
+/// <param name="Color">The colour that the choice stands for, as an RGB code, or <see langword="null"/> if it is none.</param>
+public sealed record FigureOption(int Id, string Name, string? Picture = null, SkylanderGame? Game = null, string? Note = null, string? Color = null)
+{
+    /// <summary>Returns the name, which screen readers read out and which typing in a dropdown looks for.</summary>
+    public override string ToString() => Name;
+}
 
 /// <summary>The choices for the looks of a vehicle.</summary>
 /// <param name="Decorations">The selectable decorations.</param>

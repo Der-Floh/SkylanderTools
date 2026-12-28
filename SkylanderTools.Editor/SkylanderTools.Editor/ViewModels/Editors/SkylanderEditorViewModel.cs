@@ -19,13 +19,13 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
     {
         _catalog = catalog;
         Figure = figure;
-        LevelStarts = LevelProgress.GetLevelStarts(SkylanderLevels.MaxLevel, figure.GiantsExperienceCap);
+        LevelStarts = LevelProgress.GetLevelStarts(SkylanderLevels.MaxLevel, level => SkylanderLevels.GetExperience(level, figure.GiantsExperienceCap));
         var hats = catalog.GetHats();
         Hat = new(hats, () => figure.HatEquipId, id => figure.HatEquipId = (ushort)id);
         Hats = new(hats, Hat, catalog);
-        Upgrades = new(figure, catalog.GetUpgradeTreeShape(figure.Entry));
+        Upgrades = new(figure, catalog);
         Challenges = new(figure, catalog.GetHeroicChallenges(), advancedMode);
-        Quests = new(figure, advancedMode);
+        Quests = new(figure, catalog, advancedMode);
         History = new(
             new("First played", () => figure.FirstPlayed, value => figure.FirstPlayed = value),
             new("Last played", () => figure.LastPlayed, value => figure.LastPlayed = value),
@@ -55,8 +55,7 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
     public IReadOnlyList<double> LevelStarts { get; }
 
     /// <inheritdoc/>
-    public override LevelProgress Level
-        => LevelProgress.Create(Figure.Level, SkylanderLevels.MaxLevel, Figure.Experience, Figure.GiantsExperienceCap);
+    public override LevelProgress Level => LevelProgress.Create(Figure.Level, Figure.Experience, LevelStarts);
 
     /// <inheritdoc/>
     public override ObservableObject? GetPage(EditorPage page) => page switch

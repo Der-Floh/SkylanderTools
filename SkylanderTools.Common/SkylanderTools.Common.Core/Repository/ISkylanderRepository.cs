@@ -12,13 +12,10 @@ public interface ISkylanderRepository
     /// <summary>Finds a single catalog entry for a physical character id, picking the lowest variant id
     /// unless <paramref name="variant"/> pins an exact one.</summary>
     /// <param name="characterId">The physical NFC character id.</param>
-    /// <param name="variant">The variant id to match exactly, or <see langword="null"/> to pick the lowest one.</param>
+    /// <param name="variant">The variant id, or <see langword="null"/> to pick the lowest one. Only its top four bits,
+    /// the year the figure was made, may differ, since some figures were made again later.</param>
     /// <returns>The matching entry, or <see langword="null"/> if none is found.</returns>
     SkyObjectEntry? FindEntry(ushort characterId, ushort? variant = null);
-
-    /// <summary>Finds the game in which the character called <paramref name="baseName"/> was released first.</summary>
-    /// <param name="baseName">The character's name without variant tags.</param>
-    SkylanderGame? FindFirstGame(string baseName);
 
     /// <summary>Gets every wearable hat, optionally capped to a release.</summary>
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
@@ -34,7 +31,26 @@ public interface ISkylanderRepository
     IReadOnlyList<NamedCatalogEntry> GetTrinkets();
 
     /// <summary>Gets the selectable Imaginator battle classes.</summary>
-    IReadOnlyList<NamedCatalogEntry> GetBattleClasses();
+    IReadOnlyList<BattleClassEntry> GetBattleClasses();
+
+    /// <summary>Gets what self-made Imaginators can be put together from.</summary>
+    ImaginatorParts GetImaginatorParts();
+
+    /// <summary>Gets the quests that a game gives a Skylander: the shared ones, two of its element and its own one.</summary>
+    /// <param name="game">The game.</param>
+    /// <param name="entry">The Skylander.</param>
+    /// <returns>The quests, or none if the game has none for the Skylander.</returns>
+    IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry entry);
+
+    /// <summary>Finds the upgrades of a Skylander, which are the same in every game.</summary>
+    /// <param name="entry">The Skylander.</param>
+    /// <returns>The upgrades, or <see langword="null"/> if their names aren't known.</returns>
+    SkylanderUpgrades? FindUpgrades(SkylanderEntry entry);
+
+    /// <summary>Finds the Wow Pow of a Skylander.</summary>
+    /// <param name="entry">The Skylander.</param>
+    /// <returns>The Wow Pow, or <see langword="null"/> if this version of the Skylander has none.</returns>
+    WowPowEntry? FindWowPow(SkylanderEntry entry);
 
     /// <summary>Gets the villains that can be trapped.</summary>
     IReadOnlyList<VillainEntry> GetVillains();

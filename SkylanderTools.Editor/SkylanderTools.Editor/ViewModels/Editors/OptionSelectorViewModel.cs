@@ -9,6 +9,7 @@ public sealed partial class OptionSelectorViewModel : ObservableObject
 {
     private readonly Func<int> _readId;
     private readonly Action<int> _writeId;
+    private readonly Func<int, string?>? _nameUnknown;
     private IReadOnlyList<FigureOption> _knownOptions;
 
     /// <summary>The choices. A value that the catalog doesn't know gets a choice of its own, so it is
@@ -35,11 +36,13 @@ public sealed partial class OptionSelectorViewModel : ObservableObject
     /// <param name="options">The choices from the catalog.</param>
     /// <param name="readId">Reads the figure's value.</param>
     /// <param name="writeId">Changes the figure's value.</param>
-    public OptionSelectorViewModel(IReadOnlyList<FigureOption> options, Func<int> readId, Action<int> writeId)
+    /// <param name="nameUnknown">Names values that the catalog doesn't know but that have a meaning.</param>
+    public OptionSelectorViewModel(IReadOnlyList<FigureOption> options, Func<int> readId, Action<int> writeId, Func<int, string?>? nameUnknown = null)
     {
         _knownOptions = options;
         _readId = readId;
         _writeId = writeId;
+        _nameUnknown = nameUnknown;
         Options = IncludeCurrentValue();
     }
 
@@ -65,6 +68,6 @@ public sealed partial class OptionSelectorViewModel : ObservableObject
         var id = _readId();
         return _knownOptions.Any(option => option.Id == id)
             ? _knownOptions
-            : [.. _knownOptions, new FigureOption(id, $"Unknown (#{id})")];
+            : [.. _knownOptions, new FigureOption(id, _nameUnknown?.Invoke(id) ?? $"Unknown (#{id})")];
     }
 }

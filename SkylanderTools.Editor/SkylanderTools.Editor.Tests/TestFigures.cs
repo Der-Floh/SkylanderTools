@@ -14,14 +14,16 @@ internal static class TestFigures
 {
     public const ushort Spyro = 16;
     public const ushort BlastZoneTop = 2004;
+    public const ushort HotHead = 104;
     public const ushort Chopscotch = 603;
     public const ushort JetStream = 3220;
     public const ushort DoomJet = 3497;
     public const ushort BitersBane = 210;
     public const ushort MagicCrystal = 680;
+    public const ushort PrintedImaginator = 661;
     public const ushort AnvilRain = 200;
 
-    private static readonly ISkylanderRepository Repository = new SkylanderRepository();
+    public static ISkylanderRepository Repository { get; } = new SkylanderRepository();
 
     public static ISkyFileSerializer Serializer { get; } = new SkyFileSerializer(Repository);
 

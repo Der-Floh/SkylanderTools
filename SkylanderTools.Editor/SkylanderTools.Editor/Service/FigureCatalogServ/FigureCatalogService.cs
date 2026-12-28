@@ -17,9 +17,14 @@ namespace SkylanderTools.Editor.Service.FigureCatalogServ;
 public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAssetService assetService, IAppearanceService appearance) : IFigureCatalogService
 {
     private const string NotAvailable = "N/A";
-    private const string LightCoreTag = "LightCore";
-    private const int PathLength = 3;
-    private const int SwapForceHalfPathLength = 2;
+
+    private static readonly SkylanderUpgrades NumberedUpgrades = new()
+    {
+        Base = ["Upgrade 1", "Upgrade 2", "Upgrade 3", "Upgrade 4"],
+        PathA = new() { DisplayName = "Path A", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
+        PathB = new() { DisplayName = "Path B", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
+        SoulGem = "Soul Gem",
+    };
 
     /// <inheritdoc/>
     public FigureInfo GetInfo(SkyFile file)
@@ -56,7 +61,48 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             .OrderBy(villain => villain.Name, StringComparer.OrdinalIgnoreCase)];
 
     /// <inheritdoc/>
-    public IReadOnlyList<FigureOption> GetBattleClasses() => CreateOptions(repository.GetBattleClasses());
+    public IReadOnlyList<FigureOption> GetBattleClasses()
+        => [.. repository.GetBattleClasses().Select(battleClass => CreateOption(battleClass.Id, battleClass.DisplayName))];
+
+    /// <inheritdoc/>
+    public BattleClassEntry? FindBattleClass(int id) => repository.GetBattleClasses().FirstOrDefault(battleClass => battleClass.Id == id);
+
+    /// <inheritdoc/>
+    public BattleClassOptions GetBattleClassOptions(int id)
+        => FindBattleClass(id) is { } battleClass
+            ? new BattleClassOptions(CreateSortedOptions(battleClass.Weapons), CreateOptions(battleClass.WeaponPowers), CreateOptions(battleClass.SecretTechniques))
+            : new BattleClassOptions([], [], []);
+
+    /// <inheritdoc/>
+    public IReadOnlyList<FigureOption> GetElementalPowers(SkylanderElement? element)
+        => [.. repository.GetImaginatorParts().ElementalPowers.Where(power => power.Element == element).Select(power => CreateOption(power.Id, power.DisplayName))];
+
+    /// <inheritdoc/>
+    public ImaginatorOptions GetImaginatorOptions()
+    {
+        var parts = repository.GetImaginatorParts();
+        return new ImaginatorOptions(
+            CreateSortedOptions(parts.Heads),
+            CreateSortedOptions(parts.Eyes),
+            CreateSortedOptions(parts.Ears),
+            CreateSortedOptions(parts.Chests),
+            CreateSortedOptions(parts.Arms),
+            CreateSortedOptions(parts.Legs),
+            CreateSortedOptions(parts.Tails),
+            CreateSortedOptions(parts.Headgear),
+            CreateSortedOptions(parts.Backpacks),
+            CreateSortedOptions(parts.ShoulderGuards),
+            CreateSortedOptions(parts.ArmGuards),
+            CreateSortedOptions(parts.LegGuards),
+            CreateSortedOptions(parts.Auras),
+            CreateSortedOptions(parts.CatchphraseStarts),
+            CreateSortedOptions(parts.CatchphraseEnds),
+            CreateSortedOptions(parts.Voices),
+            CreateSortedOptions(parts.VoiceEffects),
+            CreateSortedOptions(parts.SoundEffects),
+            CreateSortedOptions(parts.Music),
+            [new FigureOption(0, "Default colour"), .. parts.Colors.Select((color, index) => new FigureOption(index + 1, $"Colour {index + 1}", Color: color))]);
+    }
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetImaginatorElements()
@@ -90,14 +136,17 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             challenge.Bit))];
 
     /// <inheritdoc/>
-    public UpgradeTreeShape GetUpgradeTreeShape(SkyObjectEntry? entry) => entry switch
-    {
-        SkylanderEntry { SubType: SkylanderSubType.Sensei or SkylanderSubType.Villain }
-            => new UpgradeTreeShape(PathLength, ExtraAbility.SkyChi),
-        SkylanderEntry { SubType: SkylanderSubType.Swappable }
-            => new UpgradeTreeShape(SwapForceHalfPathLength, HasWowPow(entry) ? ExtraAbility.WowPow : null),
-        _ => new UpgradeTreeShape(PathLength, HasWowPow(entry) ? ExtraAbility.WowPow : null),
-    };
+    public IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry? entry) => entry is null ? [] : repository.GetQuests(game, entry);
+
+    /// <inheritdoc/>
+    public string GetElementSymbol(SkylanderElement element) => assetService.GetElementSymbol(element);
+
+    /// <inheritdoc/>
+    public SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry)
+        => entry is SkylanderEntry skylander && repository.FindUpgrades(skylander) is { } upgrades ? upgrades : NumberedUpgrades;
+
+    /// <inheritdoc/>
+    public string? GetWowPow(SkyObjectEntry? entry) => entry is SkylanderEntry skylander ? repository.FindWowPow(skylander)?.DisplayName : null;
 
     private static string GetTypeName(SkyObjectType? type) => type switch
     {
@@ -105,13 +154,6 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
         { } known => known.ToString(),
         null => "Figure",
     };
-
-    // Only Skylanders that return in a later game got a Wow Pow, and none of the LightCore figures did.
-    private bool HasWowPow(SkyObjectEntry? entry)
-        => entry?.BaseName is { } baseName
-            && !entry.Variants.Contains(LightCoreTag)
-            && repository.Games.Any(game => game.Game == entry.Game && game.SupportsWowPow)
-            && repository.FindFirstGame(baseName) < entry.Game;
 
     private string? GetHatPicture(int hatId) => assetService.GetHatPicture(hatId, appearance.HatDesign);
 
@@ -122,6 +164,10 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
     private static IReadOnlyList<FigureOption> CreateOptions(IEnumerable<NamedCatalogEntry> entries, Func<int, string?>? findPicture = null)
         => [.. entries.Select(entry => CreateOption(entry.Id, entry.DisplayName, findPicture))];
+
+    // Parts that stand for nothing special come first.
+    private static IReadOnlyList<FigureOption> CreateSortedOptions(IEnumerable<NamedCatalogEntry> entries)
+        => [.. CreateOptions(entries).OrderBy(option => option.Name is not ("None" or "Default")).ThenBy(option => option.Name, StringComparer.OrdinalIgnoreCase)];
 
     private static FigureOption CreateOption(int? id, string? name, Func<int, string?>? findPicture = null)
         => new(id ?? 0, name ?? $"#{id}", findPicture?.Invoke(id ?? 0));

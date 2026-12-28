@@ -1,7 +1,5 @@
 using System.Globalization;
 
-using SkylanderTools.Common.Core.Data.Figures;
-
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <summary>The level of a figure and how far it is on its way to the next one.</summary>
@@ -21,17 +19,19 @@ public sealed record LevelProgress(int Level, double NextLevelShare, string Next
     public double RingAngle => NextLevelShare < 1 ? NextLevelShare * OpenCircle : FullCircle;
 
     /// <summary>Gets the experience at which every level starts.</summary>
-    public static IReadOnlyList<double> GetLevelStarts(int maxLevel, uint giantsExperienceCap)
-        => [.. Enumerable.Range(1, maxLevel).Select(level => (double)SkylanderLevels.GetExperience(level, giantsExperienceCap))];
+    public static IReadOnlyList<double> GetLevelStarts(int maxLevel, Func<int, uint> getExperience)
+        => [.. Enumerable.Range(1, maxLevel).Select(level => (double)getExperience(level))];
 
-    public static LevelProgress Create(int level, int maxLevel, uint experience, uint giantsExperienceCap)
+    /// <param name="level">The level.</param>
+    /// <param name="experience">The experience total.</param>
+    /// <param name="levelStarts">The experience at which every level starts.</param>
+    public static LevelProgress Create(int level, uint experience, IReadOnlyList<double> levelStarts)
     {
-        if (level >= maxLevel)
+        if (level >= levelStarts.Count)
             return new(level, 1, "Highest level");
 
-        var start = SkylanderLevels.GetExperience(level, giantsExperienceCap);
-        var end = SkylanderLevels.GetExperience(level + 1, giantsExperienceCap);
-        return new(level, (double)(experience - start) / (end - start),
+        var (start, end) = (levelStarts[level - 1], levelStarts[level]);
+        return new(level, (experience - start) / (end - start),
             string.Create(CultureInfo.InvariantCulture, $"{end - experience:N0} more to level {level + 1}"));
     }
 }

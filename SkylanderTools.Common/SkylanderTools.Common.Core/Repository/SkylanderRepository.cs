@@ -9,6 +9,7 @@ namespace SkylanderTools.Common.Core.Repository;
 public sealed class SkylanderRepository : ISkylanderRepository
 {
     private const string DatabaseFileName = "database.jsonc";
+    private const ushort VersionMask = 0x0FFF;
 
     private readonly Lazy<SkyObjectDatabase> _database = new(LoadDatabase);
     private readonly Lazy<ILookup<int, SkyObjectEntry>> _entriesById;
@@ -30,12 +31,10 @@ public sealed class SkylanderRepository : ISkylanderRepository
         var entries = _entriesById.Value[characterId];
         return variant is null
             ? entries.OrderBy(entry => entry.VariantNumber).FirstOrDefault()
-            : entries.FirstOrDefault(entry => entry.VariantNumber == variant);
+            : entries.FirstOrDefault(entry => entry.VariantNumber == variant)
+                ?? entries.FirstOrDefault(entry => entry.WasAlsoMadeWith(variant))
+                ?? entries.FirstOrDefault(entry => (entry.VariantNumber & VersionMask) == (variant & VersionMask));
     }
-
-    /// <inheritdoc/>
-    public SkylanderGame? FindFirstGame(string baseName)
-        => Entries.Where(entry => entry.BaseName == baseName).Min(entry => entry.Game);
 
     /// <inheritdoc/>
     public IReadOnlyList<SkyHatEntry> GetHats(SkylanderGame? upToGame = null)
@@ -54,8 +53,32 @@ public sealed class SkylanderRepository : ISkylanderRepository
         => [.. Games.SelectMany(game => game.Trinkets)];
 
     /// <inheritdoc/>
-    public IReadOnlyList<NamedCatalogEntry> GetBattleClasses()
+    public IReadOnlyList<BattleClassEntry> GetBattleClasses()
         => [.. Games.SelectMany(game => game.BattleClasses)];
+
+    /// <inheritdoc/>
+    public ImaginatorParts GetImaginatorParts()
+        => Games.Select(game => game.ImaginatorParts).OfType<ImaginatorParts>().FirstOrDefault() ?? new ImaginatorParts();
+
+    /// <inheritdoc/>
+    public IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry entry)
+    {
+        var quests = Games.FirstOrDefault(data => data.Game == game)?.Quests;
+        return entry.Id is { } id && quests?.Individual.FirstOrDefault(quest => quest.Ids.Contains(id)) is { } ownQuest
+            ? [.. quests.Shared, .. quests.Elemental.Where(quest => quest.Element == entry.Element), ownQuest]
+            : [];
+    }
+
+    /// <inheritdoc/>
+    public SkylanderUpgrades? FindUpgrades(SkylanderEntry entry)
+        => entry.Id is { } id ? Games.SelectMany(game => game.Upgrades).FirstOrDefault(upgrades => upgrades.Ids.Contains(id)) : null;
+
+    /// <inheritdoc/>
+    public WowPowEntry? FindWowPow(SkylanderEntry entry)
+        => entry is { Id: { } id, IsReposed: true }
+            ? Games.FirstOrDefault(data => data.Game == entry.Game)?.WowPows
+                .FirstOrDefault(wowPow => wowPow.Ids.Contains(id) && (wowPow.VariantId is null || wowPow.VariantId == entry.VariantId))
+            : null;
 
     /// <inheritdoc/>
     public IReadOnlyList<VillainEntry> GetVillains()

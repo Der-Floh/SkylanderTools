@@ -17,13 +17,9 @@ public class SkylanderLevelsTests
     [InlineData(80800u, 14)]
     [InlineData(96500u, 15)]
     [InlineData(197500u, 20)]
-    [InlineData(222200u, 21)]
-    [InlineData(248400u, 22)]
-    [InlineData(276100u, 23)]
-    [InlineData(306100u, 24)]
-    [InlineData(512000u, 30)]
-    [InlineData(999999u, 30)] // above the max threshold caps at MaxLevel, doesn't throw or overflow
-    public void GetLevel_MatchesCorrectedThresholds(uint experience, int expectedLevel)
+    [InlineData(382128u, 20)]
+    [InlineData(uint.MaxValue, 20)]
+    public void GetLevel_MatchesTheGames(uint experience, int expectedLevel)
     {
         // Act
         var level = SkylanderLevels.GetLevel(experience);
@@ -62,8 +58,8 @@ public class SkylanderLevelsTests
     [Fact]
     public void GetExperience_ReachesTheHighestLevelOfEveryFigure()
     {
-        Assert.Equal(514035u, SkylanderLevels.GetExperience(SkylanderLevels.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap));
-        Assert.Equal(199535u, SkylanderLevels.GetExperience(VehicleFile.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap));
+        Assert.Equal(197500u, SkylanderLevels.GetExperience(SkylanderLevels.MaxLevel));
+        Assert.Equal(199535u, SkylanderLevels.GetExperience(SkylanderLevels.MaxLevel, SkylanderLevels.EarlyFigureGiantsExperienceCap));
     }
 
     [Fact]
@@ -73,7 +69,7 @@ public class SkylanderLevelsTests
         var previousLevel = 0;
 
         // Act & Assert
-        for (uint experience = 0; experience <= SkylanderLevels.MaxExperience; experience += 500)
+        for (uint experience = 0; experience <= SkylanderLevels.GetExperience(SkylanderLevels.MaxLevel); experience += 500)
         {
             var level = SkylanderLevels.GetLevel(experience);
             Assert.True(level >= previousLevel, $"Level regressed from {previousLevel} to {level} at experience={experience}");
@@ -90,7 +86,7 @@ public class SkylanderLevelsTests
         var seenLevels = new HashSet<int>();
 
         // Act
-        for (uint experience = 0; experience <= SkylanderLevels.MaxExperience; experience += 100)
+        for (uint experience = 0; experience <= SkylanderLevels.GetExperience(SkylanderLevels.MaxLevel); experience += 100)
             seenLevels.Add(SkylanderLevels.GetLevel(experience));
 
         // Assert
