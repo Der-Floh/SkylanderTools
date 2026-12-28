@@ -165,8 +165,8 @@ public sealed class MainWindowTests
 
         services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(8, GetVisible<NumberSlider>(quests).Count());
-        Assert.Equal(4, GetVisible<ToggleSwitch>(quests).Count());
+        Assert.Equal(10, GetVisible<NumberSlider>(quests).Count());
+        Assert.Equal(8, GetVisible<ToggleSwitch>(quests).Count());
 
         Type(window, GetField(window, "Monster Masher"), "250");
         Assert.Equal(250, Assert.IsType<SkylanderFile>(viewModel.Document.Figure).MonsterMasherProgress);

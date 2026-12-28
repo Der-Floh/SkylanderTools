@@ -36,6 +36,12 @@ public interface ISkylanderRepository
     /// <summary>Gets what self-made Imaginators can be put together from.</summary>
     ImaginatorParts GetImaginatorParts();
 
+    /// <summary>Gets the quests that a game gives a Skylander: the shared ones, two of its element and its own one.</summary>
+    /// <param name="game">The game.</param>
+    /// <param name="entry">The Skylander.</param>
+    /// <returns>The quests, or none if the game has none for the Skylander.</returns>
+    IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry entry);
+
     /// <summary>Gets the villains that can be trapped.</summary>
     IReadOnlyList<VillainEntry> GetVillains();
 }

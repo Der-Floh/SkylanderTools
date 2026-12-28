@@ -61,6 +61,15 @@ public sealed class SkylanderRepository : ISkylanderRepository
         => Games.Select(game => game.ImaginatorParts).OfType<ImaginatorParts>().FirstOrDefault() ?? new ImaginatorParts();
 
     /// <inheritdoc/>
+    public IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry entry)
+    {
+        var quests = Games.FirstOrDefault(data => data.Game == game)?.Quests;
+        return entry.Id is { } id && quests?.Individual.FirstOrDefault(quest => quest.Ids.Contains(id)) is { } ownQuest
+            ? [.. quests.Shared, .. quests.Elemental.Where(quest => quest.Element == entry.Element), ownQuest]
+            : [];
+    }
+
+    /// <inheritdoc/>
     public IReadOnlyList<VillainEntry> GetVillains()
         => [.. Games.SelectMany(game => game.Villains)];
 

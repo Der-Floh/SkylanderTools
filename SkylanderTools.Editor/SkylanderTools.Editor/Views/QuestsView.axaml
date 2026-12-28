@@ -44,10 +44,10 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="editors:QuestViewModel">
                                             <DockPanel Classes="quest" Classes.counter="{Binding IsCounter}">
-                                                <shared:SvgIcon Classes="large" Source="{Binding IconKey, Converter={x:Static sharedConverters:ResourceKeyConverter.Instance}}"/>
+                                                <shared:SvgIcon Classes="large" Source="{Binding IconKey, Converter={x:Static sharedConverters:ResourceKeyConverter.Instance}}" Path="{Binding Symbol}"/>
                                                 <ToggleSwitch DockPanel.Dock="Right" AutomationProperties.Name="{Binding Label}" IsChecked="{Binding IsComplete}"
                                                               OnContent="{x:Null}" OffContent="{x:Null}"/>
-                                                <Panel>
+                                                <StackPanel Classes="quest-content">
                                                     <StackPanel Classes="progress">
                                                         <DockPanel Classes="header">
                                                             <TextBlock Classes="damp" Text="{Binding Status}"/>
@@ -56,7 +56,8 @@
                                                         <ProgressBar Maximum="{Binding Maximum}" Value="{Binding Value, Mode=OneWay}"/>
                                                     </StackPanel>
                                                     <shared:NumberSlider Label="{Binding Label}" Maximum="{Binding Maximum}" Value="{Binding Value}"/>
-                                                </Panel>
+                                                    <TextBlock Classes="help" Text="{Binding Description}"/>
+                                                </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

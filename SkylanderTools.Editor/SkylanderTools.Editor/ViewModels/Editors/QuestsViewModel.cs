@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
@@ -9,10 +10,10 @@ public sealed class QuestsViewModel : ObservableObject
 {
     private readonly IReadOnlyList<QuestViewModel> _quests;
 
-    public QuestsViewModel(SkylanderFile figure, AdvancedModeViewModel advancedMode)
+    public QuestsViewModel(SkylanderFile figure, IFigureCatalogService catalog, AdvancedModeViewModel advancedMode)
     {
         AdvancedMode = advancedMode;
-        Groups = QuestGroupViewModel.CreateFor(figure);
+        Groups = QuestGroupViewModel.CreateFor(figure, catalog);
         _quests = [.. Groups.SelectMany(group => group.Quests)];
         foreach (var quest in _quests)
             quest.PropertyChanged += (_, _) => Refresh();

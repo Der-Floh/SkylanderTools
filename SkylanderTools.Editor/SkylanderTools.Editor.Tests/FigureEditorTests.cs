@@ -91,6 +91,20 @@ public class FigureEditorTests
     }
 
     [Fact]
+    public void Quest_CountsInTheUnitOfItsGoal()
+    {
+        var editor = CreateSkylanderEditor(TestFigures.HotHead);
+        var quest = editor.Quests.Groups[1].Quests[^1];
+
+        editor.Figure.SwapForceOwnQuestProgress = 30000;
+        Assert.Equal(("Buggy Breakthrough", "2,500 / 5,000", false), (quest.Label, quest.Status, quest.IsComplete));
+
+        quest.Value = 5000;
+        Assert.Equal(60000, editor.Figure.SwapForceOwnQuestProgress);
+        Assert.True(quest.IsComplete);
+    }
+
+    [Fact]
     public void Quest_FollowsTheSameValueInTheStats()
     {
         var editor = CreateSkylanderEditor(TestFigures.Spyro);
@@ -110,13 +124,13 @@ public class FigureEditorTests
     public void Quests_CountWhatIsCompleted()
     {
         var quests = CreateSkylanderEditor(TestFigures.Spyro).Quests;
-        Assert.Equal("0 of 12 completed", quests.Summary);
+        Assert.Equal("0 of 18 completed", quests.Summary);
 
         quests.Groups[0].Quests.Single(quest => quest.Label == "Chow Hound").Value = 50;
         quests.Groups[1].Quests.Single(quest => quest.Label == "Totally Maxed Out").IsComplete = true;
 
-        Assert.Equal("2 of 12 completed", quests.Summary);
-        Assert.Equal(2 / 12.0, quests.CompletedShare, precision: 6);
+        Assert.Equal("2 of 18 completed", quests.Summary);
+        Assert.Equal(2 / 18.0, quests.CompletedShare, precision: 6);
     }
 
     [Fact]

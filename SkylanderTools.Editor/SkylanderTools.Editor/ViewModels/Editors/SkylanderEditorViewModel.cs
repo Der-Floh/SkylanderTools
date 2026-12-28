@@ -25,7 +25,7 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
         Hats = new(hats, Hat, catalog);
         Upgrades = new(figure, catalog.GetUpgradeTreeShape(figure.Entry));
         Challenges = new(figure, catalog.GetHeroicChallenges(), advancedMode);
-        Quests = new(figure, advancedMode);
+        Quests = new(figure, catalog, advancedMode);
         History = new(
             new("First played", () => figure.FirstPlayed, value => figure.FirstPlayed = value),
             new("Last played", () => figure.LastPlayed, value => figure.LastPlayed = value),

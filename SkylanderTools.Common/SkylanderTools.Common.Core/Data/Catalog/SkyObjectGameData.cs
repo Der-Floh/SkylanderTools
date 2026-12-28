@@ -67,6 +67,10 @@ public sealed partial class SkyObjectGameData : ObservableObject
     [ObservableProperty]
     public partial ObservableCollection<HeroicChallengeEntry> HeroicChallenges { get; set; } = [];
 
+    /// <summary>This game's quests (Giants and SWAP Force only; null otherwise).</summary>
+    [ObservableProperty]
+    public partial GameQuests? Quests { get; set; }
+
     /// <summary>Everything in this game that can be placed on the portal.</summary>
     [JsonIgnore]
     public IEnumerable<SkyObjectEntry> Entries => [.. Skylanders, .. Items, .. Vehicles, .. Traps, .. CreationCrystals];

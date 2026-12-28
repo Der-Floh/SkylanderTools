@@ -1,5 +1,7 @@
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
@@ -14,44 +16,57 @@ public sealed record QuestGroupViewModel(string Title, IReadOnlyList<QuestViewMo
     private const string BattleIcon = "BattleIcon";
     private const string ChallengeIcon = "MedalIcon";
     private const string ElementIcon = "ElementIcon";
+    private const string OwnIcon = "FigureIcon";
 
-    /// <summary>Creates the groups of a figure. Giants and SWAP Force have quests for every Skylander that
-    /// can be used in them, which includes those of older games.</summary>
+    private const int EnemyGoal = 1000;
+
+    /// <summary>Creates the groups of a figure, one for each game that has quests for it.</summary>
     /// <param name="figure">The figure under edit.</param>
-    public static IReadOnlyList<QuestGroupViewModel> CreateFor(SkylanderFile figure)
+    /// <param name="catalog">Provides the quests.</param>
+    public static IReadOnlyList<QuestGroupViewModel> CreateFor(SkylanderFile figure, IFigureCatalogService catalog)
     {
-        var groups = new List<QuestGroupViewModel>();
-        if (figure.Entry?.Game <= SkylanderGame.Giants)
-            groups.Add(new("Giants", CreateGiantsQuests(figure)));
-        if (figure.Entry?.Game <= SkylanderGame.SwapForce)
-            groups.Add(new("SWAP Force", CreateSwapForceQuests(figure)));
-        return groups;
+        var symbol = figure.Entry?.Element is { } element ? catalog.GetElementSymbol(element) : null;
+        return [.. new QuestGroupViewModel[]
+        {
+            new("Giants", CreateQuests(SkylanderGame.Giants, CreateGiantsCounters(figure))),
+            new("SWAP Force", CreateQuests(SkylanderGame.SwapForce, CreateSwapForceCounters(figure))),
+        }.Where(group => group.Quests.Count > 0)];
+
+        IReadOnlyList<QuestViewModel> CreateQuests(SkylanderGame game, IReadOnlyList<QuestCounter> counters)
+            => [.. catalog.GetQuests(game, figure.Entry).Zip(counters, (quest, counter) => new QuestViewModel(figure, quest, counter, symbol))];
     }
 
     /// <summary>Creates the counter of defeated enemies, which the first quest of Giants is based on.</summary>
     /// <param name="figure">The figure under edit.</param>
     /// <param name="label">The name to show.</param>
     public static QuestViewModel CreateEnemyCounter(SkylanderFile figure, string label)
-        => new(figure, nameof(figure.MonsterMasherProgress), DefeatIcon, label, 1000, () => figure.MonsterMasherProgress, value => figure.MonsterMasherProgress = (ushort)value);
+        => new(figure, new QuestEntry { DisplayName = label, Goal = EnemyGoal }, CreateGiantsCounters(figure)[0], symbol: null);
 
-    private static IReadOnlyList<QuestViewModel> CreateGiantsQuests(SkylanderFile figure) =>
+    // Both lists are in the order of the catalog: the shared quests, those of the element and the Skylander's own one.
+    private static IReadOnlyList<QuestCounter> CreateGiantsCounters(SkylanderFile figure) =>
     [
-        CreateEnemyCounter(figure, "Monster Masher"),
-        new(figure, nameof(figure.ChowHoundProgress), FoodIcon, "Chow Hound", 50, () => figure.ChowHoundProgress, value => figure.ChowHoundProgress = (byte)value),
-        new(figure, nameof(figure.ArenaArtistComplete), ArenaIcon, "Arena Artist", null, () => ToInt(figure.ArenaArtistComplete), value => figure.ArenaArtistComplete = value != 0),
-        new(figure, nameof(figure.BattleChampProgress), BattleIcon, "Battle Champ", 10, () => figure.BattleChampProgress, value => figure.BattleChampProgress = (byte)value),
-        new(figure, nameof(figure.HeroicChallengerComplete), ChallengeIcon, "Heroic Challenger", null, () => ToInt(figure.HeroicChallengerComplete), value => figure.HeroicChallengerComplete = value != 0),
-        new(figure, nameof(figure.ElementalistProgress), ElementIcon, "Elementalist", 7500, () => figure.ElementalistProgress, value => figure.ElementalistProgress = (ushort)value),
+        new(nameof(figure.MonsterMasherProgress), DefeatIcon, () => figure.MonsterMasherProgress, value => figure.MonsterMasherProgress = (ushort)value),
+        new(nameof(figure.ChowHoundProgress), FoodIcon, () => figure.ChowHoundProgress, value => figure.ChowHoundProgress = (byte)value),
+        new(nameof(figure.ArenaArtistComplete), ArenaIcon, () => ToInt(figure.ArenaArtistComplete), value => figure.ArenaArtistComplete = value != 0),
+        new(nameof(figure.BattleChampProgress), BattleIcon, () => figure.BattleChampProgress, value => figure.BattleChampProgress = (byte)value),
+        new(nameof(figure.HeroicChallengerComplete), ChallengeIcon, () => ToInt(figure.HeroicChallengerComplete), value => figure.HeroicChallengerComplete = value != 0),
+        new(nameof(figure.ElementalistProgress), ElementIcon, () => figure.ElementalistProgress, value => figure.ElementalistProgress = (ushort)value),
+        new(nameof(figure.GiantsElementalQuest1Progress), null, () => figure.GiantsElementalQuest1Progress, value => figure.GiantsElementalQuest1Progress = (ushort)value),
+        new(nameof(figure.GiantsElementalQuest2Progress), null, () => figure.GiantsElementalQuest2Progress, value => figure.GiantsElementalQuest2Progress = (ushort)value),
+        new(nameof(figure.GiantsOwnQuestProgress), OwnIcon, () => figure.GiantsOwnQuestProgress, value => figure.GiantsOwnQuestProgress = (ushort)value),
     ];
 
-    private static IReadOnlyList<QuestViewModel> CreateSwapForceQuests(SkylanderFile figure) =>
+    private static IReadOnlyList<QuestCounter> CreateSwapForceCounters(SkylanderFile figure) =>
     [
-        new(figure, nameof(figure.BadguyBasherProgress), DefeatIcon, "Badguy Basher", 1000, () => figure.BadguyBasherProgress, value => figure.BadguyBasherProgress = (ushort)value),
-        new(figure, nameof(figure.FruitFrontiersmanProgress), FoodIcon, "Fruit Frontiersman", 15, () => figure.FruitFrontiersmanProgress, value => figure.FruitFrontiersmanProgress = (byte)value),
-        new(figure, nameof(figure.FlawlessChallengerComplete), ArenaIcon, "Flawless Challenger", null, () => ToInt(figure.FlawlessChallengerComplete), value => figure.FlawlessChallengerComplete = value != 0),
-        new(figure, nameof(figure.TrueGladiatorProgress), BattleIcon, "True Gladiator", 10, () => figure.TrueGladiatorProgress, value => figure.TrueGladiatorProgress = (byte)value),
-        new(figure, nameof(figure.TotallyMaxedOutComplete), ChallengeIcon, "Totally Maxed Out", null, () => ToInt(figure.TotallyMaxedOutComplete), value => figure.TotallyMaxedOutComplete = value != 0),
-        new(figure, nameof(figure.SwapForceElementalistProgress), ElementIcon, "Elementalist", 7500, () => figure.SwapForceElementalistProgress, value => figure.SwapForceElementalistProgress = (ushort)value),
+        new(nameof(figure.BadguyBasherProgress), DefeatIcon, () => figure.BadguyBasherProgress, value => figure.BadguyBasherProgress = (ushort)value),
+        new(nameof(figure.FruitFrontiersmanProgress), FoodIcon, () => figure.FruitFrontiersmanProgress, value => figure.FruitFrontiersmanProgress = (byte)value),
+        new(nameof(figure.FlawlessChallengerComplete), ArenaIcon, () => ToInt(figure.FlawlessChallengerComplete), value => figure.FlawlessChallengerComplete = value != 0),
+        new(nameof(figure.TrueGladiatorProgress), BattleIcon, () => figure.TrueGladiatorProgress, value => figure.TrueGladiatorProgress = (byte)value),
+        new(nameof(figure.TotallyMaxedOutComplete), ChallengeIcon, () => ToInt(figure.TotallyMaxedOutComplete), value => figure.TotallyMaxedOutComplete = value != 0),
+        new(nameof(figure.SwapForceElementalistProgress), ElementIcon, () => figure.SwapForceElementalistProgress, value => figure.SwapForceElementalistProgress = (ushort)value),
+        new(nameof(figure.SwapForceElementalQuest1Progress), null, () => figure.SwapForceElementalQuest1Progress, value => figure.SwapForceElementalQuest1Progress = (ushort)value),
+        new(nameof(figure.SwapForceElementalQuest2Progress), null, () => figure.SwapForceElementalQuest2Progress, value => figure.SwapForceElementalQuest2Progress = (ushort)value),
+        new(nameof(figure.SwapForceOwnQuestProgress), OwnIcon, () => figure.SwapForceOwnQuestProgress, value => figure.SwapForceOwnQuestProgress = (ushort)value),
     ];
 
     private static int ToInt(bool value) => value ? 1 : 0;

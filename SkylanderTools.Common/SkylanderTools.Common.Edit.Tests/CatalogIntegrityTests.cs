@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 
@@ -144,6 +145,39 @@ public class CatalogIntegrityTests
 
         Assert.All(modsByVehicle, vehicles => Assert.Single(vehicles
             .Select(vehicle => string.Join('|', [.. vehicle.Mods!.Performance, .. vehicle.Mods.Specialty, .. vehicle.Mods.Horn])).Distinct()));
+    }
+
+    [Theory]
+    [InlineData(SkylanderGame.Giants, 48)]
+    [InlineData(SkylanderGame.SwapForce, 80)]
+    public void Quests_BelongToEverySkylanderOfTheGameAndTheEarlierOnes(SkylanderGame game, int individualQuests)
+    {
+        var repository = SkyFileTestHelper.CreateRepository();
+        var skylanders = Entries.OfType<SkylanderEntry>().Where(entry => entry.Game <= game && entry.Existence is not SkyExistence.Placeholder);
+
+        Assert.All(skylanders, skylander =>
+        {
+            var hasQuests = skylander.SubType is not SkylanderSubType.Sidekick && skylander.BaseName?.EndsWith("(Bottom)", StringComparison.Ordinal) is not true;
+            Assert.Equal(hasQuests ? 9 : 0, repository.GetQuests(game, skylander).Count);
+        });
+
+        var quests = repository.Games.Single(data => data.Game == game).Quests!;
+        Assert.Equal(individualQuests, quests.Individual.Count);
+        Assert.All(quests.Elemental.GroupBy(quest => quest.Element), element => Assert.Equal(2, element.Count()));
+        Assert.All([.. quests.Shared, .. quests.Elemental, .. quests.Individual], quest =>
+        {
+            Assert.InRange(quest.Goal * quest.Scale, 1, ushort.MaxValue);
+            Assert.False(string.IsNullOrWhiteSpace(quest.DisplayName) || string.IsNullOrWhiteSpace(quest.Description));
+        });
+    }
+
+    [Fact]
+    public void Quests_AreTheSameForEveryVersionOfASkylander()
+    {
+        var repository = SkyFileTestHelper.CreateRepository();
+
+        Assert.Equal(9, repository.GetQuests(SkylanderGame.Giants, repository.FindEntry(31, 0x4810)!).Count);
+        Assert.Equal("Full Charge", repository.GetQuests(SkylanderGame.SwapForce, repository.FindEntry(28)!)[^1].DisplayName);
     }
 
     [Fact]

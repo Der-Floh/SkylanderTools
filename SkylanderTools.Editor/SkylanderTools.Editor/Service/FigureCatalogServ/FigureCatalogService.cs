@@ -132,6 +132,12 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             challenge.Bit))];
 
     /// <inheritdoc/>
+    public IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry? entry) => entry is null ? [] : repository.GetQuests(game, entry);
+
+    /// <inheritdoc/>
+    public string GetElementSymbol(SkylanderElement element) => assetService.GetElementSymbol(element);
+
+    /// <inheritdoc/>
     public UpgradeTreeShape GetUpgradeTreeShape(SkyObjectEntry? entry) => entry switch
     {
         SkylanderEntry { SubType: SkylanderSubType.Sensei or SkylanderSubType.Villain }
