@@ -14,6 +14,8 @@ public sealed partial class UpgradeSlotViewModel(UpgradeInfo upgrade, bool isCon
 {
     public string Name => upgrade.Name;
 
+    public string? Description => upgrade.Description;
+
     public string? Picture => upgrade.Picture;
 
     public bool IsConnected => isConnected;

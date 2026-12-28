@@ -256,6 +256,34 @@
         <Setter Property="Padding" Value="5"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
     </Style>
+    <Style Selector="Button.upgrade, StackPanel.lane > TextBlock">
+        <Setter Property="ToolTip.Placement" Value="Top"/>
+        <Setter Property="ToolTip.VerticalOffset" Value="0"/>
+        <Setter Property="shared:TileToolTip.IsEnabled" Value="True"/>
+    </Style>
+    <!-- Material3.Avalonia has a control for rich tooltips, but fails to load its template. -->
+    <Style Selector="ToolTip.rich">
+        <Setter Property="MaxWidth" Value="336"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+    </Style>
+    <Style Selector="ToolTip.rich /template/ Border#PART_LayoutRoot">
+        <Setter Property="Margin" Value="8,6,8,8"/>
+        <Setter Property="BoxShadow" Value="{StaticResource Md3Elevation2}"/>
+    </Style>
+    <Style Selector="ToolTip.rich StackPanel">
+        <Setter Property="Spacing" Value="4"/>
+    </Style>
+    <Style Selector="ToolTip.rich TextBlock">
+        <Setter Property="LineHeight" Value="20"/>
+    </Style>
+    <Style Selector="ToolTip.rich TextBlock.title">
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+    </Style>
     <Style Selector="Button.upgrade shared|FittingTextBlock">
         <Setter Property="Margin" Value="-3,4,-3,0"/>
         <Setter Property="MaxFontSize" Value="12"/>

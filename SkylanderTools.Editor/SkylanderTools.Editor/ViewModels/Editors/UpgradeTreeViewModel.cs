@@ -2,7 +2,6 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
@@ -16,7 +15,7 @@ public sealed class UpgradeTreeViewModel : ObservableObject
     private readonly int _purchasableCount;
 
     /// <param name="figure">The figure under edit.</param>
-    /// <param name="catalog">Provides the names of the upgrades.</param>
+    /// <param name="catalog">Provides the upgrades.</param>
     public UpgradeTreeViewModel(SkylanderFile figure, IFigureCatalogService catalog)
     {
         _figure = figure;
@@ -27,8 +26,8 @@ public sealed class UpgradeTreeViewModel : ObservableObject
         SkillPaths =
         [
             new("None", SkylanderSkillPath.None),
-            new(tree.PathA.Name, SkylanderSkillPath.PathA),
-            new(tree.PathB.Name, SkylanderSkillPath.PathB),
+            new(tree.PathA.Name, SkylanderSkillPath.PathA, tree.PathA.Description),
+            new(tree.PathB.Name, SkylanderSkillPath.PathB, tree.PathB.Description),
         ];
         Base = new("Basic", [.. tree.Base.Select((upgrade, bit) => CreateSlot(upgrade, bit, isConnected: bit > 0))]);
         PathA = CreatePath(tree.PathA, SkylanderSkillPath.PathA, pathBit);
@@ -41,7 +40,7 @@ public sealed class UpgradeTreeViewModel : ObservableObject
     }
 
     /// <summary>The selectable paths.</summary>
-    public IReadOnlyList<Choice<SkylanderSkillPath>> SkillPaths { get; }
+    public IReadOnlyList<SkillPathChoice> SkillPaths { get; }
 
     /// <summary>The upgrades that don't depend on a path.</summary>
     public UpgradeGroupViewModel Base { get; }
@@ -54,7 +53,7 @@ public sealed class UpgradeTreeViewModel : ObservableObject
     public IReadOnlyList<UpgradeGroupViewModel> Specials { get; }
 
     /// <summary>The path the figure is on, or <see langword="null"/> if it holds a value that doesn't exist.</summary>
-    public Choice<SkylanderSkillPath>? SelectedSkillPath
+    public SkillPathChoice? SelectedSkillPath
     {
         get => SkillPaths.FirstOrDefault(path => path.Value == _figure.SkillPath);
         set => _figure.SkillPath = value?.Value ?? _figure.SkillPath;
@@ -75,6 +74,7 @@ public sealed class UpgradeTreeViewModel : ObservableObject
             isConnected: index > 0,
             () => IsPath(value) && HasUpgrade(firstBit + index),
             () => TogglePathUpgrade(value, firstBit + index)))],
+        path.Description,
         () => IsPath(value));
 
     private IEnumerable<UpgradeGroupViewModel> CreateExtraAbility(string title, UpgradeInfo? ability)

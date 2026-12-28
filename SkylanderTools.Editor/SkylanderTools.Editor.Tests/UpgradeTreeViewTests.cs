@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
@@ -51,6 +52,32 @@ public sealed class UpgradeTreeViewTests
         Assert.All(rows.Zip(rows.Skip(1)), neighbours => Assert.True(neighbours.First[0].Bottom < neighbours.Second[0].Top));
         Assert.All(rows.SelectMany(row => row), picture => Assert.InRange(picture.Right, 60, tree.Bounds.Width));
         Assert.All([UpgradeTreePart.Fork, UpgradeTreePart.Merge], part => Assert.False(Find(tree, part).IsVisible));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(TestFigures.Spyro, "Long Range Raze", "Flameball attacks travel farther.")]
+    [InlineData(TestFigures.DonkeyKong, "Upgrade 1", null)]
+    public void AnUpgrade_SaysWhatItDoes(ushort characterId, string name, string? description)
+    {
+        var upgrade = Show(characterId, 1200).GetVisualDescendants().OfType<Button>().First();
+
+        ToolTip.SetIsOpen(upgrade, true);
+
+        var texts = Assert.IsType<ToolTip>(ToolTip.GetTip(upgrade)).GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsVisible).Select(text => text.Text);
+        Assert.Equal(new[] { name, description }.OfType<string>(), texts);
+        Assert.Equal((name, description), (AutomationProperties.GetName(upgrade), AutomationProperties.GetHelpText(upgrade)));
+    }
+
+    [AvaloniaFact]
+    public void APath_SaysWhatItsUpgradesImprove()
+    {
+        const string pathA = "Further develop Spyro's Flameball attack.";
+        const string pathB = "Further develop Spyro's Charging attack.";
+
+        var tree = Show(TestFigures.Spyro, 1200);
+
+        Assert.Equal([null, pathA, pathB], tree.FindAncestorOfType<UpgradeTreeView>()!.GetVisualDescendants().OfType<ListBoxItem>().Select(ToolTip.GetTip));
+        Assert.Equal([null, pathA, pathB], new[] { UpgradeTreePart.Base, UpgradeTreePart.PathA, UpgradeTreePart.PathB }.Select(part => ToolTip.GetTip(Find(tree, part).GetVisualDescendants().OfType<TextBlock>().First())));
     }
 
     private static void AssertConnects(Rect line, Rect left, Rect right)

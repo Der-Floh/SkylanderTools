@@ -12,12 +12,20 @@
     <UserControl.Resources>
         <DataTemplate x:Key="LaneTemplate" DataType="editors:UpgradeGroupViewModel">
             <StackPanel Classes="lane" Classes.off="{Binding !IsActive}">
-                <TextBlock Classes="damp" Text="{Binding Title}"/>
+                <TextBlock Classes="damp" Text="{Binding Title}" ToolTip.Tip="{Binding Description}"/>
                 <ItemsControl ItemsSource="{Binding Slots}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="editors:UpgradeSlotViewModel">
                             <Button Classes="upgrade" Classes.unlocked="{Binding IsUnlocked}" Command="{Binding ClickCommand}"
-                                    ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                    AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Description}">
+                                <ToolTip.Tip>
+                                    <ToolTip Classes="rich">
+                                        <StackPanel>
+                                            <TextBlock Classes="title" Text="{Binding Name}"/>
+                                            <TextBlock Text="{Binding Description}" IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                        </StackPanel>
+                                    </ToolTip>
+                                </ToolTip.Tip>
                                 <StackPanel>
                                     <Panel>
                                         <Border Classes="line connector" Classes.lit="{Binding IsUnlocked}" IsVisible="{Binding IsConnected}"/>
@@ -57,7 +65,13 @@
                 <TextBlock Classes="damp" Text="{Binding Summary}"/>
                 <TextBlock Classes="card-title" Text="Upgrades"/>
             </DockPanel>
-            <ListBox Classes="segmented" ItemsSource="{Binding SkillPaths}" SelectedItem="{Binding SelectedSkillPath}" SelectionMode="Single"/>
+            <ListBox Classes="segmented" ItemsSource="{Binding SkillPaths}" SelectedItem="{Binding SelectedSkillPath}" SelectionMode="Single">
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem" x:DataType="editors:SkillPathChoice">
+                        <Setter Property="ToolTip.Tip" Value="{Binding Description}"/>
+                    </Style>
+                </ListBox.Styles>
+            </ListBox>
             <controls:UpgradeTreePanel>
                 <ContentControl controls:UpgradeTreePanel.Part="Base" controls:UpgradeTreePanel.UpgradeCount="{Binding Base.Slots.Count}"
                                 Content="{Binding Base}" ContentTemplate="{StaticResource LaneTemplate}"/>
