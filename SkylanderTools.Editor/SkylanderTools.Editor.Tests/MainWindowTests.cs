@@ -189,7 +189,7 @@ public sealed class MainWindowTests
     public Task ClickOnAnotherPath_MarksOnlyBoughtUpgrades() => RunAsync(async (window, viewModel, _) =>
     {
         await OpenAsync(viewModel, TestFigures.Spyro);
-        var button = GetVisible<Button>(window).Single(button => button.DataContext is UpgradeSlotViewModel { Label: "5B" });
+        var button = GetVisible<Button>(window).Single(button => button.DataContext is UpgradeSlotViewModel { Name: "Stun Charge" });
 
         Click(window, button);
         Assert.DoesNotContain("unlocked", button.Classes);

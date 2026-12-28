@@ -29,8 +29,9 @@ public sealed partial class SkylanderFile : SkyFile
     [ObservableProperty]
     public partial SkylanderSkillPath SkillPath { get; set; }
 
-    /// <summary>Bitmask of purchased upgrades: bits 0-3 are the base upgrades, bits 4-6 the upgrades of the
-    /// selected path, and bit 7 is the Soul Gem ability.</summary>
+    /// <summary>Bitmask of purchased upgrades, starting with the lowest bit: the four base upgrades, the three of
+    /// the selected path, and the Soul Gem. The halves of SWAP Force figures have only three base upgrades and two
+    /// on a path.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UpgradesPurchasedCount))]
     public partial byte UpgradesPurchased { get; set; }

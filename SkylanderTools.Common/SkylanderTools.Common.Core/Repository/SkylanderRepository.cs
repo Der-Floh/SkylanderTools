@@ -70,6 +70,17 @@ public sealed class SkylanderRepository : ISkylanderRepository
     }
 
     /// <inheritdoc/>
+    public SkylanderUpgrades? FindUpgrades(SkylanderEntry entry)
+        => entry.Id is { } id ? Games.SelectMany(game => game.Upgrades).FirstOrDefault(upgrades => upgrades.Ids.Contains(id)) : null;
+
+    /// <inheritdoc/>
+    public WowPowEntry? FindWowPow(SkylanderEntry entry)
+        => entry is { Id: { } id, IsReposed: true }
+            ? Games.FirstOrDefault(data => data.Game == entry.Game)?.WowPows
+                .FirstOrDefault(wowPow => wowPow.Ids.Contains(id) && (wowPow.VariantId is null || wowPow.VariantId == entry.VariantId))
+            : null;
+
+    /// <inheritdoc/>
     public IReadOnlyList<VillainEntry> GetVillains()
         => [.. Games.SelectMany(game => game.Villains)];
 

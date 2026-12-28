@@ -164,6 +164,260 @@
                     "name": "Dungeoness Creeps"
                 }
             ],
+            "upgrades": [
+                {
+                    "ids": [0],
+                    "base": ["Rainbow Chain", "Triple Tempest", "Dragon Flight", "Duel Rainbows"],
+                    "pathA": { "name": "Ultimate Rainbower", "upgrades": ["Double Dose of Doom", "Atomic Rainbow", "Rainbow Singularity"] },
+                    "pathB": { "name": "Tempest Dragon", "upgrades": ["Triple Rainbow, It's Full On", "Tempest Tantrum", "Tempest Matrix"] },
+                    "soulGem": "Rainbow of Healing"
+                },
+                {
+                    "ids": [1],
+                    "base": ["Loudmouth", "Let There Be Flight!", "Ride of the Valkyries", "Three's A Crowd"],
+                    "pathA": { "name": "Medea Griffin", "upgrades": ["Sunny Side Up", "Sibling Rivalry", "Terrible Twos"] },
+                    "pathB": { "name": "Siren Griffin", "upgrades": ["Echolocation", "Egg Shocker", "More Boom!"] },
+                    "soulGem": "Resonant Frequency"
+                },
+                {
+                    "ids": [2],
+                    "base": ["Sharp Shell", "Extend Tornado", "High Winds", "Whirlwind Flight"],
+                    "pathA": { "name": "Eye of the Storm", "upgrades": ["Low Friction Shell", "Flying Mini Turtles", "Turtle Slam"] },
+                    "pathB": { "name": "Wind Master", "upgrades": ["Guided Twister", "Summon Cyclone", "Wind Elemental"] },
+                    "soulGem": "Thick Shelled"
+                },
+                {
+                    "ids": [3],
+                    "base": ["Lightning Lancer", "Thunduration", "Zapper Field", "Lightning Harpoon"],
+                    "pathA": { "name": "Lord of the Lightning", "upgrades": ["Faster Caster", "Electricity City", "Lightning Avatar"] },
+                    "pathB": { "name": "Typhoon Titan", "upgrades": ["Cloud Zapper Satellite", "Zappier Sats", "Zapper Satellite Defense"] },
+                    "soulGem": "Zapper Field Deluxe"
+                },
+                {
+                    "ids": [4, 404],
+                    "base": ["Tennis Tail", "Iron Tail", "Summoning: Stone Projection", "Double Roll"],
+                    "pathA": { "name": "Granite Dragon", "upgrades": ["Mace of Destruction", "Summoning: Stone Uppercut", "Gaia Hammer"] },
+                    "pathB": { "name": "Pulver Dragon", "upgrades": ["Pulver Roll", "Earthen Force Roll", "Continental Boulder"] },
+                    "soulGem": "Triceratops Honor Guard"
+                },
+                {
+                    "ids": [5],
+                    "base": ["Brass Knuckles", "Mega Bellyflop", "Feeding Frenzy", "Multi Target Punches"],
+                    "pathA": { "name": "Sandhog", "upgrades": ["Master Earth Swimmer", "Homing Frenzy", "Razorfin"] },
+                    "pathB": { "name": "Brawler", "upgrades": ["Pugilist", "Spiked Knuckles", "Frenzy Shield"] },
+                    "soulGem": "Surface Feeder"
+                },
+                {
+                    "ids": [6],
+                    "base": ["Basalt Boomerangs", "Boomerang Finesse", "Stonefist Traps", "Dervish Shield"],
+                    "pathA": { "name": "Grand Boomerang Master", "upgrades": ["Volcanic Glass Boomerangs", "Dancing Boomerangs", "It's all in the wrist"] },
+                    "pathB": { "name": "Earthen Avenger", "upgrades": ["Quad Stonefist Trap", "Obsidian Armor", "Fist Trap Funeral"] },
+                    "soulGem": "Sticky Boomerangs"
+                },
+                {
+                    "ids": [7],
+                    "base": ["Super Crystal Shard", "Crystal Eruption", "Emerald Energy Beam", "Chained Refractions"],
+                    "pathA": { "name": "Crystaleer", "upgrades": ["Massive Crystal Eruption", "Triple Crystal Shard", "Crystalline Armor"] },
+                    "pathB": { "name": "Prismancer", "upgrades": ["Golden Diamond Energy Beam", "Triple Refracted Beam", "Focused Energy"] },
+                    "soulGem": "Shard Soul Prison"
+                },
+                {
+                    "ids": [8],
+                    "base": ["Guided Teleportation", "Blazethrower", "Phoenix Dash", "Immolation Inflammation"],
+                    "pathA": { "name": "Blaze Dragon", "upgrades": ["Infinite Flame", "Intense Heat", "Phoenix Grand Blaze"] },
+                    "pathB": { "name": "Flame Lord", "upgrades": ["Immolation Destruction", "Flame Streaks", "Burning Trail"] },
+                    "soulGem": "Flight of the Phoenix"
+                },
+                {
+                    "ids": [9],
+                    "base": ["Big Blob Lava Throw", "Fiery Remains", "Eruption - Flying Tephra", "Magma Ball"],
+                    "pathA": { "name": "Magmantor", "upgrades": ["Heavy Duty Plasma", "Lava Blob Bomb", "Beast of Conflagration"] },
+                    "pathB": { "name": "Volcanor", "upgrades": ["Quick Eruption", "Pyroxysmal Super Eruption", "Revenge of Prometheus"] },
+                    "soulGem": "Mega Magma Balls"
+                },
+                {
+                    "ids": [10],
+                    "base": ["Scorching Blade", "Flame Form", "Mega Slam", "Fire and Brimstone"],
+                    "pathA": { "name": "Soul of the Flame", "upgrades": ["Dances with Fire", "Incinerate", "Fire Form Salvo"] },
+                    "pathB": { "name": "Blademaster", "upgrades": ["Order of the Burning Blade", "Double Mega Slam", "Inferno Blade"] },
+                    "soulGem": "Fire Forged Armor"
+                },
+                {
+                    "ids": [11],
+                    "base": ["Searing Arrows", "Column of Fire", "Volley Shot", "Hyper Shot"],
+                    "pathA": { "name": "Marksman", "upgrades": ["Hellfire Arrows", "Explosive Arrows", "Triple shot arrows"] },
+                    "pathB": { "name": "Pyromancer", "upgrades": ["Napalm Tipped Arrows", "Inferno Blast", "Supernova"] },
+                    "soulGem": "Super Volley Shot"
+                },
+                {
+                    "ids": [12],
+                    "base": ["Electro-Slime", "Stay Awhile", "MegaVolt", "Wave Rider"],
+                    "pathA": { "name": "Tesla Dragon", "upgrades": ["Lightning Strikes Twice", "Electric Wave", "Tesla Storm"] },
+                    "pathB": { "name": "Slime Serpent", "upgrades": ["Strength in Numbers", "Charged with Punishment", "More Electro'd Slime"] },
+                    "soulGem": "Love for the Sea"
+                },
+                {
+                    "ids": [13],
+                    "base": ["Starfishicus Giganticus", "King's Mace", "Starfishificus Superioralis", "Poseidon Strike"],
+                    "pathA": { "name": "Captain Crustacean", "upgrades": ["Crustacean Combos", "Mega Trident", "Mace of the Deep"] },
+                    "pathB": { "name": "Commander Crab", "upgrades": ["Triplicate Starfish", "Semi-Eternal Pursuit", "Nightmare Huggers"] },
+                    "soulGem": "Carapace Plating"
+                },
+                {
+                    "ids": [14],
+                    "base": ["Barbed Harpoons", "High Pressure Power Hose", "Harpoon Repeater", "Water Jetpack"],
+                    "pathA": { "name": "Harpooner", "upgrades": ["Quadent Harpoons", "Piercing Harpoons", "Tripleshot Harpoon"] },
+                    "pathB": { "name": "Water Weaver", "upgrades": ["Reserve Water Tank", "Boiling Water Hose", "Neptune Gun"] },
+                    "soulGem": "Anchor Cannon"
+                },
+                {
+                    "ids": [15],
+                    "base": ["Three's a Charm", "Arctic Explosion", "Yeti Ice Shoe Slide", "Ice Knuckles"],
+                    "pathA": { "name": "Blizzard Brawler", "upgrades": ["Brawler Combos", "Ice Mace", "Blizzard Battle Armor"] },
+                    "pathB": { "name": "Glacier Yeti", "upgrades": ["Deep Chill Ice Coffin", "Glacier Tactics", "Work of Ice Art"] },
+                    "soulGem": "Yeti Cooling-Factor"
+                },
+                {
+                    "ids": [16, 28, 416],
+                    "base": ["Long Range Raze", "Spyro's Flight", "Sprint Charge", "Triple Flameballs"],
+                    "pathA": { "name": "Sheep Burner Spyro", "upgrades": ["Fire Shield", "Exploding Fireblast", "The Daybringer Flame"] },
+                    "pathB": { "name": "Blitz Spyro", "upgrades": ["Stun Charge", "Comet Dash", "Ibex's Wrath Charge"] },
+                    "soulGem": "Spyro's Earth Pound"
+                },
+                {
+                    "ids": [17],
+                    "base": ["Magical Tripwire Bomb", "Weighted Axe", "Tripwire Reserves", "Extended Blade"],
+                    "pathA": { "name": "Elementalist", "upgrades": ["Roadblock Tripwire", "Electric Feedback", "Electro Axe"] },
+                    "pathB": { "name": "Marauder", "upgrades": ["Shaman Style", "Legendary Blade", "Hyperwire"] },
+                    "soulGem": "Impervious Tripwire"
+                },
+                {
+                    "ids": [18],
+                    "base": ["Arcane Eldritch Beam", "Conjure Unstable Double", "Summon Magic Bomb", "Advanced Construct Techniques"],
+                    "pathA": { "name": "Channeler", "upgrades": ["Extended Eldritch Beam", "Magical Cataclysm", "Magic Armageddon"] },
+                    "pathB": { "name": "Conjuror", "upgrades": ["Imbue Construct", "Rocket Powered Doubles", "Spirit Construct"] },
+                    "soulGem": "Waterwalker"
+                },
+                {
+                    "ids": [19, 419],
+                    "base": ["Golden Super Charge", "Pot O'Gold", "Golden Mega Charge", "Golden Machine Gun"],
+                    "pathA": { "name": "Golden Frenzy", "upgrades": ["Happiness is a Golden Gun", "Bouncing Bullets", "Golden Yamato Blast"] },
+                    "pathB": { "name": "Golden Money Bags", "upgrades": ["Just Throwing Money Away", "Coinsplosion", "Heads or Tails"] },
+                    "soulGem": "Infinite Ammo"
+                },
+                {
+                    "ids": [20],
+                    "base": ["Thruster Flight", "Galvanized Bladegears", "Axon Focus Crystals", "Hover Mode"],
+                    "pathA": { "name": "Master Blaster", "upgrades": ["Dendrite Focus Crystals", "Antimatter Charges", "Quadratic Blasters"] },
+                    "pathB": { "name": "Clockwork Dragon", "upgrades": ["Depleted Uranium Bladegears", "Explosive Bladegears", "Tri-spread Bladegears"] },
+                    "soulGem": "Afterburners"
+                },
+                {
+                    "ids": [21],
+                    "base": ["A Speedy Recovery", "Dozer Endurance", "Power Charge", "Auto-Blaster"],
+                    "pathA": { "name": "BattleDozer", "upgrades": ["A View to a Drill", "DX3000-Drill Detonator", "MIRV Drill Rockets"] },
+                    "pathB": { "name": "MegaDozer", "upgrades": ["Speed Dozer Boost", "Hail Storm", "Mega Dozer"] },
+                    "soulGem": "Arkeyan Armor"
+                },
+                {
+                    "ids": [22],
+                    "base": ["Dynamite Fuse Fake-out", "Bash Smash", "Troll Bomb", "Triple Bundle Dynamite"],
+                    "pathA": { "name": "Demolition Troll", "upgrades": ["Bomblastic", "Troll Bombs Away", "An Accident Waiting to Happen"] },
+                    "pathB": { "name": "Clobber Troll", "upgrades": ["Havoc Smash", "Stupification Smash", "Megaton Charged Super Smash"] },
+                    "soulGem": "Troll Bomb Boot"
+                },
+                {
+                    "ids": [23],
+                    "base": ["Magic Ball Control", "Power Belch", "Tongue Evolution", "Digestive Detonation"],
+                    "pathA": { "name": "Total Tongue", "upgrades": ["Lightning Tongue", "Tongue Grabber", "Tongue SuperMax"] },
+                    "pathB": { "name": "Ultimate Spinner", "upgrades": ["Forcefield Blast", "Swath of Terror", "It's Gotta Go Somewhere"] },
+                    "soulGem": "Enemy Slurp"
+                },
+                {
+                    "ids": [24],
+                    "base": ["Searing Sun Blast", "Melon Fountain", "Firecracker Food", "Vigorous Vines"],
+                    "pathA": { "name": "Vine Virtuoso", "upgrades": ["Martial Bounty", "Peppers of Potency", "Proliferation"] },
+                    "pathB": { "name": "Melon Master", "upgrades": ["Ring of Might", "Melon GMO", "Melon Fortress"] },
+                    "soulGem": "Orbiting Sun Shield"
+                },
+                {
+                    "ids": [25],
+                    "base": ["Hardwood Shells", "Fungal Bloom", "Mortar Attack", "Full Splinter Jacket"],
+                    "pathA": { "name": "Artilleryman", "upgrades": ["High Velocity Shrapnel", "Old Growth Bazooka", "Exploding Shrapnel"] },
+                    "pathB": { "name": "Floral Defender", "upgrades": ["Cactus Barrier", "Mortar of Life", "Fightin' Foliage"] },
+                    "soulGem": "MIRV Mortar"
+                },
+                {
+                    "ids": [26],
+                    "base": ["Straw Pook Scarecrow", "Dragonfang Dagger", "Sturdy Scarecrow", "Arboreal Acrobatics"],
+                    "pathA": { "name": "Pook Blade Saint", "upgrades": ["Elf Jitsu", "Elven Sunblade", "Shadowsbane Blade Dance"] },
+                    "pathB": { "name": "Forest Ninja", "upgrades": ["Scare-crio Trio", "Scarecrow Booby Trap", "Scarecrow Spin Slicer"] },
+                    "soulGem": "Sylvan Regeneration"
+                },
+                {
+                    "ids": [27],
+                    "base": ["Petrified Pummel", "Spiny Acorns", "Meganut", "Thornbark"],
+                    "pathA": { "name": "Smash 'n Bash", "upgrades": ["Stump Crusher Combos", "Acorn Croquet", "Smash Meganut"] },
+                    "pathB": { "name": "Nut Crafter", "upgrades": ["Pollen Plume", "Meganut Propagation", "Double Nut"] },
+                    "soulGem": "Waterlogged"
+                },
+                {
+                    "ids": [29],
+                    "base": ["Wall of Bones", "Storm of Skulls", "Bone Fortress", "Twice the Orbage"],
+                    "pathA": { "name": "Shade Master", "upgrades": ["Long Distance Orbs", "Caustic Phantom Orbs", "Unstable Phantom Orbs"] },
+                    "pathB": { "name": "Bone Crafter", "upgrades": ["Compound Fracture", "Master Caster", "Troll Skulls"] },
+                    "soulGem": "Skull Shield"
+                },
+                {
+                    "ids": [30, 430],
+                    "base": ["Spiked Shield Bash", "Vampiric Aura", "Shield Spartan", "Bone Brambler"],
+                    "pathA": { "name": "Vampiric Warrior", "upgrades": ["Arkeyan Combat Master", "Arkeyan Vorpal Blade", "Demon Blade of the Underworld"] },
+                    "pathB": { "name": "Undead Defender", "upgrades": ["Arkeyan Spectral Shield", "Shield Stun Bash", "Demon Shield of the Shadows"] },
+                    "soulGem": "Cursed Bone Brambler"
+                },
+                {
+                    "ids": [31],
+                    "base": ["Pain Chain", "Metalhead", "Ectoplasm Mode", "Haunt"],
+                    "pathA": { "name": "Fear Eater", "upgrades": ["Phase Shift Burst", "Ecto-Friendly", "Nightmare Touch"] },
+                    "pathB": { "name": "Skull Master", "upgrades": ["Fright Bite", "Unfinished Business", "Life Transfer"] },
+                    "soulGem": "Lingering Curse"
+                },
+                {
+                    "ids": [32],
+                    "base": ["Cynder Flight", "Black Lightning", "Double Spooky!", "Shadow Reach"],
+                    "pathA": { "name": "Nether Welder", "upgrades": ["Unstable Forces", "Breath Control", "Breath of Power"] },
+                    "pathB": { "name": "Shadowdancer", "upgrades": ["Death Bound", "Ghost Haunter", "Shadow Strike"] },
+                    "soulGem": "Haunted Ally"
+                },
+                {
+                    "ids": [505],
+                    "base": ["Brass Knuckles", "Mega Belly Flop", "Feeding Frenzy", "Multi Target Punches"],
+                    "pathA": { "name": "Sandhog", "upgrades": ["Master Earth Swimmer", "Homing Frenzy", "Razorfin"] },
+                    "pathB": { "name": "Brawler", "upgrades": ["Pugilist", "Spiked Knuckles", "Frenzy Shield"] },
+                    "soulGem": "Surface Feeder"
+                },
+                {
+                    "ids": [514],
+                    "base": ["Barbed Harpoons", "High Pressure Power Hose", "Harpoon Repeater", "Water Jetpack"],
+                    "pathA": { "name": "Harpooner", "upgrades": ["Quadent Harpoons", "Piercing Harpoons", "Tripleshot Harpoon"] },
+                    "pathB": { "name": "Water Weaver", "upgrades": ["Reserve Water Tank", "Boiling Water Hose", "Neptune Gun"] },
+                    "soulGem": "Anchor Cannon"
+                },
+                {
+                    "ids": [519],
+                    "base": ["Golden Super Charge", "Pot O'Gold", "Golden Mega Charge", "Golden Machine Gun"],
+                    "pathA": { "name": "Golden Frenzy", "upgrades": ["Happiness is a Golden Gun", "Bouncing Bullets", "Golden Yamato Blast"] },
+                    "pathB": { "name": "Golden Money Bags", "upgrades": ["Just Throwing Money Away", "Coinsplostion", "Heads or Tails"] },
+                    "soulGem": "Infinite Ammo"
+                },
+                {
+                    "ids": [526],
+                    "base": ["Straw Pook Scarecrow", "Dragonfang Dagger", "Sturdy Scarecrow", "Arboreal Acrobatics"],
+                    "pathA": { "name": "Pook Blade Saint", "upgrades": ["Elf Jitsu", "Elven Sunblade", "Shadowsbane Blade Dance"] },
+                    "pathB": { "name": "Forest Ninja", "upgrades": ["Scare-crio Trio", "Scarecrow Booby Trap", "Scarecrow Spin Slicer"] },
+                    "soulGem": "Sylvan Regeneration"
+                }
+            ],
             "skylanders": [
                 {
                     "id": 0,
@@ -1283,6 +1537,174 @@
                     { "ids": [115], "name": "Delving Throw", "description": "Toss 50 enemies into the air", "goal": 50 }
                 ]
             },
+            "upgrades": [
+                {
+                    "ids": [100],
+                    "base": ["Feistier Fan", "Jet-Vac Jet Pack", "Vac Blaster 9000", "Turbine Suction Fan"],
+                    "pathA": { "name": "Bird Blaster", "upgrades": ["Piercing Winds", "Vac Master-Blaster 20X", "Super Suction Air Blaster"] },
+                    "pathB": { "name": "Vac-packeteer", "upgrades": ["Tank Reserves", "The Mulcher", "Flying Corkscrew"] },
+                    "soulGem": "Eagle-Air Battle Gear"
+                },
+                {
+                    "ids": [101],
+                    "base": ["Sharpened Barbs", "Wingin' It", "Swarm Form", "Stinger Shot"],
+                    "pathA": { "name": "Barberous Avenger", "upgrades": ["Razor Wings", "Better Barb Blast", "Ultimate Barbs"] },
+                    "pathB": { "name": "Wasp Stormer", "upgrades": ["Swarm Storm", "Insectsplosion", "Bee Cleaver"] },
+                    "soulGem": "Bee is for Butt Stinger"
+                },
+                {
+                    "ids": [102],
+                    "base": ["Ground Grinder", "Rockslide", "Super Crusher", "Cavelight Blast"],
+                    "pathA": { "name": "Rock Grinder", "upgrades": ["Crusher Combos", "Hammer Daddy", "Triple Ground Grinder"] },
+                    "pathB": { "name": "Rubble Master", "upgrades": ["Controlled Rockslide", "Boulder Bombs", "Bedrock Armor"] },
+                    "soulGem": "Rockslidin' Out!"
+                },
+                {
+                    "ids": [103],
+                    "base": ["Surrounded by Shards", "Luminous Lasers", "Light Speed Shards", "Armored Aura"],
+                    "pathA": { "name": "Super Shards", "upgrades": ["Shooting Shards", "Crystal Craziness", "Healing Crystals"] },
+                    "pathB": { "name": "Super Spinner", "upgrades": ["Extra Radiant Rotation", "Reflection Deflection", "Lights, Crystal, Action!"] },
+                    "soulGem": "Crystal Lighthouse"
+                },
+                {
+                    "ids": [104],
+                    "base": ["Premium Grade", "Sizzle Shower", "Turn Up the Heat!", "Extended Forecast"],
+                    "pathA": { "name": "The Burninator", "upgrades": ["Eternal Flame", "Hot Oil Treatment", "Fossil Fuel"] },
+                    "pathB": { "name": "Oil Baron", "upgrades": ["Fire Storm", "Oil and Fire", "Hot with a Chance of Meteors"] },
+                    "soulGem": "Hot Rod"
+                },
+                {
+                    "ids": [105],
+                    "base": ["Pyro Piercers", "Comet Slam", "Wall of MORE Fire", "Super Comet"],
+                    "pathA": { "name": "Burning Bow-Wow", "upgrades": ["Hot Dog Combos", "Bark Bombs", "Pyro Pinwheel"] },
+                    "pathB": { "name": "Pyro Pooch", "upgrades": ["Blazing Wildfire", "Great Walls of Fire", "Magmutt Battalion"] },
+                    "soulGem": "Ding Dong Ditch"
+                },
+                {
+                    "ids": [106],
+                    "base": ["The Great Wall", "Glacial Bash", "Imperial Armor", "Cold Front"],
+                    "pathA": { "name": "Ice Lancer", "upgrades": ["Brrrr Blade", "Shatterspear", "Triple Javelins"] },
+                    "pathB": { "name": "Frozen Fury", "upgrades": ["Ice Breaker", "Better Bash", "On the Rocks"] },
+                    "soulGem": "Call the Narwhal!"
+                },
+                {
+                    "ids": [107],
+                    "base": ["A Whale of a Chomp", "Slippery Belly", "The Whalest Chomp", "Now There's An Anchor!"],
+                    "pathA": { "name": "Anchor's A-Yay!!", "upgrades": ["Thumpback Combos", "Bermuda Triangle", "Ultimate Anchor"] },
+                    "pathB": { "name": "Up Close and Personal", "upgrades": ["Breakfast in Bed", "Armor of the Sea", "Bad Sushi"] },
+                    "soulGem": "Blowhard"
+                },
+                {
+                    "ids": [108],
+                    "base": ["New Concoctions", "Puddle of Pain", "Raging Beast", "Dexterous Delivery"],
+                    "pathA": { "name": "Best of the Beast!", "upgrades": ["More Beast!", "Berserker Boost", "Mutant Beast"] },
+                    "pathB": { "name": "Mad Scientist", "upgrades": ["Master Chemist", "Mixologist", "All In"] },
+                    "soulGem": "Shake It!"
+                },
+                {
+                    "ids": [109],
+                    "base": ["Surrealistic Spheres", "Abra-ca-STAB-bra", "Juggling Act", "Bottle Rockets"],
+                    "pathA": { "name": "Swords of Might", "upgrades": ["Wishblade Combos", "Wishbladesplosion", "Ultimate Wishblade"] },
+                    "pathB": { "name": "Ancient Djinn Magic", "upgrades": ["Super Surrealistic Spheres", "Ultimate Bottle Rockets", "Buy a Better Bottle"] },
+                    "soulGem": "Dazzling Enchantment"
+                },
+                {
+                    "ids": [110],
+                    "base": ["I-Beam", "Targeting Computer", "Machine Fingerguns", "Cooler I-Beam"],
+                    "pathA": { "name": "Robot Rocketeer", "upgrades": ["Double Targets", "Rockets On Demand", "Atomic Clouds"] },
+                    "pathB": { "name": "I-Beam Supreme", "upgrades": ["Super Machine Fingerguns", "Professionally Cool I-Beam", "Laser Mines"] },
+                    "soulGem": "Fists of Destruction!"
+                },
+                {
+                    "ids": [111],
+                    "base": ["Auto Turret V2", "Bouncing Betty Mines", "2 Times the Turrets", "Tanks a Lot!"],
+                    "pathA": { "name": "Operator", "upgrades": ["Sprocket Combos", "Monkey Wrench", "All Mines"] },
+                    "pathB": { "name": "Gearhead", "upgrades": ["Mine Drop!", "Exploding Shells", "Self Destruct System"] },
+                    "soulGem": "Landmine Golf"
+                },
+                {
+                    "ids": [112],
+                    "base": ["Photosynthesis Cannon", "Big Thorn Shockwave Slam", "Super Stampede", "Treefolk Tripleshot"],
+                    "pathA": { "name": "Treefolk Charger", "upgrades": ["Titanic Elbow Drop", "Lightfooted", "Ultimate Stampede"] },
+                    "pathB": { "name": "Lumbering Laserer", "upgrades": ["Super-Charged Vaporizer", "Sun Skewer", "The Pod Maker"] },
+                    "soulGem": "Woodpecker Pal"
+                },
+                {
+                    "ids": [113],
+                    "base": ["Launch Paratroopers", "Super Shrooms", "Bigger Boomshrooms", "Bouncing Boomshrooms"],
+                    "pathA": { "name": "Barrier Boost", "upgrades": ["Spore Power", "Ultimate Ring", "Back to the Beginning"] },
+                    "pathB": { "name": "Paramushroom Promotion", "upgrades": ["Lock 'N' Load", "Fungal Infestation", "Paratrooper Invasion"] },
+                    "soulGem": "Self-Slingshot"
+                },
+                {
+                    "ids": [114],
+                    "base": ["An Eye in Team", "Awesome Occu-Blast", "The Pummeler", "Headless, Not Helpless"],
+                    "pathA": { "name": "Eye Brawler", "upgrades": ["Eye-Brawl Combos", "Ultimate Pummeler", "Beats an Eye Patch"] },
+                    "pathB": { "name": "Eye for an Eye", "upgrades": ["Asserting Independence", "Eye-Crawlers", "Bouncy Bouncy!"] },
+                    "soulGem": "You'll Shoot Your Eye Out!"
+                },
+                {
+                    "ids": [115],
+                    "base": ["Ghoul Glaive", "Burrow Bomber", "Phantasm Strike", "Halberd of Horror"],
+                    "pathA": { "name": "Sir Lance A Lot", "upgrades": ["Fright Rider Combos", "Flock of Fury", "Supreme Spear"] },
+                    "pathB": { "name": "Joust Jockey", "upgrades": ["Joust Juice", "Entombment Strike", "360 Degrees of Spear"] },
+                    "soulGem": "A Real Drag"
+                },
+                {
+                    "ids": [540],
+                    "base": ["Photosynthesis Cannon", "Big Thorn Shockwave Slam", "Super Stampede", "Treefolk Tripleshot"],
+                    "pathA": { "name": "Tree Folk Charger", "upgrades": ["Titanic Elbow Drop", "Lightfooted", "Ultimate Stampede"] },
+                    "pathB": { "name": "Lumbering Laserer", "upgrades": ["Super-Charged Vaporizer", "Sun Skewer", "The Pod Maker"] },
+                    "soulGem": "Woodpecker Pal"
+                },
+                {
+                    "ids": [541],
+                    "base": ["A Whale of a Chomp", "Slippery Belly", "The Whalest Chomp", "Now There's An Anchor"],
+                    "pathA": { "name": "Anchor's A Yay!!", "upgrades": ["Thumpling Combos", "Bermuda Triangle", "Ultimate Anchor"] },
+                    "pathB": { "name": "Up Close and Personal", "upgrades": ["Breakfast in Bed", "Armor of the Sea", "Bad Sushi"] },
+                    "soulGem": "Blowhard"
+                },
+                {
+                    "ids": [542],
+                    "base": ["Surrealistic Spheres", "Abra-Ca-Stab-Bra", "Juggling Act", "Bottle Rockets"],
+                    "pathA": { "name": "Swords Of Might", "upgrades": ["Wishblade Combos", "Wishbladesplosion", "Ultimate Wishblade"] },
+                    "pathB": { "name": "Ancient Djinn Magic", "upgrades": ["Super Surrealistic Spheres", "Ultimate Bottle Rockets", "Buy a Better Bottle"] },
+                    "soulGem": "Dazzling Enchantment"
+                },
+                {
+                    "ids": [543],
+                    "base": ["An Eye in Team", "Awesome Occu-Blast", "The Pummeler", "Headless, Not Helpless"],
+                    "pathA": { "name": "Eye Brawler", "upgrades": ["Eye-Small Combos", "Ultimate Pummeler", "Beats an Eye Patch"] },
+                    "pathB": { "name": "Eye for an Eye", "upgrades": ["Asserting Independance", "Eye-Crawlers", "Bouncy Bouncy!"] },
+                    "soulGem": "You'll Shoot Your Eye Out!"
+                }
+            ],
+            "wowPows": [
+                { "ids": [0], "name": "Cloudbursting!" },
+                { "ids": [1], "name": "Super Baby!" },
+                { "ids": [3], "name": "BIG Bolt!" },
+                { "ids": [4], "name": "Rolling Thunder!" },
+                { "ids": [5], "name": "Dive Burrow" },
+                { "ids": [7], "name": "Pulse Power!" },
+                { "ids": [9], "name": "Lava Barf!" },
+                { "ids": [10], "name": "Blue Flame!" },
+                { "ids": [11], "name": "Speed Demon!" },
+                { "ids": [12], "name": "For Riley!" },
+                { "ids": [14], "name": "Anchor's Away!" },
+                { "ids": [15], "name": "Sleigh Me!" },
+                { "ids": [16], "name": "Fireslam!" },
+                { "ids": [18], "name": "Triple Trouble!" },
+                { "ids": [19], "name": "MegaBlast!" },
+                { "ids": [20], "name": "Supreme Bladegear!" },
+                { "ids": [21], "name": "Futurecannon!" },
+                { "ids": [23], "name": "Disco Ball!" },
+                { "ids": [25], "name": "Target Lock!" },
+                { "ids": [26], "name": "Knife Blender!" },
+                { "ids": [27], "name": "Auto-Nuts!" },
+                { "ids": [29], "name": "Skull Buddy!" },
+                { "ids": [30], "name": "Shield Skewer!" },
+                { "ids": [32], "name": "Lightning Rain!" }
+            ],
             "skylanders": [
                 {
                     "id": 0,
@@ -2599,6 +3021,362 @@
                     { "ids": [3015], "name": "Hydrostatics", "description": "Shock enemies with electrified water zones 100 times", "goal": 100 }
                 ]
             },
+            "upgrades": [
+                {
+                    "ids": [1000],
+                    "base": ["Mach 1", "Ace Pilot", "Turbulence"],
+                    "pathA": { "name": "Sky Writer", "upgrades": ["Sky Writing", "Thick Smoke"] },
+                    "pathB": { "name": "Ace Gunner", "upgrades": ["Gun Ship", "Rocket Fuel"] },
+                    "soulGem": "Mach 2"
+                },
+                {
+                    "ids": [1001],
+                    "base": ["Approaching Storm", "Wind Powered", "Tornado Vacuum Boost"],
+                    "pathA": { "name": "Lightning Linguist", "upgrades": ["Lightning Nova", "Nova Flash"] },
+                    "pathB": { "name": "Tornado Thrower", "upgrades": ["Wild Tornado", "Twisted Twister"] },
+                    "soulGem": "Charged Winds"
+                },
+                {
+                    "ids": [1002],
+                    "base": ["Minor Miners", "Earthy Fortitude", "Tunnel Expedition"],
+                    "pathA": { "name": "Bolder Boulders", "upgrades": ["Boulder Toss", "So Bold"] },
+                    "pathB": { "name": "Miner Foreman", "upgrades": ["Miner Craft", "On Strike"] },
+                    "soulGem": "Pop Rock"
+                },
+                {
+                    "ids": [1003],
+                    "base": ["Spin Right Around", "Revolutionary Belt", "Speedy Spinner"],
+                    "pathA": { "name": "Serious Spinner", "upgrades": ["The Harder They Fall", "Spinball King"] },
+                    "pathB": { "name": "Carved Belt", "upgrades": ["Jaded Spin", "Belt Pelters"] },
+                    "soulGem": "Spin the Tables"
+                },
+                {
+                    "ids": [1004],
+                    "base": ["Ready for Blast Off", "Armor Plating", "Fuel for the Fire"],
+                    "pathA": { "name": "Fuel Injected", "upgrades": ["Heat Wave", "Tempered Fire"] },
+                    "pathB": { "name": "Temperatures Rising", "upgrades": ["Flamed", "Too Hot to Handle"] },
+                    "soulGem": "Hot Feet"
+                },
+                {
+                    "ids": [1005],
+                    "base": ["Show-Off", "Kraken Up", "The Big One"],
+                    "pathA": { "name": "Stunning Sparker", "upgrades": ["Unstable Element", "Sizzling Sparkler"] },
+                    "pathB": { "name": "Booming Bouncer", "upgrades": ["BigBadaBoom", "Strike the Foes"] },
+                    "soulGem": "The Bigger One"
+                },
+                {
+                    "ids": [1006],
+                    "base": ["Hidden Tail", "Sporting Stripes", "Skunking Around"],
+                    "pathA": { "name": "Skunk Cloud Controller", "upgrades": ["Rolling Fog", "Cloudy Concoction"] },
+                    "pathB": { "name": "Sneaky Tricks", "upgrades": ["Sneaky Tactics", "Pain in the Foot"] },
+                    "soulGem": "Stealth Skunk"
+                },
+                {
+                    "ids": [1007],
+                    "base": ["Explosive Growth", "Spreading like Weeds", "Nature's Bounty"],
+                    "pathA": { "name": "Coconut Caretaker", "upgrades": ["This is Coconuts!", "Coconut Mayhem"] },
+                    "pathB": { "name": "Banana Blaster", "upgrades": ["Banana Split", "Go Bananas!"] },
+                    "soulGem": "Adaptive Nature"
+                },
+                {
+                    "ids": [1008],
+                    "base": ["Portable Hole", "Temporal Whack", "Time Sink"],
+                    "pathA": { "name": "Telekinesis", "upgrades": ["Now You See Me", "Complete Concentration"] },
+                    "pathB": { "name": "Escape Artist", "upgrades": ["Now You Don't", "Teleport Turbulence"] },
+                    "soulGem": "Infinite Loop"
+                },
+                {
+                    "ids": [1009],
+                    "base": ["Prowl", "Nine Lives", "Out of the Shadows"],
+                    "pathA": { "name": "Shadow Combat", "upgrades": ["Dark Magic", "Black Cat"] },
+                    "pathB": { "name": "Prowler", "upgrades": ["Shade Steps", "Bumps in the Night"] },
+                    "soulGem": "Living Shadow"
+                },
+                {
+                    "ids": [1010],
+                    "base": ["Eject", "Rad Wheels", "Drag Capacity"],
+                    "pathA": { "name": "Static Buildup", "upgrades": ["Shock Stop", "Crash Test"] },
+                    "pathB": { "name": "Drag Racer", "upgrades": ["Rapid Repel", "Opposites Repel"] },
+                    "soulGem": "Super Repulsor"
+                },
+                {
+                    "ids": [1011],
+                    "base": ["Spyder Mine", "Spyder Mine 002", "Rapid Laser Legs v17"],
+                    "pathA": { "name": "Fire Tech", "upgrades": ["Foot-Mounted Flame", "Blue Flame"] },
+                    "pathB": { "name": "Electro Tech", "upgrades": ["Pulse Cannon", "Advanced Pulse Cannon"] },
+                    "soulGem": "Omega Sky Laser"
+                },
+                {
+                    "ids": [1012],
+                    "base": ["Float like a Vampire", "Foggy Movement", "A Batty Coach"],
+                    "pathA": { "name": "Warping Vortexes", "upgrades": ["Vortex of Doom", "Close to Doom"] },
+                    "pathB": { "name": "Underbat", "upgrades": ["Round 2", "Luck of the Underbat"] },
+                    "soulGem": "Grand Entrance"
+                },
+                {
+                    "ids": [1013],
+                    "base": ["Bounce the Bones", "On Brand", "Sssstampede"],
+                    "pathA": { "name": "Bone Herder", "upgrades": ["Goliath Bone Snake", "Dances with Snakes"] },
+                    "pathB": { "name": "Grave Springer", "upgrades": ["Spurred Spring", "Graveyard Smash"] },
+                    "soulGem": "The Snake-Skinned Kid"
+                },
+                {
+                    "ids": [1014],
+                    "base": ["Ice Trail", "Glacial Coat", "Bladed Butterfly"],
+                    "pathA": { "name": "Trail Freezer", "upgrades": ["Flash Freeze", "Nice Ice"] },
+                    "pathB": { "name": "Iced Skater", "upgrades": ["Penalty Frost", "Iced Skates"] },
+                    "soulGem": "Iceberg Endurance"
+                },
+                {
+                    "ids": [1015],
+                    "base": ["Octolash", "Deep Skin", "Ink Jet"],
+                    "pathA": { "name": "Tentacoolest", "upgrades": ["Tentacleaver", "Sea Legs"] },
+                    "pathB": { "name": "Ink Artist", "upgrades": ["Ink Trail", "This will never come out!"] },
+                    "soulGem": "Tentacle Carousel"
+                },
+                {
+                    "ids": [2000],
+                    "base": ["Air Strike", "Tight Spiral", "Go Long!"],
+                    "pathA": { "name": "Storm Bomber", "upgrades": ["Storm Bomb", "Unfriendly Skies"] },
+                    "pathB": { "name": "Squad Leader", "upgrades": ["Bombers", "Tight Formation"] },
+                    "soulGem": "Supply Drop"
+                },
+                {
+                    "ids": [2001],
+                    "base": ["Eyes of the Storm", "Charged Blades", "Gale Slash"],
+                    "pathA": { "name": "Wind Slasher", "upgrades": ["Slicing Storm", "Feathered Fury"] },
+                    "pathB": { "name": "Storm Focus", "upgrades": ["Lightning Strikes Thrice", "Charged Gigawatt Bolt"] },
+                    "soulGem": "Storming Stormblades"
+                },
+                {
+                    "ids": [2002],
+                    "base": ["Tools of the Trade", "Happy Hammering", "Drill Head"],
+                    "pathA": { "name": "Drill Pitcher", "upgrades": ["Nailed it!", "Sledgehammer"] },
+                    "pathB": { "name": "Excavator", "upgrades": ["Rock Shards", "Gem Quality"] },
+                    "soulGem": "Obsidian Skin"
+                },
+                {
+                    "ids": [2003],
+                    "base": ["Living Statue", "Reject and Reflect", "Column Duty"],
+                    "pathA": { "name": "Column Clubber", "upgrades": ["Falling to Pieces", "Club Doom"] },
+                    "pathB": { "name": "Jaded Fighter", "upgrades": ["Cracking Up", "More Doric Warfare"] },
+                    "soulGem": "Stoney Stare"
+                },
+                {
+                    "ids": [2004],
+                    "base": ["Flame Breath", "Power Bombs", "Sticky Bomb"],
+                    "pathA": { "name": "Ignition", "upgrades": ["Flaming Bombs", "Fired Up!"] },
+                    "pathB": { "name": "Reaction Satisfaction", "upgrades": ["Ring of Fire", "Ring Blast"] },
+                    "soulGem": "Bomb Party"
+                },
+                {
+                    "ids": [2005],
+                    "base": ["Dragon Parade", "Glow Stick", "Rising Fountain"],
+                    "pathA": { "name": "The Showcase", "upgrades": ["Rising Charge", "Finale!"] },
+                    "pathB": { "name": "Magnificent Parade", "upgrades": ["Year of the Dragon", "Dragon Candles"] },
+                    "soulGem": "Dance of Dragons"
+                },
+                {
+                    "ids": [2006],
+                    "base": ["One-Inch Palm", "Noxious Ninja", "Sweeping Skunk-Fu"],
+                    "pathA": { "name": "The Art of Skunk-Fu", "upgrades": ["Skunk-Fu Shield", "Skunk-Fu Master"] },
+                    "pathB": { "name": "The Art of Acorns", "upgrades": ["Acorn Accuracy", "Skunk Eye"] },
+                    "soulGem": "Master-Star Technique"
+                },
+                {
+                    "ids": [2007],
+                    "base": ["Monkey Call", "Silverback", "Reaching Mandrill"],
+                    "pathA": { "name": "Monkey Master", "upgrades": ["Team Monkey", "King of the Jungle"] },
+                    "pathB": { "name": "Drilling Punches", "upgrades": ["Double Punch", "Primate Power"] },
+                    "soulGem": "Rings of the Golden Monkey"
+                },
+                {
+                    "ids": [2008],
+                    "base": ["Hypnotism", "Tricked Ya!", "Flashback"],
+                    "pathA": { "name": "Dream-weaver", "upgrades": ["Dream Beam", "Bad Dreams Beam"] },
+                    "pathB": { "name": "Hypno-Owl", "upgrades": ["Mass Hypnosis", "Deep Asleep"] },
+                    "soulGem": "Wand of Dreams"
+                },
+                {
+                    "ids": [2009],
+                    "base": ["Snap Trap", "Sharp Magic", "Catch!"],
+                    "pathA": { "name": "Feral Instincts", "upgrades": ["Me-ouch!", "Nocturnal Predator"] },
+                    "pathB": { "name": "Trap Trickster", "upgrades": ["Gloom and Boom", "Make it Snappy"] },
+                    "soulGem": "Shadow Striker"
+                },
+                {
+                    "ids": [2010],
+                    "base": ["Polarized Pickup", "Plasma Shots", "Magnetic Buildup"],
+                    "pathA": { "name": "Magnetic Armaments", "upgrades": ["Discharge Recharge", "Heavy Blaster"] },
+                    "pathB": { "name": "Magnet Tuner", "upgrades": ["Burst Pickup", "Magnetic Personality"] },
+                    "soulGem": "Multi Barrelled"
+                },
+                {
+                    "ids": [2011],
+                    "base": ["Super Spy Scanner S3", "Spyder Sting", "Future Tech"],
+                    "pathA": { "name": "Web Spinner", "upgrades": ["Cocoon Spinner", "Experimental Webs"] },
+                    "pathB": { "name": "Shock Spy", "upgrades": ["Electroweb Pulse Bomb", "Improved EPB"] },
+                    "soulGem": "Spy with a Golden Hand"
+                },
+                {
+                    "ids": [2012],
+                    "base": ["Vampire's Bite", "Sting like a Bat", "Don't move, just stick!"],
+                    "pathA": { "name": "Proper Vampire", "upgrades": ["Infectious Smile", "Healthy Appetite"] },
+                    "pathB": { "name": "Champion Fighter", "upgrades": ["Prize Fighter", "Pay Day"] },
+                    "soulGem": "Gentlemanly"
+                },
+                {
+                    "ids": [2013],
+                    "base": ["Deputy Snake", "Fistful of Snakes", "Spring Loaded Snake"],
+                    "pathA": { "name": "Deputy's Duty", "upgrades": ["Nasty Sssurprise", "Armed to the Fangs"] },
+                    "pathB": { "name": "Coiled Ammunition", "upgrades": ["Snake Bite", "This Bites"] },
+                    "soulGem": "Raise the Snakes"
+                },
+                {
+                    "ids": [2014],
+                    "base": ["Frostcicle", "Icicles", "Frigid Whirl"],
+                    "pathA": { "name": "Blizzard Blade", "upgrades": ["Shaved Ice", "Whiteout"] },
+                    "pathB": { "name": "Ice Sculptor", "upgrades": ["Oh Snow!", "Ice to Meet You"] },
+                    "soulGem": "Winter Chakram"
+                },
+                {
+                    "ids": [2015],
+                    "base": ["Bubble Blaster", "Bladesail", "Dangerous Waters"],
+                    "pathA": { "name": "Cutlass Captain", "upgrades": ["Parley Popper", "First Mate Cutlass"] },
+                    "pathB": { "name": "Bubble Buccaneer", "upgrades": ["Marooned", "Captain of Piranha Bay"] },
+                    "soulGem": "On Stormy Seas"
+                },
+                {
+                    "ids": [3000],
+                    "base": ["Wing Spark", "Silver Claws", "Whirlwing", "Silver Mask"],
+                    "pathA": { "name": "Ruby", "upgrades": ["Sharpened Rubies", "Ruby Rage", "Ruby Mask"] },
+                    "pathB": { "name": "Sapphire", "upgrades": ["Speedy Sapphire", "Sapphire Slash", "Sapphire Mask"] },
+                    "soulGem": "Gem Affinity"
+                },
+                {
+                    "ids": [3001],
+                    "base": ["Fresh Breath", "Puffball Pound", "Polished Spikes", "Wind Trap"],
+                    "pathA": { "name": "Tough and Puffed", "upgrades": ["Rollerpuff", "Bounceback", "Prickly Body"] },
+                    "pathB": { "name": "Controlled Breather", "upgrades": ["Aero Trampoline", "Deep Breath", "Scattered Winds"] },
+                    "soulGem": "To Puff or Not to Puff"
+                },
+                {
+                    "ids": [3002],
+                    "base": ["Unstoppable Force", "Tough Hide", "Shockwave", "Loogey"],
+                    "pathA": { "name": "Food Fighter", "upgrades": ["Snot Rocket", "Om Nom Nom", "Feast"] },
+                    "pathB": { "name": "Seismic Tail", "upgrades": ["Fling", "Weight Gain", "Earth Shaker"] },
+                    "soulGem": "Iron Jaw"
+                },
+                {
+                    "ids": [3003],
+                    "base": ["Boulder Roll", "Chrome Carapace", "Crystal Ball", "Earthly Power"],
+                    "pathA": { "name": "Stinger", "upgrades": ["Fuming Fissure", "Scorpion Strike", "Potent Poisons"] },
+                    "pathB": { "name": "Crystal Venomancer", "upgrades": ["Cracked Crystals", "Crystal Shards", "Venomous Crystals"] },
+                    "soulGem": "Avalanche Dash"
+                },
+                {
+                    "ids": [3004],
+                    "base": ["The Horn and The Hog", "Built Tough", "Fired Up!", "Molten Fury"],
+                    "pathA": { "name": "Brawler", "upgrades": ["Hot Hands", "Spiked Up", "Temperature Tantrum"] },
+                    "pathB": { "name": "Fryno's Hot Shop", "upgrades": ["Born to Ride", "Hot Rod", "Crash and Burn"] },
+                    "soulGem": "Madness Maxed"
+                },
+                {
+                    "ids": [3005],
+                    "base": ["Eclipse", "Solar Powered", "Sunrise", "Whip it!"],
+                    "pathA": { "name": "Sun Forger", "upgrades": ["Super Giant", "Solar Flare", "Sun Splitter"] },
+                    "pathB": { "name": "Sun Forged", "upgrades": ["Solar Blast", "Sunny Armor", "Sun's Core"] },
+                    "soulGem": "Smolder Dash"
+                },
+                {
+                    "ids": [3006],
+                    "base": ["Honey Beecon", "Hungry Bees", "Hive Mine", "Painful Stings"],
+                    "pathA": { "name": "Bee Keeper", "upgrades": ["Bee Armada", "Stirred Up a Nest", "Queen Bee"] },
+                    "pathB": { "name": "Honey Tree", "upgrades": ["Honey Buzz Blast", "Heavy Honey", "Honeycomb Bark"] },
+                    "soulGem": "Bee-pack Backpack"
+                },
+                {
+                    "ids": [3007],
+                    "base": ["Piggyback Ride", "Raging Boar", "Swoop Re-Loop", "Better Beaks"],
+                    "pathA": { "name": "The Bucking Boar", "upgrades": ["Rough Rider", "Thicker Pigskin", "Hog Wild"] },
+                    "pathB": { "name": "The Wild Wolf", "upgrades": ["Alpha Wolf", "Hunger of the Wolf", "Hunter and Gatherer"] },
+                    "soulGem": "Birds of Prey"
+                },
+                {
+                    "ids": [3008],
+                    "base": ["Dune Parade", "Debilitating Dunes", "Bursting Magic", "Buzzing Beetle"],
+                    "pathA": { "name": "Scarab Sage", "upgrades": ["Stunning Spread", "Scarab Power", "Magic Scarab Ride"] },
+                    "pathB": { "name": "Dune Mage", "upgrades": ["Dune Bomb", "Hardened Shell", "Sparking Wings"] },
+                    "soulGem": "Buggy Buddy"
+                },
+                {
+                    "ids": [3009],
+                    "base": ["Starfall", "Star-Filled Sky", "Your Biggest Fan", "Star Power"],
+                    "pathA": { "name": "Star Gazer", "upgrades": ["Star Light", "Star Struck", "Star Bright"] },
+                    "pathB": { "name": "Cosmic Reflector", "upgrades": ["Atom Splitter", "Star Evasion", "Super Star"] },
+                    "soulGem": "Shooting Stars"
+                },
+                {
+                    "ids": [3010],
+                    "base": ["Controlled Burst", "Roaring Rockets", "Explosive Friendship", "Hefty Concussion"],
+                    "pathA": { "name": "Bomb Buddies Forever", "upgrades": ["Boom Buddies", "Bombing Blitzers", "Lingering Sparks"] },
+                    "pathB": { "name": "Rocketeer", "upgrades": ["Triple Threat", "Warhead Hands", "Mega Mortar"] },
+                    "soulGem": "Self-Destruct"
+                },
+                {
+                    "ids": [3011],
+                    "base": ["Overcrank Stabilizer", "Winding Weapon", "Spring Shot", "Power Pistons"],
+                    "pathA": { "name": "Toy Box", "upgrades": ["Cymbals", "Crash Cymbals", "Toy Gun"] },
+                    "pathB": { "name": "Winder", "upgrades": ["Windup Punch", "Auto Wind Up", "Power Crank"] },
+                    "soulGem": "Spring-Loaded Crank"
+                },
+                {
+                    "ids": [3012],
+                    "base": ["Skateblades", "Impact Skater", "Deadly Clothesline", "Aggression"],
+                    "pathA": { "name": "Shadow Skater", "upgrades": ["Pirouette", "Hardened Helm", "Bullrush"] },
+                    "pathB": { "name": "Skateblade Siren", "upgrades": ["Skateblade Trap", "Critical Claws", "Spinning Saws"] },
+                    "soulGem": "Cursed Helmet"
+                },
+                {
+                    "ids": [3013],
+                    "base": ["Poltergeist Scythe", "Spirit Scythe", "Spook and Destroy", "Armored Amore"],
+                    "pathA": { "name": "Grim Scythe Style", "upgrades": ["Sphere of Fear", "Grave Danger", "Ghastly Damage"] },
+                    "pathB": { "name": "Spooky Specter", "upgrades": ["It's Alive!", "Haunted Help", "Soul Sampler"] },
+                    "soulGem": "Help from Beyond"
+                },
+                {
+                    "ids": [3014],
+                    "base": ["Whale On 'Em", "Bigger Fish to Fly", "Fresh Fish", "Blistering Blubber"],
+                    "pathA": { "name": "Fishy Fencer", "upgrades": ["Nipping Needle Nose", "Practiced Parry", "Straight as an Angler"] },
+                    "pathB": { "name": "Flounder Pounder", "upgrades": ["Shark Surprise", "Time to Hammer", "Shark Bite Bait"] },
+                    "soulGem": "Reinventing the Whale"
+                },
+                {
+                    "ids": [3015],
+                    "base": ["Spark Splash", "High Boltage", "OhmG", "Hypercharged"],
+                    "pathA": { "name": "Conductor Constructor", "upgrades": ["H2Throw", "Troubled Waters", "Bolting Blob"] },
+                    "pathB": { "name": "Eelectrocutey", "upgrades": ["Positively Charged", "It Hertz", "Re-Volting Shock"] },
+                    "soulGem": "Eelectrocute"
+                }
+            ],
+            "wowPows": [
+                { "ids": [0], "name": "Rainbow Rush!" },
+                { "ids": [5], "name": "Have You Met My Kids?" },
+                { "ids": [7], "name": "Crystal Comrade" },
+                { "ids": [9], "name": "Lava Barf 2 - Barf Harder!" },
+                { "ids": [14], "name": "Anchor Management!" },
+                { "ids": [16], "name": "Head Start!" },
+                { "ids": [19], "name": "Rocket Ride!" },
+                { "ids": [24], "name": "Explosive Harvest!" },
+                { "ids": [26], "name": "Surprise, Tiger!" },
+                { "ids": [30], "name": "Dice and Slice!" },
+                { "ids": [32], "name": "Skull-Splosion!" },
+                { "ids": [100], "name": "Shoot the Breeze!" },
+                { "ids": [105], "name": "Bees! Bees! BEES!" },
+                { "ids": [106], "name": "ORCAstration!" },
+                { "ids": [108], "name": "Beaker Buddy!" },
+                { "ids": [111], "name": "Tanks for the New Toy!" }
+            ],
             "skylanders": [
                 {
                     "id": 0,
@@ -4219,6 +4997,325 @@
         },
         {
             "name": "Skylanders Trap Team",
+            "upgrades": [
+                {
+                    "ids": [450],
+                    "base": ["The Breath of Life", "Twistin' in the Wind", "Electro-Rang", "Lots of Lungpower"],
+                    "pathA": { "name": "Air Ace", "upgrades": ["BOOM-erang", "Rang Me Like a Hurricane", "Boomerang Buddies"] },
+                    "pathB": { "name": "Dizzy Destroyer", "upgrades": ["Spin like the wind", "Shocking Twist", "Lightning Ball"] },
+                    "soulGem": "Boomerangs 4 Breakfast"
+                },
+                {
+                    "ids": [451],
+                    "base": ["Lightning Clouds", "Hurricane Pain", "More Thunder", "Hurricane Pain Remains"],
+                    "pathA": { "name": "Power Conductor", "upgrades": ["Direct Current", "Thunder Thrust", "Just Add Lightning"] },
+                    "pathB": { "name": "I of the Storm", "upgrades": ["Stormier and Stormier", "Charge It Up!", "Exploding Clouds"] },
+                    "soulGem": "Lightning Rain!"
+                },
+                {
+                    "ids": [452],
+                    "base": ["Spiked", "Cymbal Crash", "Mad Dash", "The Kong Klang"],
+                    "pathA": { "name": "Disc Jockey", "upgrades": ["Trick Shot", "Smash Hit", "A Toss-Up"] },
+                    "pathB": { "name": "Carpet Captain", "upgrades": ["Smash 'N' Dash", "Double Whammy", "Shock Treatment"] },
+                    "soulGem": "Make It Rain"
+                },
+                {
+                    "ids": [453],
+                    "base": ["Cyclone Swirl", "Sharpened Wings", "Shard Harder", "Wind At Your Back"],
+                    "pathA": { "name": "Wind Wielder", "upgrades": ["Follow Like The Wind", "Crushing Cyclones", "Shielding Swirl"] },
+                    "pathB": { "name": "Shard Shooter", "upgrades": ["Slice Shards", "Cutting Edge", "Shard Shrapnel"] },
+                    "soulGem": "Instant Swirl Shards"
+                },
+                {
+                    "ids": [454],
+                    "base": ["Tantrum Mode", "Hammer Slammer", "When Hammers Collide", "Cutting Edge"],
+                    "pathA": { "name": "Tantrum Thrower", "upgrades": ["Instant Tantrum", "Total Meltdown", "Aftershock Wave"] },
+                    "pathB": { "name": "Hammer Handler", "upgrades": ["Better With Shrapnel", "What a Collision!", "Traptanium Splinters"] },
+                    "soulGem": "Now That's A Hammer!"
+                },
+                {
+                    "ids": [455],
+                    "base": ["Mega Stomp", "Yodel", "Stomping On Air", "Charge Control"],
+                    "pathA": { "name": "Lungs of Steel", "upgrades": ["High Note", "Modulate Yodel", "Forget Breaking Glass"] },
+                    "pathB": { "name": "Stomp Harder", "upgrades": ["A Stomp To Remember", "Power Steering", "Omega Stomp"] },
+                    "soulGem": "Horns Aplenty"
+                },
+                {
+                    "ids": [456],
+                    "base": ["Seismic Slide", "Panquake", "Hold The Line", "Don't Bump Fist Bump"],
+                    "pathA": { "name": "Rowdy Richter", "upgrades": ["Fault Line in Glass Houses", "Quake 'N' Bake", "A Bolder Boulder"] },
+                    "pathB": { "name": "Bamboo Bonanza", "upgrades": ["Healing Bamboo", "Bamboo Harvest", "Jump For It!"] },
+                    "soulGem": "Riding The Rails"
+                },
+                {
+                    "ids": [457],
+                    "base": ["Boulder Barrier", "Rock On", "Bouncy Attack Mode", "Moh Boulders"],
+                    "pathA": { "name": "Geological Grandmaster", "upgrades": ["Super Spit Ball", "Rock Hardest", "Triple Spit Balls"] },
+                    "pathB": { "name": "Rolling Rumbler", "upgrades": ["Let's Roll", "Roll With the Punches", "Rocky Boxing"] },
+                    "soulGem": "Boulder Posse"
+                },
+                {
+                    "ids": [458],
+                    "base": ["Heat Shield", "Extra Chains", "Fire Roar", "Hotter Heatshield"],
+                    "pathA": { "name": "Shield Slasher", "upgrades": ["Burning Bash", "Fire Spin", "Searing Slam"] },
+                    "pathB": { "name": "Chain Champion", "upgrades": ["Lots of Chains", "Blazing Breath", "No Escape!"] },
+                    "soulGem": "Lion Form"
+                },
+                {
+                    "ids": [459],
+                    "base": ["Jumpquake", "Mortar Strike", "The Long Ranger", "Cannon Charge"],
+                    "pathA": { "name": "Cannonball Runner", "upgrades": ["Bouncing Balls", "Super Bouncing Balls", "Triple Shot"] },
+                    "pathB": { "name": "Jumping Juggernaut", "upgrades": ["Fire Fly", "Big Air", "Triple Jump"] },
+                    "soulGem": "Missile Rain"
+                },
+                {
+                    "ids": [460],
+                    "base": ["Bring the Heat", "Stampede!", "Bucking Bronco", "Fuel the Fire"],
+                    "pathA": { "name": "Equine Excellence", "upgrades": ["Flaming Forms", "Firewalker", "Triple Fireballs"] },
+                    "pathB": { "name": "Fireballer", "upgrades": ["Kick It Up a Notch", "Bouncing Fireballs", "Not His 1st Rodeo"] },
+                    "soulGem": "Heat Wave"
+                },
+                {
+                    "ids": [461],
+                    "base": ["Heating Up", "Flaming Hair Whip", "Pyro Pendant", "Blue Flame"],
+                    "pathA": { "name": "Forged in Flames", "upgrades": ["Scorched Earth Policy", "Hair's Getting Long", "Double Barrel Bellows"] },
+                    "pathB": { "name": "Maid of Metal", "upgrades": ["Extra Hot Shoes", "Fireworks Display", "Hopping Mad Horseshoes"] },
+                    "soulGem": "The Incinerator"
+                },
+                {
+                    "ids": [462],
+                    "base": ["Sure Shot Croc", "Torrential Tidepool", "Super Slam", "Amazing Arrow"],
+                    "pathA": { "name": "Crack Shot Croc", "upgrades": ["Arrowsplosion", "Traptanium Flechette", "Hydro Arrow"] },
+                    "pathB": { "name": "Tide Turner", "upgrades": ["Big Wave Torrent", "Water Trap", "What's Kraken?"] },
+                    "soulGem": "A Shard Act to Follow"
+                },
+                {
+                    "ids": [463],
+                    "base": ["Lob-Star Roll", "Sharp Shot", "Boiling Over", "Lob-Star Express"],
+                    "pathA": { "name": "Shooting Star", "upgrades": ["Super Stars", "Twice the Starpower", "Star Defense"] },
+                    "pathB": { "name": "The Boiler", "upgrades": ["Getting Steamed!", "Self E-Steam", "Full Steam Ahead"] },
+                    "soulGem": "Hard Boiled"
+                },
+                {
+                    "ids": [464],
+                    "base": ["Wheel Shield Bash", "Splash Damage", "Super Sea Saw", "Shield Mode"],
+                    "pathA": { "name": "Fish Commander", "upgrades": ["Fish?!?", "Homing Fish", "Endless Fish"] },
+                    "pathB": { "name": "Sword Specialist", "upgrades": ["Sword Swells", "Sea Saw Combos", "Blowhole Blaster"] },
+                    "soulGem": "Sea Slammer"
+                },
+                {
+                    "ids": [465],
+                    "base": ["Sonic Slam", "Pitch Control", "4-Beat", "Subsonic"],
+                    "pathA": { "name": "Bubble Up!", "upgrades": ["Bubble Shield", "Power Pop", "Burst My Bubble"] },
+                    "pathB": { "name": "Singalong", "upgrades": ["Ultimate Pitch Control", "Scream Out", "Ultrasound"] },
+                    "soulGem": "Call of the Siren"
+                },
+                {
+                    "ids": [466],
+                    "base": ["Tasty Waves", "Brain Freeze", "Brain Storm", "Down to Earth"],
+                    "pathA": { "name": "Psychokinetic", "upgrades": ["Brain Blowout", "Remote Control", "Mind Mash"] },
+                    "pathB": { "name": "Mentalist", "upgrades": ["Mind Control", "The More the Merrier", "Mind Blown"] },
+                    "soulGem": "Lock Puzzle Psychic"
+                },
+                {
+                    "ids": [467],
+                    "base": ["Paradox Pound", "Magic Mist", "Cloak and Dagger", "Paradox Power"],
+                    "pathA": { "name": "Chief of Staff", "upgrades": ["Eye Slam Combo", "Cloak Dash Combo", "It's Raining Eyes?"] },
+                    "pathB": { "name": "Invisible Invader", "upgrades": ["Ninja Style", "Mindboggling", "Give Up The Ghost"] },
+                    "soulGem": "An Eye for Several Eyes"
+                },
+                {
+                    "ids": [468],
+                    "base": ["Time Rift", "Long-Term Memory", "Time Rifts Aplenty", "Circular Logic"],
+                    "pathA": { "name": "Remember To Live", "upgrades": ["Explosion Deja Vu", "Time Heals All Wounds", "Space-Time Duality"] },
+                    "pathB": { "name": "Live to Remember", "upgrades": ["Warp Field", "Past Self Paralysis", "Go Out With A Bang"] },
+                    "soulGem": "Black Hole Bedlam"
+                },
+                {
+                    "ids": [469],
+                    "base": ["Keep the Beat!", "Launch Cobra!", "Basket Party", "Pungi Power"],
+                    "pathA": { "name": "Concerto Cobra", "upgrades": ["Reverb Riff", "Ultimate Flute Rock", "Snake Charmer's Solo"] },
+                    "pathB": { "name": "Master of Baskets", "upgrades": ["Basket Quintet", "Call and Response", "A Tisket, A Tasket"] },
+                    "soulGem": "Big Basket Bomb"
+                },
+                {
+                    "ids": [470],
+                    "base": ["Ragin' Robo Rage", "Spark Shock", "Alternating Current", "Heavy Hands"],
+                    "pathA": { "name": "High Voltage", "upgrades": ["Static Cling", "Hands Off!", "Sparking Interest"] },
+                    "pathB": { "name": "Out-RAGE-ous", "upgrades": ["Jolting Jab", "Defense Firmware Update", "Punch For Power"] },
+                    "soulGem": "Hypercharged Haymaker"
+                },
+                {
+                    "ids": [471],
+                    "base": ["Gear Grind", "Gear Saw", "Many Mini-Gears", "Mini-Gear Distribution"],
+                    "pathA": { "name": "Dual Mode Duelist", "upgrades": ["Spare Parts", "Keep 'Em Spinning", "Geared Up"] },
+                    "pathB": { "name": "Fragment Mode Freak", "upgrades": ["Enhanced Fragmentation", "Kick It Into High Gear", "Hardware Overload"] },
+                    "soulGem": "Swing Shift"
+                },
+                {
+                    "ids": [472],
+                    "base": ["Roar", "Rev'd Up Rockets", "Homing Missiles", "Better Blades"],
+                    "pathA": { "name": "Roar Like Never Before", "upgrades": ["Call of the Wild", "R.O.A.R. Missiles", "King of the Jurassic Jungle"] },
+                    "pathB": { "name": "Blast From The Past", "upgrades": ["The Bigger the Boom", "Props to You", "More Missile"] },
+                    "soulGem": "Ultimate Dino Destruction"
+                },
+                {
+                    "ids": [473],
+                    "base": ["Pedal to the Metal", "Spin Out", "Tread Heavily", "Kick Up Some Dust"],
+                    "pathA": { "name": "Drag Racer", "upgrades": ["Spike a Wheelie", "Go Out With a Bang", "Burning Rubber"] },
+                    "pathB": { "name": "Pavement Peeler", "upgrades": ["Eat My Dust", "Spray It, Don't Say It", "Fire Spin"] },
+                    "soulGem": "Rocket Boost"
+                },
+                {
+                    "ids": [474],
+                    "base": ["Headbash", "Nut Grenade!", "In a Nut Shell", "Thorn Trail"],
+                    "pathA": { "name": "Axe Avenger", "upgrades": ["An Axe to Grind", "Combo Attacks", "Go Nuts!"] },
+                    "pathB": { "name": "Armor Awesomeness", "upgrades": ["Bush's Shack", "Primal Warrior", "Spring Forward"] },
+                    "soulGem": "Timber!"
+                },
+                {
+                    "ids": [475],
+                    "base": ["Warblade Stab", "Green Thumb", "Control Your Destiny", "Glaive Wave"],
+                    "pathA": { "name": "Pouncy Pouncer", "upgrades": ["Poison Ivy", "Powerful Pounce", "4-Leafed Clover"] },
+                    "pathB": { "name": "Warblade Whacker", "upgrades": ["Waive Goodbye", "Lucky Spin", "Wingin' Warblade"] },
+                    "soulGem": "Garden of Pain"
+                },
+                {
+                    "ids": [476],
+                    "base": ["Extra-Ripe Tomatoes", "Green Thumb", "Zucchini Blast", "Blooms of Bigger Doom"],
+                    "pathA": { "name": "Tomatologist", "upgrades": ["Heavy Harvest", "HeirBOOM Tomatoes", "Bad Aftertaste"] },
+                    "pathB": { "name": "Bloomer and Boomer", "upgrades": ["Special Squash", "Zucchini Goo", "'Choke Chain"] },
+                    "soulGem": "That's How I Roll"
+                },
+                {
+                    "ids": [477],
+                    "base": ["Poison Cloud", "Fly Slam", "Buzz Charge", "Buzzerker Overdrive"],
+                    "pathA": { "name": "Pollen Prince", "upgrades": ["Cloud Control", "Buzz 'Em Up", "Power Clouds"] },
+                    "pathB": { "name": "Speedy Slammer", "upgrades": ["Spin Cycle", "Buzz Buzz Buzz", "Slam Apples"] },
+                    "soulGem": "Organic Slam Apples"
+                },
+                {
+                    "ids": [478],
+                    "base": ["Haunted Sword", "Spectral Slowdown", "The Broader the Broadsword…", "Super Swarm"],
+                    "pathA": { "name": "Lord of the Sword", "upgrades": ["Enchanted Armor", "The Rich Get Richer", "Combo Attacks"] },
+                    "pathB": { "name": "Swarm Summoner", "upgrades": ["Stunning Sting", "Stir Up the Swarm", "Parasitic Power"] },
+                    "soulGem": "Storm Swords"
+                },
+                {
+                    "ids": [479],
+                    "base": ["Cutting Frenzy", "Nether Needle", "No Strings Attached", "Cut Through Worlds"],
+                    "pathA": { "name": "Scary Seamster", "upgrades": ["Treacherous Tangle", "Super Snips", "Threadsplosion"] },
+                    "pathB": { "name": "Puppet Master", "upgrades": ["Go Out with a Bang", "Puppet Population", "Paging Dr. Puppets"] },
+                    "soulGem": "Scissor Stilts"
+                },
+                {
+                    "ids": [480],
+                    "base": ["Healing Bite", "Brawny Bats", "Go Batty!", "A Colony of Bats"],
+                    "pathA": { "name": "Pet Purveyor", "upgrades": ["Mr. Dizzy", "Mr. Blocky", "Mr. Bitey"] },
+                    "pathB": { "name": "Bat Betterment", "upgrades": ["Bat-tle Cry", "Ultimate Bat Squad", "Chiropteran Call"] },
+                    "soulGem": "Great Ball of Bats"
+                },
+                {
+                    "ids": [481],
+                    "base": ["Bone Paws", "Disc Demon", "Ferocious Fetch", "Bump up the Blades"],
+                    "pathA": { "name": "Tail Wagger", "upgrades": ["Supercharged Saw", "Bone Paw Power", "Head Case"] },
+                    "pathB": { "name": "Bone Zoner", "upgrades": ["Flying Bone Boom", "Ultimate FBD", "Play Catch"] },
+                    "soulGem": "Healing Paws"
+                },
+                {
+                    "ids": [482],
+                    "base": ["Hallowed Ground", "Light Up", "Lasting Light", "Scharper Scimitar"],
+                    "pathA": { "name": "Scimitar Slasher", "upgrades": ["Ascending Strike", "Speed of Light", "Spinning Slash"] },
+                    "pathB": { "name": "Luminary of Light", "upgrades": ["Radiant Radius", "Illumination Detonation", "Flash Dash"] },
+                    "soulGem": "Brilliant Blade"
+                },
+                {
+                    "ids": [483],
+                    "base": ["Bright Eyes", "Heavenly Aura", "The Halo Effect", "Hello Halos"],
+                    "pathA": { "name": "Visionary", "upgrades": ["Aura Charge", "Light It Up", "Bling"] },
+                    "pathB": { "name": "The Ringer", "upgrades": ["Heavy Halo", "Ring Shot", "Uplifting Experience"] },
+                    "soulGem": "Light Dragons"
+                },
+                {
+                    "ids": [484],
+                    "base": ["Gift Keeps On Giving", "Charged up Charge", "Battle Horn", "Shadowy Clones"],
+                    "pathA": { "name": "Shadow Summoner", "upgrades": ["More Clones", "It's Win-Win!", "Shadowy Sacrifice"] },
+                    "pathB": { "name": "Flamberge Aficionado", "upgrades": ["Shadow Stab", "Flamberge Fragment", "Sword of Darkness"] },
+                    "soulGem": "The Shadow Realm"
+                },
+                {
+                    "ids": [485],
+                    "base": ["Black Hole", "Darkness Overload", "Shadow Blade", "Take It Black"],
+                    "pathA": { "name": "Wing Warrior", "upgrades": ["A Spinning Finish", "Whip It Up", "Warp Speed"] },
+                    "pathB": { "name": "Prince of Darkness", "upgrades": ["Dark Energy Clouds", "Under the Cover of Darkness", "Cloud Gravity"] },
+                    "soulGem": "Supernova Black Hole"
+                },
+                {
+                    "ids": [502],
+                    "base": ["Tennis Tail", "Iron Tail", "Summoning: Stone Projection", "Double Roll"],
+                    "pathA": { "name": "Granite Dragon", "upgrades": ["Mace of Destruction", "Summoning: Stone Uppercut", "Gaia Hammer"] },
+                    "pathB": { "name": "Pulver Dragon", "upgrades": ["Pulver Roll", "Earthen Force Roll", "Continental Boulder"] },
+                    "soulGem": "Triceratops Honor Guard"
+                },
+                {
+                    "ids": [503],
+                    "base": ["Long Range Raze", "Spry's Flight", "Sprint Charge", "Triple Flameballs"],
+                    "pathA": { "name": "Sheep Burner Spry", "upgrades": ["Fire Shield", "Exploding Fireblast", "The Daybringer Flame"] },
+                    "pathB": { "name": "Blitz Spry", "upgrades": ["Stun Charge", "Comet Dash", "Ibex's Wrath Charge"] },
+                    "soulGem": "Spry's Earth Pound"
+                },
+                {
+                    "ids": [504],
+                    "base": ["Wall of Bones", "Storm of Skulls", "Bone Fortress", "Twice the Orbage"],
+                    "pathA": { "name": "Shade Master", "upgrades": ["Long Distance Orbs", "Caustic Phantom Orbs", "Unstable Phantom Orbs"] },
+                    "pathB": { "name": "Bone Crafter", "upgrades": ["Compound Fracture", "Master Caster", "Troll Skulls"] },
+                    "soulGem": "Skull Shield"
+                },
+                {
+                    "ids": [506],
+                    "base": ["Rainbow Chain", "Triple Tempest", "Dragon Flight", "Duel Rainbows"],
+                    "pathA": { "name": "Ultimate Rainbower", "upgrades": ["Double Dose of Doom", "Atomic Rainbow", "Rainbow Singularity"] },
+                    "pathB": { "name": "Tempest Dragon", "upgrades": ["Triple Rainbow, It's Full On", "Tempest Tantrum", "Tempest Matrix"] },
+                    "soulGem": "Rainbow of Healing"
+                },
+                {
+                    "ids": [507],
+                    "base": ["Big Blob Lava Throw", "Fiery Remains", "Eruption - Flying Tephra", "Magma Ball"],
+                    "pathA": { "name": "Magmantor", "upgrades": ["Heavy Duty Plasma", "Lava Blob Bomb", "Beast of Conflagration"] },
+                    "pathB": { "name": "Volcanor", "upgrades": ["Quick Eruption", "Pyroxysmal Super Eruption", "Revenge of Prometheus"] },
+                    "soulGem": "Mega Magma Balls"
+                },
+                {
+                    "ids": [508],
+                    "base": ["Feistier Fan", "Pet-Vac Jet Pack", "Vac-Blaster 9000", "Turbine Suction Fan"],
+                    "pathA": { "name": "Bird Blaster", "upgrades": ["Piercing Winds", "Vac Master-Blaster 20X", "Super Suction Air Blaster"] },
+                    "pathB": { "name": "Vac-Packeteer", "upgrades": ["Tank Reserves", "The Mulcher", "Flying Corkscrew"] },
+                    "soulGem": "Eagle-Air Battle Gear"
+                },
+                {
+                    "ids": [509],
+                    "base": ["The Horn and The Hog", "Built Tough", "Fired Up!", "Molten Fury"],
+                    "pathA": { "name": "Brawler", "upgrades": ["Hot Hands", "Spiked Up", "Temperature Tantrum"] },
+                    "pathB": { "name": "Small Fry's Hot Shop", "upgrades": ["Born to Ride", "Hot Rod", "Crash and Burn"] },
+                    "soulGem": "Madness Maxed"
+                },
+                {
+                    "ids": [510],
+                    "base": ["Thruster Flight", "Galvanized Bladegears", "Axon Focus Crystals", "Hover Mode"],
+                    "pathA": { "name": "Master Blaster", "upgrades": ["Dendrite Focus Crystals", "Antimatter Charges", "Quadratic Blasters"] },
+                    "pathB": { "name": "Clockwork Dragon", "upgrades": ["Depleted Uranium Bladegears", "Explosive Bladegears", "Tri-Spread Bladegears"] },
+                    "soulGem": "Afterburners"
+                }
+            ],
+            "wowPows": [
+                { "ids": [9], "variantId": "0x3804", "name": "Lava Barf!" },
+                { "ids": [14], "variantId": "0x3809", "name": "Ride the Leviathan!" },
+                { "ids": [100], "name": "Double Barrel!" },
+                { "ids": [103], "name": "Star Struck!" },
+                { "ids": [108], "name": "Oversize ME!" },
+                { "ids": [113], "name": "High Spore!" },
+                { "ids": [3004], "name": "Burning Rubber!" }
+            ],
             "skylanders": [
                 {
                     "id": 0,
@@ -6776,6 +7873,134 @@
         },
         {
             "name": "Skylanders Superchargers",
+            "upgrades": [
+                {
+                    "ids": [3400],
+                    "base": ["Laid Low", "Macho Amigos", "Solo", "Encore"],
+                    "pathA": { "name": "What Amigos are for.", "upgrades": ["Take It Away Amigos!", "Mucho Amigos", "Soul Jam"] },
+                    "pathB": { "name": "Super Star!", "upgrades": ["Diva", "Shot to the Heart", "Big Finish"] },
+                    "soulGem": "Family Fiesta"
+                },
+                {
+                    "ids": [3401],
+                    "base": ["Traveling Light", "Quick Currents", "Insulated Iron", "Amped Lamp"],
+                    "pathA": { "name": "Light Fighter", "upgrades": ["Bring Into Light", "Stun Shocked", "Black Out"] },
+                    "pathB": { "name": "Light in Shining Armor", "upgrades": ["Bright Idea", "Everything is Relative", "Unbreakable"] },
+                    "soulGem": "Re-Fused"
+                },
+                {
+                    "ids": [3402],
+                    "base": ["Have an Inkling", "Dye Hard", "Broad Strokes", "Scape-Goat"],
+                    "pathA": { "name": "Prolific Painter", "upgrades": ["Wet Paint", "Canvas the Area", "Shades of Pain"] },
+                    "pathB": { "name": "Abstract Designer", "upgrades": ["Running Colors", "Stroke of Genius", "Graffiti Gruff"] },
+                    "soulGem": "Bringing the Stain"
+                },
+                {
+                    "ids": [3406],
+                    "base": ["Cyclone Surge", "Storm Dive", "Fan of Feathers", "Feather Barrage"],
+                    "pathA": { "name": "Wind Warrior", "upgrades": ["Wind Wall", "Sharpened Winds", "Down Draft"] },
+                    "pathB": { "name": "Blade Dancer", "upgrades": ["Fist Full of Feathers", "Storm Sais", "Feather the Storm"] },
+                    "soulGem": "Feather Weather"
+                },
+                {
+                    "ids": [3411],
+                    "base": ["Connect and Disconnect", "Junkyard Dog", "Spikey Spinner", "Junker"],
+                    "pathA": { "name": "Bolder Boulder", "upgrades": ["Heap", "Better Together", "Catch!"] },
+                    "pathB": { "name": "Chain Champ", "upgrades": ["G'Day!", "Cut Loose", "Earth Currents"] },
+                    "soulGem": "Down, Under"
+                },
+                {
+                    "ids": [3412],
+                    "base": ["Flamenado", "Flamenado Chasers", "Flame Fury", "Intensified Fury"],
+                    "pathA": { "name": "Speed Demon", "upgrades": ["Mega Marathon", "Nitro Boost", "Triathlete"] },
+                    "pathB": { "name": "Fusion", "upgrades": ["Flamenado 2", "Fuel Injected Claws", "Volcanic Armor"] },
+                    "soulGem": "The Flamenadoing"
+                },
+                {
+                    "ids": [3413],
+                    "base": ["Somer-Assault", "Better Blade Bounces", "Hurricane Hurrah", "Make Them Sore"],
+                    "pathA": { "name": "Blade-Vac", "upgrades": ["Category Pain", "Hurricano", "Splitting Air"] },
+                    "pathB": { "name": "Hurricane Hawk", "upgrades": ["Turbulent Turbine", "Talon Take Off", "Double Flip"] },
+                    "soulGem": "Having a Blast!"
+                },
+                {
+                    "ids": [3414],
+                    "base": ["Breaking Cannon", "Hoop N' Holler", "Just Warming Up", "Can On and On"],
+                    "pathA": { "name": "Spontaneous Performer", "upgrades": ["Hot Feet Hoop", "Acrobatic", "Fire and Forget"] },
+                    "pathB": { "name": "Made for the Spotlight", "upgrades": ["Cannon Crash", "Pay Day!", "High Flying Volley"] },
+                    "soulGem": "He's Safe!"
+                },
+                {
+                    "ids": [3415],
+                    "base": ["Circle Slash", "Needle-Pointed Daggers", "To my Little Friend", "Speed of the Spin"],
+                    "pathA": { "name": "Heavy Gunner", "upgrades": ["Smog Slash", "All Wound Up", "Splinter Shells"] },
+                    "pathB": { "name": "Stealth Saboteur", "upgrades": ["Distraction Destruction", "Acquisition Intelligence Mode", "Spin to Win!"] },
+                    "soulGem": "Health Elf"
+                },
+                {
+                    "ids": [3416],
+                    "base": ["Slam Support", "Seek or Swim", "Surface to Air to Surface Missiles", "Seconds, Please"],
+                    "pathA": { "name": "Shark Team Squadron", "upgrades": ["Three Best Fins", "What Goes Up...", "Land Shark"] },
+                    "pathB": { "name": "All Terrain Trooper", "upgrades": ["Mentor Program", "Finesse", "Mega Boomflop"] },
+                    "soulGem": "Sand Snare"
+                },
+                {
+                    "ids": [3417],
+                    "base": ["Love Bites", "Skaters Gonna Skate", "Derby Damage", "Crossover Technique"],
+                    "pathA": { "name": "Brawler Derby", "upgrades": ["Jam-Time", "Serious Substitution", "Always Wear a Helmet"] },
+                    "pathB": { "name": "Waller Derby", "upgrades": ["Eat Pavement", "Blocker Boutfit", "Contagious Kiss"] },
+                    "soulGem": "Brawling Bout!"
+                },
+                {
+                    "ids": [3420],
+                    "base": ["Mixture Modifier", "Know Your Bases", "Genetic Engineering", "Side Effects"],
+                    "pathA": { "name": "Alchemic Maestro", "upgrades": ["Larger Lungs", "For Science!", "Follow the Formula"] },
+                    "pathB": { "name": "Brass of the Beast", "upgrades": ["Better Beast", "Juiced Up!", "Feed the Beast"] },
+                    "soulGem": "Spiked Punch"
+                },
+                {
+                    "ids": [3421],
+                    "base": ["Hot Spot", "Lava Joust", "Lance Advanced", "Lance Cannon"],
+                    "pathA": { "name": "Eruption Ruffian", "upgrades": ["Hot Feat", "Volcanic Rain", "Third Volcano's the Charm"] },
+                    "pathB": { "name": "Volcano Vaulter", "upgrades": ["Volatile Volcanoes", "Eruption Conduction", "Cannon Stop Me Now"] },
+                    "soulGem": "Magma Chamber"
+                },
+                {
+                    "ids": [3422],
+                    "base": ["Typhoon Turbine Jetpack", "Trident True", "Wild Whirlwind", "Trident Unleashed"],
+                    "pathA": { "name": "Torrent Tamer", "upgrades": ["Wave Jumper", "Tubular Tidal Wave", "Drive the Wave"] },
+                    "pathB": { "name": "Storm Summoner", "upgrades": ["Lightning Strikes", "Shocking Transition", "Lightning Build-Up"] },
+                    "soulGem": "Storm of the Seas"
+                },
+                {
+                    "ids": [3425],
+                    "base": ["Put the Eye in Geyser", "Echo Enhancers", "Power of the Pupil", "Ping"],
+                    "pathA": { "name": "Tidal Torpedoes", "upgrades": ["Torpeslow", "Mark II Waterpedo", "Neato Waterpedo"] },
+                    "pathB": { "name": "Dousing Dowser", "upgrades": ["Sonar Smarts", "Counter Measures", "Hatch Off To You"] },
+                    "soulGem": "Depth of Field"
+                },
+                {
+                    "ids": [3426],
+                    "base": ["Starsault", "Solar Field", "Solar Powered", "Space Rocks!"],
+                    "pathA": { "name": "Cosmic Technology", "upgrades": ["Surface of the Sun", "Meatier Meteors", "Star Light, Star Bright"] },
+                    "pathB": { "name": "Nova Hopper", "upgrades": ["Meteor Shower", "Full Spectrum", "Supernova"] },
+                    "soulGem": "Wool Encounters"
+                },
+                {
+                    "ids": [3427, 3527],
+                    "base": ["Whip Lash", "Split Hook Ends", "Hair Today, Gone Now", "Layered Lunge"],
+                    "pathA": { "name": "Master Angler", "upgrades": ["Splitting Hairs", "Comb-o", "Playing Hooky"] },
+                    "pathB": { "name": "Dread Head", "upgrades": ["Ambrush Rush", "Up-Sweep", "Vast Volume"] },
+                    "soulGem": "Bad Hair Day"
+                },
+                {
+                    "ids": [3428],
+                    "base": ["Cocooned", "Bug n' Cover", "Mind Your Beeswax", "Cocooties"],
+                    "pathA": { "name": "Mighty-morphosis", "upgrades": ["Better Fly", "Bugging Out", "Tick it to 'Em"] },
+                    "pathB": { "name": "Insistent Insect", "upgrades": ["Gnawing Gnats", "Nesting Gnats", "Insect Epidemic"] },
+                    "soulGem": "Beautiflies"
+                }
+            ],
             "skylanders": [
                 {
                     "id": 6,
@@ -9880,6 +11105,256 @@
         },
         {
             "name": "Skylanders Imaginators",
+            "upgrades": [
+                {
+                    "ids": [601],
+                    "base": ["Penguin Drill", "Giga Drill", "Ice Charge lvl 1: Ice Arena", "Frostier Breath"],
+                    "pathA": { "name": "Penguin Combos", "upgrades": ["Penguin Combos", "Ice Blade", "Emperor Penguin"] },
+                    "pathB": { "name": "Ice Mastery", "upgrades": ["Ice Trail", "Ice Charge lvl 2: Blizzard", "Ice Charge lvl 3: IceBerg"] },
+                    "soulGem": "Snowball",
+                    "skyChi": "Ice to Meet You and You"
+                },
+                {
+                    "ids": [602],
+                    "base": ["Rock Blast", "Summon Fossil Traps", "Posey Power Swing", "What Goes Up"],
+                    "pathA": { "name": "Paleolithic Pounder", "upgrades": ["Mightier Mace", "Fault Zone", "Jurassic Whirled"] },
+                    "pathB": { "name": "Jurassic Justice", "upgrades": ["Historic Preservation", "Fossil Forte", "Matador Might"] },
+                    "soulGem": "Never Saw it Coming",
+                    "skyChi": "Mesozoic Mayhem"
+                },
+                {
+                    "ids": [603],
+                    "base": ["Lose Your Head", "Knock It Up", "Sharpened Blade", "Two Heads Are Better"],
+                    "pathA": { "name": "Heavy Hitter", "upgrades": ["Jump Attract", "Charge Up Axe", "Headsplosion"] },
+                    "pathB": { "name": "Crazy Cutter", "upgrades": ["Axe Frenzy", "Long Trails", "Exploding Trails"] },
+                    "soulGem": "Hopscotch",
+                    "skyChi": "Skip-a-Head"
+                },
+                {
+                    "ids": [604],
+                    "base": ["Spore Seeds", "Puff of Pollen", "Spore Shower", "Plenty of Plants"],
+                    "pathA": { "name": "Spore Seed Specialist", "upgrades": ["Potent Pollen", "Thorn Thrasher", "In Full Bloom"] },
+                    "pathB": { "name": "Grow Green!", "upgrades": ["Greener Grasps", "Spikey Situations", "Hungry Herbivore"] },
+                    "soulGem": "Petal to the Mettle",
+                    "skyChi": "Whipper Snapper"
+                },
+                {
+                    "ids": [605],
+                    "base": ["Viper Pits", "Besst For Lasst", "Pit Master", "Slither Away"],
+                    "pathA": { "name": "Snake Charmer", "upgrades": ["Superior Slithering", "The More The Snake-ier", "Shedding"] },
+                    "pathB": { "name": "Pit Prowess", "upgrades": ["Restless Reptiles", "Viper Pit Pounce", "Really Restless Reptiles"] },
+                    "soulGem": "The Undersnaker",
+                    "skyChi": "Viper Volley"
+                },
+                {
+                    "ids": [606],
+                    "base": ["Cubic Runic Rock", "Unsteady Ground", "Have a Gneiss Day", "Rocks in a Hard Place"],
+                    "pathA": { "name": "Seismic Smasher", "upgrades": ["Gifts of the Deadlift", "Caving In", "Rocky Roads"] },
+                    "pathB": { "name": "Ruler of Rocks", "upgrades": ["For the Crater Good", "Rocky Rebound", "Boulder and All the Wiser"] },
+                    "soulGem": "Taken for Granite",
+                    "skyChi": "Do you even lift?"
+                },
+                {
+                    "ids": [607],
+                    "base": ["Spinning Bird Fist!", "Storm Front Finish", "We Have Liftoff", "Side of Eggs"],
+                    "pathA": { "name": "Primal Elements", "upgrades": ["Eye of the Storm", "Gale Force", "One with the Elements"] },
+                    "pathB": { "name": "What Goes Up", "upgrades": ["Free Range Eggs", "Smooth Landing", "Chance of Showers"] },
+                    "soulGem": "Secret Falling Palm Strike!",
+                    "skyChi": "Fight and Flight"
+                },
+                {
+                    "ids": [608],
+                    "base": ["Immolation", "Lava Impact", "Supernova", "Ultra Supernova"],
+                    "pathA": { "name": "Samurai Combo Path", "upgrades": ["Inner Fire", "Fire Dash", "Samurai Combo Finisher"] },
+                    "pathB": { "name": "Living Bomb Path", "upgrades": ["Greater Living Bomb", "Purifying Flame", "Meteor Shower"] },
+                    "soulGem": "Undying Rage",
+                    "skyChi": "Supernova Storm"
+                },
+                {
+                    "ids": [609],
+                    "base": ["Meditative Strike", "Arboreal Upheaval", "Leaf on the Wind", "Mark of the Angry Tree"],
+                    "pathA": { "name": "The Master Splinterer", "upgrades": ["Pruning the Hedges", "Slam Trunk", "Spinning Bamboo Piledriver"] },
+                    "pathB": { "name": "Go Go Forest Ranger", "upgrades": ["Wood Knocks You!", "The Sharing Tree", "A New Leaf on Life"] },
+                    "soulGem": "Nature's Revenge",
+                    "skyChi": "Foreseen Victory"
+                },
+                {
+                    "ids": [610],
+                    "base": ["Hat Bots", "Splats All Folks", "All Spun Up", "Hat-tacular"],
+                    "pathA": { "name": "For the Greater Goo'd", "upgrades": ["Caustic Effect", "Goo'ing Big", "Goo'd Weather"] },
+                    "pathB": { "name": "Builder of Bots", "upgrades": ["Hat Bot Havoc", "Goo Bots", "Goo Wouldn't Believe It!"] },
+                    "soulGem": "Shot Goo the Heart",
+                    "skyChi": "Goo Goo G'Shoot"
+                },
+                {
+                    "ids": [611],
+                    "base": ["Gravity Well", "Extended Dislocation", "Dark Combo", "Detonate Gravity Wells"],
+                    "pathA": { "name": "Sick Sickles and Darker Dislocations.", "upgrades": ["More Remnants", "Even More Remnants", "Dark Stinger"] },
+                    "pathB": { "name": "That's a Swell Gravity Well.", "upgrades": ["Longer and Stronger", "Warp Pulse", "Explosive Dash"] },
+                    "soulGem": "SCYTHENADO!",
+                    "skyChi": "Scythe Scycle"
+                },
+                {
+                    "ids": [612],
+                    "base": ["Ricochet Shot", "Buzzer Beak", "Ignite Shurikens", "Fire Beak"],
+                    "pathA": { "name": "Shuriken Slinger", "upgrades": ["Triple Shurikens", "Shuriken Flurry", "Ground Saws"] },
+                    "pathB": { "name": "Crow-mmando", "upgrades": ["Triple Kicks", "Buzzer Battalion", "Fury Beak"] },
+                    "soulGem": "Big Momma",
+                    "skyChi": "Final Fire Flurry"
+                },
+                {
+                    "ids": [613],
+                    "base": ["Blinded By Gold", "Royal Guard", "Golden Opportunity", "18 to 24 Karats"],
+                    "pathA": { "name": "Ancient History", "upgrades": ["Colossal Scarab", "Worth its Weight", "Gold Rush"] },
+                    "pathB": { "name": "In My Defense", "upgrades": ["Extra Guard", "Shields of Gold", "Compound Interest"] },
+                    "soulGem": "Royal Treatment",
+                    "skyChi": "Scarab Swarm"
+                },
+                {
+                    "ids": [614],
+                    "base": ["Songs of the Underworld", "Ultrasonic Supercharge", "Now In Stereo", "Power Chord"],
+                    "pathA": { "name": "Soundmeister", "upgrades": ["Lay Some Tracks", "Song Stuck In My Head", "Amp It Up"] },
+                    "pathB": { "name": "Crowd Pleaser", "upgrades": ["Surround Sound", "Encore", "Grand Finale"] },
+                    "soulGem": "Rock Concert",
+                    "skyChi": "Crowd Surfer"
+                },
+                {
+                    "ids": [615],
+                    "base": ["Break it down!", "Pinata Summon", "Pinata Posse", "You are what you eat!"],
+                    "pathA": { "name": "Sweet and Smashy!", "upgrades": ["Sour Sucker", "Sugar Rush", "PARTY MODE!"] },
+                    "pathB": { "name": "Life of the Party!", "upgrades": ["Rock Candy!", "After Party!", "Candy Laser"] },
+                    "soulGem": "Everybody dance now!",
+                    "skyChi": "Party of One"
+                },
+                {
+                    "ids": [616],
+                    "base": ["Help Meow-t", "Disappurring Act", "Cat's Familiar", "Pawsome Painter"],
+                    "pathA": { "name": "Paw-erful Painter", "upgrades": ["Cat-astrophic Chasers", "Patience is a Fur-tue", "Fur-st Degree Purr-ns"] },
+                    "pathB": { "name": "Meow You See Me...", "upgrades": ["The Feline's Mutual", "Keep your Fur-ends Close", "Not Kitten Around"] },
+                    "soulGem": "Konnichi-PAW!",
+                    "skyChi": "Domo Arigato Hisster Rift-boto"
+                },
+                {
+                    "ids": [617],
+                    "base": ["Shadow Form Decoy", "Extra Dimensional Shurikens", "Dense Dimensional Shuriken", "Get Over Here!"],
+                    "pathA": { "name": "Megastart Me Up", "upgrades": ["Star Stomp", "Star Leap", "Star Shards"] },
+                    "pathB": { "name": "Enhance the Decoy", "upgrades": ["Star of the Show", "Dark n' Powerful", "Sharp and to the Point"] },
+                    "soulGem": "Flying Starcer",
+                    "skyChi": "A Real Kick in the Shurikens"
+                },
+                {
+                    "ids": [618],
+                    "base": ["Through and Through!", "Vortex Boomerang", "Now You See Me", "Speedy Exit"],
+                    "pathA": { "name": "Arrows Away!", "upgrades": ["Not The Face!", "Random Selection", "Where'd that come from?"] },
+                    "pathB": { "name": "Escape Goat!", "upgrades": ["Main Attraction", "Dimensional Damage", "Two for One"] },
+                    "soulGem": "More Bang For Your Buck",
+                    "skyChi": "You've Goat to be Kidding Me"
+                },
+                {
+                    "ids": [619],
+                    "base": ["Light Burst", "Speed of Light", "Brighter Light", "Extended Reach"],
+                    "pathA": { "name": "Akimbo Master", "upgrades": ["Sword Techniques", "Rapid Strike Mode", "Dervish"] },
+                    "pathB": { "name": "Fastest Skylander Alive", "upgrades": ["Forever Runner", "Momentum", "Explosive Finish"] },
+                    "soulGem": "Eon's Power",
+                    "skyChi": "Flicker Flash"
+                },
+                {
+                    "ids": [620],
+                    "base": ["Loop De Loop", "Secret Weapon", "Trip to the Moon", "Firecrackers!"],
+                    "pathA": { "name": "The Greatest Show in Skylands!", "upgrades": ["Roman Candle", "Sparklers", "Flame and Shine"] },
+                    "pathB": { "name": "Fun with Flames", "upgrades": ["Pyrotechnist", "Ringmaster", "Flame Spinner"] },
+                    "soulGem": "Flare in the Hole!",
+                    "skyChi": "Quadruple the Power!"
+                },
+                {
+                    "ids": [621],
+                    "base": ["Chompy Pile!", "Staff Shot", "A Corn!", "What a dashing pile!"],
+                    "pathA": { "name": "The Champ of Chomp!", "upgrades": ["Bitey Chompies!", "Giant Bitey Chompies!", "Pile Launcher!"] },
+                    "pathB": { "name": "Master Puppeteer", "upgrades": ["Get thee to a shrubbery!", "Here Lies a Chompy", "Shrubsplode!"] },
+                    "soulGem": "Chompies to go please",
+                    "skyChi": "BoingZooka!"
+                },
+                {
+                    "ids": [622],
+                    "base": ["Windy Wail", "Snack Attack", "Airspeed Velocity", "Tornado Slash"],
+                    "pathA": { "name": "Mother Nature", "upgrades": ["Static Shock", "A Storm of Blades", "A Cut-ter Cut-tastrophe"] },
+                    "pathB": { "name": "The Voodoo that You Do", "upgrades": ["Child Protection", "Voodoo Curse", "The Main Attraction"] },
+                    "soulGem": "Over-Eating",
+                    "skyChi": "Harnessing Havoc"
+                },
+                {
+                    "ids": [623],
+                    "base": ["Big Splash", "Luchador Lariat", "Precision Slamming", "Waves in the Pool"],
+                    "pathA": { "name": "Heavyweight Champion", "upgrades": ["Tsunami Punch", "Monsoon Boom", "Lucha Libre"] },
+                    "pathB": { "name": "Wave Maker", "upgrades": ["Geyser Undertow", "The Greater Gator", "Wave Goodbye"] },
+                    "soulGem": "Poseidon Lariat",
+                    "skyChi": "Wave Clobber"
+                },
+                {
+                    "ids": [624],
+                    "base": ["Taser Tethers", "Energy Extender", "Saber Sweep and Field Follower", "Sharper Sabers"],
+                    "pathA": { "name": "Supremacy of Sabers", "upgrades": ["Holographic Helpers", "Software Update", "Get to the Point!"] },
+                    "pathB": { "name": "Brighter Light Show", "upgrades": ["Rocket Fuel", "Pocket Rockets", "Lights Out!"] },
+                    "soulGem": "Beaming with Delight",
+                    "skyChi": "Kaiju Believe It?"
+                },
+                {
+                    "ids": [625],
+                    "base": ["Reinforced Arrows", "Deconstruction Laser", "Whirling Destruct-o-matic v2", "Havoc Orb"],
+                    "pathA": { "name": "Archery Mastery", "upgrades": ["Charged Shot", "Improved Archery", "Archer Combos"] },
+                    "pathB": { "name": "Tech Mastery", "upgrades": ["Enhanced Deconstruction Laser", "Whirling Destruct-o-matic v3", "Mechanical Obelisk"] },
+                    "soulGem": "Ro-Bow Rampage",
+                    "skyChi": "Ctrl-Alt-Defeat"
+                },
+                {
+                    "ids": [626],
+                    "base": ["Running with Chainsaws", "Thunderslam", "Improved Energy Hoarding", "Overload"],
+                    "pathA": { "name": "Lightning Chainsaw Combos", "upgrades": ["Charged Bolt", "Improved Charged Bolt", "Chainsaw Combo Finishers"] },
+                    "pathB": { "name": "Manic Inventor", "upgrades": ["Maximum Energy", "Explosive Work", "Lightning Nova"] },
+                    "soulGem": "Lightning God",
+                    "skyChi": "Saw and Conquer"
+                },
+                {
+                    "ids": [627],
+                    "base": ["Portal Practitioner", "Doom Sharks", "Portal Party", "Doom Hands"],
+                    "pathA": { "name": "Spell Slinger", "upgrades": ["Boom Hands", "Mega Doom Sharks", "Split Thinking"] },
+                    "pathB": { "name": "Up Close and Personal", "upgrades": ["I Think Therefore You Are", "Brain Drain", "Think Big"] },
+                    "soulGem": "Doom Portal",
+                    "skyChi": "Doom-Chi Power: Fear My Giant Floating Head"
+                },
+                {
+                    "ids": [628],
+                    "base": ["Use Your Head!", "Uproar", "Thunderstorms", "Uproar Galore"],
+                    "pathA": { "name": "Feral Beast", "upgrades": ["Brute Edge", "Untamed Air", "Running Wild"] },
+                    "pathB": { "name": "Wild Weather", "upgrades": ["Cut Loose", "Chain Lightning", "Electrical Storm"] },
+                    "soulGem": "Release the Beast",
+                    "skyChi": "Unchained Lightning"
+                },
+                {
+                    "ids": [629],
+                    "base": ["Whale Tale", "Spin Shot", "Blinding Ink", "Whale Breach"],
+                    "pathA": { "name": "Aqua Marine Raider", "upgrades": ["I'll Ink to That", "Inking Big", "Squid Pistol Kata"] },
+                    "pathB": { "name": "Sea-cret Forces", "upgrades": ["Squid Squabble", "Three's A Pod!", "Deep End"] },
+                    "soulGem": "Emergency Shell-met Defense",
+                    "skyChi": "Water You Waiting For?"
+                },
+                {
+                    "ids": [630],
+                    "base": ["Crate Going and Body Slam", "Cyclone Spin Combo", "Five to Life", "UpperKick"],
+                    "pathA": { "name": "Spin To Win", "upgrades": ["Aku Aku Dash", "Suction Cyclone Spin", "Go Yo-Yo Go Yo-Yo Go!"] },
+                    "pathB": { "name": "Crates A Plenty", "upgrades": ["Four Squares", "Blasting Impression", "Dynamight"] },
+                    "soulGem": "Box O' Rockets",
+                    "skyChi": "Oh No Yo-Yo Fo' Show!"
+                },
+                {
+                    "ids": [631],
+                    "base": ["What's Mine is Yours", "Hoverboard", "Multi-Mine", "Mask Horray-aid"],
+                    "pathA": { "name": "Gadgets Galore", "upgrades": ["N. Tropy's Slow Mo Flow", "Insane Bolt", "Blaster Fracture"] },
+                    "pathB": { "name": "Wonderful Wizardry", "upgrades": ["Boo Uka Boo Uka!", "Mask in the Mirror", "You Do That Voodoo"] },
+                    "soulGem": "Wanted: Dead or Up High",
+                    "skyChi": "Rehabilita-laser"
+                }
+            ],
             "skylanders": [
                 {
                     "id": 601,

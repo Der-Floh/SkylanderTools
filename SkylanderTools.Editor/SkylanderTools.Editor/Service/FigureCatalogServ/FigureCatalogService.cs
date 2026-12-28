@@ -17,10 +17,14 @@ namespace SkylanderTools.Editor.Service.FigureCatalogServ;
 public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAssetService assetService, IAppearanceService appearance) : IFigureCatalogService
 {
     private const string NotAvailable = "N/A";
-    private const string EonsEliteTag = "Eon's Elite";
-    private const ushort WowPowFlag = 0x0800;
-    private const int PathLength = 3;
-    private const int SwapForceHalfPathLength = 2;
+
+    private static readonly SkylanderUpgrades NumberedUpgrades = new()
+    {
+        Base = ["Upgrade 1", "Upgrade 2", "Upgrade 3", "Upgrade 4"],
+        PathA = new() { DisplayName = "Path A", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
+        PathB = new() { DisplayName = "Path B", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
+        SoulGem = "Soul Gem",
+    };
 
     /// <inheritdoc/>
     public FigureInfo GetInfo(SkyFile file)
@@ -138,14 +142,11 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     public string GetElementSymbol(SkylanderElement element) => assetService.GetElementSymbol(element);
 
     /// <inheritdoc/>
-    public UpgradeTreeShape GetUpgradeTreeShape(SkyObjectEntry? entry) => entry switch
-    {
-        SkylanderEntry { SubType: SkylanderSubType.Sensei or SkylanderSubType.Villain }
-            => new UpgradeTreeShape(PathLength, ExtraAbility.SkyChi),
-        SkylanderEntry { SubType: SkylanderSubType.Swappable }
-            => new UpgradeTreeShape(SwapForceHalfPathLength, null),
-        _ => new UpgradeTreeShape(PathLength, HasWowPow(entry) ? ExtraAbility.WowPow : null),
-    };
+    public SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry)
+        => entry is SkylanderEntry skylander && repository.FindUpgrades(skylander) is { } upgrades ? upgrades : NumberedUpgrades;
+
+    /// <inheritdoc/>
+    public string? GetWowPow(SkyObjectEntry? entry) => entry is SkylanderEntry skylander ? repository.FindWowPow(skylander)?.DisplayName : null;
 
     private static string GetTypeName(SkyObjectType? type) => type switch
     {
@@ -153,10 +154,6 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
         { } known => known.ToString(),
         null => "Figure",
     };
-
-    // The figures of Eon's Elite have the flag as well, but the games hold no Wow Pow for them.
-    private static bool HasWowPow(SkyObjectEntry? entry)
-        => entry is { VariantNumber: { } variant } && (variant & WowPowFlag) != 0 && !entry.Variants.Contains(EonsEliteTag);
 
     private string? GetHatPicture(int hatId) => assetService.GetHatPicture(hatId, appearance.HatDesign);
 

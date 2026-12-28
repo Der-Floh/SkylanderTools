@@ -181,6 +181,48 @@ public class CatalogIntegrityTests
     }
 
     [Fact]
+    public void Upgrades_AreKnownForEveryFigureExceptTheGuestStars()
+    {
+        var repository = SkyFileTestHelper.CreateRepository();
+        var figures = Entries.OfType<SkylanderEntry>().Where(entry => entry.Existence is SkyExistence.Normal).ToLookup(entry => repository.FindUpgrades(entry) is not null);
+
+        Assert.Equal(["Bowser", "Donkey Kong"], figures[false].Select(entry => entry.BaseName!).Distinct().Order());
+        Assert.All(figures[true], entry =>
+        {
+            var upgrades = repository.FindUpgrades(entry)!;
+            var (baseCount, pathLength) = entry.SubType is SkylanderSubType.Swappable ? (3, 2) : (4, 3);
+            Assert.Equal((baseCount, pathLength, pathLength), (upgrades.Base.Count, upgrades.PathA.Upgrades.Count, upgrades.PathB.Upgrades.Count));
+            Assert.Equal(entry.Game is SkylanderGame.Imaginators, upgrades.SkyChi is not null);
+        });
+    }
+
+    [Fact]
+    public void Upgrades_HaveNamesOfTheirOwn()
+    {
+        var upgrades = SkyFileTestHelper.CreateRepository().Games.SelectMany(game => game.Upgrades).ToList();
+
+        Assert.Distinct(upgrades.SelectMany(skylander => skylander.Ids));
+        Assert.All(upgrades, skylander =>
+        {
+            string[] names = [.. skylander.Base, .. skylander.PathA.Upgrades, .. skylander.PathB.Upgrades, skylander.SoulGem, skylander.SkyChi ?? "-"];
+            Assert.Distinct(names);
+            Assert.NotEqual(skylander.PathA.DisplayName, skylander.PathB.DisplayName);
+            Assert.All([.. names, skylander.PathA.DisplayName, skylander.PathB.DisplayName], name => Assert.Matches(@"^\S(.*\S)?$", name));
+        });
+    }
+
+    [Fact]
+    public void WowPows_BelongToEveryNewPoseExceptEonsElite()
+    {
+        var repository = SkyFileTestHelper.CreateRepository();
+        var newPoses = Entries.OfType<SkylanderEntry>().Where(entry => entry.IsReposed).ToLookup(repository.FindWowPow);
+
+        Assert.All(newPoses[null], entry => Assert.True(entry.Variants.Contains("Eon's Elite") || entry.Existence is SkyExistence.Prototype));
+        Assert.All(repository.Games.SelectMany(game => game.WowPows), wowPow => Assert.NotEmpty(newPoses[wowPow]));
+        Assert.All(newPoses.SelectMany(entries => entries), entry => Assert.Equal(entry.VariantNumber >> 12, (int)entry.Game!));
+    }
+
+    [Fact]
     public void BattleClasses_HaveWeaponsAndPowersOfTheirOwn()
     {
         var classes = SkyFileTestHelper.CreateRepository().GetBattleClasses().Where(battleClass => battleClass.Weapons.Count > 0).ToList();

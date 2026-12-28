@@ -42,6 +42,16 @@ public interface ISkylanderRepository
     /// <returns>The quests, or none if the game has none for the Skylander.</returns>
     IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry entry);
 
+    /// <summary>Finds the upgrades of a Skylander, which are the same in every game.</summary>
+    /// <param name="entry">The Skylander.</param>
+    /// <returns>The upgrades, or <see langword="null"/> if their names aren't known.</returns>
+    SkylanderUpgrades? FindUpgrades(SkylanderEntry entry);
+
+    /// <summary>Finds the Wow Pow of a Skylander.</summary>
+    /// <param name="entry">The Skylander.</param>
+    /// <returns>The Wow Pow, or <see langword="null"/> if this version of the Skylander has none.</returns>
+    WowPowEntry? FindWowPow(SkylanderEntry entry);
+
     /// <summary>Gets the villains that can be trapped.</summary>
     IReadOnlyList<VillainEntry> GetVillains();
 }

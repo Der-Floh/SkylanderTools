@@ -71,6 +71,14 @@ public sealed partial class SkyObjectGameData : ObservableObject
     [ObservableProperty]
     public partial GameQuests? Quests { get; set; }
 
+    /// <summary>The upgrades of the Skylanders that came with this game.</summary>
+    [ObservableProperty]
+    public partial ObservableCollection<SkylanderUpgrades> Upgrades { get; set; } = [];
+
+    /// <summary>The Wow Pows of the Skylanders that this game brought back in a new pose.</summary>
+    [ObservableProperty]
+    public partial ObservableCollection<WowPowEntry> WowPows { get; set; } = [];
+
     /// <summary>Everything in this game that can be placed on the portal.</summary>
     [JsonIgnore]
     public IEnumerable<SkyObjectEntry> Entries => [.. Skylanders, .. Items, .. Vehicles, .. Traps, .. CreationCrystals];

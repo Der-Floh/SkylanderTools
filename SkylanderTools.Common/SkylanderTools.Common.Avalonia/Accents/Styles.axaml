@@ -477,12 +477,12 @@
                 <Border Name="PART_Segment" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Md3OutlineBrush}" BorderThickness="0,0,1,0">
                     <Panel>
                         <Border Name="PART_StateLayer" Background="{TemplateBinding Foreground}" Opacity="0" IsHitTestVisible="False"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <DockPanel HorizontalSpacing="8" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Path Name="PART_Check" Data="M 3,9 L 7.5,13.5 L 15,4.5" Stroke="{TemplateBinding Foreground}" StrokeThickness="2"
                                   StrokeLineCap="Round" StrokeJoin="Round" Width="18" Height="18" VerticalAlignment="Center" IsVisible="False"/>
                             <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
-                                              VerticalAlignment="Center"/>
-                        </StackPanel>
+                                              VerticalAlignment="Center" TextBlock.TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                     </Panel>
                 </Border>
             </ControlTemplate>

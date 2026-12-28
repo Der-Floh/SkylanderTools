@@ -58,7 +58,11 @@ public interface IFigureCatalogService
     /// <summary>Finds the symbol of an element.</summary>
     string GetElementSymbol(SkylanderElement element);
 
-    /// <summary>Gets the upgrades a figure offers.</summary>
+    /// <summary>Gets the upgrades a figure offers. If their names aren't known, they are numbered.</summary>
     /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
-    UpgradeTreeShape GetUpgradeTreeShape(SkyObjectEntry? entry);
+    SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry);
+
+    /// <summary>Gets the name of the Wow Pow a figure offers, or <see langword="null"/> if it has none.</summary>
+    /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
+    string? GetWowPow(SkyObjectEntry? entry);
 }

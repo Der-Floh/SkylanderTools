@@ -220,52 +220,63 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
-    <Style Selector="ListBox.path">
-        <Setter Property="Width" Value="420"/>
-        <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Style Selector="Grid.tree">
+        <Setter Property="ColumnSpacing" Value="12"/>
+        <Setter Property="RowSpacing" Value="0"/>
     </Style>
-    <Style Selector="StackPanel.tree">
-        <Setter Property="Orientation" Value="Horizontal"/>
-        <Setter Property="Spacing" Value="6"/>
+    <Style Selector="Grid.tree > :is(Control).path-a">
+        <Setter Property="Grid.Column" Value="1"/>
     </Style>
-    <Style Selector="StackPanel.tree > :is(Control)">
-        <Setter Property="VerticalAlignment" Value="Center"/>
+    <Style Selector="Grid.tree > :is(Control).path-b">
+        <Setter Property="Grid.Column" Value="2"/>
     </Style>
-    <Style Selector="Path.fork">
-        <Setter Property="Width" Value="28"/>
-        <Setter Property="Height" Value="92"/>
-        <Setter Property="Stroke" Value="{DynamicResource Md3OutlineBrush}"/>
-        <Setter Property="StrokeThickness" Value="2"/>
+    <Style Selector="Grid.tree > :is(Control).specials">
+        <Setter Property="Grid.Column" Value="3"/>
     </Style>
-    <Style Selector="ItemsControl.lane">
+    <Style Selector="ItemsControl.specials">
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal"/>
+                <StackPanel Spacing="12"/>
             </ItemsPanelTemplate>
         </Setter>
     </Style>
-    <Style Selector="ItemsControl.lane.off">
+    <Style Selector="StackPanel.lane">
+        <Setter Property="Spacing" Value="6"/>
+    </Style>
+    <Style Selector="StackPanel.lane.off">
         <Setter Property="Opacity" Value="0.55"/>
     </Style>
-    <Style Selector="Border.connector">
-        <Setter Property="Width" Value="18"/>
-        <Setter Property="Height" Value="2"/>
-        <Setter Property="Background" Value="{DynamicResource Md3OutlineBrush}"/>
+    <Style Selector="StackPanel.lane ItemsControl">
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="6"/>
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.upgrade">
+        <Setter Property="Theme" Value="{StaticResource TileButton}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="Height" Value="NaN"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="10,6"/>
+    </Style>
+    <Style Selector="Button.upgrade.unlocked">
+        <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSecondaryContainerBrush}"/>
+    </Style>
+    <Style Selector="Button.upgrade DockPanel">
+        <Setter Property="HorizontalSpacing" Value="8"/>
+    </Style>
+    <Style Selector="Button.upgrade TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="LineHeight" Value="18"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="Button.node">
-        <Setter Property="Height" Value="40"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="MinWidth" Value="40"/>
-        <Setter Property="Padding" Value="8,0"/>
-        <Setter Property="CornerRadius" Value="12"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Style Selector="Button.upgrade shared|SvgIcon.mark">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OutlineBrush}"/>
     </Style>
-    <Style Selector="Button.node.outlined">
-        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
-    </Style>
-    <Style Selector="ItemsControl.last Button.node">
-        <Setter Property="MinWidth" Value="88"/>
+    <Style Selector="Button.upgrade.unlocked shared|SvgIcon.mark">
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
     </Style>
 
     <Style Selector="ToggleButton.tile">
@@ -551,19 +562,22 @@
         <Setter Property="Height" Value="16"/>
     </Style>
 
-    <Style Selector="shared|AdaptivePanel.tree.narrow StackPanel.tree">
-        <Setter Property="Orientation" Value="Vertical"/>
-        <Setter Property="Spacing" Value="14"/>
+    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree">
+        <Setter Property="RowSpacing" Value="16"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.tree.narrow StackPanel.tree > :is(Control)">
-        <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control)">
+        <Setter Property="Grid.ColumnSpan" Value="2"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.tree.narrow Path.fork">
-        <Setter Property="IsVisible" Value="False"/>
+    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control).specials">
+        <Setter Property="Grid.Column" Value="2"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.page.narrow ListBox.path">
-        <Setter Property="Width" Value="NaN"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control).path-a">
+        <Setter Property="Grid.Column" Value="0"/>
+        <Setter Property="Grid.Row" Value="1"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control).path-b">
+        <Setter Property="Grid.Column" Value="2"/>
+        <Setter Property="Grid.Row" Value="1"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.page.narrow UniformGrid.slots">
         <Setter Property="Columns" Value="3"/>

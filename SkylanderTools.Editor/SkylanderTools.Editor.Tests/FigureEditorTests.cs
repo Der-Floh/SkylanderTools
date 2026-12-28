@@ -53,32 +53,55 @@ public class FigureEditorTests
     }
 
     [Theory]
-    [InlineData(TestFigures.Spyro, 3, "Soul Gem")]
-    [InlineData(TestFigures.BlastZoneTop, 2, "Soul Gem")]
-    [InlineData(TestFigures.Chopscotch, 3, "Soul Gem", "Sky-Chi")]
-    public void UpgradeTree_FitsTheKindOfFigure(ushort characterId, int pathLength, params string[] finalUpgrades)
+    [InlineData(TestFigures.Spyro, 4, 3, "Soul Gem: Spyro's Earth Pound")]
+    [InlineData(TestFigures.BlastZoneTop, 3, 2, "Soul Gem: Bomb Party")]
+    [InlineData(TestFigures.Chopscotch, 4, 3, "Soul Gem: Hopscotch", "Sky-Chi: Skip-a-Head")]
+    public void UpgradeTree_FitsTheKindOfFigure(ushort characterId, int baseUpgrades, int pathLength, params string[] specials)
     {
         var upgrades = CreateSkylanderEditor(characterId).Upgrades;
 
-        Assert.Equal(4, upgrades.BaseUpgrades.Count);
-        Assert.Equal(pathLength, upgrades.PathAUpgrades.Count);
-        Assert.Equal(pathLength, upgrades.PathBUpgrades.Count);
-        Assert.Equal(finalUpgrades, upgrades.FinalUpgrades.Select(slot => slot.Label));
+        Assert.Equal(baseUpgrades, upgrades.Base.Slots.Count);
+        Assert.Equal(pathLength, upgrades.PathA.Slots.Count);
+        Assert.Equal(pathLength, upgrades.PathB.Slots.Count);
+        Assert.Equal(specials, upgrades.Specials.Select(group => $"{group.Title}: {group.Slots.Single().Name}"));
+        Assert.Equal($"0 of {baseUpgrades + pathLength + specials.Length} bought", upgrades.Summary);
+    }
+
+    [Theory]
+    [InlineData(TestFigures.Spyro, 0b1_111_1111)]
+    [InlineData(TestFigures.BlastZoneTop, 0b1_11_111)]
+    public void UpgradeTree_StoresItsUpgradesOneAfterAnother(ushort characterId, int allUpgrades)
+    {
+        var editor = CreateSkylanderEditor(characterId);
+        var upgrades = editor.Upgrades;
+        editor.Figure.SkillPath = SkylanderSkillPath.PathA;
+
+        var bits = upgrades.Base.Slots.Concat(upgrades.PathA.Slots).Append(upgrades.Specials[0].Slots[0]).Select(slot =>
+        {
+            var before = editor.Figure.UpgradesPurchased;
+            slot.ClickCommand.Execute(null);
+            return editor.Figure.UpgradesPurchased - before;
+        }).ToList();
+
+        Assert.Equal(Enumerable.Range(0, bits.Count).Select(bit => 1 << bit), bits);
+        Assert.Equal(allUpgrades, editor.Figure.UpgradesPurchased);
+        Assert.Equal($"{bits.Count} of {bits.Count} bought", upgrades.Summary);
     }
 
     [Fact]
     public void PathUpgrade_ChoosesThePathFirst()
     {
         var editor = CreateSkylanderEditor(TestFigures.Spyro);
-        var slot = editor.Upgrades.PathBUpgrades[0];
+        var slot = editor.Upgrades.PathB.Slots[0];
 
         slot.ClickCommand.Execute(null);
         Assert.Equal(SkylanderSkillPath.PathB, editor.Figure.SkillPath);
+        Assert.Equal("Blitz Spyro", editor.Upgrades.SelectedSkillPath?.Name);
         Assert.False(slot.IsUnlocked);
 
         slot.ClickCommand.Execute(null);
         Assert.True(slot.IsUnlocked);
-        Assert.False(editor.Upgrades.PathAUpgrades[0].IsUnlocked);
+        Assert.False(editor.Upgrades.PathA.Slots[0].IsUnlocked);
         Assert.Equal("1 of 8 bought", editor.Upgrades.Summary);
     }
 
