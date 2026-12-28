@@ -306,38 +306,48 @@
         <Setter Property="MaxWidth" Value="1080"/>
         <Setter Property="Margin" Value="24,8,24,24"/>
         <Setter Property="MinTileWidth" Value="120"/>
-        <Setter Property="TileHeight" Value="108"/>
+        <Setter Property="TileHeight" Value="112"/>
         <Setter Property="Spacing" Value="8"/>
     </Style>
-    <Style Selector="RadioButton.hat">
+    <Style Selector="RadioButton.option">
         <Setter Property="Theme" Value="{StaticResource TileButton}"/>
-        <Setter Property="Padding" Value="4,12,4,4"/>
+        <Setter Property="Padding" Value="4,10,4,4"/>
         <Setter Property="VerticalAlignment" Value="Stretch"/>
     </Style>
-    <Style Selector="RadioButton.hat:checked">
+    <Style Selector="RadioButton.mod">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+    </Style>
+    <Style Selector="RadioButton.option:checked">
         <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource Md3OnSecondaryContainerBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Md3PrimaryBrush}"/>
         <Setter Property="BorderThickness" Value="2"/>
     </Style>
-    <Style Selector="RadioButton.hat > StackPanel">
-        <Setter Property="Spacing" Value="6"/>
+    <Style Selector="RadioButton.hat shared|AssetImage">
+        <Setter Property="Height" Value="56"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
     </Style>
-    <Style Selector="RadioButton.hat > StackPanel > Panel">
-        <Setter Property="Width" Value="48"/>
-        <Setter Property="Height" Value="48"/>
+    <Style Selector="RadioButton.mod shared|AssetImage">
+        <Setter Property="Height" Value="74"/>
+        <Setter Property="MaxWidth" Value="150"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
     </Style>
-    <Style Selector="RadioButton.hat shared|SvgIcon">
-        <Setter Property="Width" Value="32"/>
-        <Setter Property="Height" Value="32"/>
-        <Setter Property="Foreground" Value="{DynamicResource Md3OutlineBrush}"/>
-    </Style>
-    <Style Selector="RadioButton.hat TextBlock">
+    <Style Selector="RadioButton.option TextBlock">
         <Setter Property="LineHeight" Value="18"/>
         <Setter Property="MaxLines" Value="2"/>
         <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style Selector="StackPanel.mod-group">
+        <Setter Property="Spacing" Value="12"/>
+    </Style>
+    <Style Selector="shared|TilePanel.mods">
+        <Setter Property="MinTileWidth" Value="100"/>
+        <Setter Property="MaxColumns" Value="4"/>
+        <Setter Property="ColumnSpacing" Value="8"/>
+        <Setter Property="RowSpacing" Value="8"/>
     </Style>
 
     <Style Selector="DockPanel.quest">
@@ -482,8 +492,11 @@
         <Setter Property="Margin" Value="16,8,16,16"/>
         <Setter Property="MinTileWidth" Value="100"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.page.narrow RadioButton.hat">
-        <Setter Property="Padding" Value="2,12,2,4"/>
+    <Style Selector="shared|AdaptivePanel.page.narrow RadioButton.option">
+        <Setter Property="Padding" Value="2,10,2,4"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow shared|TilePanel.mods">
+        <Setter Property="MaxColumns" Value="2"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.page.narrow DockPanel.villain > Panel.face">
         <Setter Property="DockPanel.Dock" Value="Top"/>

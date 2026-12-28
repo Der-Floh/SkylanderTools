@@ -23,6 +23,7 @@ The repository ships **two applications**:
 - Place figures on the **virtual portal** of emulators with a click, drag-and-drop or a controller, with search and filters for every game
 - Windows and Linux on x64 and ARM64, and the Editor in the browser
 - Light and dark mode, a compact or roomy layout and an adjustable interface size
+- Hats in their newest design or as in the game they come from
 - Both apps tell you about new versions, and an installed copy on Windows updates itself
 
 ## Preview

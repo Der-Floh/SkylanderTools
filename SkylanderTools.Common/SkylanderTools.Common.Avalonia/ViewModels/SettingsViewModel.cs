@@ -19,9 +19,11 @@ public sealed partial class SettingsViewModel : ObservableObject
         _appearance = appearance;
         Updates = updates;
         HasElementColors = app.HasElementColors;
+        HasHats = app.HasHats;
 
         SelectedTheme = Find(Themes, settings.Current.Appearance.Theme);
         SelectedColors = Find(Colors, settings.Current.Appearance.Colors);
+        SelectedHatDesign = Find(HatDesigns, settings.Current.Appearance.HatDesign);
         SelectedDensity = Find(Densities, settings.Current.Appearance.Density);
         SelectedScale = Find(Scales, settings.Current.Appearance.ScalePercent);
         RemembersWindow = settings.Current.Window.RememberPlacement;
@@ -31,11 +33,15 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool HasElementColors { get; }
 
+    public bool HasHats { get; }
+
     public bool HasWindow { get; } = !OperatingSystem.IsBrowser();
 
     public IReadOnlyList<Choice<AppTheme>> Themes { get; } = [new("System", AppTheme.System), new("Light", AppTheme.Light), new("Dark", AppTheme.Dark)];
 
     public IReadOnlyList<Choice<AppColors>> Colors { get; } = [new("Teal", AppColors.Teal), new("Element", AppColors.Element)];
+
+    public IReadOnlyList<Choice<HatDesign>> HatDesigns { get; } = [new("Newest", HatDesign.Newest), new("Original", HatDesign.Original)];
 
     public IReadOnlyList<Choice<UiDensity>> Densities { get; } = [new("Compact", UiDensity.Compact), new("Roomy", UiDensity.Roomy)];
 
@@ -47,6 +53,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial Choice<AppColors>? SelectedColors { get; set; }
+
+    [ObservableProperty]
+    public partial Choice<HatDesign>? SelectedHatDesign { get; set; }
 
     [ObservableProperty]
     public partial Choice<UiDensity>? SelectedDensity { get; set; }
@@ -62,6 +71,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnSelectedColorsChanged(Choice<AppColors>? value)
         => Apply(value, appearance => appearance.Colors, (appearance, colors) => appearance.Colors = colors);
+
+    partial void OnSelectedHatDesignChanged(Choice<HatDesign>? value)
+        => Apply(value, appearance => appearance.HatDesign, (appearance, design) => appearance.HatDesign = design);
 
     partial void OnSelectedDensityChanged(Choice<UiDensity>? value)
         => Apply(value, appearance => appearance.Density, (appearance, density) => appearance.Density = density);

@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
@@ -23,7 +24,23 @@ public interface ISkyAssetService
     string GetGameSymbol(SkylanderGame game);
 
     /// <summary>The picture of a hat, or <see langword="null"/> if it has none.</summary>
-    string? GetHatPicture(int hatId);
+    /// <param name="hatId">The number of the hat.</param>
+    /// <param name="design">The design to show. A hat that no later game changed has the same picture in both.</param>
+    string? GetHatPicture(int hatId, HatDesign design);
+
+    /// <summary>The picture of a performance mod, or <see langword="null"/> if it has none.</summary>
+    /// <param name="vehicleId">The character id of the vehicle.</param>
+    /// <param name="mod">The place of the mod among the performance mods of the vehicle.</param>
+    string? GetPerformanceModPicture(int vehicleId, int mod);
+
+    /// <summary>The picture of a specialty mod, or <see langword="null"/> if it has none.</summary>
+    /// <param name="vehicleId">The character id of the vehicle.</param>
+    /// <param name="mod">The place of the mod among the specialty mods of the vehicle.</param>
+    string? GetSpecialtyModPicture(int vehicleId, int mod);
+
+    /// <summary>The picture of a horn, or <see langword="null"/> if it has none. It is the same for all vehicles.</summary>
+    /// <param name="horn">The place of the horn among the horns of a vehicle.</param>
+    string? GetHornPicture(int horn);
 
     /// <summary>The picture of a trinket, or <see langword="null"/> if it has none.</summary>
     string? GetTrinketPicture(int trinketId);

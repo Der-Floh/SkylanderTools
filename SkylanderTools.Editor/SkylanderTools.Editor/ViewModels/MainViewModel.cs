@@ -33,6 +33,7 @@ public sealed class MainViewModel : ObservableObject
         document.Opened += ShowFigurePage;
         document.PropertyChanged += OnDocumentChanged;
         navigation.PropertyChanged += OnNavigationChanged;
+        appearance.HatDesignChanged += (_, _) => document.Editor?.RefreshPictures();
     }
 
     public string AppName => _app.Name;

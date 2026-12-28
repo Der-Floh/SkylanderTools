@@ -55,7 +55,7 @@ freely, subject to the following restrictions:
 
 ## Material Symbols
 
-Source: https://fonts.google.com/icons. The icons in the `Assets/Icons` folders are Material Symbols in their outlined and filled forms.
+Source: https://fonts.google.com/icons. The icons in `SkylanderTools.Common.Avalonia/Assets/Icons/Material` are Material Symbols in their outlined and filled forms.
 
 ```text
 Copyright Google LLC

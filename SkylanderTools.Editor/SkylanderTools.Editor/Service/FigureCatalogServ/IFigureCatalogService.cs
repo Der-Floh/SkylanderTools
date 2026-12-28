@@ -11,7 +11,7 @@ public interface IFigureCatalogService
     /// <param name="file">The loaded figure.</param>
     FigureInfo GetInfo(SkyFile file);
 
-    /// <summary>Gets the hats a figure can wear, starting with "No Hat".</summary>
+    /// <summary>Gets the hats a figure can wear, starting with "No Hat", in the design that the user chose.</summary>
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
     IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null);
 
@@ -32,6 +32,10 @@ public interface IFigureCatalogService
 
     /// <summary>Gets the choices for the looks of a vehicle.</summary>
     VehicleOptions GetVehicleOptions();
+
+    /// <summary>Gets the mods that fit on a vehicle, or <see langword="null"/> if it has none.</summary>
+    /// <param name="entry">The vehicle's catalog entry, or <see langword="null"/> for an unknown vehicle.</param>
+    VehicleModOptions? GetVehicleMods(SkyObjectEntry? entry);
 
     /// <summary>Gets every Heroic Challenge, in the order of their completion bits.</summary>
     IReadOnlyList<HeroicChallengeInfo> GetHeroicChallenges();

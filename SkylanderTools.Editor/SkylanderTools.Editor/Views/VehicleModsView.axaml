@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:sharedConverters="using:SkylanderTools.Common.Avalonia.Converters"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="SkylanderTools.Editor.Views.VehicleModsView"
+             x:DataType="editors:VehicleModsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <TextBlock Classes="page-title" Text="Mods"/>
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="12"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="editors:ModGroupViewModel">
+                        <Border Classes="card">
+                            <StackPanel Classes="mod-group">
+                                <DockPanel Classes="header">
+                                    <TextBlock Classes="damp" Text="{Binding Selector.Selected.Name}"/>
+                                    <StackPanel Classes="icon-label">
+                                        <shared:SvgIcon Classes="large" Source="{Binding IconKey, Converter={x:Static sharedConverters:ResourceKeyConverter.Instance}}"/>
+                                        <TextBlock Classes="card-title" Text="{Binding Title}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Mods}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <shared:TilePanel Classes="mods"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="editors:OptionViewModel">
+                                            <RadioButton Classes="option mod" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Option.Name}">
+                                                <StackPanel>
+                                                    <shared:AssetImage Picture="{Binding Option.Picture}"/>
+                                                    <TextBlock Text="{Binding Option.Name}"/>
+                                                    <TextBlock Classes="help" Text="{Binding Option.Note}"/>
+                                                </StackPanel>
+                                            </RadioButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

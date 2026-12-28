@@ -1,6 +1,8 @@
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Extensions;
+using SkylanderTools.Editor.Tests.Fakes;
 using SkylanderTools.Editor.ViewModels.Editors;
 
 using Xunit;
@@ -12,16 +14,17 @@ public sealed class HatsViewModelTests
     private const string CowboyHat = "Cowboy Hat";
 
     private readonly SkylanderFile _figure = TestFigures.Create<SkylanderFile>(TestFigures.Spyro);
+    private readonly FakeAppearanceService _appearance = new();
     private readonly SkylanderEditorViewModel _editor;
 
-    public HatsViewModelTests() => _editor = new(_figure, TestFigures.Catalog, new AdvancedModeViewModel());
+    public HatsViewModelTests() => _editor = new(_figure, TestFigures.CreateCatalog(_appearance), new AdvancedModeViewModel());
 
     private HatsViewModel Hats => _editor.Hats;
 
     [Fact]
     public void WithoutAFilter_EveryHatIsShownAfterNoHat()
     {
-        Assert.Equal("No Hat", Hats.VisibleHats[0].Hat.Name);
+        Assert.Equal("No Hat", Hats.VisibleHats[0].Option.Name);
         Assert.Equal(267, Hats.VisibleHats.Count);
         Assert.Equal("266 hats", Hats.Summary);
         Assert.False(Hats.IsFiltered);
@@ -38,15 +41,15 @@ public sealed class HatsViewModelTests
             FindGame(game).IsSelected = true;
 
         Assert.Equal($"{hatCount} of 266 hats", Hats.Summary);
-        Assert.Equal(["No Hat"], Hats.VisibleHats.Where(hat => hat.Hat.Game is null).Select(hat => hat.Hat.Name));
-        Assert.All(Hats.VisibleHats.Skip(1), hat => Assert.Contains(hat.Hat.Game?.Title, games));
+        Assert.Equal(["No Hat"], Hats.VisibleHats.Where(hat => hat.Option.Game is null).Select(hat => hat.Option.Name));
+        Assert.All(Hats.VisibleHats.Skip(1), hat => Assert.Contains(hat.Option.Game?.Title, games));
     }
 
     [Fact]
     public void Search_FindsPartsOfTheNameWithinTheGames()
     {
         Hats.SearchText = " helm ";
-        Assert.All(Hats.VisibleHats, hat => Assert.Contains("helm", hat.Hat.Name, StringComparison.OrdinalIgnoreCase));
+        Assert.All(Hats.VisibleHats, hat => Assert.Contains("helm", hat.Option.Name, StringComparison.OrdinalIgnoreCase));
         var all = Hats.VisibleHats.Count;
 
         FindGame("Trap Team").IsSelected = true;
@@ -69,7 +72,7 @@ public sealed class HatsViewModelTests
 
         Find(CowboyHat).IsSelected = true;
         AssertSelected(CowboyHat);
-        Assert.Equal(Find(CowboyHat).Hat.Id, _figure.HatEquipId);
+        Assert.Equal(Find(CowboyHat).Option.Id, _figure.HatEquipId);
 
         Find(CowboyHat).IsSelected = false;
         AssertSelected(CowboyHat);
@@ -80,12 +83,29 @@ public sealed class HatsViewModelTests
     {
         var changes = new List<string>();
         foreach (var hat in Hats.VisibleHats)
-            hat.PropertyChanged += (_, _) => { if (hat.IsSelected) changes.Add(hat.Hat.Name); };
+            hat.PropertyChanged += (_, _) => { if (hat.IsSelected) changes.Add(hat.Option.Name); };
 
         _editor.Hat.Selected = _editor.Hat.Options.Single(hat => hat.Name == CowboyHat);
 
         AssertSelected(CowboyHat);
         Assert.Equal([CowboyHat], changes);
+    }
+
+    [Fact]
+    public void AnotherDesign_OnlyChangesThePictures()
+    {
+        Find(CowboyHat).IsSelected = true;
+        Hats.SearchText = "cow";
+        var hats = Hats.VisibleHats;
+        Assert.Equal("Newest 22", _editor.Hat.Selected?.Picture);
+
+        _appearance.Apply(new AppearanceSettings { HatDesign = HatDesign.Original });
+        _editor.RefreshPictures();
+
+        Assert.Same(hats, Hats.VisibleHats);
+        AssertSelected(CowboyHat);
+        Assert.Equal("Original 22", _editor.Hat.Selected?.Picture);
+        Assert.Equal("Original 22", Find(CowboyHat).Option.Picture);
     }
 
     [Fact]
@@ -100,11 +120,11 @@ public sealed class HatsViewModelTests
 
     private void AssertSelected(string name)
     {
-        Assert.Equal([name], Hats.VisibleHats.Where(hat => hat.IsSelected).Select(hat => hat.Hat.Name));
+        Assert.Equal([name], Hats.VisibleHats.Where(hat => hat.IsSelected).Select(hat => hat.Option.Name));
         Assert.Equal(name, _editor.Hat.Selected?.Name);
     }
 
-    private HatViewModel Find(string name) => Hats.VisibleHats.Single(hat => hat.Hat.Name == name);
+    private OptionViewModel Find(string name) => Hats.VisibleHats.Single(hat => hat.Option.Name == name);
 
     private FilterTagViewModel FindGame(string name) => Hats.Games.Tags.Single(tag => tag.Name == name);
 }

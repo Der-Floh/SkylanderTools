@@ -5,6 +5,7 @@ public enum EditorPage
 {
     Figure,
     Hats,
+    Mods,
     Challenges,
     Quests,
     Appearance,

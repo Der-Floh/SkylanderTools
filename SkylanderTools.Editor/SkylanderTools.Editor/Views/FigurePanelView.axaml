@@ -14,12 +14,12 @@
              x:DataType="vm:FigureDocumentViewModel">
 
     <Grid Classes="figure-panel" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
-        <Panel Classes="portrait" Classes.bare="{Binding Editor.Level, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}">
+        <Panel Classes="portrait" Classes.bare="{Binding Editor?.Level, Converter={x:Static ObjectConverters.IsNull}}">
             <Ellipse Classes="ring"/>
-            <Arc Classes="ring" StartAngle="-90" SweepAngle="{Binding Editor.Level.RingAngle, FallbackValue=0}"/>
+            <Arc Classes="ring" StartAngle="-90" SweepAngle="{Binding Editor?.Level?.RingAngle, TargetNullValue=0}"/>
             <shared:AssetImage Picture="{Binding Info.Picture}"/>
             <Border Classes="level">
-                <TextBlock Text="{Binding Editor.Level.LevelText}"/>
+                <TextBlock Text="{Binding Editor?.Level?.LevelText}"/>
             </Border>
         </Panel>
 
@@ -68,8 +68,8 @@
             </DockPanel>
         </StackPanel>
 
-        <Border Grid.Row="5" Grid.ColumnSpan="2" Classes="panel-end" IsVisible="{Binding Editor.HasAdvancedMode, FallbackValue=False}">
-            <shared:SettingSwitch Content="Advanced mode" IsChecked="{Binding Editor.AdvancedMode.IsOn}" Description="Also edit what the game normally counts by itself"/>
+        <Border Grid.Row="5" Grid.ColumnSpan="2" Classes="panel-end" IsVisible="{Binding Editor?.HasAdvancedMode, TargetNullValue=False}">
+            <shared:SettingSwitch Content="Advanced mode" IsChecked="{Binding Editor?.AdvancedMode.IsOn, TargetNullValue=False}" Description="Also edit what the game normally counts by itself"/>
         </Border>
     </Grid>
 

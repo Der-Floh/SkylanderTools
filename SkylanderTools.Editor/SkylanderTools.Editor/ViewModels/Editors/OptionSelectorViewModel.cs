@@ -7,9 +7,9 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 /// <summary>A dropdown for a figure value that stands for a catalog entry.</summary>
 public sealed partial class OptionSelectorViewModel : ObservableObject
 {
-    private readonly IReadOnlyList<FigureOption> _knownOptions;
     private readonly Func<int> _readId;
     private readonly Action<int> _writeId;
+    private IReadOnlyList<FigureOption> _knownOptions;
 
     /// <summary>The choices. A value that the catalog doesn't know gets a choice of its own, so it is
     /// neither hidden nor lost.</summary>
@@ -41,6 +41,16 @@ public sealed partial class OptionSelectorViewModel : ObservableObject
         _readId = readId;
         _writeId = writeId;
         Options = IncludeCurrentValue();
+    }
+
+    /// <summary>Replaces the choices with the same ones that look different.</summary>
+    public void Replace(IReadOnlyList<FigureOption> options)
+    {
+        _knownOptions = options;
+
+        // Without an empty list in between, the dropdown already reads the new selection while it has the old choices, doesn't find it there and stays empty.
+        Options = [];
+        Refresh();
     }
 
     /// <summary>Shows the figure's value again after it was changed elsewhere.</summary>

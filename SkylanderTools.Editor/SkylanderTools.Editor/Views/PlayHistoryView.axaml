@@ -17,7 +17,7 @@
                 <controls:Fact Label="{Binding First.Label}" Icon="{StaticResource FirstPlayedIcon}" Content="{Binding First.Display}"/>
                 <controls:Fact Label="{Binding Last.Label}" Icon="{StaticResource LastPlayedIcon}" Content="{Binding Last.Display}"/>
                 <controls:Fact Label="Time on portal" Icon="{StaticResource TimeIcon}" Content="{Binding SecondsOnPortal, Converter={StaticResource DurationConverter}}"/>
-                <controls:Fact Label="Enemies defeated" Icon="{StaticResource EnemyIcon}" Content="{Binding DefeatedEnemies.Value}"
+                <controls:Fact Label="Enemies defeated" Icon="{StaticResource EnemyIcon}" Content="{Binding DefeatedEnemies?.Value}"
                                IsVisible="{Binding DefeatedEnemies, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </shared:TilePanel>
 
@@ -37,7 +37,7 @@
                 <shared:LabeledField Label="{Binding Last.TimeLabel}">
                     <TimePicker SelectedTime="{Binding Last.Time}"/>
                 </shared:LabeledField>
-                <shared:NumberSlider Label="Enemies defeated" Maximum="{Binding DefeatedEnemies.Maximum, FallbackValue=0}" Value="{Binding DefeatedEnemies.Value}"
+                <shared:NumberSlider Label="Enemies defeated" Maximum="{Binding DefeatedEnemies?.Maximum, TargetNullValue=0}" Value="{Binding DefeatedEnemies?.Value, TargetNullValue=0}"
                                      IsVisible="{Binding DefeatedEnemies, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </shared:TilePanel>
         </StackPanel>

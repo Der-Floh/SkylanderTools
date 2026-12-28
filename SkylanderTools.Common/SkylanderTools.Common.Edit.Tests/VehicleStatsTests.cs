@@ -74,6 +74,24 @@ public class VehicleStatsTests
     }
 
     [Fact]
+    public void SettingAMod_KeepsTheOthersAndTheUnknownBits()
+    {
+        var serializer = SkyFileTestHelper.CreateSerializer();
+        var file = SkyFileTestHelper.CreateBlankVehicleFile(serializer);
+        file.ModFlags = 0xA321;
+
+        file.PerformanceMod = 3;
+        Assert.Equal(0xA323, file.ModFlags);
+        file.SpecialtyMod = 0;
+        Assert.Equal(0xA303, file.ModFlags);
+        file.Horn = 1;
+        Assert.Equal(0xA103, file.ModFlags);
+
+        var saved = Assert.IsType<VehicleFile>(serializer.Deserialize(serializer.Serialize(file)));
+        Assert.Equal((3, 0, 1), (saved.PerformanceMod, saved.SpecialtyMod, saved.Horn));
+    }
+
+    [Fact]
     public void CreatedVehicle_HasValidChecksums()
     {
         // Arrange

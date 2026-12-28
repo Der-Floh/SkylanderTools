@@ -8,6 +8,7 @@
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:sharedConverters="using:SkylanderTools.Common.Avalonia.Converters"
              xmlns:views="using:SkylanderTools.Editor.Views"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="SkylanderTools.Editor.Views.VehicleEditorView"
              x:DataType="editors:VehicleEditorViewModel">
@@ -58,11 +59,6 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <shared:TilePanel Classes="columns-3">
-                        <controls:Fact Label="Performance mod" Icon="{StaticResource PerformanceIcon}" Content="{Binding Figure.PerformanceMod}"/>
-                        <controls:Fact Label="Specialty mod" Icon="{StaticResource SpecialtyIcon}" Content="{Binding Figure.SpecialtyMod}"/>
-                        <controls:Fact Label="Horn" Icon="{StaticResource HornIcon}" Content="{Binding Figure.Horn}"/>
-                    </shared:TilePanel>
                     <shared:TilePanel Classes="columns-2" IsVisible="{Binding AdvancedMode.IsOn}">
                         <shared:LabeledField Label="Upgrade flags (raw)">
                             <NumericUpDown Value="{Binding Figure.VehicleFlags, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="16777215"/>
@@ -73,6 +69,10 @@
                     </shared:TilePanel>
                 </StackPanel>
             </Border>
+
+            <controls:PageLink Title="Mods" Icon="{StaticResource ModsIcon}" Summary="{Binding Mods?.Summary}"
+                               Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Mods}"
+                               IsVisible="{Binding Mods, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
             <Border Classes="card">
                 <StackPanel Classes="form">

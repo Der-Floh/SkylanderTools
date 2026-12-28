@@ -9,13 +9,8 @@
              x:Class="SkylanderTools.Editor.App">
 
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceInclude Source="/Accents/Icons.axaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <converters:DurationConverter x:Key="DurationConverter"/>
-            <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
-        </ResourceDictionary>
+        <converters:DurationConverter x:Key="DurationConverter"/>
+        <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
     </Application.Resources>
 
     <Application.DataTemplates>

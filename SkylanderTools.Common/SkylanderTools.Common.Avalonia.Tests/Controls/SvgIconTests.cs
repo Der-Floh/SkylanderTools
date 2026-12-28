@@ -13,12 +13,12 @@ namespace SkylanderTools.Common.Avalonia.Tests.Controls;
 
 public sealed class SvgIconTests
 {
-    private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Symbols/";
+    private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Icons/Skylanders/";
 
     [AvaloniaFact]
     public void Icon_TakesTheTextColourAroundIt()
     {
-        var icon = new SvgIcon { Path = SymbolsUri + "Types/Skylander.svg", Width = 40, Height = 40 };
+        var icon = new SvgIcon { Path = SymbolsUri + "Skylander.svg", Width = 40, Height = 40 };
         var window = new Window { Content = icon, Width = 40, Height = 40, Background = Brushes.White };
         TextElement.SetForeground(window, Brushes.Red);
         window.Show();

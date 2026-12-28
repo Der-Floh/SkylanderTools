@@ -1,5 +1,6 @@
 using Avalonia.Platform;
 
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
@@ -9,7 +10,7 @@ namespace SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 /// <inheritdoc cref="ISkyAssetService"/>
 public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 {
-    private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Symbols/";
+    private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Icons/Skylanders/";
     private const string PlaceholderPicture = "Placeholder.webp";
     private const string PlaceholderSymbol = SymbolsUri + "Placeholder.svg";
 
@@ -17,9 +18,17 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 
     public string GetElementSymbol(SkylanderElement element) => $"{SymbolsUri}Elements/{element}.svg";
 
-    public string GetTypeSymbol(SkyObjectType type) => FindSymbol($"Types/{type}.svg");
+    public string GetTypeSymbol(SkyObjectType type) => FindSymbol(type switch
+    {
+        SkyObjectType.Item => nameof(ItemSubType.MagicItem),
+        _ => type.ToString(),
+    });
 
-    public string GetSubTypeSymbol(string subType) => FindSymbol($"SubTypes/{subType}.svg");
+    public string GetSubTypeSymbol(string subType) => FindSymbol(subType switch
+    {
+        nameof(SkylanderSubType.Mini) => nameof(SkylanderSubType.Sidekick),
+        _ => subType,
+    });
 
     public string GetGameSymbol(SkylanderGame game) => game switch
     {
@@ -32,7 +41,14 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
         _ => throw new NotSupportedException($"Unsupported game: {game}"),
     };
 
-    public string? GetHatPicture(int hatId) => FindPicture($"Hat/{hatId}.webp");
+    public string? GetHatPicture(int hatId, HatDesign design)
+        => (design == HatDesign.Original ? FindPicture($"Hat/Original/{hatId}.webp") : null) ?? FindPicture($"Hat/{hatId}.webp");
+
+    public string? GetPerformanceModPicture(int vehicleId, int mod) => FindPicture($"VehicleMods/{vehicleId}_Performance_{mod}.webp");
+
+    public string? GetSpecialtyModPicture(int vehicleId, int mod) => FindPicture($"VehicleMods/{vehicleId}_Specialty_{mod}.webp");
+
+    public string? GetHornPicture(int horn) => FindPicture($"VehicleMods/Horn_{horn}.webp");
 
     public string? GetTrinketPicture(int trinketId) => FindPicture($"Trinkets/{trinketId}.webp");
 
@@ -40,5 +56,9 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
 
     private string? FindPicture(string name) => pictures.Contains(name) ? name : null;
 
-    private static string FindSymbol(string name) => AssetLoader.Exists(new Uri(SymbolsUri + name)) ? SymbolsUri + name : PlaceholderSymbol;
+    private static string FindSymbol(string name)
+    {
+        var path = $"{SymbolsUri}{name}.svg";
+        return AssetLoader.Exists(new Uri(path)) ? path : PlaceholderSymbol;
+    }
 }

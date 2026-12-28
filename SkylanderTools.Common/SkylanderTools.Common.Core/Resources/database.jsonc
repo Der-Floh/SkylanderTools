@@ -7495,8 +7495,8 @@
                         ],
                         "horn": [
                             "Scream Screech",
-                            "Organ Blast",
                             "Underworld Hum",
+                            "Organ Blast",
                             "Spectral Spooker"
                         ]
                     },
@@ -7526,8 +7526,8 @@
                         ],
                         "horn": [
                             "Scream Screech",
-                            "Organ Blast",
                             "Underworld Hum",
+                            "Organ Blast",
                             "Spectral Spooker"
                         ]
                     },
@@ -7556,8 +7556,8 @@
                         ],
                         "horn": [
                             "Revving Gurgler",
-                            "High-Tide Honker",
                             "Ocean Buzz",
+                            "High-Tide Honker",
                             "Thumpback Call"
                         ]
                     },
@@ -7640,14 +7640,14 @@
                         ],
                         "specialty": [
                             "Blaze Boosters",
-                            "Volcanic Vents",
                             "Block Broiler",
+                            "Volcanic Vents",
                             "Wind Flares"
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7671,14 +7671,14 @@
                         ],
                         "specialty": [
                             "Blaze Boosters",
-                            "Volcanic Vents",
                             "Block Broiler",
+                            "Volcanic Vents",
                             "Wind Flares"
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7702,14 +7702,14 @@
                         ],
                         "specialty": [
                             "Blaze Boosters",
-                            "Volcanic Vents",
                             "Block Broiler",
+                            "Volcanic Vents",
                             "Wind Flares"
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7733,14 +7733,14 @@
                         ],
                         "specialty": [
                             "Blaze Boosters",
-                            "Volcanic Vents",
                             "Block Broiler",
+                            "Volcanic Vents",
                             "Wind Flares"
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7764,14 +7764,14 @@
                         ],
                         "specialty": [
                             "Blaze Boosters",
-                            "Volcanic Vents",
                             "Block Broiler",
+                            "Volcanic Vents",
                             "Wind Flares"
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7796,14 +7796,14 @@
                         ],
                         "specialty": [
                             "Blaze Boosters",
-                            "Volcanic Vents",
                             "Block Broiler",
+                            "Volcanic Vents",
                             "Wind Flares"
                         ],
                         "horn": [
                             "Searing Snarler",
-                            "Pop Snapper",
                             "Fire Crackle",
+                            "Pop Snapper",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7860,8 +7860,8 @@
                         ],
                         "horn": [
                             "Mammoth Toot",
-                            "Wrecking Racket",
                             "Builder Boom",
+                            "Wrecking Racket",
                             "Hornfoolery"
                         ]
                     },
@@ -7888,10 +7888,10 @@
                             "Percussion Pusher"
                         ],
                         "horn": [
-                            "Creepy Critter Call Horn",
                             "Decomposition Horn",
                             "Cacoffiny Horn",
-                            "Honk O' Ween Horn"
+                            "Honkoween Horn",
+                            "Creepy Critter Call Horn"
                         ]
                     },
                     "subType": null
@@ -8003,14 +8003,14 @@
                             "Arkeyan Echo Guns"
                         ],
                         "specialty": [
-                            "Power Propeller",
+                            "Power Propellor",
                             "Deep Dynamo",
-                            "Mr. Sqeeks",
+                            "Mr. Squeeks",
                             "Aqua Splitter"
                         ],
                         "horn": [
+                            "Dolphin Disorienter Horn",
                             "Blaring Seahorn",
-                            "Dolphin Disorientor Horn",
                             "Lost at Sea Signal Horn",
                             "High Pressure Whistle Horn"
                         ]
@@ -8034,14 +8034,14 @@
                             "Arkeyan Echo Guns"
                         ],
                         "specialty": [
-                            "Power Propeller",
+                            "Power Propellor",
                             "Deep Dynamo",
-                            "Mr. Sqeeks",
+                            "Mr. Squeeks",
                             "Aqua Splitter"
                         ],
                         "horn": [
+                            "Dolphin Disorienter Horn",
                             "Blaring Seahorn",
-                            "Dolphin Disorientor Horn",
                             "Lost at Sea Signal Horn",
                             "High Pressure Whistle Horn"
                         ]
@@ -8065,14 +8065,14 @@
                             "Arkeyan Echo Guns"
                         ],
                         "specialty": [
-                            "Power Propeller",
+                            "Power Propellor",
                             "Deep Dynamo",
-                            "Mr. Sqeeks",
+                            "Mr. Squeeks",
                             "Aqua Splitter"
                         ],
                         "horn": [
+                            "Dolphin Disorienter Horn",
                             "Blaring Seahorn",
-                            "Dolphin Disorientor Horn",
                             "Lost at Sea Signal Horn",
                             "High Pressure Whistle Horn"
                         ]
@@ -8092,7 +8092,7 @@
                             "Katar Wing",
                             "Zero Friction Plate",
                             "Double Edge Hull",
-                            "Sal Wing Shell"
+                            "Sai Wing Shell"
                         ],
                         "specialty": [
                             "Screamstream Thrust",
@@ -8137,8 +8137,8 @@
                         ],
                         "specialty": [
                             "Green Shell Plates",
-                            "Spikey Shell Armor",
-                            "Steeled Bones",
+                            "Spiney Shell Armor",
+                            "Steeled Bone",
                             "Airship Planks"
                         ],
                         "horn": [
@@ -8168,8 +8168,8 @@
                         ],
                         "specialty": [
                             "Green Shell Plates",
-                            "Spikey Shell Armor",
-                            "Steeled Bones",
+                            "Spiney Shell Armor",
+                            "Steeled Bone",
                             "Airship Planks"
                         ],
                         "horn": [
@@ -8193,7 +8193,7 @@
                             "Pop & Sparkers",
                             "Canyon Jump Boosts",
                             "Show Sparklers",
-                            "Tall Pipe Flares"
+                            "Tail Pipe Flares"
                         ],
                         "specialty": [
                             "Cogwheel Trike",
@@ -8203,8 +8203,8 @@
                         ],
                         "horn": [
                             "Clink Clankers",
+                            "Gilded Gizmo",
                             "Widget Whir",
-                            "Glided Gizmo",
                             "Honkamajig"
                         ]
                     },
@@ -8224,7 +8224,7 @@
                             "Pop & Sparkers",
                             "Canyon Jump Boosts",
                             "Show Sparklers",
-                            "Tall Pipe Flares"
+                            "Tail Pipe Flares"
                         ],
                         "specialty": [
                             "Cogwheel Trike",
@@ -8234,8 +8234,8 @@
                         ],
                         "horn": [
                             "Clink Clankers",
+                            "Gilded Gizmo",
                             "Widget Whir",
-                            "Glided Gizmo",
                             "Honkamajig"
                         ]
                     },
@@ -8263,8 +8263,8 @@
                         ],
                         "horn": [
                             "Redirectors",
-                            "Battery Buzz",
                             "Shield Sirens",
+                            "Battery Buzz",
                             "Grinding Gears"
                         ]
                     },
@@ -8294,8 +8294,8 @@
                         ],
                         "horn": [
                             "Redirectors",
-                            "Battery Buzz",
                             "Shield Sirens",
+                            "Battery Buzz",
                             "Grinding Gears"
                         ]
                     },
@@ -8313,11 +8313,11 @@
                         "performance": [
                             "Star Crystals",
                             "Laser Array",
-                            "Planetold Mover",
+                            "Planetoid Mover",
                             "Meteor Crux"
                         ],
                         "specialty": [
-                            "Shuttle Dom",
+                            "Shuttle Dome",
                             "Refracting Prism",
                             "Solar Flare Blocker",
                             "Crystalline Cover"
@@ -8344,11 +8344,11 @@
                         "performance": [
                             "Star Crystals",
                             "Laser Array",
-                            "Planetold Mover",
+                            "Planetoid Mover",
                             "Meteor Crux"
                         ],
                         "specialty": [
-                            "Shuttle Dom",
+                            "Shuttle Dome",
                             "Refracting Prism",
                             "Solar Flare Blocker",
                             "Crystalline Cover"
@@ -8456,8 +8456,8 @@
                         ],
                         "horn": [
                             "Bristle Whistle",
-                            "Graffiti Clamor",
                             "Airbrush Horn",
+                            "Graffiti Clamor",
                             "Hue Tone"
                         ]
                     },
@@ -8487,8 +8487,8 @@
                         ],
                         "horn": [
                             "Bristle Whistle",
-                            "Graffiti Clamor",
                             "Airbrush Horn",
+                            "Graffiti Clamor",
                             "Hue Tone"
                         ]
                     },
@@ -8505,7 +8505,7 @@
                         "performance": [
                             "Gushing Geysers",
                             "Bobbing Blast",
-                            "Twist-off Twisters",
+                            "Twist-off Twister",
                             "Booming Bubbles"
                         ],
                         "specialty": [
@@ -8536,7 +8536,7 @@
                         "performance": [
                             "Gushing Geysers",
                             "Bobbing Blast",
-                            "Twist-off Twisters",
+                            "Twist-off Twister",
                             "Booming Bubbles"
                         ],
                         "specialty": [
@@ -8575,8 +8575,8 @@
                             "Bonus Stage Boosters"
                         ],
                         "horn": [
-                            "Tree Top Whistle Horn",
                             "Howling Horn",
+                            "Tree Top Whistle Horn",
                             "Factory Valve Horn",
                             "Old School Sound Horn"
                         ]
@@ -8606,8 +8606,8 @@
                             "Bonus Stage Boosters"
                         ],
                         "horn": [
-                            "Tree Top Whistle Horn",
                             "Howling Horn",
+                            "Tree Top Whistle Horn",
                             "Factory Valve Horn",
                             "Old School Sound Horn"
                         ]
@@ -8636,8 +8636,8 @@
                         ],
                         "horn": [
                             "Cricket Crackler",
-                            "Mantis Clack",
                             "Grasshopper Honker",
+                            "Mantis Clack",
                             "Ant Alarm"
                         ]
                     },

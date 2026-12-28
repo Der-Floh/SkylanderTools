@@ -24,15 +24,13 @@ public sealed class AssetImageTests : IDisposable
         var image = new AssetImage { Picture = $"{Guid.NewGuid()}/late.webp" };
         Assert.Null(image.Source);
 
-        _store.Finish(image.Picture!);
-        await FinishLoadingAsync();
+        await FinishAsync(image.Picture!);
         Assert.NotNull(image.Source);
 
         var first = $"{Guid.NewGuid()}/first.webp";
         image.Picture = first;
         image.Picture = $"{Guid.NewGuid()}/second.webp";
-        _store.Finish(first);
-        await FinishLoadingAsync();
+        await FinishAsync(first);
         Assert.Null(image.Source);
     }
 
@@ -42,8 +40,7 @@ public sealed class AssetImageTests : IDisposable
         var name = $"{Guid.NewGuid()}/shared.webp";
         var images = new[] { new AssetImage { Picture = name }, new AssetImage { Picture = name } };
 
-        _store.Finish(name);
-        await FinishLoadingAsync();
+        await FinishAsync(name);
 
         Assert.Equal(1, _store.OpenedPictures.Count(opened => opened == name));
         Assert.NotNull(images[0].Source);
@@ -56,22 +53,28 @@ public sealed class AssetImageTests : IDisposable
     {
         var name = $"{Guid.NewGuid()}/offline.webp";
         var image = new AssetImage { Picture = name };
-        _store.Fail(name);
-        await FinishLoadingAsync();
+        await FailAsync(name);
         Assert.Null(image.Source);
 
         image.Picture = null;
         image.Picture = name;
-        _store.Finish(name);
-        await FinishLoadingAsync();
+        await FinishAsync(name);
         Assert.NotNull(image.Source);
     }
 
-    private static async Task FinishLoadingAsync()
+    private async Task FinishAsync(string name)
     {
-        await Task.Yield();
+        var loading = PictureCache.GetAsync(name).AsTask();
+        _store.Finish(name);
+        await loading;
         Dispatcher.UIThread.RunJobs();
-        await Task.Delay(20, TestContext.Current.CancellationToken);
+    }
+
+    private async Task FailAsync(string name)
+    {
+        var loading = PictureCache.GetAsync(name).AsTask();
+        _store.Fail(name);
+        await Assert.ThrowsAsync<HttpRequestException>(() => loading);
         Dispatcher.UIThread.RunJobs();
     }
 

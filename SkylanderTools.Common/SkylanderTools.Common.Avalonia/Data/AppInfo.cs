@@ -12,4 +12,7 @@ public sealed record AppInfo
 
     /// <summary>Whether the app can take the colours of the open figure's element.</summary>
     public bool HasElementColors { get; init; }
+
+    /// <summary>Whether the app shows hats.</summary>
+    public bool HasHats { get; init; }
 }

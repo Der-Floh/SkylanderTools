@@ -13,10 +13,13 @@ using Material3.Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 
 using SkylanderTools.Common.Avalonia.Controls;
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Avalonia.Views;
 using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Editor.Controls;
+using SkylanderTools.Editor.Service.FigureCatalogServ;
 using SkylanderTools.Editor.Tests.Fakes;
 using SkylanderTools.Editor.ViewModels;
 using SkylanderTools.Editor.ViewModels.Editors;
@@ -170,6 +173,19 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task AdvancedMode_StaysOnWhileAFigureWithoutItIsOpen() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        Click(window, GetVisible<SettingSwitch>(window).Single());
+
+        await OpenAsync(viewModel, TestFigures.AnvilRain);
+        Assert.Empty(GetVisible<SettingSwitch>(window));
+
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        Assert.True(GetVisible<SettingSwitch>(window).Single().IsChecked);
+    });
+
+    [AvaloniaFact]
     public Task ClickOnAnotherPath_MarksOnlyBoughtUpgrades() => RunAsync(async (window, viewModel, _) =>
     {
         await OpenAsync(viewModel, TestFigures.Spyro);
@@ -233,6 +249,56 @@ public sealed class MainWindowTests
         ShowPage(viewModel, EditorPage.Hats);
         Assert.Equal("No Hat", Assert.Single(GetVisible<RadioButton>(window), tile => tile.IsChecked == true).GetVisualDescendants().OfType<TextBlock>().Single().Text);
         Assert.False(viewModel.Document.HasChanges);
+    });
+
+    [AvaloniaFact]
+    public Task AnotherHatDesign_KeepsTheChosenHats() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.Spyro);
+        var skylander = Assert.IsType<SkylanderEditorViewModel>(viewModel.Document.Editor);
+        skylander.Hat.Selected = skylander.Hat.Options[5];
+        ChooseHatDesign(HatDesign.Original);
+        ShowPage(viewModel, EditorPage.Hats);
+        Assert.Equal("Hat/Original/5.webp", GetHat().Picture);
+        Assert.Equal(5, GetVisible<RadioButton>(window).Index().Single(tile => tile.Item.IsChecked == true).Index);
+
+        viewModel.Document.ResetCommand.Execute(null);
+        await OpenAsync(viewModel, TestFigures.BitersBane);
+        var trap = Assert.IsType<TrapEditorViewModel>(viewModel.Document.Editor);
+        trap.ActiveVillain.Type.Selected = trap.ActiveVillain.Type.Options[1];
+        trap.ActiveVillain.Hat.Selected = trap.ActiveVillain.Hat.Options[7];
+        ChooseHatDesign(HatDesign.Newest);
+        ShowPage(viewModel, EditorPage.Figure);
+        Assert.Equal("Hat/7.webp", GetHat().Picture);
+        Assert.All(GetVisible<ComboBox>(window), dropdown => Assert.NotNull(dropdown.SelectedItem));
+
+        void ChooseHatDesign(HatDesign design)
+        {
+            ShowPage(viewModel, EditorPage.Settings);
+            viewModel.Settings.SelectedHatDesign = viewModel.Settings.HatDesigns.Single(choice => choice.Value == design);
+        }
+
+        FigureOption GetHat() => GetVisible<ComboBox>(window).Select(dropdown => dropdown.SelectedItem).OfType<FigureOption>()
+            .First(option => option.Picture?.StartsWith("Hat/", StringComparison.Ordinal) == true);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(1280, 4)]
+    [InlineData(420, 2)]
+    public Task ModsPage_PutsTheModOnTheVehicle(int windowWidth, int expectedColumns) => RunAsync(async (window, viewModel, _) =>
+    {
+        window.Width = windowWidth;
+        await OpenAsync(viewModel, TestFigures.JetStream);
+        Click(window, GetVisible<PageLink>(window).Single(link => link.Title == "Mods"));
+        var tiles = GetVisible<RadioButton>(window).ToList();
+        Assert.Equal(12, tiles.Count);
+        Assert.Equal([0, 4, 8], tiles.Index().Where(tile => tile.Item.IsChecked == true).Select(tile => tile.Index));
+        Assert.Equal(expectedColumns, tiles.Count(tile => GetBounds(tile, window).Top == GetBounds(tiles[0], window).Top));
+
+        Click(window, tiles[1]);
+        Assert.Equal([1, 4, 8], tiles.Index().Where(tile => tile.Item.IsChecked == true).Select(tile => tile.Index));
+        Assert.Equal(1, Assert.IsType<VehicleEditorViewModel>(viewModel.Document.Editor).Figure.PerformanceMod);
+        Assert.True(viewModel.Document.HasChanges);
     });
 
     [AvaloniaTheory]
