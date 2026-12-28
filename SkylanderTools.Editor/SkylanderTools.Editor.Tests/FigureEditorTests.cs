@@ -140,14 +140,14 @@ public class FigureEditorTests
         Assert.Equal(new LevelProgress(2, 0.5, "600 more to level 3"), editor.Level);
 
         editor.Figure.Experience = (uint)editor.LevelStarts[^1];
-        Assert.Equal(new LevelProgress(30, 1, "Highest level"), editor.Level);
+        Assert.Equal(new LevelProgress(20, 1, "Highest level"), editor.Level);
     }
 
     [Fact]
     public void Ring_FillsWithEveryPointAndStartsAgainWithEveryLevel()
     {
         var skylander = CreateSkylanderEditor(TestFigures.Spyro);
-        AssertRing(skylander, skylander.LevelStarts, 30, experience => skylander.Figure.Experience = experience);
+        AssertRing(skylander, skylander.LevelStarts, 20, experience => skylander.Figure.Experience = experience);
 
         var vehicle = new VehicleEditorViewModel(TestFigures.Create<VehicleFile>(TestFigures.JetStream), TestFigures.Catalog, new AdvancedModeViewModel());
         AssertRing(vehicle, vehicle.LevelStarts, 20, experience => vehicle.Figure.Experience = experience);

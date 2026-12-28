@@ -145,12 +145,12 @@ public sealed class MainWindowTests
         Assert.Equal((1, 0), (figure.Level, ring.SweepAngle));
 
         Click(window, slider);
-        Assert.InRange(figure.Level, 15, 16);
+        Assert.InRange(figure.Level, 10, 11);
         Assert.Equal(viewModel.Document.Editor!.Level!.RingAngle, ring.SweepAngle);
         Assert.True(viewModel.Document.HasChanges);
 
         window.KeyPressQwerty(PhysicalKey.End, RawInputModifiers.None);
-        Assert.Equal((30, 360), (figure.Level, ring.SweepAngle));
+        Assert.Equal((20, 360), (figure.Level, ring.SweepAngle));
     });
 
     [AvaloniaFact]
