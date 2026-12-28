@@ -7462,10 +7462,10 @@
                             "Brasslock Engine"
                         ],
                         "horn": [
-                            "Turbine Trumpet",
-                            "Avian Sirens",
+                            "Turbine Trumpet Horn",
+                            "Avian Sirens Horn",
                             "Air Horn",
-                            "Mallard Quacker"
+                            "Mallard Quacker Horn"
                         ]
                     },
                     "subType": null
@@ -7491,10 +7491,10 @@
                             "Vampire Ventilation"
                         ],
                         "horn": [
-                            "Scream Screech",
-                            "Underworld Hum",
-                            "Organ Blast",
-                            "Spectral Spooker"
+                            "Scream Screech Horn",
+                            "Underworld Hum Horn",
+                            "Organ Blast Horn",
+                            "Spectral Spooker Horn"
                         ]
                     },
                     "subType": null
@@ -7522,10 +7522,10 @@
                             "Vampire Ventilation"
                         ],
                         "horn": [
-                            "Scream Screech",
-                            "Underworld Hum",
-                            "Organ Blast",
-                            "Spectral Spooker"
+                            "Scream Screech Horn",
+                            "Underworld Hum Horn",
+                            "Organ Blast Horn",
+                            "Spectral Spooker Horn"
                         ]
                     },
                     "subType": null,
@@ -7552,10 +7552,10 @@
                             "Tidal Wave Crasher"
                         ],
                         "horn": [
-                            "Revving Gurgler",
-                            "Ocean Buzz",
-                            "High-Tide Honker",
-                            "Thumpback Call"
+                            "Revving Gurgler Horn",
+                            "Ocean Buzz Horn",
+                            "High-Tide Honker Horn",
+                            "Thumpback Call Horn"
                         ]
                     },
                     "subType": null
@@ -7581,10 +7581,10 @@
                             "Inferno Wheel"
                         ],
                         "horn": [
-                            "Eruption Uproar",
-                            "Cinderinger",
-                            "Volcanic Volume",
-                            "Heat Beep"
+                            "Eruption Uproar Horn",
+                            "Cinderinger Horn",
+                            "Volcanic Volume Horn",
+                            "Heat Beep Horn"
                         ]
                     },
                     "subType": null
@@ -7612,10 +7612,10 @@
                             "Inferno Wheel"
                         ],
                         "horn": [
-                            "Eruption Uproar",
-                            "Cinderinger",
-                            "Volcanic Volume",
-                            "Heat Beep"
+                            "Eruption Uproar Horn",
+                            "Cinderinger Horn",
+                            "Volcanic Volume Horn",
+                            "Heat Beep Horn"
                         ]
                     },
                     "subType": null,
@@ -7642,9 +7642,9 @@
                             "Wind Flares"
                         ],
                         "horn": [
-                            "Searing Snarler",
-                            "Fire Crackle",
-                            "Pop Snapper",
+                            "Searing Snarler Horn",
+                            "Fire Crackle Horn",
+                            "Pop Snapper Horn",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7673,9 +7673,9 @@
                             "Wind Flares"
                         ],
                         "horn": [
-                            "Searing Snarler",
-                            "Fire Crackle",
-                            "Pop Snapper",
+                            "Searing Snarler Horn",
+                            "Fire Crackle Horn",
+                            "Pop Snapper Horn",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7704,9 +7704,9 @@
                             "Wind Flares"
                         ],
                         "horn": [
-                            "Searing Snarler",
-                            "Fire Crackle",
-                            "Pop Snapper",
+                            "Searing Snarler Horn",
+                            "Fire Crackle Horn",
+                            "Pop Snapper Horn",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7735,9 +7735,9 @@
                             "Wind Flares"
                         ],
                         "horn": [
-                            "Searing Snarler",
-                            "Fire Crackle",
-                            "Pop Snapper",
+                            "Searing Snarler Horn",
+                            "Fire Crackle Horn",
+                            "Pop Snapper Horn",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7766,9 +7766,9 @@
                             "Wind Flares"
                         ],
                         "horn": [
-                            "Searing Snarler",
-                            "Fire Crackle",
-                            "Pop Snapper",
+                            "Searing Snarler Horn",
+                            "Fire Crackle Horn",
+                            "Pop Snapper Horn",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7798,9 +7798,9 @@
                             "Wind Flares"
                         ],
                         "horn": [
-                            "Searing Snarler",
-                            "Fire Crackle",
-                            "Pop Snapper",
+                            "Searing Snarler Horn",
+                            "Fire Crackle Horn",
+                            "Pop Snapper Horn",
                             "Semi Blaze Horn"
                         ]
                     },
@@ -7827,10 +7827,10 @@
                             "Terra Fin"
                         ],
                         "horn": [
-                            "Quarry Clang",
-                            "Bedrock Bop",
-                            "Sand Shark Alarm",
-                            "Terrain Trumpet"
+                            "Quarry Clang Horn",
+                            "Bedrock Bop Horn",
+                            "Sand Shark Alarm Horn",
+                            "Terrain Trumpet Horn"
                         ]
                     },
                     "subType": null
@@ -7856,10 +7856,10 @@
                             "The Ol' Ball and Chain"
                         ],
                         "horn": [
-                            "Mammoth Toot",
-                            "Builder Boom",
-                            "Wrecking Racket",
-                            "Hornfoolery"
+                            "Mammoth Toot Horn",
+                            "Builder Boom Horn",
+                            "Wrecking Racket Horn",
+                            "Hornfoolery Horn"
                         ]
                     },
                     "subType": null
@@ -7914,10 +7914,10 @@
                             "Hardwood Shielding"
                         ],
                         "horn": [
-                            "Woodland Tune",
-                            "Timber Wailer",
-                            "Bramble Blare",
-                            "Grove Groover"
+                            "Woodland Tune Horn",
+                            "Timber Wailer Horn",
+                            "Bramble Blare Horn",
+                            "Grove Groover Horn"
                         ]
                     },
                     "subType": null
@@ -7945,10 +7945,10 @@
                             "Hardwood Shielding"
                         ],
                         "horn": [
-                            "Woodland Tune",
-                            "Timber Wailer",
-                            "Bramble Blare",
-                            "Grove Groover"
+                            "Woodland Tune Horn",
+                            "Timber Wailer Horn",
+                            "Bramble Blare Horn",
+                            "Grove Groover Horn"
                         ]
                     },
                     "subType": null
@@ -7976,10 +7976,10 @@
                             "Hardwood Shielding"
                         ],
                         "horn": [
-                            "Woodland Tune",
-                            "Timber Wailer",
-                            "Bramble Blare",
-                            "Grove Groover"
+                            "Woodland Tune Horn",
+                            "Timber Wailer Horn",
+                            "Bramble Blare Horn",
+                            "Grove Groover Horn"
                         ]
                     },
                     "subType": null,
@@ -8098,10 +8098,10 @@
                             "Tri-Jet Threat"
                         ],
                         "horn": [
-                            "Cloud Reverberator",
-                            "Radar Resonator",
-                            "Electro Listener",
-                            "Sky Call"
+                            "Cloud Reverberator Horn",
+                            "Radar Resonator Horn",
+                            "Electro Listener Horn",
+                            "Sky Call Horn"
                         ]
                     },
                     "subType": null
@@ -8199,10 +8199,10 @@
                             "Short Fuse Quads"
                         ],
                         "horn": [
-                            "Clink Clankers",
-                            "Gilded Gizmo",
-                            "Widget Whir",
-                            "Honkamajig"
+                            "Clink Clankers Horn",
+                            "Gilded Gizmo Horn",
+                            "Widget Whir Horn",
+                            "Honkamajig Horn"
                         ]
                     },
                     "subType": null
@@ -8230,10 +8230,10 @@
                             "Short Fuse Quads"
                         ],
                         "horn": [
-                            "Clink Clankers",
-                            "Gilded Gizmo",
-                            "Widget Whir",
-                            "Honkamajig"
+                            "Clink Clankers Horn",
+                            "Gilded Gizmo Horn",
+                            "Widget Whir Horn",
+                            "Honkamajig Horn"
                         ]
                     },
                     "subType": null
@@ -8259,10 +8259,10 @@
                             "Lightning Strikers"
                         ],
                         "horn": [
-                            "Redirectors",
-                            "Shield Sirens",
-                            "Battery Buzz",
-                            "Grinding Gears"
+                            "Redirectors Horn",
+                            "Shield Sirens Horn",
+                            "Battery Buzz Horn",
+                            "Grinding Gears Horn"
                         ]
                     },
                     "subType": null
@@ -8290,10 +8290,10 @@
                             "Lightning Strikers"
                         ],
                         "horn": [
-                            "Redirectors",
-                            "Shield Sirens",
-                            "Battery Buzz",
-                            "Grinding Gears"
+                            "Redirectors Horn",
+                            "Shield Sirens Horn",
+                            "Battery Buzz Horn",
+                            "Grinding Gears Horn"
                         ]
                     },
                     "subType": null,
@@ -8320,10 +8320,10 @@
                             "Crystalline Cover"
                         ],
                         "horn": [
-                            "Noisy Nebulizer",
-                            "Anti-Grav Vibration",
-                            "The Little Bang",
-                            "Interface Blips"
+                            "Noisy Nebulizer Horn",
+                            "Anti-Grav Vibration Horn",
+                            "The Little Bang Horn",
+                            "Interface Blips Horn"
                         ]
                     },
                     "subType": null
@@ -8351,10 +8351,10 @@
                             "Crystalline Cover"
                         ],
                         "horn": [
-                            "Noisy Nebulizer",
-                            "Anti-Grav Vibration",
-                            "The Little Bang",
-                            "Interface Blips"
+                            "Noisy Nebulizer Horn",
+                            "Anti-Grav Vibration Horn",
+                            "The Little Bang Horn",
+                            "Interface Blips Horn"
                         ]
                     },
                     "subType": null
@@ -8380,10 +8380,10 @@
                             "Alluring Lures"
                         ],
                         "horn": [
-                            "Night Time Tuner",
-                            "Abyssal Emitter",
-                            "Manta Music",
-                            "Sea Floor Rumbler"
+                            "Night Time Tuner Horn",
+                            "Abyssal Emitter Horn",
+                            "Manta Music Horn",
+                            "Sea Floor Rumbler Horn"
                         ]
                     },
                     "subType": null
@@ -8411,10 +8411,10 @@
                             "Alluring Lures"
                         ],
                         "horn": [
-                            "Night Time Tuner",
-                            "Abyssal Emitter",
-                            "Manta Music",
-                            "Sea Floor Rumbler"
+                            "Night Time Tuner Horn",
+                            "Abyssal Emitter Horn",
+                            "Manta Music Horn",
+                            "Sea Floor Rumbler Horn"
                         ]
                     },
                     "subType": null
@@ -8452,10 +8452,10 @@
                             "Paint Palette Wheel"
                         ],
                         "horn": [
-                            "Bristle Whistle",
+                            "Bristle Whistle Horn",
                             "Airbrush Horn",
-                            "Graffiti Clamor",
-                            "Hue Tone"
+                            "Graffiti Clamor Horn",
+                            "Hue Tone Horn"
                         ]
                     },
                     "subType": null
@@ -8483,10 +8483,10 @@
                             "Paint Palette Wheel"
                         ],
                         "horn": [
-                            "Bristle Whistle",
+                            "Bristle Whistle Horn",
                             "Airbrush Horn",
-                            "Graffiti Clamor",
-                            "Hue Tone"
+                            "Graffiti Clamor Horn",
+                            "Hue Tone Horn"
                         ]
                     },
                     "subType": null
@@ -8512,10 +8512,10 @@
                             "Fizzy Floaters"
                         ],
                         "horn": [
-                            "Pressure Blare",
+                            "Pressure Blare Horn",
                             "Fizzled Foghorn",
-                            "Party Pop!",
-                            "Caffeinated Jitter"
+                            "Party Pop Horn!",
+                            "Caffeinated Jitter Horn"
                         ]
                     },
                     "subType": null
@@ -8543,10 +8543,10 @@
                             "Fizzy Floaters"
                         ],
                         "horn": [
-                            "Pressure Blare",
+                            "Pressure Blare Horn",
                             "Fizzled Foghorn",
-                            "Party Pop!",
-                            "Caffeinated Jitter"
+                            "Party Pop Horn!",
+                            "Caffeinated Jitter Horn"
                         ]
                     },
                     "subType": null
@@ -8632,10 +8632,10 @@
                             "The King Bee"
                         ],
                         "horn": [
-                            "Cricket Crackler",
-                            "Grasshopper Honker",
-                            "Mantis Clack",
-                            "Ant Alarm"
+                            "Cricket Crackler Horn",
+                            "Grasshopper Honker Horn",
+                            "Mantis Clack Horn",
+                            "Ant Alarm Horn"
                         ]
                     },
                     "subType": null

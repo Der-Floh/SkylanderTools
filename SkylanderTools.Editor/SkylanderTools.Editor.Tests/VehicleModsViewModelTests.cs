@@ -19,7 +19,7 @@ public sealed class VehicleModsViewModelTests
     public void ANewVehicle_HasItsStarterMods()
     {
         Assert.Equal(["Performance", "Specialty", "Horn"], Mods.Groups.Select(group => group.Title));
-        Assert.Equal("Wind Slashers, Wind Frenzies, Turbine Trumpet", Mods.Summary);
+        Assert.Equal("Wind Slashers, Wind Frenzies, Turbine Trumpet Horn", Mods.Summary);
         Assert.Equal(["Starter", null, null, "SuperCharged"], Mods.Groups[0].Mods.Select(mod => mod.Option.Note));
         Assert.Equal(["Starter", null, null, "SuperCharged"], Mods.Groups[1].Mods.Select(mod => mod.Option.Note));
         Assert.All(Mods.Groups[2].Mods, horn => Assert.Null(horn.Option.Note));
@@ -27,8 +27,8 @@ public sealed class VehicleModsViewModelTests
     }
 
     [Theory]
-    [InlineData(0, 3, "Brassfeather Wings, Wind Frenzies, Turbine Trumpet", 0x003)]
-    [InlineData(1, 1, "Wind Slashers, Vortex Core Turbine, Turbine Trumpet", 0x010)]
+    [InlineData(0, 3, "Brassfeather Wings, Wind Frenzies, Turbine Trumpet Horn", 0x003)]
+    [InlineData(1, 1, "Wind Slashers, Vortex Core Turbine, Turbine Trumpet Horn", 0x010)]
     [InlineData(2, 2, "Wind Slashers, Wind Frenzies, Air Horn", 0x200)]
     public void ChoosingAMod_OnlyChangesItsKind(int group, int mod, string expectedSummary, ushort expectedFlags)
     {
@@ -57,7 +57,7 @@ public sealed class VehicleModsViewModelTests
         _figure.ModFlags = 0x0007;
 
         Assert.DoesNotContain(Mods.Groups[0].Mods, mod => mod.IsSelected);
-        Assert.Equal("Unknown (#7), Wind Frenzies, Turbine Trumpet", Mods.Summary);
+        Assert.Equal("Unknown (#7), Wind Frenzies, Turbine Trumpet Horn", Mods.Summary);
 
         Mods.Groups[2].Mods[1].IsSelected = true;
         Assert.Equal(0x0107, _figure.ModFlags);
