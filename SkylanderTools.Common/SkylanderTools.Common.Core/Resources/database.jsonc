@@ -10049,8 +10049,8 @@
                 {
                     "id": 620,
                     "variantId": "0x5000",
-                    "displayName": "Flarewolf",
-                    "baseName": "Flarewolf",
+                    "displayName": "Flare Wolf",
+                    "baseName": "Flare Wolf",
                     "element": "Fire",
                     "variants": [],
                     "subType": "Sensei"
@@ -10058,8 +10058,8 @@
                 {
                     "id": 620,
                     "variantId": "0x540d",
-                    "displayName": "Hard-Boiled Flarewolf",
-                    "baseName": "Flarewolf",
+                    "displayName": "Hard-Boiled Flare Wolf",
+                    "baseName": "Flare Wolf",
                     "element": "Fire",
                     "variants": [
                         "Hard-Boiled"
@@ -10254,7 +10254,7 @@
                     "variantId": "0x5000",
                     "displayName": "Undead Card",
                     "baseName": "Undead Card",
-                    "element": null,
+                    "element": "Undead",
                     "variants": [],
                     "subType": null,
                     "existence": "Placeholder"
