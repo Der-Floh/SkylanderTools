@@ -391,7 +391,7 @@
                 },
                 {
                     "ids": [505],
-                    "base": ["Brass Knuckles", "Mega Belly Flop", "Feeding Frenzy", "Multi Target Punches"],
+                    "base": ["Brass Knuckles", "Mega Bellyflop", "Feeding Frenzy", "Multi Target Punches"],
                     "pathA": { "name": "Sandhog", "upgrades": ["Master Earth Swimmer", "Homing Frenzy", "Razorfin"] },
                     "pathB": { "name": "Brawler", "upgrades": ["Pugilist", "Spiked Knuckles", "Frenzy Shield"] },
                     "soulGem": "Surface Feeder"
@@ -407,7 +407,7 @@
                     "ids": [519],
                     "base": ["Golden Super Charge", "Pot O'Gold", "Golden Mega Charge", "Golden Machine Gun"],
                     "pathA": { "name": "Golden Frenzy", "upgrades": ["Happiness is a Golden Gun", "Bouncing Bullets", "Golden Yamato Blast"] },
-                    "pathB": { "name": "Golden Money Bags", "upgrades": ["Just Throwing Money Away", "Coinsplostion", "Heads or Tails"] },
+                    "pathB": { "name": "Golden Money Bags", "upgrades": ["Just Throwing Money Away", "Coinsplosion", "Heads or Tails"] },
                     "soulGem": "Infinite Ammo"
                 },
                 {
@@ -1653,21 +1653,21 @@
                 {
                     "ids": [540],
                     "base": ["Photosynthesis Cannon", "Big Thorn Shockwave Slam", "Super Stampede", "Treefolk Tripleshot"],
-                    "pathA": { "name": "Tree Folk Charger", "upgrades": ["Titanic Elbow Drop", "Lightfooted", "Ultimate Stampede"] },
+                    "pathA": { "name": "Treefolk Charger", "upgrades": ["Titanic Elbow Drop", "Lightfooted", "Ultimate Stampede"] },
                     "pathB": { "name": "Lumbering Laserer", "upgrades": ["Super-Charged Vaporizer", "Sun Skewer", "The Pod Maker"] },
                     "soulGem": "Woodpecker Pal"
                 },
                 {
                     "ids": [541],
-                    "base": ["A Whale of a Chomp", "Slippery Belly", "The Whalest Chomp", "Now There's An Anchor"],
-                    "pathA": { "name": "Anchor's A Yay!!", "upgrades": ["Thumpling Combos", "Bermuda Triangle", "Ultimate Anchor"] },
+                    "base": ["A Whale of a Chomp", "Slippery Belly", "The Whalest Chomp", "Now There's An Anchor!"],
+                    "pathA": { "name": "Anchor's A-Yay!!", "upgrades": ["Thumpling Combos", "Bermuda Triangle", "Ultimate Anchor"] },
                     "pathB": { "name": "Up Close and Personal", "upgrades": ["Breakfast in Bed", "Armor of the Sea", "Bad Sushi"] },
                     "soulGem": "Blowhard"
                 },
                 {
                     "ids": [542],
-                    "base": ["Surrealistic Spheres", "Abra-Ca-Stab-Bra", "Juggling Act", "Bottle Rockets"],
-                    "pathA": { "name": "Swords Of Might", "upgrades": ["Wishblade Combos", "Wishbladesplosion", "Ultimate Wishblade"] },
+                    "base": ["Surrealistic Spheres", "Abra-ca-STAB-bra", "Juggling Act", "Bottle Rockets"],
+                    "pathA": { "name": "Swords of Might", "upgrades": ["Wishblade Combos", "Wishbladesplosion", "Ultimate Wishblade"] },
                     "pathB": { "name": "Ancient Djinn Magic", "upgrades": ["Super Surrealistic Spheres", "Ultimate Bottle Rockets", "Buy a Better Bottle"] },
                     "soulGem": "Dazzling Enchantment"
                 },
@@ -1675,7 +1675,7 @@
                     "ids": [543],
                     "base": ["An Eye in Team", "Awesome Occu-Blast", "The Pummeler", "Headless, Not Helpless"],
                     "pathA": { "name": "Eye Brawler", "upgrades": ["Eye-Small Combos", "Ultimate Pummeler", "Beats an Eye Patch"] },
-                    "pathB": { "name": "Eye for an Eye", "upgrades": ["Asserting Independance", "Eye-Crawlers", "Bouncy Bouncy!"] },
+                    "pathB": { "name": "Eye for an Eye", "upgrades": ["Asserting Independence", "Eye-Crawlers", "Bouncy Bouncy!"] },
                     "soulGem": "You'll Shoot Your Eye Out!"
                 }
             ],
@@ -5287,9 +5287,9 @@
                 },
                 {
                     "ids": [508],
-                    "base": ["Feistier Fan", "Pet-Vac Jet Pack", "Vac-Blaster 9000", "Turbine Suction Fan"],
+                    "base": ["Feistier Fan", "Pet-Vac Jet Pack", "Vac Blaster 9000", "Turbine Suction Fan"],
                     "pathA": { "name": "Bird Blaster", "upgrades": ["Piercing Winds", "Vac Master-Blaster 20X", "Super Suction Air Blaster"] },
-                    "pathB": { "name": "Vac-Packeteer", "upgrades": ["Tank Reserves", "The Mulcher", "Flying Corkscrew"] },
+                    "pathB": { "name": "Vac-packeteer", "upgrades": ["Tank Reserves", "The Mulcher", "Flying Corkscrew"] },
                     "soulGem": "Eagle-Air Battle Gear"
                 },
                 {
@@ -5303,7 +5303,7 @@
                     "ids": [510],
                     "base": ["Thruster Flight", "Galvanized Bladegears", "Axon Focus Crystals", "Hover Mode"],
                     "pathA": { "name": "Master Blaster", "upgrades": ["Dendrite Focus Crystals", "Antimatter Charges", "Quadratic Blasters"] },
-                    "pathB": { "name": "Clockwork Dragon", "upgrades": ["Depleted Uranium Bladegears", "Explosive Bladegears", "Tri-Spread Bladegears"] },
+                    "pathB": { "name": "Clockwork Dragon", "upgrades": ["Depleted Uranium Bladegears", "Explosive Bladegears", "Tri-spread Bladegears"] },
                     "soulGem": "Afterburners"
                 }
             ],
