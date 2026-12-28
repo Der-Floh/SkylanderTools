@@ -220,63 +220,144 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
-    <Style Selector="Grid.tree">
-        <Setter Property="ColumnSpacing" Value="12"/>
-        <Setter Property="RowSpacing" Value="0"/>
+    <Style Selector="controls|UpgradeTreePanel">
+        <Setter Property="MinUpgradeWidth" Value="64"/>
+        <Setter Property="MaxUpgradeWidth" Value="114"/>
+        <Setter Property="ForkWidth" Value="20"/>
+        <Setter Property="RowSpacing" Value="8"/>
     </Style>
-    <Style Selector="Grid.tree > :is(Control).path-a">
-        <Setter Property="Grid.Column" Value="1"/>
+    <Style Selector="controls|UpgradeTreePanel :is(ItemsControl), controls|UpgradeTreePanel Button.upgrade">
+        <Setter Property="ClipToBounds" Value="False"/>
     </Style>
-    <Style Selector="Grid.tree > :is(Control).path-b">
-        <Setter Property="Grid.Column" Value="2"/>
-    </Style>
-    <Style Selector="Grid.tree > :is(Control).specials">
-        <Setter Property="Grid.Column" Value="3"/>
-    </Style>
-    <Style Selector="ItemsControl.specials">
+    <Style Selector="StackPanel.lane > ItemsControl, ItemsControl.specials">
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
-                <StackPanel Spacing="12"/>
+                <UniformGrid Rows="1"/>
             </ItemsPanelTemplate>
         </Setter>
-    </Style>
-    <Style Selector="StackPanel.lane">
-        <Setter Property="Spacing" Value="6"/>
     </Style>
     <Style Selector="StackPanel.lane.off">
-        <Setter Property="Opacity" Value="0.55"/>
+        <Setter Property="Opacity" Value="0.6"/>
     </Style>
-    <Style Selector="StackPanel.lane ItemsControl">
-        <Setter Property="ItemsPanel">
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="6"/>
-            </ItemsPanelTemplate>
-        </Setter>
+    <Style Selector="StackPanel.lane > TextBlock">
+        <Setter Property="Margin" Value="5,0,0,0"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="LineHeight" Value="20"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
     <Style Selector="Button.upgrade">
         <Setter Property="Theme" Value="{StaticResource TileButton}"/>
-        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Height" Value="NaN"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Padding" Value="5"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
     </Style>
-    <Style Selector="Button.upgrade.unlocked">
-        <Setter Property="Background" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Md3OnSecondaryContainerBrush}"/>
-    </Style>
-    <Style Selector="Button.upgrade DockPanel">
-        <Setter Property="HorizontalSpacing" Value="8"/>
-    </Style>
-    <Style Selector="Button.upgrade TextBlock">
+    <Style Selector="Button.upgrade shared|FittingTextBlock">
+        <Setter Property="Margin" Value="-3,4,-3,0"/>
+        <Setter Property="MaxFontSize" Value="12"/>
+        <Setter Property="LineHeight" Value="15"/>
+        <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="LineHeight" Value="18"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
-    <Style Selector="Button.upgrade shared|SvgIcon.mark">
+    <Style Selector="Button.upgrade.unlocked shared|FittingTextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+    </Style>
+    <!-- Every picture has the size of the files, so that the tree keeps its shape while they are loaded. -->
+    <Style Selector="Viewbox.picture > Border">
+        <Setter Property="Width" Value="192"/>
+        <Setter Property="Height" Value="132"/>
+        <Setter Property="CornerRadius" Value="22"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+    </Style>
+    <Style Selector="Viewbox.picture shared|AssetImage">
+        <Setter Property="Opacity" Value="0.5"/>
+    </Style>
+    <Style Selector="Button.upgrade.unlocked Viewbox.picture shared|AssetImage">
+        <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="Viewbox.picture shared|SvgIcon">
+        <Setter Property="Width" Value="64"/>
+        <Setter Property="Height" Value="64"/>
         <Setter Property="Foreground" Value="{DynamicResource Md3OutlineBrush}"/>
     </Style>
-    <Style Selector="Button.upgrade.unlocked shared|SvgIcon.mark">
+    <Style Selector="Border.frame">
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+    </Style>
+    <Style Selector="Button.upgrade.unlocked Border.frame">
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+    <Style Selector="Border.badge">
+        <Setter Property="IsVisible" Value="False"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="0,-6,-6,0"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+    </Style>
+    <Style Selector="Button.upgrade.unlocked Border.badge">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="Border.badge shared|SvgIcon">
         <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="controls|UpgradeTreePanel Border.line">
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style Selector="controls|UpgradeTreePanel Border.line.lit">
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+    <!-- The pictures have a space of 5 around them. All lines are 1 longer, so that rounding never leaves a gap. -->
+    <Style Selector="Border.connector">
+        <Setter Property="Width" Value="11"/>
+        <Setter Property="Margin" Value="-11,0,0,0"/>
+        <Setter Property="BorderThickness" Value="0,2,0,0"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ContentControl.lines">
+        <Setter Property="Margin" Value="-6,-1"/>
+    </Style>
+    <Style Selector="controls|UpgradeTreePanel.stacked > ContentControl.lines">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Border.stem">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="BorderThickness" Value="0,2,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ContentControl.fork Border.stem">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="ContentControl.fork Border.upper">
+        <Setter Property="Margin" Value="14,0,0,0"/>
+        <Setter Property="CornerRadius" Value="10,0,0,0"/>
+        <Setter Property="BorderThickness" Value="2,2,0,0"/>
+    </Style>
+    <Style Selector="ContentControl.fork Border.lower">
+        <Setter Property="Margin" Value="14,0,0,0"/>
+        <Setter Property="CornerRadius" Value="0,0,0,10"/>
+        <Setter Property="BorderThickness" Value="2,0,0,2"/>
+    </Style>
+    <Style Selector="ContentControl.merge Border.stem">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+    <Style Selector="ContentControl.merge Border.upper">
+        <Setter Property="Margin" Value="0,0,14,0"/>
+        <Setter Property="CornerRadius" Value="0,10,0,0"/>
+        <Setter Property="BorderThickness" Value="0,2,2,0"/>
+    </Style>
+    <Style Selector="ContentControl.merge Border.lower">
+        <Setter Property="Margin" Value="0,0,14,0"/>
+        <Setter Property="CornerRadius" Value="0,0,10,0"/>
+        <Setter Property="BorderThickness" Value="0,0,2,2"/>
     </Style>
 
     <Style Selector="ToggleButton.tile">
@@ -562,23 +643,6 @@
         <Setter Property="Height" Value="16"/>
     </Style>
 
-    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree">
-        <Setter Property="RowSpacing" Value="16"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control)">
-        <Setter Property="Grid.ColumnSpan" Value="2"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control).specials">
-        <Setter Property="Grid.Column" Value="2"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control).path-a">
-        <Setter Property="Grid.Column" Value="0"/>
-        <Setter Property="Grid.Row" Value="1"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.tree.narrow Grid.tree > :is(Control).path-b">
-        <Setter Property="Grid.Column" Value="2"/>
-        <Setter Property="Grid.Row" Value="1"/>
-    </Style>
     <Style Selector="shared|AdaptivePanel.page.narrow UniformGrid.slots">
         <Setter Property="Columns" Value="3"/>
     </Style>

@@ -18,13 +18,11 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 {
     private const string NotAvailable = "N/A";
 
-    private static readonly SkylanderUpgrades NumberedUpgrades = new()
-    {
-        Base = ["Upgrade 1", "Upgrade 2", "Upgrade 3", "Upgrade 4"],
-        PathA = new() { DisplayName = "Path A", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
-        PathB = new() { DisplayName = "Path B", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
-        SoulGem = "Soul Gem",
-    };
+    private static readonly UpgradeTree NumberedUpgrades = new(
+        [new("Upgrade 1"), new("Upgrade 2"), new("Upgrade 3"), new("Upgrade 4")],
+        new("Path A", [new("Upgrade 5"), new("Upgrade 6"), new("Upgrade 7")]),
+        new("Path B", [new("Upgrade 5"), new("Upgrade 6"), new("Upgrade 7")]),
+        new("Soul Gem"));
 
     /// <inheritdoc/>
     public FigureInfo GetInfo(SkyFile file)
@@ -142,11 +140,25 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     public string GetElementSymbol(SkylanderElement element) => assetService.GetElementSymbol(element);
 
     /// <inheritdoc/>
-    public SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry)
-        => entry is SkylanderEntry skylander && repository.FindUpgrades(skylander) is { } upgrades ? upgrades : NumberedUpgrades;
+    public UpgradeTree GetUpgradeTree(SkyObjectEntry? entry)
+    {
+        if (entry is not SkylanderEntry skylander || repository.FindUpgrades(skylander) is not { } upgrades)
+            return NumberedUpgrades;
 
-    /// <inheritdoc/>
-    public string? GetWowPow(SkyObjectEntry? entry) => entry is SkylanderEntry skylander ? repository.FindWowPow(skylander)?.DisplayName : null;
+        var firstOfPath = upgrades.Base.Count + 1;
+        return new UpgradeTree(
+            [.. upgrades.Base.Select((name, index) => CreateUpgrade(name, $"{index + 1}"))],
+            CreatePath(upgrades.PathA, "A"),
+            CreatePath(upgrades.PathB, "B"),
+            CreateUpgrade(upgrades.SoulGem, $"{firstOfPath + upgrades.PathA.Upgrades.Count}"),
+            repository.FindWowPow(skylander) is { } wowPow ? CreateUpgrade(wowPow.DisplayName, $"WowPow_{skylander.Game}") : null,
+            upgrades.SkyChi is { } skyChi ? CreateUpgrade(skyChi, "SkyChi") : null);
+
+        UpgradePathInfo CreatePath(UpgradePath path, string letter)
+            => new(path.DisplayName, [.. path.Upgrades.Select((name, index) => CreateUpgrade(name, $"{firstOfPath + index}{letter}"))]);
+
+        UpgradeInfo CreateUpgrade(string name, string place) => new(name, assetService.GetUpgradePicture(upgrades.Ids[0], place));
+    }
 
     private static string GetTypeName(SkyObjectType? type) => type switch
     {

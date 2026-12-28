@@ -3,8 +3,11 @@ using System.Security.Cryptography;
 using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
 
+using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Editor.Assets;
+using SkylanderTools.Editor.Service.FigureCatalogServ;
+using SkylanderTools.Editor.Tests.Fakes;
 
 using Xunit;
 
@@ -14,6 +17,8 @@ namespace SkylanderTools.Editor.Tests;
 public sealed class EditorPictureStoreTests
 {
     private const string PicturesUri = "avares://SkylanderTools.Editor.Assets/Assets/SkyAssets/";
+
+    private static readonly string[] UpgradesThatShareAPictureInTheGames = ["Upgrades/1005_4B.webp", "Upgrades/519_5B.webp", "Upgrades/9_WowPow_TrapTeam.webp"];
 
     private readonly EditorPictureStore _pictures = new();
     private readonly ISkylanderRepository _repository = TestFigures.Repository;
@@ -43,12 +48,26 @@ public sealed class EditorPictureStoreTests
         AssertHaveTheirPictures("VehicleMods", mods);
     }
 
-    private void AssertHaveTheirPictures(string folder, IEnumerable<string> expectedNames)
+    [AvaloniaFact]
+    public void EveryUpgradeExceptOneOfAPrototype_HasItsPicture()
+    {
+        var catalog = new FigureCatalogService(_repository, new SkyAssetService(_pictures), new FakeAppearanceService());
+        var trees = _repository.Games.SelectMany(game => game.Skylanders).Where(skylander => _repository.FindUpgrades(skylander) is not null).Select(catalog.GetUpgradeTree);
+        var upgrades = trees.SelectMany(GetUpgrades).Distinct().ToLookup(upgrade => upgrade.Picture is not null);
+
+        Assert.Equal("Star Struck!", Assert.Single(upgrades[false]).Name);
+        AssertHaveTheirPictures("Upgrades", upgrades[true].Select(upgrade => upgrade.Picture!), UpgradesThatShareAPictureInTheGames);
+    }
+
+    private static IEnumerable<UpgradeInfo> GetUpgrades(UpgradeTree tree)
+        => new[] { tree.SoulGem, tree.WowPow, tree.SkyChi }.OfType<UpgradeInfo>().Concat(tree.Base).Concat(tree.PathA.Upgrades).Concat(tree.PathB.Upgrades);
+
+    private void AssertHaveTheirPictures(string folder, IEnumerable<string> expectedNames, params string[] sharedPictures)
     {
         var names = GetNames(folder);
 
         Assert.Equal(expectedNames.Order(StringComparer.Ordinal), names);
-        AssertNoneIsStoredTwice(names);
+        AssertNoneIsStoredTwice([.. names.Except(sharedPictures)]);
     }
 
     private void AssertNoneIsStoredTwice(IReadOnlyList<string> names) => Assert.Distinct(names.Select(GetHash));

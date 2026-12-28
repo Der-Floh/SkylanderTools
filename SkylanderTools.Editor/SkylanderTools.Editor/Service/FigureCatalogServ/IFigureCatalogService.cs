@@ -60,9 +60,5 @@ public interface IFigureCatalogService
 
     /// <summary>Gets the upgrades a figure offers. If their names aren't known, they are numbered.</summary>
     /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
-    SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry);
-
-    /// <summary>Gets the name of the Wow Pow a figure offers, or <see langword="null"/> if it has none.</summary>
-    /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
-    string? GetWowPow(SkyObjectEntry? entry);
+    UpgradeTree GetUpgradeTree(SkyObjectEntry? entry);
 }

@@ -20,10 +20,10 @@ public sealed class FigureCatalogServiceTests
         var entry = TestFigures.Repository.FindEntry(characterId, variant);
 
         Assert.Equal(name, entry?.DisplayName);
-        Assert.Equal(wowPow, TestFigures.Catalog.GetWowPow(entry));
+        Assert.Equal(wowPow, TestFigures.Catalog.GetUpgradeTree(entry).WowPow?.Name);
     }
 
     [Fact]
     public void Upgrades_HaveNumbersIfTheirNamesAreNotKnown()
-        => Assert.Equal("Upgrade 1", TestFigures.Catalog.GetUpgrades(entry: null).Base[0]);
+        => Assert.Equal("Upgrade 1", TestFigures.Catalog.GetUpgradeTree(entry: null).Base[0].Name);
 }

@@ -2,29 +2,52 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
-             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="260"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="360"
              x:Class="SkylanderTools.Editor.Views.UpgradeTreeView"
              x:DataType="editors:UpgradeTreeViewModel">
 
     <UserControl.Resources>
-        <DataTemplate x:Key="GroupTemplate" DataType="editors:UpgradeGroupViewModel">
+        <DataTemplate x:Key="LaneTemplate" DataType="editors:UpgradeGroupViewModel">
             <StackPanel Classes="lane" Classes.off="{Binding !IsActive}">
                 <TextBlock Classes="damp" Text="{Binding Title}"/>
                 <ItemsControl ItemsSource="{Binding Slots}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="editors:UpgradeSlotViewModel">
-                            <Button Classes="upgrade" Classes.unlocked="{Binding IsUnlocked}" Command="{Binding ClickCommand}" AutomationProperties.Name="{Binding Name}">
-                                <DockPanel>
-                                    <shared:SvgIcon Classes="mark" Source="{StaticResource CompletionIcon}" IsFilled="{Binding IsUnlocked}"/>
-                                    <TextBlock Text="{Binding Name}"/>
-                                </DockPanel>
+                            <Button Classes="upgrade" Classes.unlocked="{Binding IsUnlocked}" Command="{Binding ClickCommand}"
+                                    ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                <StackPanel>
+                                    <Panel>
+                                        <Border Classes="line connector" Classes.lit="{Binding IsUnlocked}" IsVisible="{Binding IsConnected}"/>
+                                        <Viewbox Classes="picture">
+                                            <Border>
+                                                <Panel>
+                                                    <shared:SvgIcon Source="{StaticResource FigureIcon}" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                    <shared:AssetImage Picture="{Binding Picture}"/>
+                                                </Panel>
+                                            </Border>
+                                        </Viewbox>
+                                        <Border Classes="frame"/>
+                                        <Border Classes="badge">
+                                            <shared:SvgIcon Source="{StaticResource CompletionIcon}" IsFilled="True"/>
+                                        </Border>
+                                    </Panel>
+                                    <shared:FittingTextBlock Text="{Binding Name}"/>
+                                </StackPanel>
                             </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="LinesTemplate" DataType="editors:UpgradeTreeViewModel">
+            <Grid RowDefinitions="*,*">
+                <Border Classes="line upper" Classes.lit="{Binding PathA.IsActive}"/>
+                <Border Classes="line lower" Classes.lit="{Binding PathB.IsActive}" Grid.Row="1"/>
+                <Border Classes="line stem" Classes.lit="{Binding IsOnPath}" Grid.RowSpan="2"/>
+            </Grid>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -35,14 +58,18 @@
                 <TextBlock Classes="card-title" Text="Upgrades"/>
             </DockPanel>
             <ListBox Classes="segmented" ItemsSource="{Binding SkillPaths}" SelectedItem="{Binding SelectedSkillPath}" SelectionMode="Single"/>
-            <shared:AdaptivePanel Classes="tree" NarrowWidth="620">
-                <Grid Classes="tree" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto">
-                    <ContentControl Content="{Binding Base}" ContentTemplate="{StaticResource GroupTemplate}"/>
-                    <ContentControl Classes="path-a" Content="{Binding PathA}" ContentTemplate="{StaticResource GroupTemplate}"/>
-                    <ContentControl Classes="path-b" Content="{Binding PathB}" ContentTemplate="{StaticResource GroupTemplate}"/>
-                    <ItemsControl Classes="specials" ItemsSource="{Binding Specials}" ItemTemplate="{StaticResource GroupTemplate}"/>
-                </Grid>
-            </shared:AdaptivePanel>
+            <controls:UpgradeTreePanel>
+                <ContentControl controls:UpgradeTreePanel.Part="Base" controls:UpgradeTreePanel.UpgradeCount="{Binding Base.Slots.Count}"
+                                Content="{Binding Base}" ContentTemplate="{StaticResource LaneTemplate}"/>
+                <ContentControl Classes="lines fork" controls:UpgradeTreePanel.Part="Fork" Content="{Binding}" ContentTemplate="{StaticResource LinesTemplate}"/>
+                <ContentControl controls:UpgradeTreePanel.Part="PathA" controls:UpgradeTreePanel.UpgradeCount="{Binding PathA.Slots.Count}"
+                                Content="{Binding PathA}" ContentTemplate="{StaticResource LaneTemplate}"/>
+                <ContentControl controls:UpgradeTreePanel.Part="PathB" controls:UpgradeTreePanel.UpgradeCount="{Binding PathB.Slots.Count}"
+                                Content="{Binding PathB}" ContentTemplate="{StaticResource LaneTemplate}"/>
+                <ContentControl Classes="lines merge" controls:UpgradeTreePanel.Part="Merge" Content="{Binding}" ContentTemplate="{StaticResource LinesTemplate}"/>
+                <ItemsControl Classes="specials" controls:UpgradeTreePanel.Part="Specials" controls:UpgradeTreePanel.UpgradeCount="{Binding Specials.Count}"
+                              ItemsSource="{Binding Specials}" ItemTemplate="{StaticResource LaneTemplate}"/>
+            </controls:UpgradeTreePanel>
         </StackPanel>
     </Border>
 

@@ -26,6 +26,8 @@ public sealed class FakeAssetService : ISkyAssetService
 
     public string? GetHornPicture(int horn) => null;
 
+    public string? GetUpgradePicture(int skylanderId, string upgrade) => null;
+
     public string? GetTrinketPicture(int trinketId) => null;
 
     public string? GetVillainPicture(int villainId) => null;

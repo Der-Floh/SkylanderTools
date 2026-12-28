@@ -42,6 +42,11 @@ public interface ISkyAssetService
     /// <param name="horn">The place of the horn among the horns of a vehicle.</param>
     string? GetHornPicture(int horn);
 
+    /// <summary>The picture of an upgrade, or <see langword="null"/> if it has none.</summary>
+    /// <param name="skylanderId">The first of the character ids that the Skylander has.</param>
+    /// <param name="upgrade">The place of the upgrade, for example <c>5A</c> for the first one of the first path.</param>
+    string? GetUpgradePicture(int skylanderId, string upgrade);
+
     /// <summary>The picture of a trinket, or <see langword="null"/> if it has none.</summary>
     string? GetTrinketPicture(int trinketId);
 
