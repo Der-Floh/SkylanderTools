@@ -11,14 +11,6 @@ public class CatalogIntegrityTests
 {
     private static readonly HashSet<string> FiguresWithoutArtwork =
     [
-        "Skylander/505_0x3000.webp",
-        "Skylander/514_0x3000.webp",
-        "Skylander/519_0x3000.webp",
-        "Skylander/526_0x0000.webp",
-        "Skylander/540_0x1000.webp",
-        "Skylander/541_0x1000.webp",
-        "Skylander/542_0x1000.webp",
-        "Skylander/543_0x3000.webp",
         "Skylander/3527_0x4100.webp",
         "Item/308_0x3000.webp",
         "Vehicle/3224_0x401f.webp",
