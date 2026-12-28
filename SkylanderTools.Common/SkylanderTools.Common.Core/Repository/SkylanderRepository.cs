@@ -36,10 +36,6 @@ public sealed class SkylanderRepository : ISkylanderRepository
     }
 
     /// <inheritdoc/>
-    public SkylanderGame? FindFirstGame(string baseName)
-        => Entries.Where(entry => entry.BaseName == baseName).Min(entry => entry.Game);
-
-    /// <inheritdoc/>
     public IReadOnlyList<SkyHatEntry> GetHats(SkylanderGame? upToGame = null)
         => [.. Games.SelectMany(game => game.Hats).Where(hat => upToGame is null || hat.Game <= upToGame)];
 

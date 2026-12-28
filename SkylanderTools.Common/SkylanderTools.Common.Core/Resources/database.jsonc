@@ -1112,7 +1112,6 @@
         },
         {
             "name": "Skylanders Giants",
-            "supportsWowPow": true,
             "heroicChallenges": [
                 {
                     "id": 25,
@@ -2408,7 +2407,6 @@
         },
         {
             "name": "Skylanders Swapforce",
-            "supportsWowPow": true,
             "skylanders": [
                 {
                     "id": 0,
@@ -4028,7 +4026,6 @@
         },
         {
             "name": "Skylanders Trap Team",
-            "supportsWowPow": true,
             "skylanders": [
                 {
                     "id": 0,

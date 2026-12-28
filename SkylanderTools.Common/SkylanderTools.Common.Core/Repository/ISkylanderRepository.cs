@@ -17,10 +17,6 @@ public interface ISkylanderRepository
     /// <returns>The matching entry, or <see langword="null"/> if none is found.</returns>
     SkyObjectEntry? FindEntry(ushort characterId, ushort? variant = null);
 
-    /// <summary>Finds the game in which the character called <paramref name="baseName"/> was released first.</summary>
-    /// <param name="baseName">The character's name without variant tags.</param>
-    SkylanderGame? FindFirstGame(string baseName);
-
     /// <summary>Gets every wearable hat, optionally capped to a release.</summary>
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
     IReadOnlyList<SkyHatEntry> GetHats(SkylanderGame? upToGame = null);

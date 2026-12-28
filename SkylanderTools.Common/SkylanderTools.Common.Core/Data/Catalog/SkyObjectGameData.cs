@@ -15,10 +15,6 @@ public sealed partial class SkyObjectGameData : ObservableObject
     [ObservableProperty]
     public partial SkylanderGame Game { get; set; }
 
-    /// <summary>Whether returning figures in this game can unlock an extra Wow Pow ability.</summary>
-    [ObservableProperty]
-    public partial bool SupportsWowPow { get; set; }
-
     /// <summary>This game's Skylander figures.</summary>
     [ObservableProperty]
     public partial ObservableCollection<SkylanderEntry> Skylanders { get; set; } = [];

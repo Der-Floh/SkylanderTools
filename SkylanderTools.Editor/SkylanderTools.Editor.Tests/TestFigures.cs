@@ -21,7 +21,7 @@ internal static class TestFigures
     public const ushort MagicCrystal = 680;
     public const ushort AnvilRain = 200;
 
-    private static readonly ISkylanderRepository Repository = new SkylanderRepository();
+    public static ISkylanderRepository Repository { get; } = new SkylanderRepository();
 
     public static ISkyFileSerializer Serializer { get; } = new SkyFileSerializer(Repository);
 
