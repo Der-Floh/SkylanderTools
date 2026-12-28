@@ -1,6 +1,7 @@
 using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 
@@ -46,6 +47,11 @@ public interface ISkyAssetService
     /// <param name="skylanderId">The first of the character ids that the Skylander has.</param>
     /// <param name="upgrade">The place of the upgrade, for example <c>5A</c> for the first one of the first path.</param>
     string? GetUpgradePicture(int skylanderId, string upgrade);
+
+    /// <summary>The picture of a part, power or sound of a self-made Imaginator, or <see langword="null"/> if it has none.</summary>
+    /// <param name="part">Where the choice is stored.</param>
+    /// <param name="id">The chosen value, or <see langword="null"/> for the sign that nothing was chosen.</param>
+    string? GetImaginatorPartPicture(CyosField part, int? id);
 
     /// <summary>The picture of a trinket, or <see langword="null"/> if it has none.</summary>
     string? GetTrinketPicture(int trinketId);

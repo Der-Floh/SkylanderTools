@@ -19,7 +19,7 @@
                 <ComboBox.ItemTemplate>
                     <DataTemplate DataType="catalog:FigureOption">
                         <DockPanel Classes="option">
-                            <shared:AssetImage Picture="{Binding Picture}" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                            <shared:AssetImage Classes.none="{Binding Picture, Converter={x:Static ObjectConverters.IsNull}}" Picture="{Binding Picture}"/>
                             <TextBlock Text="{Binding Name}"/>
                         </DockPanel>
                     </DataTemplate>

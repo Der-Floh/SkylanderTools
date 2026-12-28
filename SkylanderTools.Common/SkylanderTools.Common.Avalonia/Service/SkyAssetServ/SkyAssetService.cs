@@ -4,6 +4,7 @@ using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 
@@ -51,6 +52,8 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
     public string? GetHornPicture(int horn) => FindPicture($"VehicleMods/Horn_{horn}.webp");
 
     public string? GetUpgradePicture(int skylanderId, string upgrade) => FindPicture($"Upgrades/{skylanderId}_{upgrade}.webp");
+
+    public string? GetImaginatorPartPicture(CyosField part, int? id) => FindPicture($"ImaginatorParts/{(id is null ? "None" : $"{part}_{id}")}.webp");
 
     public string? GetTrinketPicture(int trinketId) => FindPicture($"Trinkets/{trinketId}.webp");
 

@@ -4,10 +4,13 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
 
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Editor.Assets;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 using SkylanderTools.Editor.Tests.Fakes;
+using SkylanderTools.Editor.ViewModels.Editors;
 
 using Xunit;
 
@@ -19,9 +22,13 @@ public sealed class EditorPictureStoreTests
     private const string PicturesUri = "avares://SkylanderTools.Editor.Assets/Assets/SkyAssets/";
 
     private static readonly string[] UpgradesThatShareAPictureInTheGames = ["Upgrades/1005_4B.webp", "Upgrades/519_5B.webp", "Upgrades/9_WowPow_TrapTeam.webp"];
+    private static readonly string[] WeaponsThatShareAPictureInTheGame = ["ImaginatorParts/Weapon_703.webp", "ImaginatorParts/Weapon_706.webp", "ImaginatorParts/Weapon_735.webp"];
 
     private readonly EditorPictureStore _pictures = new();
     private readonly ISkylanderRepository _repository = TestFigures.Repository;
+    private readonly FigureCatalogService _catalog;
+
+    public EditorPictureStoreTests() => _catalog = new FigureCatalogService(_repository, new SkyAssetService(_pictures), new FakeAppearanceService());
 
     [AvaloniaFact]
     public void EveryHat_HasItsPicture()
@@ -51,12 +58,25 @@ public sealed class EditorPictureStoreTests
     [AvaloniaFact]
     public void EveryUpgradeExceptOneOfAPrototype_HasItsPicture()
     {
-        var catalog = new FigureCatalogService(_repository, new SkyAssetService(_pictures), new FakeAppearanceService());
-        var trees = _repository.Games.SelectMany(game => game.Skylanders).Where(skylander => _repository.FindUpgrades(skylander) is not null).Select(catalog.GetUpgradeTree);
+        var trees = _repository.Games.SelectMany(game => game.Skylanders).Where(skylander => _repository.FindUpgrades(skylander) is not null).Select(_catalog.GetUpgradeTree);
         var upgrades = trees.SelectMany(GetUpgrades).Distinct().ToLookup(upgrade => upgrade.Picture is not null);
 
         Assert.Equal("Star Struck!", Assert.Single(upgrades[false]).Name);
         AssertHaveTheirPictures("Upgrades", upgrades[true].Select(upgrade => upgrade.Picture!), UpgradesThatShareAPictureInTheGames);
+    }
+
+    [AvaloniaFact]
+    public void EveryImaginatorPartExceptThePlaceholdersOfTheGame_HasItsPicture()
+    {
+        var classes = _catalog.GetBattleClasses();
+        var appearances = classes.Select(battleClass => (Class: battleClass.Id, Element: SkylanderElement.Fire)).Concat(Enum.GetValues<SkylanderElement>().Select(element => (Class: 1, Element: element)));
+        var options = appearances
+            .SelectMany(appearance => new AppearanceViewModel(new CyosAppearance { BattleClass = appearance.Class }, appearance.Element, _catalog).Groups)
+            .SelectMany(group => group.Items).OfType<AppearancePartViewModel>().Where(part => part.HasPictures)
+            .SelectMany(part => part.Selector.Options).Concat(classes).ToLookup(option => option.Picture is not null);
+
+        Assert.Equal(["Ear Cages", "Headgear Cage - Front", "Headgear Cage - Top", "Not set"], options[false].Select(option => option.Name).Distinct().Order());
+        AssertHaveTheirPictures("ImaginatorParts", options[true].Select(option => option.Picture!).Distinct(), WeaponsThatShareAPictureInTheGame);
     }
 
     private static IEnumerable<UpgradeInfo> GetUpgrades(UpgradeTree tree)

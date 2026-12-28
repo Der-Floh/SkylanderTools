@@ -212,8 +212,11 @@
         <Setter Property="HorizontalSpacing" Value="8"/>
     </Style>
     <Style Selector="DockPanel.option > shared|AssetImage">
-        <Setter Property="Width" Value="28"/>
+        <Setter Property="MinWidth" Value="28"/>
         <Setter Property="Height" Value="28"/>
+    </Style>
+    <Style Selector="DockPanel.option > shared|AssetImage.none">
+        <Setter Property="IsVisible" Value="False"/>
     </Style>
     <Style Selector="DockPanel.option > TextBlock">
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -565,8 +568,27 @@
         <Setter Property="ClipToBounds" Value="False"/>
     </Style>
 
-    <Style Selector="StackPanel.part">
+    <Style Selector="DockPanel.part">
+        <Setter Property="HorizontalSpacing" Value="12"/>
+    </Style>
+    <Style Selector="DockPanel.part > StackPanel">
         <Setter Property="Spacing" Value="4"/>
+    </Style>
+    <Style Selector="DockPanel.part > Border">
+        <Setter Property="MinWidth" Value="80"/>
+        <Setter Property="Height" Value="80"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+    </Style>
+    <Style Selector="DockPanel.part DockPanel.option > shared|AssetImage">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="DockPanel.part ComboBoxItem DockPanel.option > shared|AssetImage:not(.none)">
+        <Setter Property="IsVisible" Value="True"/>
+        <Setter Property="MinWidth" Value="40"/>
+        <Setter Property="Height" Value="40"/>
     </Style>
     <Style Selector="ItemsControl.colours">
         <Setter Property="Margin" Value="-5,0,0,0"/>

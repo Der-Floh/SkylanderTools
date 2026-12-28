@@ -2,6 +2,7 @@ using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Common.Avalonia.Testing;
 
@@ -27,6 +28,8 @@ public sealed class FakeAssetService : ISkyAssetService
     public string? GetHornPicture(int horn) => null;
 
     public string? GetUpgradePicture(int skylanderId, string upgrade) => null;
+
+    public string? GetImaginatorPartPicture(CyosField part, int? id) => null;
 
     public string? GetTrinketPicture(int trinketId) => null;
 

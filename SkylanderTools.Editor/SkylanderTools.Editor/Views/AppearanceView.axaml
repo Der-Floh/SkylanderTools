@@ -44,26 +44,31 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.DataTemplates>
                                         <DataTemplate DataType="editors:AppearancePartViewModel">
-                                            <StackPanel Classes="part">
-                                                <shared:LabeledField Label="{Binding Name}" Content="{Binding Selector}"/>
-                                                <ItemsControl Classes="colours" ItemsSource="{Binding Colors}" IsVisible="{Binding Colors.Count}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate DataType="editors:AppearanceColorViewModel">
-                                                            <ComboBox Classes="colour" ItemsSource="{Binding Selector.Options}" SelectedItem="{Binding Selector.Selected}"
-                                                                      ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
-                                                                <ComboBox.ItemTemplate>
-                                                                    <DataTemplate DataType="catalog:FigureOption">
-                                                                        <Panel Classes="swatch">
-                                                                            <Ellipse Fill="{Binding Color, Converter={x:Static converters:ColorCodeConverter.Instance}}"/>
-                                                                            <shared:SvgIcon Source="{StaticResource DefaultColorIcon}" IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
-                                                                        </Panel>
-                                                                    </DataTemplate>
-                                                                </ComboBox.ItemTemplate>
-                                                            </ComboBox>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                            </StackPanel>
+                                            <DockPanel Classes="part">
+                                                <Border IsVisible="{Binding HasPictures}">
+                                                    <shared:AssetImage Picture="{Binding Selector.Selected.Picture}"/>
+                                                </Border>
+                                                <StackPanel>
+                                                    <shared:LabeledField Label="{Binding Name}" Content="{Binding Selector}"/>
+                                                    <ItemsControl Classes="colours" ItemsSource="{Binding Colors}" IsVisible="{Binding Colors.Count}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="editors:AppearanceColorViewModel">
+                                                                <ComboBox Classes="colour" ItemsSource="{Binding Selector.Options}" SelectedItem="{Binding Selector.Selected}"
+                                                                          ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                                                    <ComboBox.ItemTemplate>
+                                                                        <DataTemplate DataType="catalog:FigureOption">
+                                                                            <Panel Classes="swatch">
+                                                                                <Ellipse Fill="{Binding Color, Converter={x:Static converters:ColorCodeConverter.Instance}}"/>
+                                                                                <shared:SvgIcon Source="{StaticResource DefaultColorIcon}" IsVisible="{Binding Color, Converter={x:Static ObjectConverters.IsNull}}"/>
+                                                                            </Panel>
+                                                                        </DataTemplate>
+                                                                    </ComboBox.ItemTemplate>
+                                                                </ComboBox>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </DockPanel>
                                         </DataTemplate>
                                         <DataTemplate DataType="editors:AppearanceSizeViewModel">
                                             <shared:NumberSlider Label="{Binding Name}" Maximum="{Binding Maximum}" Value="{Binding Value}"/>

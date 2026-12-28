@@ -60,7 +60,7 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetBattleClasses()
-        => [.. repository.GetBattleClasses().Select(battleClass => CreateOption(battleClass.Id, battleClass.DisplayName))];
+        => [.. repository.GetBattleClasses().Select(battleClass => CreatePartOption(CyosField.BattleClass, battleClass.Id, battleClass.DisplayName))];
 
     /// <inheritdoc/>
     public BattleClassEntry? FindBattleClass(int id) => repository.GetBattleClasses().FirstOrDefault(battleClass => battleClass.Id == id);
@@ -68,37 +68,40 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     /// <inheritdoc/>
     public BattleClassOptions GetBattleClassOptions(int id)
         => FindBattleClass(id) is { } battleClass
-            ? new BattleClassOptions(CreateSortedOptions(battleClass.Weapons), CreateOptions(battleClass.WeaponPowers), CreateOptions(battleClass.SecretTechniques))
+            ? new BattleClassOptions(
+                CreateSortedPartOptions(CyosField.Weapon, battleClass.Weapons),
+                CreatePartOptions(CyosField.WeaponPower, battleClass.WeaponPowers),
+                CreatePartOptions(CyosField.SecretTechnique, battleClass.SecretTechniques))
             : new BattleClassOptions([], [], []);
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetElementalPowers(SkylanderElement? element)
-        => [.. repository.GetImaginatorParts().ElementalPowers.Where(power => power.Element == element).Select(power => CreateOption(power.Id, power.DisplayName))];
+        => [.. repository.GetImaginatorParts().ElementalPowers.Where(power => power.Element == element).Select(power => CreatePartOption(CyosField.ElementalPower, power.Id, power.DisplayName))];
 
     /// <inheritdoc/>
     public ImaginatorOptions GetImaginatorOptions()
     {
         var parts = repository.GetImaginatorParts();
         return new ImaginatorOptions(
-            CreateSortedOptions(parts.Heads),
-            CreateSortedOptions(parts.Eyes),
-            CreateSortedOptions(parts.Ears),
-            CreateSortedOptions(parts.Chests),
-            CreateSortedOptions(parts.Arms),
-            CreateSortedOptions(parts.Legs),
-            CreateSortedOptions(parts.Tails),
-            CreateSortedOptions(parts.Headgear),
-            CreateSortedOptions(parts.Backpacks),
-            CreateSortedOptions(parts.ShoulderGuards),
-            CreateSortedOptions(parts.ArmGuards),
-            CreateSortedOptions(parts.LegGuards),
-            CreateSortedOptions(parts.Auras),
-            CreateSortedOptions(parts.CatchphraseStarts),
-            CreateSortedOptions(parts.CatchphraseEnds),
-            CreateSortedOptions(parts.Voices),
-            CreateSortedOptions(parts.VoiceEffects),
-            CreateSortedOptions(parts.SoundEffects),
-            CreateSortedOptions(parts.Music),
+            CreateSortedPartOptions(CyosField.Head, parts.Heads),
+            CreateSortedPartOptions(CyosField.Eyes, parts.Eyes),
+            CreateSortedPartOptions(CyosField.Ears, parts.Ears),
+            CreateSortedPartOptions(CyosField.Chest, parts.Chests),
+            CreateSortedPartOptions(CyosField.Arms, parts.Arms),
+            CreateSortedPartOptions(CyosField.Legs, parts.Legs),
+            CreateSortedPartOptions(CyosField.Tail, parts.Tails),
+            CreateSortedPartOptions(CyosField.Headgear, parts.Headgear),
+            CreateSortedPartOptions(CyosField.Backpack, parts.Backpacks),
+            CreateSortedPartOptions(CyosField.ShoulderGuards, parts.ShoulderGuards),
+            CreateSortedPartOptions(CyosField.ArmGuards, parts.ArmGuards),
+            CreateSortedPartOptions(CyosField.LegGuards, parts.LegGuards),
+            CreateSortedPartOptions(CyosField.Aura, parts.Auras),
+            CreateSortedPartOptions(CyosField.CatchphraseStart, parts.CatchphraseStarts),
+            CreateSortedPartOptions(CyosField.CatchphraseEnd, parts.CatchphraseEnds),
+            CreateSortedPartOptions(CyosField.Voice, parts.Voices),
+            CreateSortedPartOptions(CyosField.VoiceEffect, parts.VoiceEffects),
+            CreateSortedPartOptions(CyosField.SoundEffects, parts.SoundEffects),
+            CreateSortedPartOptions(CyosField.Music, parts.Music),
             [new FigureOption(0, "Default colour"), .. parts.Colors.Select((color, index) => new FigureOption(index + 1, $"Colour {index + 1}", Color: color))]);
     }
 
@@ -177,9 +180,16 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     private static IReadOnlyList<FigureOption> CreateOptions(IEnumerable<NamedCatalogEntry> entries, Func<int, string?>? findPicture = null)
         => [.. entries.Select(entry => CreateOption(entry.Id, entry.DisplayName, findPicture))];
 
-    // Parts that stand for nothing special come first.
-    private static IReadOnlyList<FigureOption> CreateSortedOptions(IEnumerable<NamedCatalogEntry> entries)
-        => [.. CreateOptions(entries).OrderBy(option => option.Name is not ("None" or "Default")).ThenBy(option => option.Name, StringComparer.OrdinalIgnoreCase)];
+    private IReadOnlyList<FigureOption> CreateSortedPartOptions(CyosField part, IEnumerable<NamedCatalogEntry> entries)
+        => CreatePartOptions(part, entries.OrderByDescending(entry => IsNothingSpecial(entry.DisplayName)).ThenBy(entry => entry.DisplayName, StringComparer.OrdinalIgnoreCase));
+
+    private IReadOnlyList<FigureOption> CreatePartOptions(CyosField part, IEnumerable<NamedCatalogEntry> entries)
+        => [.. entries.Select(entry => CreatePartOption(part, entry.Id, entry.DisplayName))];
+
+    private FigureOption CreatePartOption(CyosField part, int? id, string? name)
+        => CreateOption(id, name, value => assetService.GetImaginatorPartPicture(part, IsNothingSpecial(name) ? null : value));
+
+    private static bool IsNothingSpecial(string? name) => name is "None" or "Default";
 
     private static FigureOption CreateOption(int? id, string? name, Func<int, string?>? findPicture = null)
         => new(id ?? 0, name ?? $"#{id}", findPicture?.Invoke(id ?? 0));

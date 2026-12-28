@@ -136,7 +136,7 @@ public sealed class AppearanceViewModel : ObservableObject
     }
 
     private AppearancePartViewModel CreatePart(string name, CyosField field, IReadOnlyList<FigureOption> options, params IReadOnlyList<AppearanceColorViewModel> colors)
-        => new(name, CreateSelector(field, options), colors);
+        => new(name, CreateSelector(field, options), colors, hasPictures: field is not (CyosField.CatchphraseStart or CyosField.CatchphraseEnd));
 
     private AppearanceColorViewModel CreateColor(string name, CyosField field) => new(name, CreateSelector(field, _colors));
 
