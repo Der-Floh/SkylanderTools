@@ -46,7 +46,7 @@ public sealed record QuestGroupViewModel(string Title, IReadOnlyList<QuestViewMo
 
     private static IReadOnlyList<QuestViewModel> CreateSwapForceQuests(SkylanderFile figure) =>
     [
-        new(figure, nameof(figure.BadguyBasherProgress), DefeatIcon, "Bad Guy Basher", 1000, () => figure.BadguyBasherProgress, value => figure.BadguyBasherProgress = (ushort)value),
+        new(figure, nameof(figure.BadguyBasherProgress), DefeatIcon, "Badguy Basher", 1000, () => figure.BadguyBasherProgress, value => figure.BadguyBasherProgress = (ushort)value),
         new(figure, nameof(figure.FruitFrontiersmanProgress), FoodIcon, "Fruit Frontiersman", 15, () => figure.FruitFrontiersmanProgress, value => figure.FruitFrontiersmanProgress = (byte)value),
         new(figure, nameof(figure.FlawlessChallengerComplete), ArenaIcon, "Flawless Challenger", null, () => ToInt(figure.FlawlessChallengerComplete), value => figure.FlawlessChallengerComplete = value != 0),
         new(figure, nameof(figure.TrueGladiatorProgress), BattleIcon, "True Gladiator", 10, () => figure.TrueGladiatorProgress, value => figure.TrueGladiatorProgress = (byte)value),

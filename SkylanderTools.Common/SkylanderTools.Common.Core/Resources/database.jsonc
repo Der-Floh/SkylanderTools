@@ -847,8 +847,8 @@
                 {
                     "id": 204,
                     "variantId": "0x0000",
-                    "displayName": "Time Twister Hourglass",
-                    "baseName": "Time Twister Hourglass",
+                    "displayName": "Time Twist Hourglass",
+                    "baseName": "Time Twist Hourglass",
                     "element": null,
                     "variants": [],
                     "subType": "MagicItem"
@@ -1152,7 +1152,7 @@
                 {
                     "id": 105,
                     "bit": 51,
-                    "name": "A Real Goat-Getter"
+                    "name": "A Real Goat Getter"
                 },
                 {
                     "id": 106,
@@ -1172,12 +1172,12 @@
                 {
                     "id": 109,
                     "bit": 52,
-                    "name": "Wooly Bullies"
+                    "name": "Woolly Bullies"
                 },
                 {
                     "id": 110,
                     "bit": 39,
-                    "name": "Blobber's Folly"
+                    "name": "Blobbers' Folly"
                 },
                 {
                     "id": 111,
