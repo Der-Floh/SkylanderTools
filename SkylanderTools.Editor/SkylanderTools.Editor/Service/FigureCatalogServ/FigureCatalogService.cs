@@ -140,9 +140,6 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     public IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry? entry) => entry is null ? [] : repository.GetQuests(game, entry);
 
     /// <inheritdoc/>
-    public string GetElementSymbol(SkylanderElement element) => assetService.GetElementSymbol(element);
-
-    /// <inheritdoc/>
     public UpgradeTree GetUpgradeTree(SkyObjectEntry? entry)
     {
         if (entry is not SkylanderEntry skylander || repository.FindUpgrades(skylander) is not { } upgrades)

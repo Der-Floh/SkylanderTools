@@ -7,6 +7,10 @@
     <controls:SvgIconSource x:Key="ArenaIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/stadium.svg"/>
     <controls:SvgIconSource x:Key="BackIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/arrow_back.svg"/>
     <controls:SvgIconSource x:Key="BattleIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/swords.svg"/>
+    <controls:SvgIconSource x:Key="BlockIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/deployed_code.svg"/>
+    <controls:SvgIconSource x:Key="BombIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/bomb.svg"/>
+    <controls:SvgIconSource x:Key="BoneIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/humerus.svg"/>
+    <controls:SvgIconSource x:Key="BossIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/crown.svg"/>
     <controls:SvgIconSource x:Key="ChallengesIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/trophy.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/trophy_filled.svg"/>
     <controls:SvgIconSource x:Key="CheckIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/check.svg"/>
     <controls:SvgIconSource x:Key="CloseIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/close.svg"/>
@@ -14,30 +18,52 @@
     <controls:SvgIconSource x:Key="ConnectedIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/link.svg"/>
     <controls:SvgIconSource x:Key="CopyIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/content_copy.svg"/>
     <controls:SvgIconSource x:Key="DefaultColorIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/format_color_reset.svg"/>
+    <controls:SvgIconSource x:Key="DestructionIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/destruction.svg"/>
+    <controls:SvgIconSource x:Key="DiggingIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/front_loader.svg"/>
     <controls:SvgIconSource x:Key="DisconnectedIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/link_off.svg"/>
+    <controls:SvgIconSource x:Key="EdgeIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/landslide.svg"/>
     <controls:SvgIconSource x:Key="ElementIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/air.svg"/>
     <controls:SvgIconSource x:Key="EnemyIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/skull.svg"/>
     <controls:SvgIconSource x:Key="ExpandIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/keyboard_arrow_down.svg"/>
+    <controls:SvgIconSource x:Key="ExtinguisherIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/fire_extinguisher.svg"/>
+    <controls:SvgIconSource x:Key="EyeIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/visibility.svg"/>
+    <controls:SvgIconSource x:Key="FallIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/falling.svg"/>
     <controls:SvgIconSource x:Key="FirstPlayedIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/date_range.svg"/>
+    <controls:SvgIconSource x:Key="FishingIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/phishing.svg"/>
     <controls:SvgIconSource x:Key="FoodIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/cookie.svg"/>
     <controls:SvgIconSource x:Key="ForwardIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/chevron_right.svg"/>
+    <controls:SvgIconSource x:Key="GoldIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/paid.svg"/>
     <controls:SvgIconSource x:Key="HatsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/chef_hat.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/chef_hat_filled.svg"/>
+    <controls:SvgIconSource x:Key="HealthIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/favorite.svg"/>
+    <controls:SvgIconSource x:Key="IceIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/ac_unit.svg"/>
     <controls:SvgIconSource x:Key="InfoIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/info.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/info_filled.svg"/>
+    <controls:SvgIconSource x:Key="KeyIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/key.svg"/>
     <controls:SvgIconSource x:Key="LastPlayedIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/calendar_month.svg"/>
+    <controls:SvgIconSource x:Key="LockIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/lock_open.svg"/>
+    <controls:SvgIconSource x:Key="LowHealthIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/heart_broken.svg"/>
+    <controls:SvgIconSource x:Key="MachineIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/precision_manufacturing.svg"/>
+    <controls:SvgIconSource x:Key="MagicIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/wand_stars.svg"/>
     <controls:SvgIconSource x:Key="MedalIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/social_leaderboard.svg"/>
     <controls:SvgIconSource x:Key="ModsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/build.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/build_filled.svg"/>
     <controls:SvgIconSource x:Key="OpenIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/folder_open.svg"/>
+    <controls:SvgIconSource x:Key="PlantIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/eco.svg"/>
+    <controls:SvgIconSource x:Key="ProtectionIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/shield_with_heart.svg"/>
+    <controls:SvgIconSource x:Key="PuzzleIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/extension.svg"/>
     <controls:SvgIconSource x:Key="QuestsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/history_edu.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/history_edu_filled.svg"/>
+    <controls:SvgIconSource x:Key="RescueIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/support.svg"/>
     <controls:SvgIconSource x:Key="ResetIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/undo.svg"/>
     <controls:SvgIconSource x:Key="SaveIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/save.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/save_filled.svg"/>
     <controls:SvgIconSource x:Key="SearchIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/search.svg"/>
     <controls:SvgIconSource x:Key="SeriesIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/sports_esports.svg"/>
     <controls:SvgIconSource x:Key="SettingsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/settings.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/settings_filled.svg"/>
     <controls:SvgIconSource x:Key="ShieldIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/shield.svg"/>
+    <controls:SvgIconSource x:Key="TargetIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/target.svg"/>
+    <controls:SvgIconSource x:Key="TeleporterIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/cyclone.svg"/>
     <controls:SvgIconSource x:Key="TimeIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/timelapse.svg"/>
     <controls:SvgIconSource x:Key="UploadIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/upload_file.svg"/>
     <controls:SvgIconSource x:Key="VariantIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/apparel.svg"/>
     <controls:SvgIconSource x:Key="WarningIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/warning.svg"/>
+    <controls:SvgIconSource x:Key="WaterIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/water_drop.svg"/>
     <controls:SvgIconSource x:Key="WebCodeIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/language.svg"/>
 
     <!-- The symbols of elements, types and subtypes are found by their name instead. -->

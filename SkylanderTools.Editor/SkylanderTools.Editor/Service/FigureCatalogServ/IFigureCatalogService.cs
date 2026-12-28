@@ -55,9 +55,6 @@ public interface IFigureCatalogService
     /// <summary>Gets the quests that a game gives a figure, or none if it has none for it.</summary>
     IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry? entry);
 
-    /// <summary>Finds the symbol of an element.</summary>
-    string GetElementSymbol(SkylanderElement element);
-
     /// <summary>Gets the upgrades a figure offers. If their names aren't known, they are numbered.</summary>
     /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
     UpgradeTree GetUpgradeTree(SkyObjectEntry? entry);
