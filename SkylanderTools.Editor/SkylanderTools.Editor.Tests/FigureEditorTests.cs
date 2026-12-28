@@ -135,11 +135,12 @@ public class FigureEditorTests
         var changes = new List<string?>();
         quest.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        editor.Figure.MonsterMasherProgress = 250;
+        editor.Figure.MonsterMasherProgress = 1000;
 
-        Assert.Equal("250 / 1,000", quest.Status);
-        Assert.Equal(250, editor.History.DefeatedEnemies?.Value);
+        Assert.Equal("1,000 / 1,000", quest.Status);
+        Assert.Equal("1,000", editor.History.DefeatedEnemies?.ValueText);
         Assert.Contains(nameof(QuestViewModel.Value), changes);
+        Assert.Contains(nameof(QuestViewModel.ValueText), changes);
         Assert.Contains(nameof(QuestViewModel.Status), changes);
     }
 

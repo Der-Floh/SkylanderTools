@@ -52,6 +52,9 @@ public sealed class QuestViewModel : ObservableObject
         set => _counter.Write(value * _quest.Scale);
     }
 
+    /// <summary>The progress of a counter as text.</summary>
+    public string ValueText => Value.ToString("N0", CultureInfo.InvariantCulture);
+
     /// <summary>Whether the goal is reached. Quests without a counter can be switched.</summary>
     public bool IsComplete
     {
@@ -69,7 +72,7 @@ public sealed class QuestViewModel : ObservableObject
         get
         {
             if (IsCounter)
-                return string.Create(CultureInfo.InvariantCulture, $"{Value:N0} / {Maximum:N0}");
+                return string.Create(CultureInfo.InvariantCulture, $"{ValueText} / {Maximum:N0}");
             return IsComplete ? "Complete" : "Incomplete";
         }
     }
@@ -77,6 +80,7 @@ public sealed class QuestViewModel : ObservableObject
     private void Refresh()
     {
         OnPropertyChanged(nameof(Value));
+        OnPropertyChanged(nameof(ValueText));
         OnPropertyChanged(nameof(IsComplete));
         OnPropertyChanged(nameof(Status));
     }
