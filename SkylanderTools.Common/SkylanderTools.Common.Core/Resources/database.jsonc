@@ -957,7 +957,8 @@
                 },
                 {
                     "id": 8,
-                    "name": "Coonskin Cap"
+                    "name": "Coonskin Hat",
+                    "altName": "Coonskin Cap"
                 },
                 {
                     "id": 9,
@@ -2229,7 +2230,8 @@
             "hats": [
                 {
                     "id": 46,
-                    "name": "Vintage Baseball Cap"
+                    "name": "Baseball Cap",
+                    "altName": "Vintage Baseball Cap"
                 },
                 {
                     "id": 48,
@@ -2257,7 +2259,8 @@
                 },
                 {
                     "id": 55,
-                    "name": "Paper Fast Food Hat"
+                    "name": "Fast Food Hat",
+                    "altName": "Paper Fast Food Hat"
                 },
                 {
                     "id": 56,
@@ -2321,7 +2324,7 @@
                 },
                 {
                     "id": 75,
-                    "name": "Nefertiti"
+                    "name": "Nefertiti Hat"
                 },
                 {
                     "id": 77,
@@ -2389,7 +2392,8 @@
                 },
                 {
                     "id": 93,
-                    "name": "Dangling Carrot Hat"
+                    "name": "Dangling Carrot",
+                    "altName": "Dangling Carrot Hat"
                 },
                 {
                     "id": 94,
@@ -3825,7 +3829,7 @@
                 },
                 {
                     "id": 106,
-                    "name": "Zombeanie Hat"
+                    "name": "Zombeanie"
                 },
                 {
                     "id": 107,
@@ -3833,7 +3837,8 @@
                 },
                 {
                     "id": 108,
-                    "name": "Roundlet Hat"
+                    "name": "Roundlet",
+                    "altName": "Roundlet Hat"
                 },
                 {
                     "id": 109,
@@ -3845,8 +3850,8 @@
                 },
                 {
                     "id": 111,
-                    "name": "Feathered Headdress",
-                    "altName": "Peacock Hat"
+                    "name": "Peacock Hat",
+                    "altName": "Feathered Headdress"
                 },
                 {
                     "id": 112,
@@ -3915,7 +3920,7 @@
                 {
                     "id": 128,
                     "name": "Shark Hat",
-                    "altName": "Sharkfin Hat"
+                    "altName": "Sharkfin"
                 },
                 {
                     "id": 129,
@@ -5266,11 +5271,11 @@
                 {
                     "id": 212,
                     "variantId": "0x3018",
-                    "displayName": "Cyclone Sabre",
-                    "baseName": "Cyclone Sabre",
+                    "displayName": "Cyclone Saber",
+                    "baseName": "Cyclone Saber",
                     "element": "Air",
                     "variants": [
-                        "Cyclone Sabre"
+                        "Cyclone Saber"
                     ],
                     "subType": null
                 },
@@ -5775,11 +5780,13 @@
                 },
                 {
                     "id": 162,
-                    "name": "Clown Classic Hat"
+                    "name": "Clown Hat",
+                    "altName": "Clown Classic Hat"
                 },
                 {
                     "id": 163,
-                    "name": "Clown Bowler Hat"
+                    "name": "Clown Bowler",
+                    "altName": "Clown Bowler Hat"
                 },
                 {
                     "id": 164,
@@ -5807,7 +5814,8 @@
                 },
                 {
                     "id": 170,
-                    "name": "Dragon Skull"
+                    "name": "Dragon Skull Hat",
+                    "altName": "Dragon Skull"
                 },
                 {
                     "id": 171,
@@ -6015,7 +6023,8 @@
                 },
                 {
                     "id": 222,
-                    "name": "Lighthouse Beacon Hat"
+                    "name": "Lighthouse Beacon",
+                    "altName": "Lighthouse Beacon Hat"
                 },
                 {
                     "id": 223,
@@ -6047,8 +6056,8 @@
                 },
                 {
                     "id": 230,
-                    "name": "Wizard Hat",
-                    "altName": "Sorcerer"
+                    "name": "Sorcerer Hat",
+                    "altName": "Wizard Hat"
                 },
                 {
                     "id": 232,
@@ -6206,7 +6215,7 @@
                 },
                 {
                     "id": 16,
-                    "name": "Blobber's Medal of Courage"
+                    "name": "Blobbers' Medal of Courage"
                 },
                 {
                     "id": 17,
@@ -6254,7 +6263,7 @@
                 },
                 {
                     "id": 28,
-                    "name": "Cyclops Spinner"
+                    "name": "Cyclops' Spinner"
                 },
                 {
                     "id": 29,

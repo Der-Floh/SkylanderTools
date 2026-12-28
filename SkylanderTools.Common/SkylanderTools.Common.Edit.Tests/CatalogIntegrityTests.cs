@@ -94,6 +94,14 @@ public class CatalogIntegrityTests
     }
 
     [Fact]
+    public void Hats_HaveDifferentNames()
+    {
+        var names = SkyFileTestHelper.CreateRepository().GetHats().Select(hat => hat.DisplayName).ToList();
+
+        Assert.Equal(names.Count, names.Distinct().Count());
+    }
+
+    [Fact]
     public void Hats_HaveArtworkOfTheirOwn()
     {
         var hats = SkyFileTestHelper.CreateRepository().GetHats().Select(hat => $"Hat/{hat.Id}.webp").Prepend("Hat/0.webp");
