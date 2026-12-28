@@ -13,7 +13,7 @@ public readonly struct CyosField(string name, int bits)
 }
 
 /// <summary>The bit-packed appearance data of a Creation Crystal Imaginator (weapons, body parts, colors,
-/// battle class, sound, and power flags), stored as one value per <see cref="Schema"/> field.</summary>
+/// battle class, sound, and powers), stored as one value per <see cref="Schema"/> field.</summary>
 /// <remarks>
 /// The exact field semantics come from the community format notes, which flag this struct as still being
 /// worked out - so treat individual field meanings as provisional. The bit widths and ordering are what
@@ -89,8 +89,8 @@ public sealed class CyosAppearance
         new("Leg Guards Color 1", 7),
         new("Leg Guards Color 2", 7),
         new("Leg Guards Color 3", 7),
-        new("Second Power Flags", 10),
-        new("Tertiary Power Flags", 10),
+        new("Elemental Power", 10),
+        new("Secret Technique", 10),
         new(BattleClassField, 7),
         new("Aura", 6),
         new("Sound Effects", 8),
@@ -100,7 +100,7 @@ public sealed class CyosAppearance
         new("Music", 8),
         new("Voice", 8),
         new("Voice Filter", 7),
-        new("Primary Power Flags", 9),
+        new("Weapon Power", 9),
     ];
 
     /// <summary>The total number of bytes the packed appearance stream occupies.</summary>
