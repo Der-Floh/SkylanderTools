@@ -23,6 +23,7 @@ public sealed partial class MainWindow : AppWindow
         InitializeComponent();
         _appIcon = Icon;
         _document.PropertyChanged += OnDocumentChanged;
+        ScalingChanged += (_, _) => _ = UpdateIconAsync();
         RestorePlacement();
     }
 
@@ -47,7 +48,7 @@ public sealed partial class MainWindow : AppWindow
         var figure = _document.Info;
         var picture = figure is null ? null : await PictureCache.GetAsync(figure.Picture);
         if (figure == _document.Info)
-            Icon = picture is null ? _appIcon : new WindowIcon(picture);
+            Icon = picture is null ? _appIcon : WindowIconFactory.Create(picture, RenderScaling);
     }
 
     private async Task CloseAfterConfirmationAsync()

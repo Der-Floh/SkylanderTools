@@ -356,6 +356,11 @@ public sealed class MainWindowTests
         Assert.False(images[0].IsVisible);
         Assert.Equal(viewModel.Document.Info!.Picture, figureImage.Picture);
         Assert.NotNull(figureImage.Source);
+
+        var icon = window.Icon;
+        window.SetRenderScaling(1.5);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotEqual(icon, window.Icon);
         PictureCache.Store = null;
     });
 
