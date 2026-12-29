@@ -76,7 +76,6 @@ public sealed class UpgradeTreeViewTests
 
         var tree = Show(TestFigures.Spyro, 1200);
 
-        Assert.Equal([null, pathA, pathB], tree.FindAncestorOfType<UpgradeTreeView>()!.GetVisualDescendants().OfType<ListBoxItem>().Select(ToolTip.GetTip));
         Assert.Equal([null, pathA, pathB], new[] { UpgradeTreePart.Base, UpgradeTreePart.PathA, UpgradeTreePart.PathB }.Select(part => ToolTip.GetTip(Find(tree, part).GetVisualDescendants().OfType<TextBlock>().First())));
     }
 

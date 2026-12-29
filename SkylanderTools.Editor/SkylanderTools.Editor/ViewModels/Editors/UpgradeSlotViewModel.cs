@@ -9,8 +9,8 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 /// <param name="upgrade">The upgrade.</param>
 /// <param name="isConnected">Whether a line leads here from the upgrade beside it.</param>
 /// <param name="isUnlocked">Reads whether the figure has the upgrade.</param>
-/// <param name="click">Runs when the user clicks the slot, which doesn't always change the upgrade.</param>
-public sealed partial class UpgradeSlotViewModel(UpgradeInfo upgrade, bool isConnected, Func<bool> isUnlocked, Action click) : ObservableObject
+/// <param name="toggle">Buys the upgrade or takes it back.</param>
+public sealed partial class UpgradeSlotViewModel(UpgradeInfo upgrade, bool isConnected, Func<bool> isUnlocked, Action toggle) : ObservableObject
 {
     public string Name => upgrade.Name;
 
@@ -27,5 +27,5 @@ public sealed partial class UpgradeSlotViewModel(UpgradeInfo upgrade, bool isCon
     public void Refresh() => OnPropertyChanged(nameof(IsUnlocked));
 
     [RelayCommand]
-    private void Click() => click();
+    private void Toggle() => toggle();
 }

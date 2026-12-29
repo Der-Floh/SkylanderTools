@@ -186,16 +186,16 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
-    public Task ClickOnAnotherPath_MarksOnlyBoughtUpgrades() => RunAsync(async (window, viewModel, _) =>
+    public Task ClickOnAnUpgrade_BuysItAndTakesItBack() => RunAsync(async (window, viewModel, _) =>
     {
         await OpenAsync(viewModel, TestFigures.Spyro);
         var button = GetVisible<Button>(window).Single(button => button.DataContext is UpgradeSlotViewModel { Name: "Stun Charge" });
 
         Click(window, button);
-        Assert.DoesNotContain("unlocked", button.Classes);
+        Assert.Contains("unlocked", button.Classes);
 
         Click(window, button);
-        Assert.Contains("unlocked", button.Classes);
+        Assert.DoesNotContain("unlocked", button.Classes);
     });
 
     [AvaloniaFact]

@@ -16,7 +16,7 @@
                 <ItemsControl ItemsSource="{Binding Slots}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="editors:UpgradeSlotViewModel">
-                            <Button Classes="upgrade" Classes.unlocked="{Binding IsUnlocked}" Command="{Binding ClickCommand}"
+                            <Button Classes="upgrade" Classes.unlocked="{Binding IsUnlocked}" Command="{Binding ToggleCommand}"
                                     AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Description}">
                                 <ToolTip.Tip>
                                     <ToolTip Classes="rich">
@@ -65,13 +65,6 @@
                 <TextBlock Classes="damp" Text="{Binding Summary}"/>
                 <TextBlock Classes="card-title" Text="Upgrades"/>
             </DockPanel>
-            <ListBox Classes="segmented" ItemsSource="{Binding SkillPaths}" SelectedItem="{Binding SelectedSkillPath}" SelectionMode="Single">
-                <ListBox.Styles>
-                    <Style Selector="ListBoxItem" x:DataType="editors:SkillPathChoice">
-                        <Setter Property="ToolTip.Tip" Value="{Binding Description}"/>
-                    </Style>
-                </ListBox.Styles>
-            </ListBox>
             <controls:UpgradeTreePanel>
                 <ContentControl controls:UpgradeTreePanel.Part="Base" controls:UpgradeTreePanel.UpgradeCount="{Binding Base.Slots.Count}"
                                 Content="{Binding Base}" ContentTemplate="{StaticResource LaneTemplate}"/>
