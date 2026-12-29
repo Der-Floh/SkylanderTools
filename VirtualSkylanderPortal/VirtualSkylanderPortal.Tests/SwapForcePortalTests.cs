@@ -20,6 +20,8 @@ public class SwapForcePortalTests
     private const string HootRanger = "2008+1001";
     private const string FreeLoop = "2001+1008";
 
+    private static readonly TimeSpan TimerResolution = TimeSpan.FromMilliseconds(16);
+
     private readonly FakeVirtualPortal _portal = new();
     private readonly FakeFigureStore _store;
     private readonly VirtualPortalService _service;
@@ -84,12 +86,12 @@ public class SwapForcePortalTests
     [Fact]
     public async Task TheHalvesOfTwoFigures_NeverComeTogether()
     {
+        await AddHootLoopAsync();
         var time = Stopwatch.StartNew();
 
-        await AddHootLoopAsync();
         await _service.AddAsync(FreeRangerTop, FreeRangerBottom);
 
-        Assert.InRange(time.Elapsed, _service.PairingTime, TimeSpan.MaxValue);
+        Assert.InRange(time.Elapsed, _service.PairingTime - TimerResolution, TimeSpan.MaxValue);
     }
 
     [Fact]
