@@ -21,12 +21,24 @@ public sealed partial class IconTests
     private static readonly string Library = Path.GetFullPath(Path.Combine(GetTestDirectory(), "..", "..", "SkylanderTools.Common.Avalonia"));
     private static readonly string IconFolder = Path.Combine(Library, "Assets", "Icons");
     private static readonly string List = File.ReadAllText(Path.Combine(Library, "Accents", "Icons.axaml"));
+    private static readonly SkyAssetService Assets = new(new EmptyPictureStore());
 
     private static readonly IReadOnlyDictionary<string, string> Icons = Directory
         .EnumerateFiles(IconFolder, "*.svg", SearchOption.AllDirectories)
         .ToDictionary(path => Path.GetRelativePath(IconFolder, path).Replace('\\', '/'), File.ReadAllText);
 
     private static IEnumerable<KeyValuePair<string, string>> SingleColourIcons => Icons.Where(icon => !icon.Key.StartsWith(ElementFolder, StringComparison.Ordinal));
+
+    private static string PlaceholderSymbol => Assets.GetSubTypeSymbol("Unknown");
+
+    private static IEnumerable<string> FigureSymbols =>
+    [
+        .. Enum.GetValues<SkylanderElement>().Select(Assets.GetElementSymbol),
+        .. Enum.GetValues<SkyObjectType>().Select(Assets.GetTypeSymbol),
+        .. Enum.GetNames<SkylanderSubType>().Select(Assets.GetSubTypeSymbol),
+        .. Enum.GetNames<ItemSubType>().Select(Assets.GetSubTypeSymbol),
+        .. Enum.GetNames<TrapSubType>().Select(Assets.GetSubTypeSymbol),
+    ];
 
     [Fact]
     public void AllIcons_AreInTheSharedLibrary()
@@ -50,19 +62,15 @@ public sealed partial class IconTests
     [AvaloniaFact]
     public void EveryIcon_IsInTheListOrBelongsToAKindOfFigure()
     {
-        var assets = new SkyAssetService(new EmptyPictureStore());
-        var symbols = new[]
-        {
-            Enum.GetValues<SkylanderElement>().Select(assets.GetElementSymbol),
-            Enum.GetValues<SkyObjectType>().Select(assets.GetTypeSymbol),
-            Enum.GetNames<SkylanderSubType>().Select(assets.GetSubTypeSymbol),
-            Enum.GetNames<ItemSubType>().Select(assets.GetSubTypeSymbol),
-            Enum.GetNames<TrapSubType>().Select(assets.GetSubTypeSymbol),
-        }.SelectMany(paths => paths);
-        var known = ListedFile.Matches(List).Select(file => file.Groups[1].Value).Concat(symbols.Select(path => path[IconsUri.Length..]));
+        var known = ListedFile.Matches(List).Select(file => file.Groups[1].Value)
+            .Concat(FigureSymbols.Append(PlaceholderSymbol).Select(path => path[IconsUri.Length..]));
 
         Assert.Equal(Icons.Keys.Order(StringComparer.Ordinal), known.Distinct().Order(StringComparer.Ordinal));
     }
+
+    [AvaloniaFact]
+    public void EveryKindOfFigure_HasItsOwnSymbol()
+        => Assert.DoesNotContain(PlaceholderSymbol, FigureSymbols);
 
     [Fact]
     public void EveryIconInTheList_IsUsed()
