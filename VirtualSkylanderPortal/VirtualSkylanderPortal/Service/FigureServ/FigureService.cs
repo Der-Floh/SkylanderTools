@@ -46,8 +46,8 @@ public sealed class FigureService(ISkylanderRepository repository, ISkyAssetServ
 
     private static IReadOnlyList<FigureGroup> CreateGroups<TEntry>(IEnumerable<TEntry> entries, Func<TEntry, FigureItem> describe) where TEntry : SkyObjectEntry
         => [.. entries
-            .GroupBy(entry => entry.Id)
-            .Select(variants => CreateGroup([.. variants.OrderBy(variant => variant.VariantNumber).Select(describe)]))
+            .GroupBy(entry => (entry.Type, GetCharacterName(entry)))
+            .Select(variants => CreateGroup([.. variants.OrderBy(variant => variant.VariantNumber).ThenBy(variant => variant.Id).Select(describe)]))
             .OrderBy(group => group.DefaultVariant.Entry!.Type)
             .ThenBy(group => group.DefaultVariant.Entry!.Element?.ToString(), StringComparer.OrdinalIgnoreCase)
             .ThenBy(group => group.DefaultVariant.Entry!.Id)];
@@ -58,13 +58,12 @@ public sealed class FigureService(ISkylanderRepository repository, ISkyAssetServ
         return new FigureGroup(variants, variants.Single(variant => variant.Entry == defaultVariant));
     }
 
+    private FigureItem Describe(SkyObjectEntry entry) => new(entry, GetCharacterName(entry), assetService.GetFigurePicture(entry));
+
     // In Spyro's Adventure, variants such as "Legendary" are characters of their own, so only the full name
     // tells them apart. Later games keep them as variants of one character.
-    private FigureItem Describe(SkyObjectEntry entry)
-    {
-        var name = entry.Game == SkylanderGame.SpyrosAdventure ? entry.DisplayName : entry.BaseName;
-        return new FigureItem(entry, name ?? $"Unknown (ID {entry.Id})", assetService.GetFigurePicture(entry));
-    }
+    private static string GetCharacterName(SkyObjectEntry entry)
+        => (entry.Game == SkylanderGame.SpyrosAdventure ? entry.DisplayName : entry.BaseName) ?? $"Unknown (ID {entry.Id})";
 
     private FigureItem DescribeWhole(SkylanderEntry top)
     {

@@ -38,6 +38,25 @@ public class FigureServiceTests
     }
 
     [Fact]
+    public void GetFigures_ShowsNoTwoCardsWithTheSameName()
+        => Assert.All(TestCatalog.Figures.Games, game =>
+        {
+            var names = TestCatalog.Figures.GetFigures(game.Game).Select(group => group.DefaultVariant.Name).ToList();
+            Assert.Equal(names.Distinct(), names);
+        });
+
+    [Theory]
+    [InlineData(SkylanderGame.Superchargers, "Nightfall", 3427, 0x4100, new[] { 3427, 3527 })]
+    [InlineData(SkylanderGame.Imaginators, "Create Your Own Skylander", 660, 0x5001, new[] { 660, 661 })]
+    public void GetFigures_PutsTheIdsOfACharacterTogether(SkylanderGame game, string name, int defaultId, int defaultVariant, int[] ids)
+    {
+        var group = Assert.Single(TestCatalog.Figures.GetFigures(game), group => group.DefaultVariant.Name == name);
+
+        Assert.Equal((defaultId, defaultVariant), (group.DefaultVariant.Entry!.Id!.Value, group.DefaultVariant.Entry.VariantNumber!.Value));
+        Assert.Equal(ids, group.Variants.Select(variant => (int)variant.Entry!.Id!.Value).Distinct());
+    }
+
+    [Fact]
     public void GetFigures_ListsSwapForceFiguresAsAWhole()
     {
         var figures = TestCatalog.Figures.GetFigures(SkylanderGame.SwapForce).SelectMany(group => group.Variants).Where(figure => figure.SwapForce is not null).ToList();
