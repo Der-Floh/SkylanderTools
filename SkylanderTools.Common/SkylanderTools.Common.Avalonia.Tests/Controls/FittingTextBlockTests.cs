@@ -11,10 +11,12 @@ namespace SkylanderTools.Common.Avalonia.Tests.Controls;
 
 public sealed class FittingTextBlockTests
 {
+    private static readonly FontFamily BundledFont = new("fonts:Inter#Inter");
+
     [AvaloniaTheory]
     [InlineData("Scarecrow Booby Trap", 200, 1)]
     [InlineData("Scarecrow Booby Trap", 70, 2)]
-    [InlineData("Abra-ca-STAB-bra", 100, 2)]
+    [InlineData("Abra-ca-STAB-bra", 80, 2)]
     [InlineData("", 100, 1)]
     public void TextWhoseWordsFit_KeepsItsSize(string text, double width, int expectedLines)
     {
@@ -64,7 +66,7 @@ public sealed class FittingTextBlockTests
     private static FittingTextBlock Show(string text, double width, TextAlignment alignment = TextAlignment.Left)
     {
         var block = new FittingTextBlock { Text = text, MaxFontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = alignment };
-        new Window { Width = width, Height = 100, Content = block }.Show();
+        new Window { Width = width, Height = 100, FontFamily = BundledFont, Content = block }.Show();
         return block;
     }
 }

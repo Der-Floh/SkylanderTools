@@ -17,6 +17,7 @@ internal sealed class TestApp : Application
         => AppBuilder.Configure<TestApp>()
             .UseSkia()
             .UseHarfBuzz()
+            .WithInterFont()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 
     public override void Initialize() => Styles.Add(new SkyTheme());
