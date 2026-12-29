@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +15,7 @@ using VirtualSkylanderPortal.Service.PortalServ;
 namespace VirtualSkylanderPortal.ViewModels;
 
 /// <summary>The portal panel. It always shows what the emulator reports, never what the app assumes.</summary>
-public sealed partial class SkylanderPortalViewModel : ViewModelBase
+public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTarget
 {
     private readonly IVirtualPortalService _portalService;
     private readonly IFigureService _figureService;
@@ -22,8 +23,8 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
     /// <summary>Raised when other figures are on the portal than before.</summary>
     public event Action? FiguresChanged;
 
-    /// <summary>The slots of the portal.</summary>
-    public IReadOnlyList<PortalSlotViewModel> Slots { get; }
+    /// <summary>The places on the portal.</summary>
+    public IReadOnlyList<PortalPlaceViewModel> Places { get; }
 
     /// <summary>The name of the emulator that the app is connected to, or <see langword="null"/> if there is none.</summary>
     [ObservableProperty]
@@ -34,14 +35,34 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool IsOffline { get; private set; }
 
+    /// <summary>The half that the user is picking another one for, or <see langword="null"/> if there is none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSwapping))]
+    [NotifyCanExecuteChangedFor(nameof(CancelSwapCommand))]
+    public partial HalfSwapViewModel? Swap { get; private set; }
+
     public bool IsConnected => PortalName is not null;
 
     public string ConnectionText => IsConnected ? $"{PortalName} connected" : "Not connected";
 
     public string StatusText => IsConnected ? $"Connected to {PortalName}" : "Looking for RPCS3…";
 
-    /// <summary>How many slots are taken, as text.</summary>
-    public string Summary => $"{Slots.Count(slot => slot.IsOccupied)} of {Slots.Count}";
+    /// <summary>How many places are taken, as text.</summary>
+    public string Summary => $"{Places.Count(place => place.IsOccupied)} of {Places.Count}";
+
+    /// <summary>Whether there is a SWAP Force figure on the portal, the halves of which can be swapped.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HintText))]
+    public partial bool HasSwapForceFigure { get; private set; }
+
+    public string HintText => HasSwapForceFigure
+        ? "Click the top or the bottom of a SWAP Force figure on the portal to swap that half, or drag another SWAP Force figure onto it."
+        : "Click a figure to put it on the portal and click it again to take it off. You can also drag it onto a place.";
+
+    public bool IsSwapping => Swap is not null;
+
+    /// <inheritdoc/>
+    public bool CanDragFigures => true;
 
     /// <summary>Creates the panel.</summary>
     public SkylanderPortalViewModel(
@@ -52,11 +73,14 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
     {
         _portalService = portalService;
         _figureService = figureService;
-        Slots = [.. Enumerable.Range(0, portalService.SlotCount).Select(index => new PortalSlotViewModel(index, RemoveAsync))];
+        Places = [.. Enumerable.Range(0, portalService.PlaceCount).Select(index => new PortalPlaceViewModel(index, RemoveAsync, ToggleSwap))];
     }
 
-    /// <summary>Whether a figure is on the portal.</summary>
-    public bool Contains(SkyObjectEntry entry) => Slots.Any(slot => slot.Figure?.Entry == entry);
+    /// <summary>Whether any part of a figure is on the portal.</summary>
+    public bool Contains(FigureItem figure) => Places.Any(place => place.Figure?.Chips.Intersect(figure.Chips).Any() == true);
+
+    /// <inheritdoc/>
+    public string GetToggleLabel(bool isInUse) => isInUse ? "Take off the portal" : "Put on the portal";
 
     /// <summary>Shows what is on the portal right now, which has to be repeated regularly to follow the
     /// emulator. Tells the user when a portal appears.</summary>
@@ -79,22 +103,37 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Places a figure on the first free slot.</summary>
-    public Task AddAsync(SkyObjectEntry entry) => RunAsync(() => _portalService.AddAsync(entry));
+    /// <summary>Takes a figure off the portal, or adds it if no part of it is there.</summary>
+    public Task ToggleAsync(FigureItem figure) => RunAsync(() => _portalService.ToggleAsync(figure.Chips));
 
-    /// <summary>Removes a figure that is on the portal, or adds it if it isn't.</summary>
-    public Task ToggleAsync(SkyObjectEntry entry) => RunAsync(() => _portalService.ToggleAsync(entry));
-
-    /// <summary>Ends the dragging of a figure: places it on the slot it was dropped on, or takes it off the
-    /// portal if it was dragged from a slot to somewhere else.</summary>
+    /// <summary>Ends the dragging of a figure: puts it on the place it was dropped on, or takes it off the portal if it was dragged from a place to
+    /// somewhere else.</summary>
     /// <param name="source">What the figure was dragged from.</param>
-    /// <param name="target">The slot below the pointer, or <see langword="null"/> if there is none.</param>
-    public Task DropAsync(IFigureSource source, PortalSlotViewModel? target) => (source, target) switch
+    /// <param name="target">The place below the pointer, or <see langword="null"/> if there is none.</param>
+    /// <param name="half">The half of a SWAP Force figure to swap, or <see langword="null"/> to replace whatever is on the place.</param>
+    public Task DropAsync(IFigureSource source, PortalPlaceViewModel? target, SwapForceHalf? half = null) => (source, target) switch
     {
-        (PortalSlotViewModel slot, null) => RemoveAsync(slot),
-        ({ Figure.Entry: { } entry }, { } slot) when slot != source => RunAsync(() => _portalService.PlaceAsync(entry, slot.Index)),
+        (PortalPlaceViewModel place, null) => RemoveAsync(place),
+        ({ Figure.SwapForce: { } swapForce }, { } place) when half is not null => swapForce.Halves.FirstOrDefault(entry => entry.Half == half) is { } newHalf
+            ? RunAsync(() => _portalService.SwapAsync(place.Index, newHalf))
+            : Task.CompletedTask,
+        ({ Figure: { Chips.Count: > 0 } figure }, { } place) when place != source => RunAsync(() => _portalService.PlaceAsync(place.Index, figure.Chips)),
         _ => Task.CompletedTask,
     };
+
+    /// <summary>Moves on to the next half that can be swapped, and ends after the last one. For controllers, which can't point at a half.</summary>
+    public void SwapNextHalf()
+    {
+        var halves = Places.Where(place => place.HasHalves).SelectMany(place => new[] { (Place: place, Half: SwapForceHalf.Top), (Place: place, Half: SwapForceHalf.Bottom) }).ToList();
+        if (halves.Count == 0)
+        {
+            Notifications.ShowWarning("Put a SWAP Force figure on the portal to swap its halves.");
+            return;
+        }
+
+        var next = Swap is null ? 0 : halves.IndexOf((Swap.Place, Swap.Half)) + 1;
+        Swap = next < halves.Count ? CreateSwap(halves[next].Place, halves[next].Half) : null;
+    }
 
     /// <summary>Removes the figures of a game that the app has placed. While the portal is empty, a missing
     /// emulator isn't worth a message.</summary>
@@ -105,18 +144,37 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase
         {
             Show(await _portalService.RemoveGameAsync(game));
         }
-        catch (VirtualPortalException) when (!Slots.Any(slot => slot.IsOccupied)) { }
+        catch (VirtualPortalException) when (!Places.Any(place => place.IsOccupied)) { }
     });
 
-    private Task RemoveAsync(PortalSlotViewModel slot) => RunAsync(() => _portalService.RemoveAsync(slot.Index));
+    [RelayCommand(CanExecute = nameof(IsSwapping))]
+    private void CancelSwap() => Swap = null;
+
+    private void ToggleSwap(PortalPlaceViewModel place, SwapForceHalf half) => Swap = Swap?.Place == place && Swap.Half == half ? null : CreateSwap(place, half);
+
+    private HalfSwapViewModel CreateSwap(PortalPlaceViewModel place, SwapForceHalf half)
+        => new(place, half, newHalf => RunAsync(() => _portalService.SwapAsync(place.Index, newHalf)), CancelSwap);
+
+    private Task RemoveAsync(PortalPlaceViewModel place) => RunAsync(() => _portalService.RemoveAsync(place.Index));
 
     private Task RunAsync(Func<Task<PortalState>> request) => RunGuardedAsync(async () => Show(await request()));
 
     private void Show(PortalState? state)
     {
-        foreach (var slot in Slots)
-            slot.Figure = state?.Figures.FirstOrDefault(figure => figure.Slot == slot.Index) is { } figure ? _figureService.Describe(figure) : null;
+        foreach (var place in Places)
+            place.Figure = state?.Figures.FirstOrDefault(figure => figure.Place == place.Index) is { } figure ? _figureService.Describe(figure.Chips) : null;
+        if (Swap is not null && Swap.Place.Figure != Swap.Figure)
+            Swap = null;
         OnPropertyChanged(nameof(Summary));
+        HasSwapForceFigure = Places.Any(place => place.HasHalves);
         FiguresChanged?.Invoke();
+    }
+
+    partial void OnSwapChanged(HalfSwapViewModel? oldValue, HalfSwapViewModel? newValue)
+    {
+        if (oldValue is not null)
+            oldValue.Place.SwappedHalf = null;
+        if (newValue is not null)
+            newValue.Place.SwappedHalf = newValue.Half;
     }
 }

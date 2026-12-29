@@ -4,6 +4,7 @@ using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.PortalServ;
@@ -17,13 +18,14 @@ namespace VirtualSkylanderPortal.Tests;
 public class SkylanderListViewModelTests
 {
     private readonly FakeVirtualPortal _portal = new();
+    private readonly SkylanderPortalViewModel _portalPanel;
     private readonly SkylanderListsViewModel _lists;
 
     public SkylanderListViewModelTests()
     {
-        var service = new VirtualPortalService(new VirtualPortalSelector([_portal]), new FakeFigureStore(_portal), TestCatalog.Repository);
-        var portal = new SkylanderPortalViewModel(service, TestCatalog.Figures, new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
-        _lists = new SkylanderListsViewModel(TestCatalog.Figures, new FakeAssetService(), portal);
+        var service = _portal.CreateService();
+        _portalPanel = new SkylanderPortalViewModel(service, TestCatalog.Figures, new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
+        _lists = new SkylanderListsViewModel(TestCatalog.Figures, new FakeAssetService(), _portalPanel);
         List.ColumnCount = 4;
     }
 
@@ -207,7 +209,7 @@ public class SkylanderListViewModelTests
         Assert.Same(figure, card.Figure);
         Assert.Equal(["Water"], List.Elements.Tags.Where(tag => tag.IsSelected).Select(tag => tag.Name));
         Assert.Equal(["Trap"], List.Kinds.Tags.Where(tag => tag.IsSelected).Select(tag => tag.Name));
-        Assert.Equal([SkylanderGame.TrapTeam], _lists.Opened.Where(list => list.IsShown).Select(list => list.Game));
+        Assert.Same(List, Assert.Single(_lists.Opened, list => list.IsShown));
     }
 
     [Fact]
@@ -248,6 +250,92 @@ public class SkylanderListViewModelTests
         await List.ToggleHighlightedAsync();
         Assert.Empty(_portal.Content);
     }
+
+    [Fact]
+    public async Task SwappingAHalf_ShowsTheHalvesToPickFrom()
+    {
+        await PutOnPortalAsync("Hoot Loop");
+        var figures = List;
+
+        _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Bottom);
+        Assert.NotSame(figures, List);
+        Assert.Same(_portalPanel.Swap, List.Swap);
+        Assert.Equal("16 bottom halves", List.Summary);
+        Assert.False(List.Kinds.IsUseful);
+        Assert.Equal(["Hoot Loop"], List.VisibleItems.Where(item => item.IsPlaced).Select(item => item.Figure.Name));
+        Assert.All(List.VisibleItems, item => Assert.NotNull(item.Details));
+        Assert.All(List.VisibleItems, item => Assert.Null(((IFigureSource)item).Figure));
+
+        await FindCard("Hoot Ranger").ToggleCommand.ExecuteAsync(null);
+        Assert.Equal("Hoot Ranger", _portalPanel.Places[0].Figure?.Name);
+        Assert.Same(figures, List);
+        Assert.Equal([figures], _lists.Opened.Where(list => list.IsShown));
+        Assert.DoesNotContain(_lists.Opened, list => list.Swap is not null);
+        Assert.Equal(["Free Ranger", "Hoot Loop"], List.VisibleItems.Where(item => item.IsPlaced).Select(item => item.Figure.Name).Order());
+    }
+
+    [Fact]
+    public async Task SwappingAHalf_LeavesTheListOfTheGameAsItWas()
+    {
+        await PutOnPortalAsync("Hoot Loop");
+        _lists.Search.Text = "loop";
+        Find(List.Elements, "Magic").IsSelected = true;
+        var visible = List.VisibleItems;
+
+        _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Top);
+        Assert.Empty(_lists.Search.Text);
+        _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Bottom);
+        Assert.Equal("16 bottom halves", List.Summary);
+        _lists.Search.Text = "climb";
+        Assert.Equal(["Hoot Buckler", "Hoot Rise"], List.VisibleItems.Select(item => item.Figure.Name).Order());
+
+        _portalPanel.CancelSwapCommand.Execute(null);
+        Assert.Equal("loop", _lists.Search.Text);
+        Assert.Same(visible, List.VisibleItems);
+        Assert.Equal("Hoot Loop", _portalPanel.Places[0].Figure?.Name);
+    }
+
+    [Fact]
+    public async Task SwappingAHalf_EndsWithTheHalfThatIsThereOrWithAnotherGame()
+    {
+        await PutOnPortalAsync("Hoot Loop");
+
+        _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Top);
+        await FindCard("Hoot Loop").ToggleCommand.ExecuteAsync(null);
+        Assert.False(_portalPanel.IsSwapping);
+        Assert.Equal("Hoot Loop", _portalPanel.Places[0].Figure?.Name);
+
+        _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Top);
+        _lists.Show(SkylanderGame.Giants);
+        Assert.False(_portalPanel.IsSwapping);
+        Assert.Null(List.Swap);
+        Assert.DoesNotContain(List.VisibleItems, item => item.Entry.Game != SkylanderGame.Giants);
+    }
+
+    [Fact]
+    public async Task SpecialVersions_CanBePickedAsAHalf()
+    {
+        await PutOnPortalAsync("Hoot Loop");
+        _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Top);
+
+        _lists.Search.Text = "Dark Blast";
+        await FindCard("Dark Blast Loop").ToggleCommand.ExecuteAsync(null);
+        Assert.Equal("Dark Blast Loop", _portalPanel.Places[0].Figure?.Name);
+
+        _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Bottom);
+        var card = List.VisibleItems.Single(item => item.Figure.Name == "Dark Blast Zone");
+        Assert.Equal("Rocket", card.Details);
+        card.ChooseNextVariant();
+        Assert.Equal(("Dark Blast Zone", "Rocket · Dark"), (card.Figure.Name, card.Details));
+    }
+
+    private async Task PutOnPortalAsync(string name)
+    {
+        _lists.Show(SkylanderGame.SwapForce);
+        await FindCard(name).ToggleCommand.ExecuteAsync(null);
+    }
+
+    private SkylanderItemViewModel FindCard(string name) => List.VisibleItems.Single(item => item.Figure.Name == name);
 
     private static FilterTagViewModel Find(FilterGroupViewModel group, string name) => group.Tags.Single(tag => tag.Name == name);
 }

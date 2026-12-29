@@ -13,6 +13,13 @@
 
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Classes="filters">
+            <Border Classes="banner active" IsVisible="{Binding Swap, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <DockPanel>
+                    <shared:SvgIcon Source="{StaticResource SwapIcon}"/>
+                    <Button Classes="text" DockPanel.Dock="Right" Content="Cancel" Command="{Binding Swap.CancelCommand}"/>
+                    <TextBlock Text="{Binding Swap.Title}"/>
+                </DockPanel>
+            </Border>
             <ScrollViewer Classes="filter-row">
                 <ItemsControl Classes="elements" Classes.filtering="{Binding Elements.HasSelection}" ItemsSource="{Binding Elements.Tags}">
                     <ItemsControl.ItemsPanel>

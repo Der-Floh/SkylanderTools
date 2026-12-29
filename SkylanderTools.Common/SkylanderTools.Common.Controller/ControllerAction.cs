@@ -27,6 +27,9 @@ public enum ControllerAction
     /// <summary>Show the next variant of the selected figure.</summary>
     NextVariant,
 
+    /// <summary>Pick another half for a SWAP Force figure on the portal.</summary>
+    SwapHalf,
+
     /// <summary>Switch to the previous game.</summary>
     PreviousGame,
 

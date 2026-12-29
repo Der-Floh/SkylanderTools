@@ -1,4 +1,5 @@
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Extensions;
 
 using VirtualSkylanderPortal.Core;
@@ -20,7 +21,8 @@ public class FigureServiceTests
         var actual = TestCatalog.Figures.Games
             .SelectMany(game => TestCatalog.Figures.GetFigures(game.Game))
             .SelectMany(group => group.Variants)
-            .Select(variant => (variant.Entry!.Game, variant.Entry.Id, variant.Entry.VariantNumber));
+            .SelectMany(variant => variant.Chips)
+            .Select(chip => (chip.Game, chip.Id, chip.VariantNumber));
 
         Assert.Equal(expected.Order(), actual.Order());
     }
@@ -33,6 +35,35 @@ public class FigureServiceTests
         Assert.Contains(groups, group => group.Variants.Count > 1);
         Assert.All(groups, group => Assert.Single(group.Variants.Select(variant => variant.Entry!.Id).Distinct()));
         Assert.All(groups, group => Assert.Contains(group.DefaultVariant, group.Variants));
+    }
+
+    [Fact]
+    public void GetFigures_ListsSwapForceFiguresAsAWhole()
+    {
+        var figures = TestCatalog.Figures.GetFigures(SkylanderGame.SwapForce).SelectMany(group => group.Variants).Where(figure => figure.SwapForce is not null).ToList();
+
+        Assert.Equal(16, figures.Select(figure => figure.Name).Distinct().Count());
+        Assert.All(figures, figure =>
+        {
+            Assert.DoesNotContain("(", figure.Name);
+            Assert.Equal(figure.Entry!.IconPath, figure.Picture);
+            Assert.Equal((figure.Name, figure.Entry.VariantId), (figure.SwapForce!.Bottom!.WholeBaseName, figure.SwapForce.Bottom.VariantId));
+        });
+    }
+
+    [Fact]
+    public void GetHalves_LookLikeTheFigureThatComesOut()
+    {
+        var hootRanger = TestCatalog.Describe(TestCatalog.HootLoopTop, TestCatalog.FreeRangerBottom).SwapForce!;
+
+        var tops = TestCatalog.Figures.GetHalves(SwapForceHalf.Top, hootRanger);
+        var bottoms = TestCatalog.Figures.GetHalves(SwapForceHalf.Bottom, hootRanger);
+
+        Assert.Equal((16, 16), (tops.Count, bottoms.Count));
+        Assert.All(tops, top => Assert.EndsWith(" Ranger", top.DefaultVariant.Name));
+        Assert.All(bottoms, bottom => Assert.StartsWith("Hoot ", bottom.DefaultVariant.Name));
+        Assert.Contains(tops, top => top.DefaultVariant is { Entry.Id: 2015, Name: "Wash Ranger", Picture: "2015+1001" });
+        Assert.Contains(bottoms, bottom => bottom.DefaultVariant is { Entry.Id: 1015, Name: "Hoot Buckler", Picture: "2008+1015" });
     }
 
     [Fact]
@@ -59,7 +90,7 @@ public class FigureServiceTests
     [Fact]
     public void Describe_NamesAnUnknownFigureByItsId()
     {
-        var item = TestCatalog.Figures.Describe(new LoadedFigure(0, 9999, 0));
+        var item = TestCatalog.Figures.Describe([new LoadedFigure(0, 9999, 0)]);
 
         Assert.Null(item.Entry);
         Assert.Contains("9999", item.Name);

@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -45,6 +47,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SelectedItem = SelectedGame;
         // The search box is always there, but the settings would hide what it finds.
         Figures.Search.PropertyChanged += (_, _) => CloseSettings();
+        Portal.PropertyChanged += OnPortalChanged;
 
         foreach (var controller in _controllerServices)
         {
@@ -81,15 +84,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsSettingsOpen => SelectedItem == _settingsItem;
 
-    /// <summary>What the buttons of a controller do.</summary>
-    public IReadOnlyList<KeyHint> ControllerHints { get; } =
-    [
-        new("A", "Put on / take off"),
-        new("X", "Next variant"),
-        new("LB", "Previous game"),
-        new("RB", "Next game"),
-        new("B", "Done"),
-    ];
+    /// <summary>What the buttons of a controller do right now.</summary>
+    public IReadOnlyList<KeyHint> ControllerHints => Portal.IsSwapping
+        ? [new("A", "Take this half"), new("X", "Next variant"), new("Y", "Next half"), new("B", "Cancel")]
+        :
+        [
+            new("A", "Put on / take off"),
+            new("X", "Next variant"),
+            .. Portal.HasSwapForceFigure ? [new KeyHint("Y", "Swap a half")] : Array.Empty<KeyHint>(),
+            new("LB", "Previous game"),
+            new("RB", "Next game"),
+            new("B", "Done"),
+        ];
 
     /// <inheritdoc/>
     public void Dispose()
@@ -120,6 +126,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _ = Portal.RemoveGameAsync(oldValue.Info.Game);
     }
 
+    private void OnPortalChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(SkylanderPortalViewModel.IsSwapping) or nameof(SkylanderPortalViewModel.HasSwapForceFigure))
+            OnPropertyChanged(nameof(ControllerHints));
+    }
+
     private void OnControllerAction(object? sender, ControllerAction action)
         => Dispatcher.UIThread.Post(() => Handle(action));
 
@@ -138,6 +150,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         switch (action)
         {
+            case ControllerAction.ExitPortalMode when Portal.IsSwapping:
+                Portal.CancelSwapCommand.Execute(null);
+                break;
             case ControllerAction.TogglePortalMode or ControllerAction.ExitPortalMode:
                 figures.StopNavigation();
                 break;
@@ -146,6 +161,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 break;
             case ControllerAction.NextVariant:
                 item.ChooseNextVariant();
+                break;
+            case ControllerAction.SwapHalf:
+                Portal.SwapNextHalf();
                 break;
             case ControllerAction.PreviousGame:
                 SelectGame(offset: -1);

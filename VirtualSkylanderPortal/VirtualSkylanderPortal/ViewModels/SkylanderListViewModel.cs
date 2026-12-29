@@ -14,27 +14,25 @@ using VirtualSkylanderPortal.Service.FigureServ;
 
 namespace VirtualSkylanderPortal.ViewModels;
 
-/// <summary>The figures of a game, with filters, a search and a selection for controllers.</summary>
-public sealed partial class SkylanderListViewModel : ObservableObject
+/// <summary>The figures of a game or the halves to pick from, with filters, a search and a selection for controllers.</summary>
+public sealed partial class SkylanderListViewModel : ObservableObject, IDisposable
 {
     private readonly ISkyAssetService _assetService;
-    private readonly SkylanderPortalViewModel _portal;
+    private readonly IFigureTarget _target;
     private readonly FigureSearchViewModel _search;
     private readonly IReadOnlyList<SkylanderItemViewModel> _items;
     private SkylanderItemViewModel? _lastHighlightedItem;
 
-    /// <param name="game">The game whose figures are listed.</param>
-    /// <param name="figureService">Provides the figures.</param>
+    /// <param name="figures">The figures to list.</param>
+    /// <param name="target">What the cards of the figures are for.</param>
     /// <param name="assetService">Provides the symbols of the filters.</param>
-    /// <param name="portal">The portal that figures are put on.</param>
     /// <param name="search">The search that narrows the list down.</param>
-    public SkylanderListViewModel(SkylanderGame game, IFigureService figureService, ISkyAssetService assetService, SkylanderPortalViewModel portal, FigureSearchViewModel search)
+    public SkylanderListViewModel(IReadOnlyList<FigureGroup> figures, IFigureTarget target, ISkyAssetService assetService, FigureSearchViewModel search)
     {
-        Game = game;
         _assetService = assetService;
-        _portal = portal;
+        _target = target;
         _search = search;
-        _items = [.. figureService.GetFigures(game).Select(group => new SkylanderItemViewModel(group, portal))];
+        _items = [.. figures.Select(group => new SkylanderItemViewModel(group, target))];
         Elements = CreateElementFilters();
         Kinds = CreateKindFilters();
         Refresh();
@@ -42,10 +40,11 @@ public sealed partial class SkylanderListViewModel : ObservableObject
         Elements.Changed += Refresh;
         Kinds.Changed += Refresh;
         search.PropertyChanged += OnSearchChanged;
-        portal.FiguresChanged += UpdatePlaced;
+        target.FiguresChanged += UpdatePlaced;
     }
 
-    public SkylanderGame Game { get; }
+    /// <summary>The swap that the list is for, or <see langword="null"/> if it is that of a game.</summary>
+    public HalfSwapViewModel? Swap => _target as HalfSwapViewModel;
 
     /// <summary>Whether this is the list that is shown.</summary>
     [ObservableProperty]
@@ -68,7 +67,7 @@ public sealed partial class SkylanderListViewModel : ObservableObject
     public bool HasNoMatches => VisibleItems.Count == 0;
 
     /// <summary>How many cards are visible, as text.</summary>
-    public string Summary => IsFiltered ? $"{VisibleItems.Count} of {_items.Count} figures" : $"{_items.Count} figures";
+    public string Summary => IsFiltered ? $"{VisibleItems.Count} of {_items.Count} {ItemName}" : $"{_items.Count} {ItemName}";
 
     /// <summary>The card that is selected with a controller, or <see langword="null"/> while none is in use.</summary>
     [ObservableProperty]
@@ -82,6 +81,20 @@ public sealed partial class SkylanderListViewModel : ObservableObject
     public int ColumnCount { get; set; } = 1;
 
     private string SearchText => _search.Text.Trim();
+
+    private string ItemName => Swap?.Half switch
+    {
+        SwapForceHalf.Top => "top halves",
+        SwapForceHalf.Bottom => "bottom halves",
+        _ => "figures",
+    };
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _search.PropertyChanged -= OnSearchChanged;
+        _target.FiguresChanged -= UpdatePlaced;
+    }
 
     /// <summary>Shows the list as it was left, unless other figures match the search now.</summary>
     public void Show()
@@ -132,9 +145,9 @@ public sealed partial class SkylanderListViewModel : ObservableObject
             HighlightedItem = VisibleItems[Math.Min(index, VisibleItems.Count - 1)];
     }
 
-    /// <summary>Places the selected figure on the portal, or removes it if it is already there.</summary>
+    /// <summary>Does what a click on the selected card would do.</summary>
     public Task ToggleHighlightedAsync()
-        => HighlightedItem is { } item ? _portal.ToggleAsync(item.Entry) : Task.CompletedTask;
+        => HighlightedItem is { } item ? _target.ToggleAsync(item.Figure) : Task.CompletedTask;
 
     /// <summary>Drops all filters and the search.</summary>
     [RelayCommand]

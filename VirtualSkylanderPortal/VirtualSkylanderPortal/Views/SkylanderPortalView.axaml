@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:catalog="using:SkylanderTools.Common.Core.Data.Catalog"
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
@@ -18,15 +19,15 @@
 
             <Panel Classes="disc" Classes.offline="{Binding IsOffline}">
                 <Image Source="/Assets/portal.webp"/>
-                <ItemsControl ItemsSource="{Binding Slots}">
+                <ItemsControl ItemsSource="{Binding Places}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Classes="slots"/>
+                            <UniformGrid Classes="places"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="vm:PortalSlotViewModel">
-                            <Panel Classes="slot" Classes.occupied="{Binding IsOccupied}">
+                        <DataTemplate DataType="vm:PortalPlaceViewModel">
+                            <Panel Classes="place" Classes.occupied="{Binding IsOccupied}">
                                 <Panel Classes="free" IsVisible="{Binding !IsOccupied}">
                                     <Ellipse/>
                                     <TextBlock Text="{Binding Number}"/>
@@ -34,10 +35,20 @@
                                 <Panel IsVisible="{Binding IsOccupied}">
                                     <Panel.ContextMenu>
                                         <ContextMenu>
+                                            <MenuItem Header="{Binding SwapTopLabel}" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Top}" IsVisible="{Binding HasHalves}"/>
+                                            <MenuItem Header="{Binding SwapBottomLabel}" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Bottom}" IsVisible="{Binding HasHalves}"/>
                                             <MenuItem Header="Take off the portal" Command="{Binding RemoveCommand}"/>
                                         </ContextMenu>
                                     </Panel.ContextMenu>
                                     <shared:AssetImage Picture="{Binding Figure.Picture}"/>
+                                    <UniformGrid Rows="2" IsVisible="{Binding HasHalves}">
+                                        <Button Name="TopHalf" Classes="half" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Top}"
+                                                ToolTip.Tip="{Binding SwapTopLabel}" AutomationProperties.Name="{Binding SwapTopLabel}"/>
+                                        <Button Name="BottomHalf" Classes="half" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Bottom}"
+                                                ToolTip.Tip="{Binding SwapBottomLabel}" AutomationProperties.Name="{Binding SwapBottomLabel}"/>
+                                    </UniformGrid>
+                                    <Arc Classes="target-ring top" Classes.hovered="{Binding #TopHalf.IsPointerOver}" Classes.swapped="{Binding IsTopSwapped}"/>
+                                    <Arc Classes="target-ring bottom" Classes.hovered="{Binding #BottomHalf.IsPointerOver}" Classes.swapped="{Binding IsBottomSwapped}"/>
                                     <Border Classes="tag">
                                         <TextBlock Text="{Binding Figure.Name}"/>
                                     </Border>
@@ -53,8 +64,7 @@
             </Panel>
 
             <Panel Classes="hint">
-                <TextBlock Classes="damp" IsVisible="{Binding !IsOffline}"
-                           Text="Click a figure to put it on the portal and click it again to take it off. You can also drag it onto a place."/>
+                <TextBlock Classes="damp" Text="{Binding HintText}" IsVisible="{Binding !IsOffline}"/>
             </Panel>
             <Border Classes="offline-help" IsVisible="{Binding IsOffline}">
                 <StackPanel>

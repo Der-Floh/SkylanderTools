@@ -7,40 +7,45 @@ namespace VirtualSkylanderPortal.Service.PortalServ;
 
 /// <summary>What is on the virtual portal.</summary>
 /// <param name="PortalName">The name of the program that emulates the portal.</param>
-/// <param name="Figures">The figures on the slots that the app uses.</param>
-public sealed record PortalState(string PortalName, IReadOnlyList<LoadedFigure> Figures);
+/// <param name="Figures">The figures on the places that the app uses.</param>
+public sealed record PortalState(string PortalName, IReadOnlyList<PlacedFigure> Figures);
 
-/// <summary>Moves figures onto and off the virtual portal that is available. Requests run one after another
-/// in the order they were made, and each one returns what is on the portal afterwards. They fail with a
+/// <summary>Moves figures onto and off the virtual portal that is available. A figure consists of one chip, or of both halves of a SWAP Force
+/// figure. Requests run one after another in the order they were made, and each one returns what is on the portal afterwards. They fail with a
 /// <see cref="VirtualPortalException"/> if no portal is available or if it refuses the request.</summary>
 public interface IVirtualPortalService
 {
-    /// <summary>How many slots the app uses. Figures on further slots are left alone.</summary>
-    int SlotCount { get; }
+    /// <summary>How many figures fit on the portal.</summary>
+    int PlaceCount { get; }
 
     /// <summary>Asks what is on the portal.</summary>
     Task<PortalState> GetStateAsync();
 
-    /// <summary>Places a figure on the first free slot. Does nothing if it is already on the portal.</summary>
-    /// <param name="entry">The figure's catalog entry.</param>
-    Task<PortalState> AddAsync(SkyObjectEntry entry);
+    /// <summary>Puts a figure on the first free place. Does nothing if any part of it is already on the portal.</summary>
+    /// <param name="chips">The catalog entries of the figure's chips.</param>
+    Task<PortalState> AddAsync(params IReadOnlyList<SkyObjectEntry> chips);
 
-    /// <summary>Places a figure on a certain slot, replacing the figure there. A figure that is already on
-    /// another slot is moved, unless it was loaded from a file that doesn't belong to the app.</summary>
-    /// <param name="entry">The figure's catalog entry.</param>
-    /// <param name="slot">The zero-based slot.</param>
-    Task<PortalState> PlaceAsync(SkyObjectEntry entry, int slot);
+    /// <summary>Puts a figure on a certain place, replacing the figure there. Figures on other places that a part of it is in use for are taken off,
+    /// unless they were loaded from files that don't belong to the app.</summary>
+    /// <param name="place">The zero-based place.</param>
+    /// <param name="chips">The catalog entries of the figure's chips.</param>
+    Task<PortalState> PlaceAsync(int place, params IReadOnlyList<SkyObjectEntry> chips);
 
-    /// <summary>Removes a figure that is on the portal, or adds it if it isn't.</summary>
-    /// <param name="entry">The figure's catalog entry.</param>
-    Task<PortalState> ToggleAsync(SkyObjectEntry entry);
+    /// <summary>Takes a figure off the portal, or adds it if no part of it is there.</summary>
+    /// <param name="chips">The catalog entries of the figure's chips. The figure with the first of them is taken off.</param>
+    Task<PortalState> ToggleAsync(params IReadOnlyList<SkyObjectEntry> chips);
 
-    /// <summary>Removes the figure from a slot, if there is one.</summary>
-    /// <param name="slot">The zero-based slot.</param>
-    Task<PortalState> RemoveAsync(int slot);
+    /// <summary>Swaps a half of the SWAP Force figure on a place, or adds it if it is missing. A figure that is using the half gets the old one for it, or
+    /// is taken off if there is none.</summary>
+    /// <param name="place">The zero-based place.</param>
+    /// <param name="half">The new half.</param>
+    Task<PortalState> SwapAsync(int place, SkylanderEntry half);
 
-    /// <summary>Removes the figures of one game that the app has placed. Figures that were loaded from other
-    /// files are left alone.</summary>
+    /// <summary>Takes the figure on a place off the portal, if there is one.</summary>
+    /// <param name="place">The zero-based place.</param>
+    Task<PortalState> RemoveAsync(int place);
+
+    /// <summary>Removes the figures of one game that the app has placed. Figures that were loaded from other files are left alone.</summary>
     /// <param name="game">The game the figures were made for.</param>
     Task<PortalState> RemoveGameAsync(SkylanderGame game);
 }

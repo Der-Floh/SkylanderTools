@@ -28,7 +28,7 @@ public sealed class Sdl3ControllerService : IControllerService
         [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST] = ControllerAction.ExitPortalMode,
         [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH] = ControllerAction.Confirm,
         [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST] = ControllerAction.NextVariant,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH] = ControllerAction.NextVariant,
+        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH] = ControllerAction.SwapHalf,
         [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER] = ControllerAction.PreviousGame,
         [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER] = ControllerAction.NextGame,
         [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP] = ControllerAction.MoveUp,

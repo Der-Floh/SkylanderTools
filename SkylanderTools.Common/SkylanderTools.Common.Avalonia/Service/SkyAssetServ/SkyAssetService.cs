@@ -20,7 +20,7 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
     {
         null => PlaceholderPicture,
         SkylanderEntry { Half: not null } half => GetSwapForcePicture(SwapForceFigure.From(half)),
-        _ => FindPicture(entry.IconPath) ?? PlaceholderPicture,
+        _ => FindIcon(entry),
     };
 
     // From the back to the front: the belt covers the seam between the halves.
@@ -39,6 +39,8 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
         var pictures = layers.OfType<string>().Select(FindSwapForcePicture).ToList();
         return pictures.Contains(null) ? PlaceholderPicture : string.Join(PictureCache.LayerSeparator, pictures);
     }
+
+    public string GetPortrait(SkylanderEntry half) => FindIcon(half);
 
     public string GetHalfPicture(SkylanderEntry half) => FindSwapForcePicture($"{half.Id}") ?? PlaceholderPicture;
 
@@ -85,6 +87,8 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
     public string? GetVillainPicture(int villainId) => FindPicture($"Villains/{villainId}.webp");
 
     private static string GetFrame(SkyObjectEntry? half) => half?.Element?.ToString() ?? "None";
+
+    private string FindIcon(SkyObjectEntry entry) => FindPicture(entry.IconPath) ?? PlaceholderPicture;
 
     private string? FindSwapForcePicture(string name) => FindPicture($"SwapForce/{name}.webp");
 

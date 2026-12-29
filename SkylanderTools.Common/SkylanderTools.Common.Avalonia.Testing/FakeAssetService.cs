@@ -13,6 +13,8 @@ public sealed class FakeAssetService : ISkyAssetService
 
     public string GetSwapForcePicture(SwapForceFigure figure) => $"{figure.Top?.Id}+{figure.Bottom?.Id}";
 
+    public string GetPortrait(SkylanderEntry half) => half.IconPath;
+
     public string GetHalfPicture(SkylanderEntry half) => $"{half.Id}";
 
     public string GetElementSymbol(SkylanderElement element) => element.ToString();

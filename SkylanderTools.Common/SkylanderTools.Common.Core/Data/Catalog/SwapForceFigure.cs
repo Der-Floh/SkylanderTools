@@ -11,11 +11,17 @@ public sealed record SwapForceFigure(SkylanderEntry? Top, SkylanderEntry? Bottom
         ? $"{top[..^GetLastWord(top).Length]}{GetLastWord(bottom)}"
         : (Top ?? Bottom)?.DisplayName;
 
+    /// <summary>The halves that are there, starting with the top.</summary>
+    public IReadOnlyList<SkylanderEntry> Halves => [.. new[] { Top, Bottom }.OfType<SkylanderEntry>()];
+
     /// <summary>The element of the top and that of the bottom, if they differ.</summary>
-    public IReadOnlyList<SkylanderElement> Elements => [.. new[] { Top?.Element, Bottom?.Element }.OfType<SkylanderElement>().Distinct()];
+    public IReadOnlyList<SkylanderElement> Elements => [.. Halves.Select(half => half.Element).OfType<SkylanderElement>().Distinct()];
 
     /// <summary>The figure of which there is only one half.</summary>
-    public static SwapForceFigure From(SkylanderEntry half) => half.Half is SwapForceHalf.Top ? new(half, null) : new(null, half);
+    public static SwapForceFigure From(SkylanderEntry half) => new SwapForceFigure(null, null).With(half);
+
+    /// <summary>The figure with another half.</summary>
+    public SwapForceFigure With(SkylanderEntry half) => half.Half is SwapForceHalf.Top ? this with { Top = half } : this with { Bottom = half };
 
     private static string GetLastWord(string name) => name[(name.LastIndexOf(' ') + 1)..];
 }

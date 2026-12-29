@@ -20,6 +20,19 @@
                 <Setter Property="Foreground" Value="{DynamicResource Md3OnSecondaryContainerBrush}"/>
             </Style>
         </ControlTheme>
+
+        <!-- Lies over a half of a figure, which shows by itself what the button is for. -->
+        <ControlTheme x:Key="HalfButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="PART_Area" Background="Transparent" BorderThickness="2" CornerRadius="8"/>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:focus-visible /template/ Border#PART_Area">
+                <Setter Property="BorderBrush" Value="{DynamicResource Md3PrimaryBrush}"/>
+            </Style>
+        </ControlTheme>
     </Styles.Resources>
 
     <Style Selector="m3c|NavigationRail.wide">
@@ -126,6 +139,11 @@
         <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
+    <Style Selector="Button.figure TextBlock.damp">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+    </Style>
     <Style Selector="Panel.figure-marks">
         <Setter Property="Width" Value="120"/>
         <Setter Property="Height" Value="116"/>
@@ -161,14 +179,20 @@
     </Style>
     <Style Selector="views|MainView.dragging">
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ToolTip.ServiceEnabled" Value="False"/>
     </Style>
-    <Style Selector="ContentPresenter.dragged Button.figure, ContentPresenter.dragged Panel.slot">
+    <Style Selector="ContentPresenter.dragged Button.figure, ContentPresenter.dragged Panel.place">
         <Setter Property="Opacity" Value="0.35"/>
     </Style>
     <Style Selector="shared|AssetImage.drag-preview">
         <Setter Property="Width" Value="104"/>
         <Setter Property="Height" Value="104"/>
         <Setter Property="RenderTransform" Value="rotate(-6deg)"/>
+    </Style>
+    <Style Selector="shared|AssetImage.drag-preview.over-half">
+        <Setter Property="Width" Value="60"/>
+        <Setter Property="Height" Value="60"/>
+        <Setter Property="Opacity" Value="0.9"/>
     </Style>
 
     <Style Selector="StackPanel.portal-panel">
@@ -179,19 +203,22 @@
         <Setter Property="Width" Value="360"/>
         <Setter Property="Height" Value="360"/>
     </Style>
+    <Style Selector="Panel.disc > ItemsControl">
+        <Setter Property="ClipToBounds" Value="False"/>
+    </Style>
     <Style Selector="Panel.disc.offline > Image">
         <Setter Property="Opacity" Value="0.5"/>
     </Style>
-    <Style Selector="UniformGrid.slots">
+    <Style Selector="UniformGrid.places">
         <Setter Property="Columns" Value="2"/>
         <Setter Property="ColumnSpacing" Value="10"/>
         <Setter Property="RowSpacing" Value="10"/>
         <Setter Property="Margin" Value="65"/>
     </Style>
-    <Style Selector="Panel.slot">
+    <Style Selector="Panel.place">
         <Setter Property="Background" Value="Transparent"/>
     </Style>
-    <Style Selector="Panel.slot.occupied">
+    <Style Selector="Panel.place.occupied">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="Panel.free">
@@ -209,15 +236,27 @@
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="Ellipse.target-ring">
+    <Style Selector="Button.half">
+        <Setter Property="Theme" Value="{StaticResource HalfButton}"/>
+    </Style>
+    <Style Selector=":is(Shape).target-ring">
         <Setter Property="Stroke" Value="{DynamicResource Md3PrimaryBrush}"/>
         <Setter Property="StrokeThickness" Value="4"/>
         <Setter Property="Margin" Value="-5"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
         <Setter Property="IsVisible" Value="False"/>
     </Style>
-    <Style Selector="ContentPresenter.drop-target:not(.dragged) Ellipse.target-ring">
+    <Style Selector="Arc.target-ring">
+        <Setter Property="SweepAngle" Value="180"/>
+    </Style>
+    <Style Selector="Arc.target-ring.top">
+        <Setter Property="StartAngle" Value="180"/>
+    </Style>
+    <Style Selector="ContentPresenter.drop-target:not(.dragged) Ellipse.target-ring, ContentPresenter.drop-top Arc.target-ring.top, ContentPresenter.drop-bottom Arc.target-ring.bottom, Arc.target-ring.hovered, Arc.target-ring.swapped">
         <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="Arc.target-ring.hovered:not(.swapped)">
+        <Setter Property="Opacity" Value="0.6"/>
     </Style>
     <Style Selector="Border.tag">
         <Setter Property="MaxWidth" Value="122"/>
@@ -309,11 +348,11 @@
         <Setter Property="Width" Value="NaN"/>
         <Setter Property="Height" Value="90"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow UniformGrid.slots">
+    <Style Selector="shared|AdaptivePanel.app.narrow UniformGrid.places">
         <Setter Property="Columns" Value="4"/>
         <Setter Property="Margin" Value="0"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Panel.slot">
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.place">
         <Setter Property="MaxWidth" Value="90"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow Panel.free">

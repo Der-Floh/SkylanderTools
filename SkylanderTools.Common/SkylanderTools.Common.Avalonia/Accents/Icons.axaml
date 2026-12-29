@@ -57,6 +57,7 @@
     <controls:SvgIconSource x:Key="SeriesIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/sports_esports.svg"/>
     <controls:SvgIconSource x:Key="SettingsIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/settings.svg" Filled="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/settings_filled.svg"/>
     <controls:SvgIconSource x:Key="ShieldIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/shield.svg"/>
+    <controls:SvgIconSource x:Key="SwapIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/swap_vert.svg"/>
     <controls:SvgIconSource x:Key="TargetIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/target.svg"/>
     <controls:SvgIconSource x:Key="TeleporterIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/cyclone.svg"/>
     <controls:SvgIconSource x:Key="TimeIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/timelapse.svg"/>

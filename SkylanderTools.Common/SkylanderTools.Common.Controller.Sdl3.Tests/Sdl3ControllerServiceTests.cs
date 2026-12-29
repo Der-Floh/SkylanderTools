@@ -29,6 +29,7 @@ public sealed class Sdl3ControllerServiceTests : IDisposable
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST, ControllerAction.ExitPortalMode)]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH, ControllerAction.Confirm)]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST, ControllerAction.NextVariant)]
+    [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH, ControllerAction.SwapHalf)]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, ControllerAction.PreviousGame)]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, ControllerAction.NextGame)]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN, ControllerAction.MoveDown)]
