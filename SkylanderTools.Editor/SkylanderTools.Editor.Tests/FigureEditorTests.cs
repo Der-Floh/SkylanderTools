@@ -63,7 +63,7 @@ public class FigureEditorTests
         Assert.Equal(baseUpgrades, upgrades.Base.Slots.Count);
         Assert.Equal(pathLength, upgrades.PathA.Slots.Count);
         Assert.Equal(pathLength, upgrades.PathB.Slots.Count);
-        Assert.Equal(specials, upgrades.Specials.Select(group => $"{group.Title}: {group.Slots.Single().Name}"));
+        Assert.Equal(specials, new[] { upgrades.SoulGem, upgrades.ExtraAbility }.SelectMany(group => group.Slots.Select(slot => $"{group.Title}: {slot.Name}")));
         Assert.Equal($"0 of {baseUpgrades + pathLength + specials.Length} bought", upgrades.Summary);
     }
 
@@ -75,7 +75,7 @@ public class FigureEditorTests
         var editor = CreateSkylanderEditor(characterId);
         var upgrades = editor.Upgrades;
 
-        var bits = upgrades.Base.Slots.Concat(upgrades.PathA.Slots).Append(upgrades.Specials[0].Slots[0]).Select(slot =>
+        var bits = upgrades.Base.Slots.Concat(upgrades.PathA.Slots).Concat(upgrades.SoulGem.Slots).Select(slot =>
         {
             var before = editor.Figure.UpgradesPurchased;
             slot.ToggleCommand.Execute(null);

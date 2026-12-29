@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 using SkylanderTools.Common.Core.Data.Figures;
@@ -18,40 +19,61 @@ public sealed class UpgradeTreeViewTests
     [AvaloniaTheory]
     [InlineData(TestFigures.Spyro, 846)]
     [InlineData(TestFigures.Spyro, 1200)]
-    [InlineData(TestFigures.HotHead, 700)]
+    [InlineData(TestFigures.Chopscotch, 750)]
     [InlineData(TestFigures.BlastZoneTop, 560)]
-    public void WideTree_LeadsFromTheBaseAcrossBothPathsToTheSoulGem(ushort characterId, double width)
+    public void WideTree_GrowsToTheRight(ushort characterId, double width)
     {
         var tree = Show(characterId, width);
-        var (basic, pathA, pathB, specials) = (GetPictures(tree, UpgradeTreePart.Base), GetPictures(tree, UpgradeTreePart.PathA), GetPictures(tree, UpgradeTreePart.PathB), GetPictures(tree, UpgradeTreePart.Specials));
-        var (fork, merge) = (GetBounds(tree, UpgradeTreePart.Fork), GetBounds(tree, UpgradeTreePart.Merge));
+        var (basic, pathA, pathB, specials) = GetPictures(tree);
 
         Assert.All([basic, pathA, pathB, specials], row => Assert.Single(row.Select(picture => picture.Center.Y).Distinct()));
         Assert.Equal(pathA.Select(picture => picture.X), pathB.Select(picture => picture.X));
         Assert.Equal((pathA[0].Center.Y + pathB[0].Center.Y) / 2, basic[0].Center.Y, tolerance: 1);
         Assert.Equal(basic[0].Center.Y, specials[0].Center.Y);
-        Assert.All([fork, merge], lines =>
-        {
-            Assert.Equal(pathA[0].Center.Y, lines.Top, tolerance: 1.5);
-            Assert.Equal(pathB[0].Center.Y, lines.Bottom, tolerance: 1.5);
-        });
-        AssertConnects(fork, basic[^1], pathA[0]);
-        AssertConnects(merge, pathA[^1], specials[0]);
+        AssertRising([.. basic.Concat(pathA).Concat(specials).Select(picture => picture.X)]);
+        AssertConnected(tree);
     }
 
     [AvaloniaTheory]
     [InlineData(TestFigures.Spyro, 340)]
-    [InlineData(TestFigures.HotHead, 560)]
+    [InlineData(TestFigures.Chopscotch, 620)]
     [InlineData(TestFigures.BlastZoneTop, 340)]
-    public void NarrowTree_HasARowForEveryPart(ushort characterId, double width)
+    public void NarrowTree_GrowsDownwards(ushort characterId, double width)
     {
         var tree = Show(characterId, width);
-        var rows = new[] { UpgradeTreePart.Base, UpgradeTreePart.PathA, UpgradeTreePart.PathB, UpgradeTreePart.Specials }.Select(part => GetPictures(tree, part)).ToList();
+        var (basic, pathA, pathB, specials) = GetPictures(tree);
+        var middle = tree.Bounds.Width / 2;
 
-        Assert.All(rows, row => Assert.Equal(rows[0][0].X, row[0].X));
-        Assert.All(rows.Zip(rows.Skip(1)), neighbours => Assert.True(neighbours.First[0].Bottom < neighbours.Second[0].Top));
-        Assert.All(rows.SelectMany(row => row), picture => Assert.InRange(picture.Right, 60, tree.Bounds.Width));
-        Assert.All([UpgradeTreePart.Fork, UpgradeTreePart.Merge], part => Assert.False(Find(tree, part).IsVisible));
+        Assert.All(basic.Concat(specials), picture => Assert.Equal(middle, picture.Center.X, tolerance: 1));
+        Assert.Equal(pathA.Select(picture => picture.Y), pathB.Select(picture => picture.Y));
+        Assert.All(pathA.Zip(pathB), pictures => Assert.Equal(middle - pictures.First.Right, pictures.Second.X - middle, tolerance: 1));
+        AssertRising([.. basic.Concat(pathA).Concat(specials).Select(picture => picture.Y)]);
+        AssertConnected(tree);
+
+        var texts = tree.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Text?.Length > 0).Select(text => GetBounds(tree, text)).ToList();
+        Assert.All(texts, text => Assert.InRange(text.Right, 1, tree.Bounds.Width));
+        Assert.All(texts, text => Assert.DoesNotContain(basic.Concat(pathA).Concat(pathB).Concat(specials), picture => picture.Intersects(text)));
+    }
+
+    [AvaloniaFact]
+    public void Lines_AreLitUpToWhatTheFigureHas()
+    {
+        var tree = Show(TestFigures.Spyro, 1200);
+        var upgrades = (UpgradeTreeViewModel)tree.DataContext!;
+        Assert.Equal(0, CountLitLines());
+
+        foreach (var slot in upgrades.Base.Slots)
+            slot.ToggleCommand.Execute(null);
+        Assert.Equal(3, CountLitLines());
+
+        upgrades.PathB.Slots[0].ToggleCommand.Execute(null);
+        Assert.Equal(5, CountLitLines());
+
+        int CountLitLines()
+        {
+            Dispatcher.UIThread.RunJobs();
+            return GetLines(tree).Count(line => line.IsLit);
+        }
     }
 
     [AvaloniaTheory]
@@ -74,16 +96,26 @@ public sealed class UpgradeTreeViewTests
         const string pathA = "Further develop Spyro's Flameball attack.";
         const string pathB = "Further develop Spyro's Charging attack.";
 
-        var tree = Show(TestFigures.Spyro, 1200);
-
-        Assert.Equal([null, pathA, pathB], new[] { UpgradeTreePart.Base, UpgradeTreePart.PathA, UpgradeTreePart.PathB }.Select(part => ToolTip.GetTip(Find(tree, part).GetVisualDescendants().OfType<TextBlock>().First())));
+        Assert.Equal([null, pathA, pathB, null, null], Show(TestFigures.Spyro, 1200).Children.OfType<TextBlock>().Select(ToolTip.GetTip));
     }
 
-    private static void AssertConnects(Rect line, Rect left, Rect right)
+    private static void AssertRising(IReadOnlyList<double> positions) => Assert.All(positions.Zip(positions.Skip(1)), pair => Assert.True(pair.First < pair.Second));
+
+    private static void AssertConnected(UpgradeTreePanel tree)
     {
-        Assert.InRange(left.Right - line.Left, 0, 2);
-        Assert.InRange(line.Right - right.Left, 0, 2);
+        var (basic, pathA, pathB, specials) = GetPictures(tree);
+        List<(Rect, Rect)> neighbours =
+        [
+            .. new[] { basic, pathA, pathB, specials }.SelectMany(row => row.Zip(row.Skip(1))),
+            (basic[^1], pathA[0]), (basic[^1], pathB[0]), (pathA[^1], specials[0]), (pathB[^1], specials[0]),
+        ];
+
+        var lines = GetLines(tree);
+        Assert.Equal(neighbours.Count, lines.Count);
+        Assert.All(neighbours, pictures => Assert.Contains(lines, line => Touches(line, pictures.Item1) && Touches(line, pictures.Item2)));
     }
+
+    private static bool Touches(UpgradeTreeLine line, Rect picture) => picture.Inflate(1).Contains(line.Points[0]) || picture.Inflate(1).Contains(line.Points[^1]);
 
     private static UpgradeTreePanel Show(ushort characterId, double width)
     {
@@ -92,10 +124,15 @@ public sealed class UpgradeTreeViewTests
         return view.GetVisualDescendants().OfType<UpgradeTreePanel>().Single();
     }
 
-    private static Control Find(UpgradeTreePanel tree, UpgradeTreePart part) => tree.Children.Single(child => UpgradeTreePanel.GetPart(child) == part);
+    private static IReadOnlyList<UpgradeTreeLine> GetLines(UpgradeTreePanel tree) => tree.Children.OfType<UpgradeTreeLines>().Single().Lines;
 
-    private static Rect GetBounds(UpgradeTreePanel tree, UpgradeTreePart part) => Find(tree, part).Bounds;
+    private static (List<Rect> Base, List<Rect> PathA, List<Rect> PathB, List<Rect> Specials) GetPictures(UpgradeTreePanel tree)
+    {
+        return (Get(UpgradeTreePart.Base), Get(UpgradeTreePart.PathA), Get(UpgradeTreePart.PathB), [.. Get(UpgradeTreePart.SoulGem), .. Get(UpgradeTreePart.ExtraAbility)]);
 
-    private static List<Rect> GetPictures(UpgradeTreePanel tree, UpgradeTreePart part)
-        => [.. Find(tree, part).GetVisualDescendants().OfType<Viewbox>().Select(picture => new Rect(picture.Bounds.Size).TransformToAABB(picture.TransformToVisual(tree)!.Value))];
+        List<Rect> Get(UpgradeTreePart part)
+            => [.. tree.Children.OfType<ItemsControl>().Single(upgrades => UpgradeTreePanel.GetPart(upgrades) == part).GetVisualDescendants().OfType<Viewbox>().Select(picture => GetBounds(tree, picture))];
+    }
+
+    private static Rect GetBounds(UpgradeTreePanel tree, Visual visual) => new Rect(visual.Bounds.Size).TransformToAABB(visual.TransformToVisual(tree)!.Value);
 }

@@ -7,18 +7,15 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <summary>One upgrade of an upgrade tree.</summary>
 /// <param name="upgrade">The upgrade.</param>
-/// <param name="isConnected">Whether a line leads here from the upgrade beside it.</param>
 /// <param name="isUnlocked">Reads whether the figure has the upgrade.</param>
 /// <param name="toggle">Buys the upgrade or takes it back.</param>
-public sealed partial class UpgradeSlotViewModel(UpgradeInfo upgrade, bool isConnected, Func<bool> isUnlocked, Action toggle) : ObservableObject
+public sealed partial class UpgradeSlotViewModel(UpgradeInfo upgrade, Func<bool> isUnlocked, Action toggle) : ObservableObject
 {
     public string Name => upgrade.Name;
 
     public string? Description => upgrade.Description;
 
     public string? Picture => upgrade.Picture;
-
-    public bool IsConnected => isConnected;
 
     /// <summary>Whether the figure has the upgrade.</summary>
     public bool IsUnlocked => isUnlocked();

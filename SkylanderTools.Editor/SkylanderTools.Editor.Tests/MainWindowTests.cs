@@ -185,11 +185,17 @@ public sealed class MainWindowTests
         Assert.True(GetVisible<SettingSwitch>(window).Single().IsChecked);
     });
 
-    [AvaloniaFact]
-    public Task ClickOnAnUpgrade_BuysItAndTakesItBack() => RunAsync(async (window, viewModel, _) =>
+    [AvaloniaTheory]
+    [InlineData(1280)]
+    [InlineData(420)]
+    public Task ClickOnAnUpgrade_BuysItAndTakesItBack(double windowWidth) => RunAsync(async (window, viewModel, _) =>
     {
         await OpenAsync(viewModel, TestFigures.Spyro);
+        window.Width = windowWidth;
+        Dispatcher.UIThread.RunJobs();
         var button = GetVisible<Button>(window).Single(button => button.DataContext is UpgradeSlotViewModel { Name: "Stun Charge" });
+        button.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
 
         Click(window, button);
         Assert.Contains("unlocked", button.Classes);

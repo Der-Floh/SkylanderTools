@@ -52,9 +52,18 @@ public sealed class FittingTextBlockTests
         Assert.Equal(12, block.FontSize);
     }
 
-    private static FittingTextBlock Show(string text, double width)
+    [AvaloniaFact]
+    public void LinesThatAreAlignedToTheRight_EndBelowEachOther()
     {
-        var block = new FittingTextBlock { Text = text, MaxFontSize = 12, TextWrapping = TextWrapping.Wrap };
+        var lines = Show("Shadowsbane Blade Dance", 80, TextAlignment.Right).TextLayout.TextLines;
+
+        Assert.Equal(2, lines.Count);
+        Assert.All(lines, line => Assert.Equal(80, line.Start + line.Width, tolerance: 0.01));
+    }
+
+    private static FittingTextBlock Show(string text, double width, TextAlignment alignment = TextAlignment.Left)
+    {
+        var block = new FittingTextBlock { Text = text, MaxFontSize = 12, TextWrapping = TextWrapping.Wrap, TextAlignment = alignment };
         new Window { Width = width, Height = 100, Content = block }.Show();
         return block;
     }

@@ -1,20 +1,15 @@
 namespace SkylanderTools.Editor.Controls;
 
-/// <summary>What a child of an <see cref="UpgradeTreePanel"/> shows.</summary>
+/// <summary>The parts of an <see cref="UpgradeTreePanel"/>. Each has a title and its upgrades.</summary>
 public enum UpgradeTreePart
 {
     Base,
-
-    /// <summary>The lines from the base upgrades to both paths.</summary>
-    Fork,
 
     PathA,
 
     PathB,
 
-    /// <summary>The lines from both paths to the special upgrades.</summary>
-    Merge,
+    SoulGem,
 
-    /// <summary>The Soul Gem and what comes with it.</summary>
-    Specials,
+    ExtraAbility,
 }
