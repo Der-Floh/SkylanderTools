@@ -227,6 +227,10 @@
     <Style Selector="Popup">
         <Setter Property="InheritsTransform" Value="True"/>
     </Style>
+    <!-- Not every Linux desktop can show the transparent edge around a popup, which is white there otherwise. -->
+    <Style Selector="PopupRoot">
+        <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+    </Style>
     <Style Selector="ComboBox, CalendarDatePicker, TimePicker">
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
     </Style>
