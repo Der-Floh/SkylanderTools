@@ -59,6 +59,23 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task OpeningOneFigureAfterAnother_LeavesNoBindingWithoutAValue() => RunAsync(async (_, viewModel, services) =>
+    {
+        ushort[][] figures = [[TestFigures.Spyro], [TestFigures.HootLoopTop, TestFigures.FreeRangerBottom], [TestFigures.FreeRangerBottom],
+            [TestFigures.JetStream], [TestFigures.BitersBane], [TestFigures.MagicCrystal], [TestFigures.AnvilRain], [TestFigures.Spyro]];
+        using var log = new BindingLog();
+
+        foreach (var chips in figures)
+            await OpenAsync(viewModel, chips);
+        var portal = ConnectPortal(viewModel, services);
+        PutOnPortal(portal, TestFigures.HootLoopTop, TestFigures.FreeRangerBottom, TestFigures.Spyro);
+        portal.TakeOff(0, 1, 2);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(log.Warnings);
+    });
+
+    [AvaloniaFact]
     public Task ScrollingWithTheMouseWheel_DoesNotChangeAFigure() => RunAsync(async (window, viewModel, services) =>
     {
         services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;

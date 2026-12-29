@@ -16,9 +16,9 @@
             <Border Classes="banner missing-half" IsVisible="{Binding MissingHalf, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <DockPanel>
                     <shared:SvgIcon Source="{StaticResource InfoIcon}"/>
-                    <Button Classes="text" Content="{Binding MissingHalf.ActionText}" Command="{Binding MissingHalf.Command}"
-                            IsVisible="{Binding MissingHalf.ActionText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                    <TextBlock Text="{Binding MissingHalf.Text}"/>
+                    <Button Classes="text" Content="{Binding MissingHalf?.ActionText}" Command="{Binding MissingHalf?.Command}"
+                            IsVisible="{Binding MissingHalf?.ActionText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <TextBlock Text="{Binding MissingHalf?.Text}"/>
                 </DockPanel>
             </Border>
 
