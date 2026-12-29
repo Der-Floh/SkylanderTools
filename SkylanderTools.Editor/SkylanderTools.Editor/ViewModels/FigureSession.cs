@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 using SkylanderTools.Common.Portal;
@@ -27,7 +28,10 @@ public sealed class FigureSession : IDisposable
     public FigureInfo Info { get; private set; }
 
     /// <summary>The editor of the figure, or <see langword="null"/> if it has nothing to edit.</summary>
-    public FigureEditorViewModel? Editor { get; private set; }
+    public SkyFileEditorViewModel? Editor { get; private set; }
+
+    /// <summary>The catalog entry of a half of a SWAP Force figure, or <see langword="null"/> for all other figures.</summary>
+    public SkylanderEntry? Half => Figure.Entry is SkylanderEntry { Half: not null } half && Editor is not null ? half : null;
 
     /// <summary>The figure on the portal that the content was read from, or <see langword="null"/> if it is from a file.</summary>
     public PortalFigure? PortalFigure { get; }
@@ -102,7 +106,7 @@ public sealed class FigureSession : IDisposable
     /// <inheritdoc/>
     public void Dispose() => Location = null;
 
-    private FigureEditorViewModel? CreateEditor()
+    private SkyFileEditorViewModel? CreateEditor()
     {
         var editor = _editorFactory.Create(Figure);
         if (editor is not null)

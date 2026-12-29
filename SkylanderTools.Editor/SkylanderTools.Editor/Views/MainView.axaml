@@ -57,6 +57,9 @@
                                 <views:PageTemplate DataType="editors:SkylanderEditorViewModel">
                                     <views:SkylanderEditorView/>
                                 </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:SwapForceEditorViewModel">
+                                    <views:SwapForceEditorView/>
+                                </views:PageTemplate>
                                 <views:PageTemplate DataType="editors:VehicleEditorViewModel">
                                     <views:VehicleEditorView/>
                                 </views:PageTemplate>

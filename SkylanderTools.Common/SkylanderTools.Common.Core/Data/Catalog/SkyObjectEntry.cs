@@ -73,12 +73,14 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
 
     /// <summary>The relative path of this entry's picture within the shared artwork.</summary>
     [JsonIgnore]
-    public string IconPath => $"{Type}/{Id}_{VariantId}.webp";
+    public virtual string IconPath => GetIconPath(Id);
 
     private static ushort? ParseNumber(string? variantId)
         => variantId is not null && ushort.TryParse(variantId.Replace(HexPrefix, ""), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var number)
             ? number
             : null;
+
+    protected string GetIconPath(int? id) => $"{Type}/{id}_{VariantId}.webp";
 
     /// <summary>The end of the name that isn't part of the character's name, which marks a half of a SWAP Force figure.</summary>
     protected virtual string? NameSuffix => null;

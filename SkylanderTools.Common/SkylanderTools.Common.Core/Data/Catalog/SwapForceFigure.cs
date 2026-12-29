@@ -14,5 +14,8 @@ public sealed record SwapForceFigure(SkylanderEntry? Top, SkylanderEntry? Bottom
     /// <summary>The element of the top and that of the bottom, if they differ.</summary>
     public IReadOnlyList<SkylanderElement> Elements => [.. new[] { Top?.Element, Bottom?.Element }.OfType<SkylanderElement>().Distinct()];
 
+    /// <summary>The figure of which there is only one half.</summary>
+    public static SwapForceFigure From(SkylanderEntry half) => half.Half is SwapForceHalf.Top ? new(half, null) : new(null, half);
+
     private static string GetLastWord(string name) => name[(name.LastIndexOf(' ') + 1)..];
 }

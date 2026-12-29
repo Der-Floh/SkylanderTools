@@ -74,7 +74,7 @@ public class CatalogIntegrityTests
     {
         var missing = Entries
             .Where(e => e.Existence is SkyExistence.Normal)
-            .Select(GetArtworkName)
+            .Select(entry => entry.IconPath)
             .Where(name => !File.Exists(GetArtworkPath(name)))
             .Except(FiguresWithoutArtwork);
 
@@ -85,11 +85,12 @@ public class CatalogIntegrityTests
     public void Figures_DoNotShareArtwork()
     {
         var shared = Entries
-            .DistinctBy(GetArtworkName)
-            .Where(e => File.Exists(GetArtworkPath(GetArtworkName(e))))
-            .Where(e => !FiguresWithIdenticalLook.Contains(GetArtworkName(e)))
-            .GroupBy(e => GetArtworkHash(GetArtworkName(e)), GetFigure)
-            .Where(figures => figures.Distinct().Count() > 1)
+            .Select(entry => entry.IconPath)
+            .Distinct()
+            .Where(name => File.Exists(GetArtworkPath(name)))
+            .Except(FiguresWithIdenticalLook)
+            .GroupBy(GetArtworkHash)
+            .Where(figures => figures.Count() > 1)
             .Select(figures => string.Join(" / ", figures));
 
         Assert.Empty(shared);
@@ -278,13 +279,6 @@ public class CatalogIntegrityTests
     }
 
     private static string GetArtworkHash(string name) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(name))));
-
-    private static string GetFigure(SkyObjectEntry entry)
-        => entry is SkylanderEntry { Half: not null } half
-            ? half.WholeName!
-            : GetArtworkName(entry);
-
-    private static string GetArtworkName(SkyObjectEntry entry) => $"{entry.Type}/{entry.Id}_{entry.VariantId}.webp";
 
     private static string GetArtworkPath(string name)
         => Path.Combine(GetTestDirectory(), "..", "SkylanderTools.Common.Avalonia.Assets", "Assets", "SkyAssets", name);

@@ -37,13 +37,13 @@ public sealed class MainWindowTests
     [AvaloniaFact]
     public Task ShowingAFigure_DoesNotChangeIt() => RunAsync(async (window, viewModel, services) =>
     {
-        ushort[] characterIds = [TestFigures.Spyro, TestFigures.BlastZoneTop, TestFigures.Chopscotch, TestFigures.JetStream,
-            TestFigures.BitersBane, TestFigures.MagicCrystal, TestFigures.AnvilRain];
+        ushort[][] figures = [[TestFigures.Spyro], [TestFigures.HootLoopTop, TestFigures.FreeRangerBottom], [TestFigures.BlastZoneTop], [TestFigures.FreeRangerBottom],
+            [TestFigures.Chopscotch], [TestFigures.JetStream], [TestFigures.BitersBane], [TestFigures.MagicCrystal], [TestFigures.AnvilRain]];
         services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
 
-        foreach (var characterId in characterIds)
+        foreach (var chips in figures)
         {
-            await OpenAsync(viewModel, characterId);
+            await OpenAsync(viewModel, chips);
             foreach (var item in viewModel.Navigation.Items.Where(item => item.IsAvailable))
             {
                 viewModel.Navigation.Selected = item;
@@ -52,7 +52,7 @@ public sealed class MainWindowTests
                     group.IsChecked = true;
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.False(viewModel.Document.HasChanges, $"Showing the page {item.Page} of figure {characterId} changed it.");
+                Assert.False(viewModel.Document.HasChanges, $"Showing the page {item.Page} of figure {string.Join(" and ", chips)} changed it.");
                 Assert.All(GetVisible<ComboBox>(window), box => Assert.NotNull(box.SelectedItem));
             }
         }
@@ -364,9 +364,11 @@ public sealed class MainWindowTests
     {
         services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
         Assert.Empty(HandCursorCheck.FindOtherCursors(window));
-        foreach (var characterId in new[] { TestFigures.Spyro, TestFigures.JetStream, TestFigures.BitersBane, TestFigures.MagicCrystal })
+        ushort[][] figures = [[TestFigures.Spyro], [TestFigures.HootLoopTop, TestFigures.FreeRangerBottom], [TestFigures.FreeRangerBottom],
+            [TestFigures.JetStream], [TestFigures.BitersBane], [TestFigures.MagicCrystal]];
+        foreach (var chips in figures)
         {
-            await OpenAsync(viewModel, characterId);
+            await OpenAsync(viewModel, chips);
             foreach (var item in viewModel.Navigation.Items.Where(item => item.IsAvailable))
             {
                 viewModel.Navigation.Selected = item;
@@ -401,6 +403,50 @@ public sealed class MainWindowTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(isConfirmed, isClosed);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(1280)]
+    [InlineData(420)]
+    public Task SwapForceFigure_ShowsBothHalvesOnOnePage(int windowWidth) => RunAsync(async (window, viewModel, _) =>
+    {
+        window.Width = windowWidth;
+        await OpenAsync(viewModel, TestFigures.HootLoopTop, TestFigures.FreeRangerBottom);
+        var halves = Assert.IsType<SwapForceEditorViewModel>(viewModel.Document.Editor).Halves;
+
+        var trees = GetVisible<UpgradeTreeView>(window).ToList();
+        Assert.Equal(halves.Select(half => half.Editor.Upgrades), trees.Select(tree => tree.DataContext));
+        Assert.True(GetBounds(trees[0], window).Bottom < GetBounds(trees[1], window).Top);
+        Assert.Equal(2, GetVisible<PlayTimesView>(window).Count());
+        Assert.Equal(["Top half", "Bottom half", "Top half", "Bottom half", "Top half", "Bottom half"], GetTexts(window).Where(text => text?.EndsWith(" half", StringComparison.Ordinal) == true));
+
+        var nicknames = GetVisible<LabeledField>(window).Where(field => field.Label == "Nickname").Select(field => field.GetVisualDescendants().OfType<TextBox>().Single()).ToList();
+        Assert.Equal(GetBounds(nicknames[0], window).Top, GetBounds(nicknames[1], window).Top);
+        Type(window, nicknames[1], "Windy");
+        Assert.Equal([null, "Windy"], halves.Select(half => half.Editor.Figure.Nickname));
+
+        var upgrade = GetVisible<Button>(trees[1]).First();
+        upgrade.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        Click(window, upgrade);
+        Assert.Equal(["1 of 12 bought", "0 of 6 bought", "1 of 6 bought"], GetTexts(window).Where(text => text?.EndsWith(" bought", StringComparison.Ordinal) == true));
+    });
+
+    [AvaloniaTheory]
+    [InlineData(1280)]
+    [InlineData(420)]
+    public Task SingleHalf_LooksLikeAnyOtherFigure(int windowWidth) => RunAsync(async (window, viewModel, _) =>
+    {
+        window.Width = windowWidth;
+        await OpenAsync(viewModel, TestFigures.FreeRangerBottom);
+
+        Assert.Single(GetVisible<UpgradeTreeView>(window));
+        Assert.Single(GetTexts(window), "0 of 6 bought");
+        Assert.DoesNotContain("Bottom half", GetTexts(window));
+        Assert.Empty(GetVisible<ComboBox>(window));
+        Assert.Contains("Open the top half", GetVisible<Button>(window).Select(button => button.Content));
+        Assert.Equal([EditorPage.Figure, EditorPage.Settings], viewModel.Navigation.Items.Where(item => item.IsAvailable).Select(item => item.Page));
+        Assert.Equal(windowWidth > 1000, GetTexts(window).Contains("Skylanders SWAP Force"));
     });
 
     [AvaloniaFact]
@@ -445,10 +491,11 @@ public sealed class MainWindowTests
         window.Close();
     }
 
-    private async Task OpenAsync(MainViewModel viewModel, ushort characterId)
+    private async Task OpenAsync(MainViewModel viewModel, params ushort[] characterIds)
     {
-        _files.Files["figure.sky"] = TestFigures.CreateDump(characterId);
-        await viewModel.Document.OpenAsync("figure.sky");
+        foreach (var characterId in characterIds)
+            _files.Files[$"{characterId}.sky"] = TestFigures.CreateDump(characterId);
+        await viewModel.Document.OpenAsync([.. characterIds.Select(characterId => $"{characterId}.sky")]);
         Dispatcher.UIThread.RunJobs();
     }
 
@@ -480,6 +527,8 @@ public sealed class MainWindowTests
 
     private static IEnumerable<T> GetVisible<T>(Visual root) where T : Visual
         => root.GetVisualDescendants().OfType<T>().Where(visual => visual.IsEffectivelyVisible);
+
+    private static IEnumerable<string?> GetTexts(Visual root) => GetVisible<TextBlock>(root).Select(text => text.Text);
 
     private static Rect GetBounds(Visual visual, Visual window) => new Rect(visual.Bounds.Size).TransformToAABB(visual.TransformToVisual(window)!.Value);
 

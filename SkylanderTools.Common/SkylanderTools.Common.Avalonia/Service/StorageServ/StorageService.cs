@@ -14,15 +14,10 @@ public sealed class StorageService(ITopLevelProvider topLevelProvider) : IStorag
     private IStorageProvider StorageProvider => topLevelProvider.GetTopLevel().StorageProvider;
 
     /// <inheritdoc/>
-    public async Task<IStorageFile?> PickFileAsync(FilePickerOpenOptions options)
-    {
-        if (!StorageProvider.CanOpen)
-            throw new NotSupportedException("Opening files isn't supported in this environment.");
-
-        options.AllowMultiple = false;
-        var files = await StorageProvider.OpenFilePickerAsync(options);
-        return files.FirstOrDefault();
-    }
+    public Task<IReadOnlyList<IStorageFile>> PickFilesAsync(FilePickerOpenOptions options)
+        => StorageProvider.CanOpen
+            ? StorageProvider.OpenFilePickerAsync(options)
+            : throw new NotSupportedException("Opening files isn't supported in this environment.");
 
     /// <inheritdoc/>
     public Task<IStorageFile?> PickSaveFileAsync(FilePickerSaveOptions options)

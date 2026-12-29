@@ -15,6 +15,9 @@ public interface ISkyAssetService
     /// <summary>The picture of a SWAP Force figure, put together from those of its halves. The one that is missing is a grey shape.</summary>
     string GetSwapForcePicture(SwapForceFigure figure);
 
+    /// <summary>The picture of nothing but a half of a SWAP Force figure, at its place in the picture of the whole figure.</summary>
+    string GetHalfPicture(SkylanderEntry half);
+
     /// <summary>The symbol of an element.</summary>
     string GetElementSymbol(SkylanderElement element);
 

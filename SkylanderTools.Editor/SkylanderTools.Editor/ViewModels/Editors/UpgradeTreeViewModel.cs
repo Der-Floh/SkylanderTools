@@ -54,7 +54,16 @@ public sealed class UpgradeTreeViewModel : ObservableObject
     public UpgradeGroupViewModel ExtraAbility { get; }
 
     /// <summary>How many of the figure's upgrades are bought, as text.</summary>
-    public string Summary => $"{_groups.Sum(group => group.Slots.Count(slot => slot.IsUnlocked))} of {_purchasableCount} bought";
+    public string Summary => Summarize([this]);
+
+    private int BoughtCount => _groups.Sum(group => group.Slots.Count(slot => slot.IsUnlocked));
+
+    /// <summary>Tells how many upgrades of several trees are bought.</summary>
+    public static string Summarize(IEnumerable<UpgradeTreeViewModel> trees)
+    {
+        var (bought, total) = trees.Aggregate((Bought: 0, Total: 0), (sum, tree) => (sum.Bought + tree.BoughtCount, sum.Total + tree._purchasableCount));
+        return $"{bought} of {total} bought";
+    }
 
     private UpgradeSlotViewModel CreateSlot(UpgradeInfo upgrade, int bit) => new(upgrade, () => HasUpgrade(bit), () => _figure.UpgradesPurchased ^= (byte)(1 << bit));
 

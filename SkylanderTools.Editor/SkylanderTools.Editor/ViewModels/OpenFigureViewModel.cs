@@ -2,25 +2,33 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 using SkylanderTools.Editor.ViewModels.Editors;
 
 namespace SkylanderTools.Editor.ViewModels;
 
-/// <summary>A figure that is open. There can be several of them while Portal Mode is on, each with changes of its own.</summary>
+/// <summary>A figure that is open. There can be several of them while Portal Mode is on, each with changes of its own. The halves of a SWAP
+/// Force figure can come and go one by one.</summary>
 public sealed partial class OpenFigureViewModel : ObservableObject, IDisposable
 {
-    /// <param name="session">The content of the figure.</param>
-    public OpenFigureViewModel(FigureSession session)
+    private readonly IFigureCatalogService _catalog;
+    private readonly List<FigureSession> _sessions;
+    private IReadOnlyList<SkyFileEditorViewModel?> _halfEditors = [];
+
+    /// <param name="session">The content of the figure, or of the first half of a SWAP Force figure.</param>
+    /// <param name="catalog">Describes SWAP Force figures.</param>
+    public OpenFigureViewModel(FigureSession session, IFigureCatalogService catalog)
     {
-        Session = session;
+        _catalog = catalog;
+        _sessions = [session];
         Info = session.Info;
-        Editor = session.Editor;
         session.Changed += Update;
+        Update();
     }
 
-    /// <summary>The content of the figure.</summary>
-    public FigureSession Session { get; }
+    /// <summary>The content of every chip of the figure: one, or the halves of a SWAP Force figure that are there, starting with the top.</summary>
+    public IReadOnlyList<FigureSession> Sessions => _sessions;
 
     /// <summary>The identity of the figure.</summary>
     [ObservableProperty]
@@ -47,21 +55,76 @@ public sealed partial class OpenFigureViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>The half that is missing, or <see langword="null"/> if the figure is complete.</summary>
+    public SwapForceHalf? MissingHalf => _sessions switch
+    {
+        [{ Half.Half: SwapForceHalf.Top }] => SwapForceHalf.Bottom,
+        [{ Half.Half: SwapForceHalf.Bottom }] => SwapForceHalf.Top,
+        _ => null,
+    };
+
+    /// <summary>Whether <paramref name="session"/> is the half that is missing.</summary>
+    public bool IsMissing(FigureSession session) => MissingHalf is { } missing && session.Half?.Half == missing;
+
+    /// <summary>Whether both halves would be those of the same character.</summary>
+    public bool IsSameCharacter(FigureSession session) => _sessions[0].Half?.WholeBaseName == session.Half?.WholeBaseName;
+
+    /// <summary>Completes the figure with the half that is missing.</summary>
+    public void Add(FigureSession half)
+    {
+        _sessions.Insert(half.Half?.Half is SwapForceHalf.Top ? 0 : 1, half);
+        half.Changed += Update;
+        Update();
+    }
+
+    /// <summary>Takes one of two halves away.</summary>
+    public void Remove(FigureSession half)
+    {
+        _sessions.Remove(half);
+        half.Changed -= Update;
+        half.Dispose();
+        Update();
+    }
+
     /// <summary>Goes back to the last saved state.</summary>
-    public void Reset() => Session.Reset();
+    public void Reset()
+    {
+        foreach (var session in _sessions.Where(session => session.HasChanges).ToList())
+            session.Reset();
+    }
 
     /// <inheritdoc/>
     public void Dispose()
     {
-        Session.Changed -= Update;
-        Session.Dispose();
+        foreach (var session in _sessions)
+        {
+            session.Changed -= Update;
+            session.Dispose();
+        }
+        (Editor as SwapForceEditorViewModel)?.Dispose();
     }
 
     private void Update()
     {
-        Info = Session.Info;
-        Editor = Session.Editor;
-        HasChanges = Session.HasChanges;
+        if (_sessions[0].Half is null)
+            (Info, Editor) = (_sessions[0].Info, _sessions[0].Editor);
+        else
+            UpdateHalves();
+        HasChanges = _sessions.Exists(session => session.HasChanges);
+    }
+
+    private void UpdateHalves()
+    {
+        Info = _sessions is [var top, var bottom]
+            ? _catalog.GetInfo(new SwapForceFigure(top.Half, bottom.Half), isCorrupted: top.Info.IsCorrupted || bottom.Info.IsCorrupted)
+            : _sessions[0].Info;
+
+        IReadOnlyList<SkyFileEditorViewModel?> editors = [.. _sessions.Select(session => session.Editor)];
+        if (editors.SequenceEqual(_halfEditors))
+            return;
+
+        _halfEditors = editors;
+        Editor = new SwapForceEditorViewModel([.. _sessions.Select(session => new SwapForceHalfViewModel(_catalog.GetHalfInfo(session.Half!), (SkylanderEditorViewModel)session.Editor!))]);
     }
 
     partial void OnEditorChanged(FigureEditorViewModel? oldValue, FigureEditorViewModel? newValue)
@@ -70,6 +133,7 @@ public sealed partial class OpenFigureViewModel : ObservableObject, IDisposable
             oldValue.PropertyChanged -= OnEditorPropertyChanged;
         if (newValue is not null)
             newValue.PropertyChanged += OnEditorPropertyChanged;
+        (oldValue as SwapForceEditorViewModel)?.Dispose();
     }
 
     private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs e)

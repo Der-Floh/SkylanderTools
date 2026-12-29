@@ -2,13 +2,14 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <summary>The editor of a Skylander: hats, progress, upgrades, Heroic Challenges, quests and play history.</summary>
-public sealed class SkylanderEditorViewModel : FigureEditorViewModel
+public sealed class SkylanderEditorViewModel : SkyFileEditorViewModel
 {
     private readonly IFigureCatalogService _catalog;
 
@@ -32,7 +33,7 @@ public sealed class SkylanderEditorViewModel : FigureEditorViewModel
             () => figure.TimeOnPortalSeconds,
             value => figure.TimeOnPortalSeconds = value,
             advancedMode,
-            QuestGroupViewModel.CreateEnemyCounter(figure, "Enemies defeated"));
+            figure.Entry is SkylanderEntry { Half: SwapForceHalf.Bottom } ? null : QuestGroupViewModel.CreateEnemyCounter(figure, "Enemies defeated"));
         figure.PropertyChanged += OnFigureChanged;
     }
 

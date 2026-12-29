@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:SkylanderTools.Editor.Controls"
+        xmlns:m3c="using:Material3.Avalonia.Controls"
         xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
         xmlns:views="using:SkylanderTools.Editor.Views">
 
@@ -209,6 +210,44 @@
         <Setter Property="RowSpacing" Value="16"/>
         <Setter Property="ColumnSpacing" Value="12"/>
     </Style>
+    <Style Selector="ItemsControl.half-columns">
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Rows="1" ColumnSpacing="12"/>
+            </ItemsPanelTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ItemsControl.half-columns StackPanel.half">
+        <Setter Property="Spacing" Value="14"/>
+    </Style>
+    <Style Selector="ItemsControl.half-columns StackPanel.half-name > TextBlock.title">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="ItemsControl.half-columns StackPanel.half-facts">
+        <Setter Property="Spacing" Value="8"/>
+    </Style>
+    <Style Selector="ItemsControl.half-columns.single StackPanel.half-name, ItemsControl.half-columns.single StackPanel.half-facts, StackPanel.facts.per-half">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="StackPanel.element">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="6"/>
+    </Style>
+    <Style Selector="StackPanel.element > shared|SvgIcon">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
+    </Style>
+    <Style Selector="m3c|IconButton.copy">
+        <Setter Property="DockPanel.Dock" Value="Right"/>
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="Margin" Value="0,-4"/>
+    </Style>
+    <Style Selector="m3c|IconButton.copy > shared|SvgIcon">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Height" Value="16"/>
+    </Style>
     <Style Selector="StackPanel.facts">
         <Setter Property="Spacing" Value="4"/>
     </Style>
@@ -291,6 +330,36 @@
     <Style Selector="DockPanel.option > TextBlock">
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style Selector="Border.missing-half">
+        <Setter Property="Padding" Value="16,6"/>
+    </Style>
+    <Style Selector="Border.missing-half Button">
+        <Setter Property="DockPanel.Dock" Value="Right"/>
+    </Style>
+    <Style Selector="ItemsControl.halves ContentPresenter:nth-child(2) > Border.half">
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Margin" Value="0,16,0,0"/>
+        <Setter Property="Padding" Value="0,16,0,0"/>
+    </Style>
+    <Style Selector="ItemsControl.halves DockPanel.header > StackPanel">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ItemsControl.halves.single DockPanel.header">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Panel.half-picture">
+        <Setter Property="Width" Value="56"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Panel.half-picture > shared|AssetImage">
+        <Setter Property="Margin" Value="-4,-7,-4,-17"/>
+    </Style>
+    <Style Selector="Panel.half-picture.bottom > shared|AssetImage">
+        <Setter Property="Margin" Value="-4,-26,-4,2"/>
     </Style>
 
     <Style Selector="controls|UpgradeTreePanel">
@@ -787,6 +856,13 @@
     <Style Selector="shared|AdaptivePanel.page.narrow StackPanel.start Border.card Button">
         <Setter Property="DockPanel.Dock" Value="Bottom"/>
     </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow Border.missing-half TextBlock">
+        <Setter Property="Margin" Value="0,8,0,0"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.page.narrow Border.missing-half Button">
+        <Setter Property="DockPanel.Dock" Value="Bottom"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow ScrollViewer.body">
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
     </Style>
@@ -828,7 +904,7 @@
     <Style Selector="shared|AdaptivePanel.app.narrow UniformGrid.identity">
         <Setter Property="Columns" Value="2"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Grid.figure-panel > StackPanel.facts">
+    <Style Selector="shared|AdaptivePanel.app.narrow Grid.figure-panel > StackPanel.facts, shared|AdaptivePanel.app.narrow StackPanel.half-facts">
         <Setter Property="IsVisible" Value="False"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow Border.panel-end">

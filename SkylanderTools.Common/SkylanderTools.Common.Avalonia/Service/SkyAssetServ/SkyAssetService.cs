@@ -15,15 +15,19 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
     private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Icons/Skylanders/";
     private const string PlaceholderPicture = "Placeholder.webp";
     private const string PlaceholderSymbol = SymbolsUri + "Placeholder.svg";
-    private const int TopIdOffset = 1000;
 
-    public string GetFigurePicture(SkyObjectEntry? entry) => (entry is null ? null : FindPicture(entry.IconPath)) ?? PlaceholderPicture;
+    public string GetFigurePicture(SkyObjectEntry? entry) => entry switch
+    {
+        null => PlaceholderPicture,
+        SkylanderEntry { Half: not null } half => GetSwapForcePicture(SwapForceFigure.From(half)),
+        _ => FindPicture(entry.IconPath) ?? PlaceholderPicture,
+    };
 
     // From the back to the front: the belt covers the seam between the halves.
     public string GetSwapForcePicture(SwapForceFigure figure)
     {
-        var top = figure.Top?.Id ?? figure.Bottom?.Id + TopIdOffset;
-        var bottom = figure.Bottom?.Id ?? figure.Top?.Id - TopIdOffset;
+        var top = figure.Top?.Id ?? figure.Bottom?.OtherHalfId;
+        var bottom = figure.Bottom?.Id ?? figure.Top?.OtherHalfId;
         string?[] layers =
         [
             $"Frame_{GetFrame(figure.Top)}_Top",
@@ -32,9 +36,11 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
             figure.Top is null ? $"{top}_Missing" : $"{top}",
             figure.Bottom is null ? null : $"{bottom}_Belt",
         ];
-        var pictures = layers.OfType<string>().Select(layer => FindPicture($"SwapForce/{layer}.webp")).ToList();
+        var pictures = layers.OfType<string>().Select(FindSwapForcePicture).ToList();
         return pictures.Contains(null) ? PlaceholderPicture : string.Join(PictureCache.LayerSeparator, pictures);
     }
+
+    public string GetHalfPicture(SkylanderEntry half) => FindSwapForcePicture($"{half.Id}") ?? PlaceholderPicture;
 
     public string GetElementSymbol(SkylanderElement element) => $"{SymbolsUri}Elements/{element}.svg";
 
@@ -79,6 +85,8 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
     public string? GetVillainPicture(int villainId) => FindPicture($"Villains/{villainId}.webp");
 
     private static string GetFrame(SkyObjectEntry? half) => half?.Element?.ToString() ?? "None";
+
+    private string? FindSwapForcePicture(string name) => FindPicture($"SwapForce/{name}.webp");
 
     private string? FindPicture(string name) => pictures.Contains(name) ? name : null;
 

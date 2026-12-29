@@ -14,7 +14,7 @@ using Xunit;
 
 namespace SkylanderTools.Editor.Tests;
 
-public sealed class FigureDocumentViewModelTests
+public sealed partial class FigureDocumentViewModelTests
 {
     private readonly FakeFigureFileService _files = new();
     private readonly FakePortalConnectionService _portal = new();
@@ -105,14 +105,15 @@ public sealed class FigureDocumentViewModelTests
     public async Task CopyWebCode_IsOnlyOfferedIfThereIsOne()
     {
         await _viewModel.OpenAsync("spyro.sky");
-        Assert.False(_viewModel.CopyWebCodeCommand.CanExecute(null));
+        Assert.False(Skylander.HasWebCode);
 
         const int tradingCardIdOffset = 0x14;
         _files.Files["spyro.sky"][tradingCardIdOffset] = 42;
         await _viewModel.OpenAsync("spyro.sky");
-        await _viewModel.CopyWebCodeCommand.ExecuteAsync(null);
+        Assert.True(Skylander.HasWebCode);
+        await _viewModel.CopyWebCodeCommand.ExecuteAsync(Skylander.WebCode);
 
-        Assert.Equal(_viewModel.Figure?.WebCode, _clipboard.Text);
+        Assert.Equal(Skylander.WebCode, _clipboard.Text);
         Assert.NotEqual("N/A", _clipboard.Text);
     }
 
@@ -421,7 +422,7 @@ public sealed class FigureDocumentViewModelTests
         PutOnPortal(TestFigures.Spyro);
         PutOnPortal(TestFigures.HotHead);
         foreach (var figure in _viewModel.Figures)
-            Assert.IsType<SkylanderFile>(figure.Session.Figure).Gold = 5;
+            Assert.IsType<SkylanderFile>(figure.Sessions[0].Figure).Gold = 5;
 
         await _viewModel.ConfirmCloseAsync();
 

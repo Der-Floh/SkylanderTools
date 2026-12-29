@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:views="using:SkylanderTools.Editor.Views"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="900"
+             x:Class="SkylanderTools.Editor.Views.SwapForceEditorView"
+             x:DataType="editors:SwapForceEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page">
+            <views:AdvancedModeBannerView DataContext="{Binding AdvancedMode}"/>
+
+            <Border Classes="banner missing-half" IsVisible="{Binding MissingHalf, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <DockPanel>
+                    <shared:SvgIcon Source="{StaticResource InfoIcon}"/>
+                    <Button Classes="text" Content="{Binding MissingHalf.ActionText}" Command="{Binding MissingHalf.Command}"
+                            IsVisible="{Binding MissingHalf.ActionText, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <TextBlock Text="{Binding MissingHalf.Text}"/>
+                </DockPanel>
+            </Border>
+
+            <views:SkylanderProgressView DataContext="{Binding Main}" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <DockPanel Classes="header">
+                        <TextBlock Classes="damp" Text="{Binding UpgradeSummary}"/>
+                        <TextBlock Classes="card-title" Text="Upgrades"/>
+                    </DockPanel>
+                    <ItemsControl Classes="halves" Classes.single="{Binding !IsWhole}" ItemsSource="{Binding Halves}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="editors:SwapForceHalfViewModel">
+                                <Border Classes="half">
+                                    <StackPanel Classes="form">
+                                        <DockPanel Classes="header">
+                                            <Panel Classes="half-picture" Classes.bottom="{Binding Info.IsBottom}">
+                                                <shared:AssetImage Picture="{Binding Info.Picture}"/>
+                                            </Panel>
+                                            <TextBlock Classes="damp" Text="{Binding Editor.Upgrades.Summary}"/>
+                                            <StackPanel>
+                                                <TextBlock Classes="title" Text="{Binding Info.Name}"/>
+                                                <TextBlock Classes="help" Text="{Binding Info.Label}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <views:UpgradeTreeView DataContext="{Binding Editor.Upgrades}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <views:SkylanderLinksView DataContext="{Binding Main}" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+
+            <Border Classes="card">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="card-title" Text="Play history"/>
+                    <ItemsControl Classes="halves" Classes.single="{Binding !IsWhole}" ItemsSource="{Binding Halves}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="editors:SwapForceHalfViewModel">
+                                <Border Classes="half">
+                                    <StackPanel Classes="form">
+                                        <DockPanel Classes="header">
+                                            <TextBlock Classes="help" Text="{Binding Info.Label}"/>
+                                        </DockPanel>
+                                        <views:PlayTimesView DataContext="{Binding Editor.History}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

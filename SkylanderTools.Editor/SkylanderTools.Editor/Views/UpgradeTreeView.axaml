@@ -42,30 +42,22 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Border Classes="card">
-        <StackPanel Classes="form">
-            <DockPanel Classes="header">
-                <TextBlock Classes="damp" Text="{Binding Summary}"/>
-                <TextBlock Classes="card-title" Text="Upgrades"/>
-            </DockPanel>
-            <controls:UpgradeTreePanel>
-                <controls:UpgradeTreeLines/>
-                <shared:FittingTextBlock Classes="damp" controls:UpgradeTreePanel.Part="Base" Text="{Binding Base.Title}"/>
-                <ItemsControl controls:UpgradeTreePanel.Part="Base" ItemsSource="{Binding Base.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
-                <shared:FittingTextBlock Classes="damp path mirrored" Classes.off="{Binding !PathA.IsActive}" controls:UpgradeTreePanel.Part="PathA"
-                                         Text="{Binding PathA.Title}" ToolTip.Tip="{Binding PathA.Description}"/>
-                <ItemsControl Classes="mirrored" Classes.off="{Binding !PathA.IsActive}" controls:UpgradeTreePanel.Part="PathA" controls:UpgradeTreePanel.IsLit="{Binding PathA.IsActive}"
-                              ItemsSource="{Binding PathA.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
-                <shared:FittingTextBlock Classes="damp path" Classes.off="{Binding !PathB.IsActive}" controls:UpgradeTreePanel.Part="PathB"
-                                         Text="{Binding PathB.Title}" ToolTip.Tip="{Binding PathB.Description}"/>
-                <ItemsControl Classes.off="{Binding !PathB.IsActive}" controls:UpgradeTreePanel.Part="PathB" controls:UpgradeTreePanel.IsLit="{Binding PathB.IsActive}"
-                              ItemsSource="{Binding PathB.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
-                <shared:FittingTextBlock Classes="damp" controls:UpgradeTreePanel.Part="SoulGem" Text="{Binding SoulGem.Title}"/>
-                <ItemsControl controls:UpgradeTreePanel.Part="SoulGem" ItemsSource="{Binding SoulGem.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
-                <shared:FittingTextBlock Classes="damp" controls:UpgradeTreePanel.Part="ExtraAbility" Text="{Binding ExtraAbility.Title}"/>
-                <ItemsControl controls:UpgradeTreePanel.Part="ExtraAbility" ItemsSource="{Binding ExtraAbility.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
-            </controls:UpgradeTreePanel>
-        </StackPanel>
-    </Border>
+    <controls:UpgradeTreePanel>
+        <controls:UpgradeTreeLines/>
+        <shared:FittingTextBlock Classes="damp" controls:UpgradeTreePanel.Part="Base" Text="{Binding Base.Title}"/>
+        <ItemsControl controls:UpgradeTreePanel.Part="Base" ItemsSource="{Binding Base.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
+        <shared:FittingTextBlock Classes="damp path mirrored" Classes.off="{Binding !PathA.IsActive}" controls:UpgradeTreePanel.Part="PathA"
+                                 Text="{Binding PathA.Title}" ToolTip.Tip="{Binding PathA.Description}"/>
+        <ItemsControl Classes="mirrored" Classes.off="{Binding !PathA.IsActive}" controls:UpgradeTreePanel.Part="PathA" controls:UpgradeTreePanel.IsLit="{Binding PathA.IsActive}"
+                      ItemsSource="{Binding PathA.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
+        <shared:FittingTextBlock Classes="damp path" Classes.off="{Binding !PathB.IsActive}" controls:UpgradeTreePanel.Part="PathB"
+                                 Text="{Binding PathB.Title}" ToolTip.Tip="{Binding PathB.Description}"/>
+        <ItemsControl Classes.off="{Binding !PathB.IsActive}" controls:UpgradeTreePanel.Part="PathB" controls:UpgradeTreePanel.IsLit="{Binding PathB.IsActive}"
+                      ItemsSource="{Binding PathB.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
+        <shared:FittingTextBlock Classes="damp" controls:UpgradeTreePanel.Part="SoulGem" Text="{Binding SoulGem.Title}"/>
+        <ItemsControl controls:UpgradeTreePanel.Part="SoulGem" ItemsSource="{Binding SoulGem.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
+        <shared:FittingTextBlock Classes="damp" controls:UpgradeTreePanel.Part="ExtraAbility" Text="{Binding ExtraAbility.Title}"/>
+        <ItemsControl controls:UpgradeTreePanel.Part="ExtraAbility" ItemsSource="{Binding ExtraAbility.Slots}" ItemTemplate="{StaticResource UpgradeTemplate}"/>
+    </controls:UpgradeTreePanel>
 
 </UserControl>

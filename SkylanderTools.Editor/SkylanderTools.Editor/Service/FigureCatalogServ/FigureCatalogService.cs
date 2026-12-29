@@ -32,13 +32,40 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
             Name: entry?.DisplayName ?? $"Unknown (ID {file.CharacterId})",
             Picture: assetService.GetFigurePicture(entry),
             Element: entry?.Element,
-            ElementSymbol: entry?.Element is { } element ? assetService.GetElementSymbol(element) : null,
+            ElementText: entry?.Element?.ToString(),
+            ElementSymbol: GetElementSymbol(entry),
             TypeName: GetTypeName(entry?.Type),
             TypeSymbol: entry is null ? null : assetService.GetTypeSymbol(entry.Type),
-            Series: entry?.Game is { } game ? $"Skylanders {game.Title}" : NotAvailable,
+            Series: GetSeries(entry),
             Variant: entry?.Variants is { Count: > 0 } variants ? string.Join(", ", variants) : "None",
             IsCorrupted: !file.IsChecksumValid);
     }
+
+    /// <inheritdoc/>
+    public FigureInfo GetInfo(SwapForceFigure figure, bool isCorrupted)
+    {
+        var main = figure.Top ?? figure.Bottom;
+        return new FigureInfo(
+            Name: figure.Name ?? NotAvailable,
+            Picture: assetService.GetSwapForcePicture(figure),
+            Element: main?.Element,
+            ElementText: string.Join(" and ", figure.Elements),
+            ElementSymbol: GetElementSymbol(main),
+            TypeName: GetTypeName(main?.Type),
+            TypeSymbol: assetService.GetTypeSymbol(SkyObjectType.Skylander),
+            Series: GetSeries(main),
+            Variant: NotAvailable,
+            IsCorrupted: isCorrupted);
+    }
+
+    /// <inheritdoc/>
+    public SwapForceHalfInfo GetHalfInfo(SkylanderEntry half) => new(
+        half.Half!.Value,
+        half.WholeName ?? NotAvailable,
+        assetService.GetHalfPicture(half),
+        half.Element?.ToString() ?? NotAvailable,
+        GetElementSymbol(half),
+        half.SwapSkill?.ToString());
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null)
@@ -161,6 +188,10 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
         string? GetPicture(string place) => assetService.GetUpgradePicture(upgrades.Ids[0], place);
     }
+
+    private string? GetElementSymbol(SkyObjectEntry? entry) => entry?.Element is { } element ? assetService.GetElementSymbol(element) : null;
+
+    private static string GetSeries(SkyObjectEntry? entry) => entry?.Game is { } game ? $"Skylanders {game.Title}" : NotAvailable;
 
     private static string GetTypeName(SkyObjectType? type) => type switch
     {

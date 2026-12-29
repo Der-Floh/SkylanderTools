@@ -8,7 +8,7 @@ using SkylanderTools.Editor.Service.FigureCatalogServ;
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <summary>The editor of a SuperChargers vehicle: progress, upgrades, mods, looks and play history.</summary>
-public sealed class VehicleEditorViewModel : FigureEditorViewModel
+public sealed class VehicleEditorViewModel : SkyFileEditorViewModel
 {
     /// <param name="figure">The figure under edit.</param>
     /// <param name="catalog">Provides the names, pictures and choices.</param>

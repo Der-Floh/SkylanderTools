@@ -38,6 +38,6 @@ public sealed partial class App(Action<IServiceCollection>? configurePlatformSer
     protected override void OnStarted(IServiceProvider services, IReadOnlyList<string> args)
     {
         if (args.Count > 0)
-            _ = services.GetRequiredService<FigureDocumentViewModel>().OpenAsync(args[0]);
+            _ = services.GetRequiredService<FigureDocumentViewModel>().OpenAsync(args);
     }
 }

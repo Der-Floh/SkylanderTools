@@ -11,6 +11,14 @@ public interface IFigureCatalogService
     /// <param name="file">The loaded figure.</param>
     FigureInfo GetInfo(SkyFile file);
 
+    /// <summary>Describes the identity of a whole SWAP Force figure.</summary>
+    /// <param name="figure">Its halves.</param>
+    /// <param name="isCorrupted">Whether the checksums of a half are wrong.</param>
+    FigureInfo GetInfo(SwapForceFigure figure, bool isCorrupted);
+
+    /// <summary>Describes a half of a SWAP Force figure.</summary>
+    SwapForceHalfInfo GetHalfInfo(SkylanderEntry half);
+
     /// <summary>Gets the hats a figure can wear, starting with "No Hat", in the design that the user chose.</summary>
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
     IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null);
