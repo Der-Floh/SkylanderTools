@@ -67,6 +67,9 @@ public sealed class UpgradeTreeViewTests
         Assert.Equal(3, CountLitLines());
 
         upgrades.PathB.Slots[0].ToggleCommand.Execute(null);
+        Assert.Equal(4, CountLitLines());
+
+        upgrades.SoulGem.Slots[0].ToggleCommand.Execute(null);
         Assert.Equal(5, CountLitLines());
 
         int CountLitLines()

@@ -98,7 +98,7 @@ public sealed class UpgradeTreePanel : Panel
 
     public static void SetPart(Control child, UpgradeTreePart value) => child.SetValue(PartProperty, value);
 
-    /// <summary>Gets whether the line to a picture is lit, or the lines before and after a path.</summary>
+    /// <summary>Gets whether the line to a picture or to a path is lit.</summary>
     public static bool GetIsLit(Control control) => control.GetValue(IsLitProperty);
 
     public static void SetIsLit(Control control, bool value) => control.SetValue(IsLitProperty, value);
@@ -190,9 +190,9 @@ public sealed class UpgradeTreePanel : Panel
 
         foreach (var (path, pictures) in new[] { (PathA, pathA), (PathB, pathB) })
         {
-            var isLit = GetIsLit(GetUpgrades(path));
-            yield return new UpgradeTreeLine(Bend(GetEnd(middle[^1]), GetStart(pictures[0]), GetEnd(middle[^1])), isLit);
-            yield return new UpgradeTreeLine(Bend(GetStart(specials[0]), GetEnd(pictures[^1]), GetEnd(pictures[^1])), isLit);
+            var isPathLit = GetIsLit(GetUpgrades(path));
+            yield return new UpgradeTreeLine(Bend(GetEnd(middle[^1]), GetStart(pictures[0]), GetEnd(middle[^1])), isPathLit);
+            yield return new UpgradeTreeLine(Bend(GetStart(specials[0]), GetEnd(pictures[^1]), GetEnd(pictures[^1])), isPathLit && GetIsLit(specials[0]));
         }
     }
 
