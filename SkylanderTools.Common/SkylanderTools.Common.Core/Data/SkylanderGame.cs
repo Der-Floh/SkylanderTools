@@ -7,7 +7,7 @@ namespace SkylanderTools.Common.Core.Data;
 public enum SkylanderGame
 {
     /// <summary>Skylanders: Spyro's Adventure.</summary>
-    [JsonStringEnumMemberName("Skylanders Spyros Adventure")]
+    [JsonStringEnumMemberName("Skylanders Spyro's Adventure")]
     SpyrosAdventure,
 
     /// <summary>Skylanders Giants.</summary>
@@ -15,7 +15,7 @@ public enum SkylanderGame
     Giants,
 
     /// <summary>Skylanders SWAP Force.</summary>
-    [JsonStringEnumMemberName("Skylanders Swapforce")]
+    [JsonStringEnumMemberName("Skylanders SWAP Force")]
     SwapForce,
 
     /// <summary>Skylanders Trap Team.</summary>
@@ -23,7 +23,7 @@ public enum SkylanderGame
     TrapTeam,
 
     /// <summary>Skylanders SuperChargers.</summary>
-    [JsonStringEnumMemberName("Skylanders Superchargers")]
+    [JsonStringEnumMemberName("Skylanders SuperChargers")]
     Superchargers,
 
     /// <summary>Skylanders Imaginators.</summary>
