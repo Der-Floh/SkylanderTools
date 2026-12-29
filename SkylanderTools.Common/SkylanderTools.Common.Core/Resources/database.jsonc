@@ -1,7 +1,7 @@
 {
     "games": [
         {
-            "name": "Skylanders Spyros Adventure",
+            "name": "Skylanders Spyro's Adventure",
             "heroicChallenges": [
                 {
                     "id": 0,
@@ -4086,7 +4086,7 @@
             ]
         },
         {
-            "name": "Skylanders Swapforce",
+            "name": "Skylanders SWAP Force",
             "quests": {
                 "shared": [
                     { "name": "Badguy Basher", "description": "Defeat 1,000 enemies", "goal": 1000 },
@@ -10914,7 +10914,7 @@
             ]
         },
         {
-            "name": "Skylanders Superchargers",
+            "name": "Skylanders SuperChargers",
             "upgrades": [
                 {
                     "ids": [3400],
