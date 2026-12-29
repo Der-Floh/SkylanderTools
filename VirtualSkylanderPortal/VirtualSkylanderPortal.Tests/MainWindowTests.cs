@@ -3,7 +3,6 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -490,7 +489,10 @@ public sealed class MainWindowTests
     }
 
     /// <summary>Whether the rings around the top and the bottom half are visible.</summary>
-    private static IEnumerable<bool> GetHalfRings(MainWindow window, int place) => GetPlaces(window)[place].GetVisualDescendants().OfType<Arc>().Select(ring => ring.IsEffectivelyVisible);
+    private static IEnumerable<bool> GetHalfRings(MainWindow window, int place)
+        => GetPlaces(window)[place].GetVisualDescendants().OfType<TemplatedControl>()
+            .Where(ring => ring.Classes.Contains("target-ring") && !ring.Classes.Contains("whole"))
+            .Select(ring => ring.IsEffectivelyVisible);
 
     private static IEnumerable<string?> GetKeyHints(MainWindow window)
         => window.GetVisualDescendants().OfType<TextBlock>().Where(text => text is { DataContext: KeyHint, Parent: Border, IsEffectivelyVisible: true }).Select(text => text.Text);

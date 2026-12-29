@@ -47,8 +47,8 @@
                                         <Button Name="BottomHalf" Classes="half" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Bottom}"
                                                 ToolTip.Tip="{Binding SwapBottomLabel}" AutomationProperties.Name="{Binding SwapBottomLabel}"/>
                                     </UniformGrid>
-                                    <Arc Classes="target-ring top" Classes.hovered="{Binding #TopHalf.IsPointerOver}" Classes.swapped="{Binding IsTopSwapped}"/>
-                                    <Arc Classes="target-ring bottom" Classes.hovered="{Binding #BottomHalf.IsPointerOver}" Classes.swapped="{Binding IsBottomSwapped}"/>
+                                    <TemplatedControl Classes="target-ring top" Classes.hovered="{Binding #TopHalf.IsPointerOver}" Classes.swapped="{Binding IsTopSwapped}"/>
+                                    <TemplatedControl Classes="target-ring bottom" Classes.hovered="{Binding #BottomHalf.IsPointerOver}" Classes.swapped="{Binding IsBottomSwapped}"/>
                                     <Border Classes="tag">
                                         <TextBlock Text="{Binding Figure.Name}"/>
                                     </Border>
@@ -56,7 +56,7 @@
                                         <shared:SvgIcon Source="{StaticResource CloseIcon}"/>
                                     </m3c:IconButton>
                                 </Panel>
-                                <Ellipse Classes="target-ring"/>
+                                <TemplatedControl Classes="target-ring whole"/>
                             </Panel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
