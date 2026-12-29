@@ -16,12 +16,10 @@ public sealed class QuestViewModel : ObservableObject
     /// <param name="figure">The figure that stores the progress.</param>
     /// <param name="quest">The quest.</param>
     /// <param name="counter">Where the figure stores the progress.</param>
-    /// <param name="symbol">The symbol of the figure's element.</param>
-    public QuestViewModel(SkylanderFile figure, QuestEntry quest, QuestCounter counter, string? symbol)
+    public QuestViewModel(SkylanderFile figure, QuestEntry quest, QuestCounter counter)
     {
         _quest = quest;
         _counter = counter;
-        Symbol = counter.IconKey is null ? symbol : null;
         figure.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == counter.Property)
@@ -29,10 +27,7 @@ public sealed class QuestViewModel : ObservableObject
         };
     }
 
-    public string? IconKey => _counter.IconKey;
-
-    /// <summary>The path of a symbol to show instead of the icon.</summary>
-    public string? Symbol { get; }
+    public string IconKey => QuestIcons.GetKey(_quest.DisplayName);
 
     public string? Label => _quest.DisplayName;
 

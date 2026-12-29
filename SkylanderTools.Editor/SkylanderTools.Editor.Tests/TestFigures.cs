@@ -14,6 +14,10 @@ internal static class TestFigures
 {
     public const ushort Spyro = 16;
     public const ushort BlastZoneTop = 2004;
+    public const ushort HootLoopTop = 2008;
+    public const ushort HootLoopBottom = 1008;
+    public const ushort FreeRangerTop = 2001;
+    public const ushort FreeRangerBottom = 1001;
     public const ushort HotHead = 104;
     public const ushort Chopscotch = 603;
     public const ushort JetStream = 3220;
@@ -22,6 +26,7 @@ internal static class TestFigures
     public const ushort MagicCrystal = 680;
     public const ushort PrintedImaginator = 661;
     public const ushort AnvilRain = 200;
+    public const ushort DonkeyKong = 3423;
 
     public static ISkylanderRepository Repository { get; } = new SkylanderRepository();
 

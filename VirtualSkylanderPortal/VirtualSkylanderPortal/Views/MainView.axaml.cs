@@ -7,6 +7,8 @@ using Avalonia.VisualTree;
 
 using Material3.Avalonia.Controls;
 
+using SkylanderTools.Common.Core.Data.Catalog;
+
 using VirtualSkylanderPortal.ViewModels;
 
 namespace VirtualSkylanderPortal.Views;
@@ -19,12 +21,16 @@ public sealed partial class MainView : UserControl
     private const string DraggingClass = "dragging";
     private const string DraggedClass = "dragged";
     private const string DropTargetClass = "drop-target";
+    private const string TopDropTargetClass = "drop-top";
+    private const string BottomDropTargetClass = "drop-bottom";
+    private const string OverHalfClass = "over-half";
 
     private IPointer? _pointer;
     private Point _pressPosition;
     private IFigureSource? _source;
     private ContentPresenter? _sourceContainer;
     private ContentPresenter? _target;
+    private SwapForceHalf? _targetHalf;
 
     public MainView()
     {
@@ -71,9 +77,13 @@ public sealed partial class MainView : UserControl
             BeginDrag(figure, e.Pointer);
         }
 
+        var target = FindContainer<PortalPlaceViewModel>(this.InputHitTest(position));
+        SetTarget(target, target is null ? null : FindTargetHalf(target, e.GetPosition(target)));
+
+        // The full picture would hide which half it is about.
+        DragPreview.Classes.Set(OverHalfClass, _targetHalf is not null);
         Canvas.SetLeft(DragPreview, position.X - (DragPreview.Width / 2));
         Canvas.SetTop(DragPreview, position.Y - (DragPreview.Height / 2));
-        SetTarget(FindContainer<PortalSlotViewModel>(this.InputHitTest(position)));
     }
 
     private void OnReleased(object? sender, PointerReleasedEventArgs e)
@@ -82,7 +92,7 @@ public sealed partial class MainView : UserControl
             return;
 
         if (DragPreview.IsVisible && _source is not null && DataContext is MainViewModel viewModel)
-            _ = viewModel.Portal.DropAsync(_source, _target?.Content as PortalSlotViewModel);
+            _ = viewModel.Portal.DropAsync(_source, _target?.Content as PortalPlaceViewModel, _targetHalf);
         EndDrag();
     }
 
@@ -98,7 +108,7 @@ public sealed partial class MainView : UserControl
 
     private void EndDrag()
     {
-        SetTarget(null);
+        SetTarget(null, half: null);
         Classes.Remove(DraggingClass);
         _sourceContainer?.Classes.Remove(DraggedClass);
         _sourceContainer = null;
@@ -107,11 +117,22 @@ public sealed partial class MainView : UserControl
         DragPreview.IsVisible = false;
     }
 
-    private void SetTarget(ContentPresenter? target)
+    private SwapForceHalf? FindTargetHalf(ContentPresenter target, Point position)
+        => _source is not null && target.Content is PortalPlaceViewModel place ? place.FindDropHalf(_source, isAboveCenter: position.Y < target.Bounds.Height / 2) : null;
+
+    private void SetTarget(ContentPresenter? target, SwapForceHalf? half)
     {
-        _target?.Classes.Remove(DropTargetClass);
-        _target = target;
-        _target?.Classes.Add(DropTargetClass);
+        if (target == _target && half == _targetHalf)
+            return;
+
+        _target?.Classes.RemoveAll([DropTargetClass, TopDropTargetClass, BottomDropTargetClass]);
+        (_target, _targetHalf) = (target, half);
+        _target?.Classes.Add(half switch
+        {
+            SwapForceHalf.Top => TopDropTargetClass,
+            SwapForceHalf.Bottom => BottomDropTargetClass,
+            _ => DropTargetClass,
+        });
     }
 
     private static ContentPresenter? FindContainer<T>(object? hit)

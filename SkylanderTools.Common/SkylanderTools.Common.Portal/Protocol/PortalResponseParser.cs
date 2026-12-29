@@ -1,12 +1,16 @@
+using System.Buffers.Binary;
+
 namespace SkylanderTools.Common.Portal.Protocol;
 
 /// <summary>Parses the 33-byte input reports the portal sends back, per the reversed protocol.</summary>
 internal static class PortalResponseParser
 {
+    private const int PresenceOffset = 2;
+
     public static PortalStatus ParseStatus(byte[] response)
     {
-        if (response.Length < 3)
-            return new PortalStatus(PortalState.Unknown, 0);
+        if (response.Length < PresenceOffset + sizeof(uint))
+            return new PortalStatus(PortalState.Unknown, default);
 
         // 0x51 (block-query reply) and other non-status opcodes parse as Unknown so the poll loop
         // can drain leftover replies instead of treating them as a fault.
@@ -17,7 +21,7 @@ internal static class PortalResponseParser
             _ => PortalState.Unknown,
         };
 
-        return new PortalStatus(state, response[2]);
+        return new PortalStatus(state, new PortalPresence(BinaryPrimitives.ReadUInt32LittleEndian(response.AsSpan(PresenceOffset))));
     }
 
     // The response always echoes +0x10 in byte[2], even for page 0 (whose request used +0x20) -

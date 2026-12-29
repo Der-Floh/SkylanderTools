@@ -8,9 +8,10 @@ public interface IFigureFileService
     /// <summary>Whether <paramref name="fileName"/> has the extension of a figure file.</summary>
     bool IsFigureFile(string fileName);
 
-    /// <summary>Lets the user pick a figure file and reads it.</summary>
-    /// <returns>The file, or <see langword="null"/> if the user cancelled.</returns>
-    Task<FigureFile?> PickAsync();
+    /// <summary>Lets the user pick figure files and reads them.</summary>
+    /// <param name="allowMultiple">Whether more than one file can be picked.</param>
+    /// <returns>The files, or none if the user cancelled.</returns>
+    Task<IReadOnlyList<FigureFile>> PickAsync(bool allowMultiple);
 
     /// <summary>Reads a figure file by its path.</summary>
     /// <param name="path">The absolute or relative path.</param>

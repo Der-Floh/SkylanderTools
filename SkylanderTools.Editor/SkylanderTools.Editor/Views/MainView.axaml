@@ -27,6 +27,9 @@
                 <m3c:NavigationRail Classes="rail" ItemsSource="{Binding Navigation.Items}" SelectedItem="{Binding Navigation.Selected}"/>
             </Border>
             <m3c:NavigationBar DockPanel.Dock="Bottom" Classes="bottom" ItemsSource="{Binding Navigation.Items}" SelectedItem="{Binding Navigation.Selected}"/>
+            <Border DockPanel.Dock="Top" Classes="figure-picker" IsVisible="{Binding IsFigurePickerVisible}">
+                <views:FigurePickerView DataContext="{Binding Document}"/>
+            </Border>
 
             <ScrollViewer Name="Body" Classes="body">
                 <DockPanel>
@@ -53,6 +56,9 @@
                                 </DataTemplate>
                                 <views:PageTemplate DataType="editors:SkylanderEditorViewModel">
                                     <views:SkylanderEditorView/>
+                                </views:PageTemplate>
+                                <views:PageTemplate DataType="editors:SwapForceEditorViewModel">
+                                    <views:SwapForceEditorView/>
                                 </views:PageTemplate>
                                 <views:PageTemplate DataType="editors:VehicleEditorViewModel">
                                     <views:VehicleEditorView/>

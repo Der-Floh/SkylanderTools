@@ -15,7 +15,12 @@ internal sealed class FakeFigureStore(FakeVirtualPortal portal) : IVirtualFigure
             ? (ushort.Parse(characterId, CultureInfo.InvariantCulture), ushort.Parse(variant, CultureInfo.InvariantCulture))
             : throw new ArgumentException("Not a path of this store.", nameof(path));
 
-    public string GetOrCreateFile(SkyObjectEntry entry) => $"{entry.Id}/{entry.VariantNumber}";
+    /// <summary>The figure whose file can't be created.</summary>
+    public SkyObjectEntry? Broken { get; set; }
 
-    public bool IsInUse(SkyObjectEntry entry) => portal.OpenFiles.ContainsValue(GetOrCreateFile(entry));
+    public string GetOrCreateFile(SkyObjectEntry entry) => entry == Broken ? throw new IOException("Disk full") : GetPath(entry);
+
+    public bool IsInUse(SkyObjectEntry entry) => portal.OpenFiles.ContainsValue(GetPath(entry));
+
+    private static string GetPath(SkyObjectEntry entry) => $"{entry.Id}/{entry.VariantNumber}";
 }

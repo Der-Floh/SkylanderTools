@@ -33,7 +33,7 @@ public sealed class MainViewModel : ObservableObject
         document.Opened += ShowFigurePage;
         document.PropertyChanged += OnDocumentChanged;
         navigation.PropertyChanged += OnNavigationChanged;
-        appearance.HatDesignChanged += (_, _) => document.Editor?.RefreshPictures();
+        appearance.HatDesignChanged += (_, _) => RefreshPictures();
     }
 
     public string AppName => _app.Name;
@@ -64,6 +64,9 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Whether the panel that describes the open figure is shown.</summary>
     public bool IsFigurePanelVisible => Document.HasFigure && Navigation.Page != EditorPage.Settings;
 
+    /// <summary>Whether the choice between several open figures is shown.</summary>
+    public bool IsFigurePickerVisible => Document.HasSeveralFigures && Navigation.Page != EditorPage.Settings;
+
     private void ShowFigurePage() => Navigation.GoTo(EditorPage.Figure);
 
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
@@ -80,7 +83,7 @@ public sealed class MainViewModel : ObservableObject
                 Navigation.Update(Document.Info, Document.Editor);
                 OnPropertyChanged(nameof(Title));
                 break;
-            case nameof(FigureDocumentViewModel.HasFigure):
+            case nameof(FigureDocumentViewModel.HasFigure) or nameof(FigureDocumentViewModel.HasSeveralFigures):
                 UpdatePage();
                 break;
             case nameof(FigureDocumentViewModel.IsPortalMode):
@@ -110,5 +113,12 @@ public sealed class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CurrentPage));
         OnPropertyChanged(nameof(IsFigurePanelVisible));
+        OnPropertyChanged(nameof(IsFigurePickerVisible));
+    }
+
+    private void RefreshPictures()
+    {
+        foreach (var figure in Document.Figures)
+            figure.Editor?.RefreshPictures();
     }
 }

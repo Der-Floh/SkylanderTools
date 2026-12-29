@@ -23,12 +23,13 @@ public sealed partial class MainWindow : AppWindow
         InitializeComponent();
         _appIcon = Icon;
         _document.PropertyChanged += OnDocumentChanged;
+        ScalingChanged += (_, _) => _ = UpdateIconAsync();
         RestorePlacement();
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (_document.HasChanges && !_isCloseConfirmed && e.CloseReason != WindowCloseReason.OSShutdown)
+        if (_document.HasUnsavedChanges && !_isCloseConfirmed && e.CloseReason != WindowCloseReason.OSShutdown)
         {
             e.Cancel = true;
             _ = CloseAfterConfirmationAsync();
@@ -47,7 +48,7 @@ public sealed partial class MainWindow : AppWindow
         var figure = _document.Info;
         var picture = figure is null ? null : await PictureCache.GetAsync(figure.Picture);
         if (figure == _document.Info)
-            Icon = picture is null ? _appIcon : new WindowIcon(picture);
+            Icon = picture is null ? _appIcon : WindowIconFactory.Create(picture, RenderScaling);
     }
 
     private async Task CloseAfterConfirmationAsync()

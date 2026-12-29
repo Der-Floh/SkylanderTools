@@ -19,7 +19,10 @@
             </Button.ContextMenu>
             <StackPanel>
                 <shared:AssetImage Picture="{Binding Figure.Picture}"/>
-                <TextBlock Text="{Binding Figure.Name}"/>
+                <StackPanel>
+                    <TextBlock Text="{Binding Figure.Name}"/>
+                    <TextBlock Classes="damp" Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                </StackPanel>
             </StackPanel>
         </Button>
         <Panel Classes="figure-marks">

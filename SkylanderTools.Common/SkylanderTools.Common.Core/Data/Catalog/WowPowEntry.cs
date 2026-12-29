@@ -21,6 +21,10 @@ public sealed partial class WowPowEntry : ObservableObject
     [ObservableProperty]
     public partial string DisplayName { get; set; } = string.Empty;
 
+    /// <summary>What it does.</summary>
+    [ObservableProperty]
+    public partial string Description { get; set; } = string.Empty;
+
     /// <inheritdoc/>
     public override string ToString() => DisplayName;
 }

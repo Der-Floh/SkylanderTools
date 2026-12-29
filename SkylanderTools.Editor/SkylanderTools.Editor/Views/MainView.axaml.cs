@@ -77,14 +77,18 @@ public sealed partial class MainView : UserControl
     private async void OnDrop(object? sender, DragEventArgs e)
     {
         Classes.Remove(DragOverClass);
-        if (GetFigureFile(e) is { } file)
-            await Document.OpenAsync(file);
+        if (GetFigureFiles(e) is { } files)
+            await Document.OpenAsync(files);
     }
 
     // Browsers only reveal the dragged files once they are dropped.
     private bool IsAccepted(DragEventArgs e)
-        => OperatingSystem.IsBrowser() ? e.DataTransfer.Contains(DataFormat.File) : GetFigureFile(e) is not null;
+        => OperatingSystem.IsBrowser() ? e.DataTransfer.Contains(DataFormat.File) : GetFigureFiles(e) is not null;
 
-    private IStorageFile? GetFigureFile(DragEventArgs e)
-        => e.DataTransfer.TryGetFiles() is [IStorageFile file] && Document.CanOpen(file.Name) ? file : null;
+    private IReadOnlyList<IStorageFile>? GetFigureFiles(DragEventArgs e)
+    {
+        var items = e.DataTransfer.TryGetFiles() ?? [];
+        var files = items.OfType<IStorageFile>().Where(file => Document.CanOpen(file.Name)).ToList();
+        return files.Count > 0 && files.Count == items.Length ? files : null;
+    }
 }

@@ -18,8 +18,8 @@ public sealed partial class App(Action<IServiceCollection>? configurePlatformSer
     /// <summary>Creates the application without platform services, for the designer.</summary>
     public App() : this(null) { }
 
-    /// <summary>Whether closing the app would lose changes of the open figure.</summary>
-    public bool HasUnsavedChanges => Services?.GetRequiredService<FigureDocumentViewModel>().HasChanges == true;
+    /// <summary>Whether closing the app would lose changes of an open figure.</summary>
+    public bool HasUnsavedChanges => Services?.GetRequiredService<FigureDocumentViewModel>().HasUnsavedChanges == true;
 
     /// <inheritdoc/>
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -38,6 +38,6 @@ public sealed partial class App(Action<IServiceCollection>? configurePlatformSer
     protected override void OnStarted(IServiceProvider services, IReadOnlyList<string> args)
     {
         if (args.Count > 0)
-            _ = services.GetRequiredService<FigureDocumentViewModel>().OpenAsync(args[0]);
+            _ = services.GetRequiredService<FigureDocumentViewModel>().OpenAsync(args);
     }
 }

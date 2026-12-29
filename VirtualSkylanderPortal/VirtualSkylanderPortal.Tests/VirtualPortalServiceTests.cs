@@ -13,25 +13,24 @@ public class VirtualPortalServiceTests
     private readonly FakeVirtualPortal _portal = new();
     private readonly VirtualPortalService _service;
 
-    public VirtualPortalServiceTests()
-        => _service = new VirtualPortalService(new VirtualPortalSelector([_portal]), new FakeFigureStore(_portal), TestCatalog.Repository);
+    public VirtualPortalServiceTests() => _service = _portal.CreateService();
 
     [Fact]
-    public async Task Add_TakesTheFirstFreeSlot()
+    public async Task Add_TakesTheFirstFreePlace()
     {
         _portal.Load(0, 100, 0);
 
         var state = await _service.AddAsync(TestCatalog.SonicBoom);
 
         Assert.Equal("0:100/0 1:1/0", _portal.Content);
-        Assert.Equal([new LoadedFigure(0, 100, 0), new LoadedFigure(1, 1, 0)], state.Figures);
+        Assert.Equal([new LoadedFigure(0, 100, 0), new LoadedFigure(1, 1, 0)], state.Figures.SelectMany(figure => figure.Chips));
         Assert.Equal("Fake", state.PortalName);
     }
 
     [Fact]
     public async Task Add_IgnoresAFigureThatIsAlreadyOnThePortal()
     {
-        await _service.PlaceAsync(TestCatalog.SonicBoom, 2);
+        await _service.PlaceAsync(2, TestCatalog.SonicBoom);
 
         await _service.AddAsync(TestCatalog.SonicBoom);
 
@@ -50,22 +49,22 @@ public class VirtualPortalServiceTests
     }
 
     [Fact]
-    public async Task Place_ReplacesTheFigureOnTheSlot()
+    public async Task Place_ReplacesTheFigureOnThePlace()
     {
-        await _service.PlaceAsync(TestCatalog.SonicBoom, 1);
+        await _service.PlaceAsync(1, TestCatalog.SonicBoom);
 
-        await _service.PlaceAsync(TestCatalog.Warnado, 1);
+        await _service.PlaceAsync(1, TestCatalog.Warnado);
 
         Assert.Equal("1:2/0", _portal.Content);
     }
 
     [Fact]
-    public async Task Place_MovesAFigureFromAnotherSlot()
+    public async Task Place_MovesAFigureFromAnotherPlace()
     {
-        await _service.PlaceAsync(TestCatalog.SonicBoom, 0);
-        await _service.PlaceAsync(TestCatalog.Warnado, 3);
+        await _service.PlaceAsync(0, TestCatalog.SonicBoom);
+        await _service.PlaceAsync(3, TestCatalog.Warnado);
 
-        await _service.PlaceAsync(TestCatalog.SonicBoom, 3);
+        await _service.PlaceAsync(3, TestCatalog.SonicBoom);
 
         Assert.Equal("3:1/0", _portal.Content);
     }
@@ -75,7 +74,7 @@ public class VirtualPortalServiceTests
     {
         _portal.Load(0, 1, 0);
 
-        var exception = await Assert.ThrowsAsync<VirtualPortalException>(() => _service.PlaceAsync(TestCatalog.SonicBoom, 2));
+        var exception = await Assert.ThrowsAsync<VirtualPortalException>(() => _service.PlaceAsync(2, TestCatalog.SonicBoom));
 
         Assert.Contains("Sonic Boom was loaded from another file", exception.Message);
         Assert.Equal("0:1/0", _portal.Content);
@@ -84,10 +83,10 @@ public class VirtualPortalServiceTests
     [Fact]
     public async Task Place_WithTwoOfAKind_KeepsBoth()
     {
-        await _service.PlaceAsync(TestCatalog.SonicBoom, 0);
+        await _service.PlaceAsync(0, TestCatalog.SonicBoom);
         _portal.Load(1, 1, 0);
 
-        await Assert.ThrowsAsync<VirtualPortalException>(() => _service.PlaceAsync(TestCatalog.SonicBoom, 2));
+        await Assert.ThrowsAsync<VirtualPortalException>(() => _service.PlaceAsync(2, TestCatalog.SonicBoom));
 
         Assert.Equal("0:1/0 1:1/0", _portal.Content);
     }
@@ -103,7 +102,7 @@ public class VirtualPortalServiceTests
     }
 
     [Fact]
-    public async Task Remove_IgnoresAnEmptySlot()
+    public async Task Remove_IgnoresAnEmptyPlace()
     {
         await _service.AddAsync(TestCatalog.SonicBoom);
 
@@ -125,7 +124,7 @@ public class VirtualPortalServiceTests
         var state = await _service.RemoveGameAsync(SkylanderGame.SpyrosAdventure);
 
         Assert.Equal($"1:{giant.Id}/{giant.VariantNumber} 3:4/0 7:5/0", _portal.Content);
-        Assert.Equal([1, 3], state.Figures.Select(figure => figure.Slot));
+        Assert.Equal([1, 3], state.Figures.Select(figure => figure.Place));
     }
 
     [Fact]
@@ -135,10 +134,10 @@ public class VirtualPortalServiceTests
 
         await Task.WhenAll(
             _service.AddAsync(TestCatalog.Whirlwind),
-            _service.PlaceAsync(TestCatalog.SonicBoom, 0),
+            _service.PlaceAsync(0, TestCatalog.SonicBoom),
             _service.RemoveGameAsync(SkylanderGame.SpyrosAdventure),
             _service.AddAsync(TestCatalog.Warnado),
-            _service.PlaceAsync(TestCatalog.Warnado, 2));
+            _service.PlaceAsync(2, TestCatalog.Warnado));
 
         Assert.Equal("2:2/0", _portal.Content);
     }

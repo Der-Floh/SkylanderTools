@@ -4,9 +4,10 @@
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels"
              x:Class="SkylanderTools.Common.Avalonia.Views.FilterChipsView"
-             x:DataType="vm:FilterGroupViewModel">
+             x:DataType="vm:FilterGroupViewModel"
+             IsVisible="{Binding IsUseful}">
 
-    <ScrollViewer Classes="filter-row" IsVisible="{Binding IsUseful}">
+    <ScrollViewer Classes="filter-row">
         <ItemsControl ItemsSource="{Binding Tags}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>

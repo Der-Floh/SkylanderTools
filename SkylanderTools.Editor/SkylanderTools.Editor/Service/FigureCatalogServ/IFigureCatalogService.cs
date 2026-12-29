@@ -11,6 +11,18 @@ public interface IFigureCatalogService
     /// <param name="file">The loaded figure.</param>
     FigureInfo GetInfo(SkyFile file);
 
+    /// <summary>Describes the identity of a figure in the catalog.</summary>
+    /// <param name="entry">The figure's catalog entry.</param>
+    FigureInfo GetInfo(SkyObjectEntry entry);
+
+    /// <summary>Describes the identity of a whole SWAP Force figure.</summary>
+    /// <param name="figure">Its halves.</param>
+    /// <param name="isCorrupted">Whether the checksums of a half are wrong.</param>
+    FigureInfo GetInfo(SwapForceFigure figure, bool isCorrupted);
+
+    /// <summary>Describes a half of a SWAP Force figure.</summary>
+    SwapForceHalfInfo GetHalfInfo(SkylanderEntry half);
+
     /// <summary>Gets the hats a figure can wear, starting with "No Hat", in the design that the user chose.</summary>
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
     IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null);
@@ -55,14 +67,7 @@ public interface IFigureCatalogService
     /// <summary>Gets the quests that a game gives a figure, or none if it has none for it.</summary>
     IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry? entry);
 
-    /// <summary>Finds the symbol of an element.</summary>
-    string GetElementSymbol(SkylanderElement element);
-
     /// <summary>Gets the upgrades a figure offers. If their names aren't known, they are numbered.</summary>
     /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
-    SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry);
-
-    /// <summary>Gets the name of the Wow Pow a figure offers, or <see langword="null"/> if it has none.</summary>
-    /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
-    string? GetWowPow(SkyObjectEntry? entry);
+    UpgradeTree GetUpgradeTree(SkyObjectEntry? entry);
 }

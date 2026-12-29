@@ -9,7 +9,7 @@ using SkylanderTools.Editor.Service.FigureCatalogServ;
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <summary>The editor of a trap: the current villain and the cache of earlier ones.</summary>
-public sealed partial class TrapEditorViewModel : FigureEditorViewModel
+public sealed partial class TrapEditorViewModel : SkyFileEditorViewModel
 {
     private readonly IFigureCatalogService _catalog;
     private TrappedVillain _savedVillain;

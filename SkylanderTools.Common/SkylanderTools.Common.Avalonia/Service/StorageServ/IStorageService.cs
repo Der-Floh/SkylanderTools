@@ -5,10 +5,10 @@ namespace SkylanderTools.Common.Avalonia.Service.StorageServ;
 /// <summary>Opens file pickers and resolves files without depending on a window directly.</summary>
 public interface IStorageService
 {
-    /// <summary>Shows an open-file picker for a single file.</summary>
+    /// <summary>Shows an open-file picker.</summary>
     /// <param name="options">The picker configuration.</param>
-    /// <returns>The selected file, or <see langword="null"/> if the user cancelled.</returns>
-    Task<IStorageFile?> PickFileAsync(FilePickerOpenOptions options);
+    /// <returns>The selected files, or none if the user cancelled.</returns>
+    Task<IReadOnlyList<IStorageFile>> PickFilesAsync(FilePickerOpenOptions options);
 
     /// <summary>Shows a save-file picker.</summary>
     /// <param name="options">The picker configuration.</param>

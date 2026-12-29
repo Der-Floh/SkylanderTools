@@ -14,7 +14,7 @@ using Xunit;
 
 namespace SkylanderTools.Editor.Tests;
 
-public sealed class FigureDocumentViewModelTests
+public sealed partial class FigureDocumentViewModelTests
 {
     private readonly FakeFigureFileService _files = new();
     private readonly FakePortalConnectionService _portal = new();
@@ -105,14 +105,15 @@ public sealed class FigureDocumentViewModelTests
     public async Task CopyWebCode_IsOnlyOfferedIfThereIsOne()
     {
         await _viewModel.OpenAsync("spyro.sky");
-        Assert.False(_viewModel.CopyWebCodeCommand.CanExecute(null));
+        Assert.False(Skylander.HasWebCode);
 
         const int tradingCardIdOffset = 0x14;
         _files.Files["spyro.sky"][tradingCardIdOffset] = 42;
         await _viewModel.OpenAsync("spyro.sky");
-        await _viewModel.CopyWebCodeCommand.ExecuteAsync(null);
+        Assert.True(Skylander.HasWebCode);
+        await _viewModel.CopyWebCodeCommand.ExecuteAsync(Skylander.WebCode);
 
-        Assert.Equal(_viewModel.Figure?.WebCode, _clipboard.Text);
+        Assert.Equal(Skylander.WebCode, _clipboard.Text);
         Assert.NotEqual("N/A", _clipboard.Text);
     }
 
@@ -274,11 +275,12 @@ public sealed class FigureDocumentViewModelTests
 
         Assert.Equal("Portal connected", _viewModel.StatusText);
 
-        PlaceOnPortal(TestFigures.CreateDump(TestFigures.Spyro));
+        PutOnPortal(TestFigures.Spyro);
         Assert.Equal("Spyro", _viewModel.Info?.Name);
         Assert.Equal("On the portal", _viewModel.LocationText);
+        Assert.False(_viewModel.HasSeveralFigures);
 
-        PlaceOnPortal(null);
+        TakeOffPortal(0);
         Assert.Null(_viewModel.Info);
         Assert.Null(_viewModel.Editor);
 
@@ -290,12 +292,12 @@ public sealed class FigureDocumentViewModelTests
     public async Task PortalMode_SavesToThePortal()
     {
         ConnectPortal();
-        PlaceOnPortal(TestFigures.CreateDump(TestFigures.Spyro));
+        PutOnPortal(TestFigures.Spyro);
         Skylander.Gold = 99;
 
         await _viewModel.SaveCommand.ExecuteAsync(null);
 
-        Assert.Equal(99, Assert.IsType<SkylanderFile>(TestFigures.Serializer.Deserialize(_portal.Written!)).Gold);
+        Assert.Equal(99, ReadWritten(0).Gold);
         Assert.False(_viewModel.HasChanges);
         Assert.Equal(0, Read("spyro.sky").Gold);
     }
@@ -305,13 +307,159 @@ public sealed class FigureDocumentViewModelTests
     {
         _portal.WriteResult = new PortalWriteResult(false, "The figure was removed.");
         ConnectPortal();
-        PlaceOnPortal(TestFigures.CreateDump(TestFigures.Spyro));
+        PutOnPortal(TestFigures.Spyro);
         Skylander.Gold = 99;
 
         await _viewModel.SaveCommand.ExecuteAsync(null);
 
         Assert.Equal(["Error: The figure was removed."], _notifications.Messages);
         Assert.True(_viewModel.HasChanges);
+    }
+
+    [AvaloniaFact]
+    public void PortalMode_WithSeveralFigures_StaysAtTheFirstOneUntilAnotherIsChosen()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.Spyro);
+        PutOnPortal(TestFigures.HotHead);
+        PutOnPortal(TestFigures.AnvilRain);
+
+        Assert.True(_viewModel.HasSeveralFigures);
+        Assert.Equal(["Spyro", "Hot Head", "Anvil Rain"], _viewModel.Figures.Select(figure => figure.Info.Name));
+        Assert.Equal(["Level 1", "Level 1", "Item"], _viewModel.Figures.Select(figure => figure.Details));
+        Assert.Equal("Spyro", _viewModel.Info?.Name);
+
+        _viewModel.Current = _viewModel.Figures[1];
+        Assert.Equal("Hot Head", _viewModel.Info?.Name);
+        Assert.Equal(TestFigures.HotHead, _viewModel.Figure?.CharacterId);
+    }
+
+    [AvaloniaFact]
+    public async Task PortalMode_EveryFigureKeepsItsOwnChanges()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.Spyro);
+        PutOnPortal(TestFigures.HotHead);
+
+        Skylander.Gold = 11;
+        _viewModel.Current = _viewModel.Figures[1];
+        Assert.False(_viewModel.HasChanges);
+        Assert.True(_viewModel.HasUnsavedChanges);
+        Skylander.Gold = 22;
+        Assert.Equal(["Level 1 · not saved", "Level 1 · not saved"], _viewModel.Figures.Select(figure => figure.Details));
+
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+        Assert.Equal(22, ReadWritten(1).Gold);
+        Assert.False(_portal.Written.ContainsKey(0));
+        Assert.False(_viewModel.HasChanges);
+
+        _viewModel.Current = _viewModel.Figures[0];
+        Assert.Equal(11, Skylander.Gold);
+        _viewModel.ResetCommand.Execute(null);
+        Assert.Equal(0, Skylander.Gold);
+        Assert.False(_viewModel.HasUnsavedChanges);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0, "Hot Head")]
+    [InlineData(1, "Anvil Rain")]
+    [InlineData(2, "Hot Head")]
+    public void PortalMode_FigureThatIsShownIsTakenOff_ShowsTheOneNextToIt(int slot, string expected)
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.Spyro);
+        PutOnPortal(TestFigures.HotHead);
+        PutOnPortal(TestFigures.AnvilRain);
+        _viewModel.Current = _viewModel.Figures[slot];
+
+        TakeOffPortal(slot);
+
+        Assert.Equal(expected, _viewModel.Info?.Name);
+        Assert.Equal(2, _viewModel.Figures.Count);
+        Assert.Empty(_notifications.Messages);
+    }
+
+    [AvaloniaFact]
+    public void PortalMode_FigureWithChangesIsTakenOff_TellsTheUser()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.Spyro);
+        PutOnPortal(TestFigures.HotHead);
+        Skylander.Gold = 5;
+        _viewModel.Current = _viewModel.Figures[1];
+
+        TakeOffPortal(0);
+
+        Assert.Equal("Hot Head", _viewModel.Info?.Name);
+        Assert.Equal(["Warning: Spyro is no longer on the portal, so its changes weren't saved."], _notifications.Messages);
+    }
+
+    [AvaloniaFact]
+    public async Task PortalModeEnds_FiguresStayOpen_AndAreSavedToFiles()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.Spyro);
+        PutOnPortal(TestFigures.HotHead);
+        Skylander.Gold = 5;
+        _viewModel.Current = _viewModel.Figures[1];
+        Skylander.Gold = 6;
+
+        await _viewModel.TogglePortalModeCommand.ExecuteAsync(null);
+        Assert.Equal("From the portal · not saved yet", _viewModel.LocationText);
+        await _viewModel.SaveCommand.ExecuteAsync(null);
+        Assert.Equal(6, Read("Hot Head.sky").Gold);
+
+        _dialogs.Answer = false;
+        await _viewModel.OpenAsync("trap.sky");
+        Assert.Equal(["Spyro has changes that aren't saved yet."], _dialogs.Questions);
+        Assert.Equal(2, _viewModel.Figures.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task ConfirmClose_NamesEveryFigureWithChanges()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.Spyro);
+        PutOnPortal(TestFigures.HotHead);
+        foreach (var figure in _viewModel.Figures)
+            Assert.IsType<SkylanderFile>(figure.Sessions[0].Figure).Gold = 5;
+
+        await _viewModel.ConfirmCloseAsync();
+
+        Assert.Equal(["Spyro and Hot Head have changes that aren't saved yet."], _dialogs.Questions);
+    }
+
+    [AvaloniaFact]
+    public void PortalMode_TellsWhichFigureIsRead()
+    {
+        ConnectPortal();
+
+        Announce(null);
+        Assert.Equal((true, null, "Reading the figure…"), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure, _viewModel.ReadingText));
+
+        Announce(TestFigures.Spyro, TestFigures.HotHead);
+        Assert.Equal((true, "Reading Spyro…"), (_viewModel.IsReadingPortal, _viewModel.ReadingText));
+        Assert.Empty(_viewModel.Figures);
+
+        PutOnPortal(TestFigures.Spyro, TestFigures.HotHead);
+        Assert.Equal((true, "Hot Head"), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure?.Name));
+
+        PutOnPortal(TestFigures.HotHead);
+        Assert.Equal((false, null), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure));
+        Assert.Equal(["Spyro", "Hot Head"], _viewModel.Figures.Select(figure => figure.Info.Name));
+    }
+
+    [AvaloniaFact]
+    public async Task PortalModeEndsWhileAFigureIsRead_ForgetsIt()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.HootLoopBottom, TestFigures.HootLoopTop);
+
+        await _viewModel.TogglePortalModeCommand.ExecuteAsync(null);
+
+        Assert.Equal((false, null), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure));
+        Assert.Equal("Hoot Loop (Bottom)", _viewModel.Info?.Name);
+        Assert.Equal("Open the top half", SwapForceEditor.MissingHalf?.ActionText);
     }
 
     [AvaloniaTheory]
@@ -368,11 +516,27 @@ public sealed class FigureDocumentViewModelTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private void PlaceOnPortal(byte[]? dump)
+    private void PutOnPortal(ushort characterId, params ushort?[] unread)
     {
-        _portal.Place(dump);
+        _portal.Put(TestFigures.CreateDump(characterId), [.. unread.Select(CreateHeader)]);
         Dispatcher.UIThread.RunJobs();
     }
+
+    private void Announce(params ushort?[]? unread)
+    {
+        _portal.Report([.. (unread ?? [null]).Select(CreateHeader)]);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static byte[]? CreateHeader(ushort? characterId) => characterId is { } id ? TestFigures.CreateDump(id)[..32] : null;
+
+    private void TakeOffPortal(params int[] slots)
+    {
+        _portal.TakeOff(slots);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private SkylanderFile ReadWritten(int slot) => Assert.IsType<SkylanderFile>(TestFigures.Serializer.Deserialize(_portal.Written[slot]));
 
     private SkylanderFile Read(string path) => Assert.IsType<SkylanderFile>(TestFigures.Serializer.Deserialize(_files.Files[path]));
 }

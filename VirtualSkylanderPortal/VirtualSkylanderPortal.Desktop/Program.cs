@@ -2,6 +2,7 @@ using Avalonia;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using SkylanderTools.Common.Avalonia.Assets;
 using SkylanderTools.Common.Avalonia.Desktop;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Controller.Sdl3;
@@ -28,7 +29,7 @@ internal static class Program
 
     private static void AddPlatformServices(IServiceCollection services)
     {
-        services.AddDesktopServices();
+        services.AddDesktopServices(new EmbeddedPictureStore());
         services.AddSingleton<IVirtualPortal, Rpcs3VirtualPortal>();
         services.AddSingleton<IControllerService, Sdl3ControllerService>();
     }

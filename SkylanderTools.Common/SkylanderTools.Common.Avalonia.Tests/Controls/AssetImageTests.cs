@@ -49,6 +49,23 @@ public sealed class AssetImageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task APictureOfSeveralLayers_IsShownOnceAllOfThemAreThere()
+    {
+        string[] layers = [$"{Guid.NewGuid()}/back.webp", $"{Guid.NewGuid()}/front.webp"];
+        var image = new AssetImage { Picture = string.Join(PictureCache.LayerSeparator, layers) };
+
+        await FinishAsync(layers[0]);
+        Assert.Null(image.Source);
+
+        await FinishAsync(layers[1]);
+        await PictureCache.GetAsync(image.Picture);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotNull(image.Source);
+        Assert.Equal(layers, _store.OpenedPictures);
+        Assert.Same(image.Source, new AssetImage { Picture = image.Picture }.Source);
+    }
+
+    [AvaloniaFact]
     public async Task WithoutAConnection_ThePictureStaysEmptyUntilItIsShownAgain()
     {
         var name = $"{Guid.NewGuid()}/offline.webp";

@@ -139,7 +139,7 @@ public class PortalProtocolClientReadTests
 
         // Assert
         Assert.Equal(PortalState.Normal, status.State);
-        Assert.Equal(0x00, status.PresenceMask);
+        Assert.Equal(new PortalPresence(0x00), status.Presence);
     }
 
     [Theory]
@@ -158,7 +158,7 @@ public class PortalProtocolClientReadTests
         var status = client.PollStatus();
 
         // Assert
-        Assert.Equal(expected, status.PresenceMask);
+        Assert.Equal(new PortalPresence(expected), status.Presence);
     }
 
     [Fact]
@@ -175,11 +175,11 @@ public class PortalProtocolClientReadTests
 
         // Assert
         Assert.Equal(PortalState.Normal, status.State);
-        Assert.Equal(0x01, status.PresenceMask);
+        Assert.Equal(new PortalPresence(0x01), status.Presence);
     }
 
     [Fact]
-    public void ReadFullDump_ValidResponses_ConcatenatesAllSixtyFourPages()
+    public void ReadDump_ValidResponses_ConcatenatesAllSixtyFourPages()
     {
         // Arrange
         var device = new SimulatedPortalDevice();
@@ -189,9 +189,11 @@ public class PortalProtocolClientReadTests
         var client = new PortalProtocolClient(transport);
 
         // Act
-        var dump = client.ReadFullDump(slotZeroBased: 0);
+        var header = client.ReadHeader(slotZeroBased: 0)!;
+        var dump = client.ReadDump(slotZeroBased: 0, header);
 
         // Assert
+        Assert.Equal(device.Data.Take(32), header);
         Assert.Equal(device.Data, dump);
     }
 
@@ -199,24 +201,56 @@ public class PortalProtocolClientReadTests
     [InlineData(1)]
     [InlineData(30)]
     [InlineData(63)]
-    public void ReadFullDump_FigureSwappedInBetween_Throws(int swappedAfterReads)
+    public void ReadDump_FigureSwappedInBetween_Throws(int swappedAfterReads)
     {
         // Arrange
         var device = new SimulatedPortalDevice { SwappedAfterReads = swappedAfterReads, NextFigure = [.. Enumerable.Repeat((byte)0xEE, 1024)] };
         var client = new PortalProtocolClient(new FakePortalDeviceTransport { Responder = device.HandleWrite });
+        var header = client.ReadHeader(slotZeroBased: 0)!;
 
         // Act & Assert
-        Assert.Throws<PortalIOException>(() => client.ReadFullDump(slotZeroBased: 0));
+        Assert.Throws<PortalIOException>(() => client.ReadDump(slotZeroBased: 0, header));
     }
 
     [Fact]
-    public void ReadFullDump_APageNeverReplies_Throws()
+    public void ReadDump_APageNeverReplies_Throws()
     {
         // Arrange: no Responder configured, so every read request goes unanswered.
         var transport = new FakePortalDeviceTransport();
         var client = new PortalProtocolClient(transport);
 
         // Act & Assert
-        Assert.Throws<PortalIOException>(() => client.ReadFullDump(slotZeroBased: 0));
+        Assert.Throws<PortalIOException>(() => client.ReadDump(slotZeroBased: 0, new byte[32]));
+    }
+
+    [Fact]
+    public void ReadHeader_FigureIsNotReadyYet_GivesUpSoon()
+    {
+        // Arrange
+        var transport = new StreamingPortalDeviceTransport(_ => null);
+
+        // Act
+        var header = new PortalProtocolClient(transport).ReadHeader(slotZeroBased: 0);
+
+        // Assert
+        Assert.Null(header);
+        Assert.InRange(transport.ReportCount, 1, 20);
+    }
+
+    [Fact]
+    public void ReadBlock_PortalDropsARequest_AsksAgainSoon()
+    {
+        // Arrange
+        var device = new SimulatedPortalDevice();
+        var requests = 0;
+        var transport = new StreamingPortalDeviceTransport(report => ++requests == 1 ? null : device.HandleWrite(report));
+
+        // Act
+        var block = new PortalProtocolClient(transport).ReadBlock(slotZeroBased: 0, pageIndex: 5);
+
+        // Assert
+        Assert.NotNull(block);
+        Assert.Equal(2, requests);
+        Assert.InRange(transport.ReportCount, 1, 10);
     }
 }

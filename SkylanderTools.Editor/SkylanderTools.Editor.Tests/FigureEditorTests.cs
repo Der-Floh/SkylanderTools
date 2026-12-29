@@ -63,7 +63,7 @@ public class FigureEditorTests
         Assert.Equal(baseUpgrades, upgrades.Base.Slots.Count);
         Assert.Equal(pathLength, upgrades.PathA.Slots.Count);
         Assert.Equal(pathLength, upgrades.PathB.Slots.Count);
-        Assert.Equal(specials, upgrades.Specials.Select(group => $"{group.Title}: {group.Slots.Single().Name}"));
+        Assert.Equal(specials, new[] { upgrades.SoulGem, upgrades.ExtraAbility }.SelectMany(group => group.Slots.Select(slot => $"{group.Title}: {slot.Name}")));
         Assert.Equal($"0 of {baseUpgrades + pathLength + specials.Length} bought", upgrades.Summary);
     }
 
@@ -74,12 +74,11 @@ public class FigureEditorTests
     {
         var editor = CreateSkylanderEditor(characterId);
         var upgrades = editor.Upgrades;
-        editor.Figure.SkillPath = SkylanderSkillPath.PathA;
 
-        var bits = upgrades.Base.Slots.Concat(upgrades.PathA.Slots).Append(upgrades.Specials[0].Slots[0]).Select(slot =>
+        var bits = upgrades.Base.Slots.Concat(upgrades.PathA.Slots).Concat(upgrades.SoulGem.Slots).Select(slot =>
         {
             var before = editor.Figure.UpgradesPurchased;
-            slot.ClickCommand.Execute(null);
+            slot.ToggleCommand.Execute(null);
             return editor.Figure.UpgradesPurchased - before;
         }).ToList();
 
@@ -89,20 +88,33 @@ public class FigureEditorTests
     }
 
     [Fact]
-    public void PathUpgrade_ChoosesThePathFirst()
+    public void Path_FollowsTheUpgradesOfTheFigure()
     {
         var editor = CreateSkylanderEditor(TestFigures.Spyro);
-        var slot = editor.Upgrades.PathB.Slots[0];
+        var (pathA, pathB) = (editor.Upgrades.PathA, editor.Upgrades.PathB);
 
-        slot.ClickCommand.Execute(null);
-        Assert.Equal(SkylanderSkillPath.PathB, editor.Figure.SkillPath);
-        Assert.Equal("Blitz Spyro", editor.Upgrades.SelectedSkillPath?.Name);
-        Assert.False(slot.IsUnlocked);
+        pathB.Slots[1].ToggleCommand.Execute(null);
+        AssertPath(SkylanderSkillPath.PathB, ownedOfA: [], ownedOfB: [1]);
 
-        slot.ClickCommand.Execute(null);
-        Assert.True(slot.IsUnlocked);
-        Assert.False(editor.Upgrades.PathA.Slots[0].IsUnlocked);
-        Assert.Equal("1 of 8 bought", editor.Upgrades.Summary);
+        pathA.Slots[0].ToggleCommand.Execute(null);
+        AssertPath(SkylanderSkillPath.PathA, ownedOfA: [0, 1], ownedOfB: []);
+
+        pathA.Slots[0].ToggleCommand.Execute(null);
+        AssertPath(SkylanderSkillPath.PathA, ownedOfA: [1], ownedOfB: []);
+
+        pathA.Slots[1].ToggleCommand.Execute(null);
+        AssertPath(SkylanderSkillPath.None, ownedOfA: [], ownedOfB: []);
+
+        void AssertPath(SkylanderSkillPath path, int[] ownedOfA, int[] ownedOfB)
+        {
+            Assert.Equal(path, editor.Figure.SkillPath);
+            Assert.Equal((path is SkylanderSkillPath.PathA, path is SkylanderSkillPath.PathB), (pathA.IsActive, pathB.IsActive));
+            Assert.Equal(ownedOfA, GetOwned(pathA));
+            Assert.Equal(ownedOfB, GetOwned(pathB));
+            Assert.Equal($"{ownedOfA.Length + ownedOfB.Length} of 8 bought", editor.Upgrades.Summary);
+        }
+
+        static int[] GetOwned(UpgradeGroupViewModel path) => [.. Enumerable.Range(0, path.Slots.Count).Where(index => path.Slots[index].IsUnlocked)];
     }
 
     [Fact]

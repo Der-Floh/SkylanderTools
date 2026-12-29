@@ -13,9 +13,13 @@ public sealed partial class UpgradePath : ObservableObject
     [ObservableProperty]
     public partial string DisplayName { get; set; } = string.Empty;
 
-    /// <summary>The names of its upgrades.</summary>
+    /// <summary>What its upgrades improve.</summary>
     [ObservableProperty]
-    public partial ObservableCollection<string> Upgrades { get; set; } = [];
+    public partial string Description { get; set; } = string.Empty;
+
+    /// <summary>Its upgrades.</summary>
+    [ObservableProperty]
+    public partial ObservableCollection<UpgradeEntry> Upgrades { get; set; } = [];
 
     /// <inheritdoc/>
     public override string ToString() => DisplayName;

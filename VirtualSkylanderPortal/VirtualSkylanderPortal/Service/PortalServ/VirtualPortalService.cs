@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Repository;
@@ -19,68 +21,121 @@ public sealed class VirtualPortalService(
 {
     private readonly object _queueLock = new();
     private Task _lastRequest = Task.CompletedTask;
+    private (int Place, long Timestamp) _lastSwapForceFigure = (-1, 0);
+
+    /// <summary>How long a game gets to put the halves of a SWAP Force figure together before those of the next one follow. It can't know which halves
+    /// belong together, so it would mix them up if they all came at once.</summary>
+    public TimeSpan PairingTime { get; init; } = TimeSpan.FromMilliseconds(500);
 
     /// <inheritdoc/>
-    public int SlotCount => 4;
+    public int PlaceCount => PortalContents.PlaceCount;
 
     /// <inheritdoc/>
     public Task<PortalState> GetStateAsync() => EnqueueAsync((_, _) => Task.CompletedTask);
 
     /// <inheritdoc/>
-    public Task<PortalState> AddAsync(SkyObjectEntry entry) => EnqueueAsync((portal, figures)
-        => figures.Any(figure => IsSame(figure, entry)) ? Task.CompletedTask : AddAsync(portal, figures, entry));
+    public Task<PortalState> AddAsync(params IReadOnlyList<SkyObjectEntry> chips) => EnqueueAsync((portal, contents)
+        => chips.Any(chip => contents.FindWith(chip).Count > 0) ? Task.CompletedTask : AddAsync(portal, contents, chips));
 
     /// <inheritdoc/>
-    public Task<PortalState> PlaceAsync(SkyObjectEntry entry, int slot) => EnqueueAsync(async (portal, figures) =>
+    public Task<PortalState> PlaceAsync(int place, params IReadOnlyList<SkyObjectEntry> chips) => EnqueueAsync(async (portal, contents) =>
     {
-        if (figures.Any(figure => figure.Slot == slot && IsSame(figure, entry)))
+        if (contents.Find(place) is { } current && current.Chips.Count == chips.Count && current.Chips.Zip(chips, PortalContents.IsSame).All(isSame => isSame))
             return;
-        if (figures.Any(figure => IsSame(figure, entry)) && !IsPlacedByApp(entry, figures))
-            throw new VirtualPortalException($"{entry.DisplayName} was loaded from another file, so it can only be moved in {portal.Name}.");
 
-        var path = figureStore.GetOrCreateFile(entry);
-        await RemoveAsync(portal, figures.Where(figure => figure.Slot == slot || IsSame(figure, entry))).ConfigureAwait(false);
-        await portal.PlaceAsync(path, slot).ConfigureAwait(false);
+        var users = chips.SelectMany(contents.FindWith).ToList();
+        EnsureOwnFiles(portal, contents, users);
+        PrepareFiles(chips);
+        await RemoveAsync(portal, contents.Figures.Where(figure => figure.Place == place || users.Contains(figure))).ConfigureAwait(false);
+        await LoadAsync(portal, chips, place).ConfigureAwait(false);
     });
 
     /// <inheritdoc/>
-    public Task<PortalState> ToggleAsync(SkyObjectEntry entry) => EnqueueAsync((portal, figures)
-        => figures.Any(figure => IsSame(figure, entry))
-            ? RemoveAsync(portal, figures.Where(figure => IsSame(figure, entry)))
-            : AddAsync(portal, figures, entry));
+    public Task<PortalState> ToggleAsync(params IReadOnlyList<SkyObjectEntry> chips) => EnqueueAsync((portal, contents)
+        => chips.Select(contents.FindWith).FirstOrDefault(figures => figures.Count > 0) is { } figures
+            ? RemoveAsync(portal, figures)
+            : AddAsync(portal, contents, chips));
 
     /// <inheritdoc/>
-    public Task<PortalState> RemoveAsync(int slot) => EnqueueAsync((portal, figures)
-        => RemoveAsync(portal, figures.Where(figure => figure.Slot == slot)));
+    public Task<PortalState> SwapAsync(int place, SkylanderEntry half) => EnqueueAsync(async (portal, contents) =>
+    {
+        var figure = contents.Find(place) ?? throw new VirtualPortalException("The figure is no longer on the portal.");
+        if (figure.Chips.Any(chip => PortalContents.IsSame(chip, half)))
+            return;
+
+        var users = contents.FindWith(half);
+        EnsureOwnFiles(portal, contents, [figure, .. users]);
+        PrepareFiles([half]);
+
+        // For the same reason as with PairingTime, there must never be two figures that lack a half.
+        await RemoveAsync(portal, users).ConfigureAwait(false);
+        var oldHalf = figure.Chips.Select(Describe).OfType<SkylanderEntry>().FirstOrDefault(chip => chip.Half == half.Half);
+        if (oldHalf is not null)
+            await portal.RemoveAsync(PortalContents.GetSlot(oldHalf, place)).ConfigureAwait(false);
+        await LoadAsync(portal, [half], place).ConfigureAwait(false);
+        if (oldHalf is null)
+            return;
+
+        foreach (var user in users)
+        {
+            var otherHalves = user.Chips.Where(chip => !PortalContents.IsSame(chip, half)).Select(Describe).OfType<SkyObjectEntry>();
+            await LoadAsync(portal, [.. otherHalves, oldHalf], user.Place).ConfigureAwait(false);
+        }
+    });
 
     /// <inheritdoc/>
-    public Task<PortalState> RemoveGameAsync(SkylanderGame game) => EnqueueAsync((portal, figures)
-        => RemoveAsync(portal, figures.Where(figure
-            => repository.FindEntry(figure.CharacterId, figure.Variant) is { } entry && entry.Game == game && IsPlacedByApp(entry, figures))));
+    public Task<PortalState> RemoveAsync(int place) => EnqueueAsync((portal, contents)
+        => RemoveAsync(portal, contents.Figures.Where(figure => figure.Place == place)));
 
-    private Task AddAsync(IVirtualPortal portal, IReadOnlyList<LoadedFigure> figures, SkyObjectEntry entry)
+    /// <inheritdoc/>
+    public Task<PortalState> RemoveGameAsync(SkylanderGame game) => EnqueueAsync((portal, contents)
+        => RemoveAsync(portal, contents.Chips.Where(chip => Describe(chip)?.Game == game && IsPlacedByApp(chip, contents))));
+
+    private Task AddAsync(IVirtualPortal portal, PortalContents contents, IReadOnlyList<SkyObjectEntry> chips)
+        => contents.FindFreePlace(chips) is { } place
+            ? LoadAsync(portal, chips, place)
+            : throw new VirtualPortalException("Every place on the portal is taken. Take a figure off first.");
+
+    private async Task LoadAsync(IVirtualPortal portal, IReadOnlyList<SkyObjectEntry> chips, int place)
     {
-        var freeSlots = Enumerable.Range(0, SlotCount).Except(figures.Select(figure => figure.Slot)).ToList();
-        return freeSlots.Count > 0
-            ? portal.PlaceAsync(figureStore.GetOrCreateFile(entry), freeSlots[0])
-            : throw new VirtualPortalException("Every slot of the portal is taken. Remove a figure first.");
+        var isSwapForceFigure = chips.Any(chip => chip is SkylanderEntry { Half: not null });
+        if (isSwapForceFigure && _lastSwapForceFigure.Place != place && PairingTime - Stopwatch.GetElapsedTime(_lastSwapForceFigure.Timestamp) is { Ticks: > 0 } remaining)
+            await Task.Delay(remaining).ConfigureAwait(false);
+
+        foreach (var chip in chips)
+            await portal.PlaceAsync(figureStore.GetOrCreateFile(chip), PortalContents.GetSlot(chip, place)).ConfigureAwait(false);
+        if (isSwapForceFigure)
+            _lastSwapForceFigure = (place, Stopwatch.GetTimestamp());
     }
 
-    private static async Task RemoveAsync(IVirtualPortal portal, IEnumerable<LoadedFigure> figures)
+    private static Task RemoveAsync(IVirtualPortal portal, IEnumerable<PlacedFigure> figures) => RemoveAsync(portal, figures.SelectMany(figure => figure.Chips));
+
+    private static async Task RemoveAsync(IVirtualPortal portal, IEnumerable<LoadedFigure> chips)
     {
-        foreach (var figure in figures)
-            await portal.RemoveAsync(figure.Slot).ConfigureAwait(false);
+        foreach (var chip in chips)
+            await portal.RemoveAsync(chip.Slot).ConfigureAwait(false);
     }
 
-    // Portals only tell which figure is on a slot, but not its file. If there are two of a kind, one of them
-    // has to come from somewhere else.
-    private bool IsPlacedByApp(SkyObjectEntry entry, IReadOnlyList<LoadedFigure> figures)
-        => figures.Count(figure => IsSame(figure, entry)) == 1 && figureStore.IsInUse(entry);
+    // A file that can't be created must not cost the figures that are taken off for it.
+    private void PrepareFiles(IEnumerable<SkyObjectEntry> chips)
+    {
+        foreach (var chip in chips)
+            figureStore.GetOrCreateFile(chip);
+    }
 
-    private static bool IsSame(LoadedFigure figure, SkyObjectEntry entry)
-        => figure.CharacterId == entry.Id && figure.Variant == entry.VariantNumber;
+    private void EnsureOwnFiles(IVirtualPortal portal, PortalContents contents, IEnumerable<PlacedFigure> figures)
+    {
+        if (figures.SelectMany(figure => figure.Chips).FirstOrDefault(chip => !IsPlacedByApp(chip, contents)) is { } foreign)
+            throw new VirtualPortalException($"{Describe(foreign)?.DisplayName ?? "The figure"} was loaded from another file, so it can only be moved in {portal.Name}.");
+    }
 
-    private Task<PortalState> EnqueueAsync(Func<IVirtualPortal, IReadOnlyList<LoadedFigure>, Task> request)
+    // Portals only tell which figure is on a slot, but not its file. If there are two of a kind, one of them has to come from somewhere else.
+    private bool IsPlacedByApp(LoadedFigure chip, PortalContents contents)
+        => Describe(chip) is { } entry && contents.Chips.Count(other => PortalContents.IsSame(other, entry)) == 1 && figureStore.IsInUse(entry);
+
+    private SkyObjectEntry? Describe(LoadedFigure chip) => repository.FindEntry(chip.CharacterId, chip.Variant);
+
+    private Task<PortalState> EnqueueAsync(Func<IVirtualPortal, PortalContents, Task> request)
     {
         lock (_queueLock)
         {
@@ -90,20 +145,16 @@ public sealed class VirtualPortalService(
         }
     }
 
-    private async Task<PortalState> RunAfterAsync(Task previous, Func<IVirtualPortal, IReadOnlyList<LoadedFigure>, Task> request)
+    private async Task<PortalState> RunAfterAsync(Task previous, Func<IVirtualPortal, PortalContents, Task> request)
     {
         // Whoever made the previous request deals with its failure.
         await Task.WhenAny(previous).ConfigureAwait(false);
 
         var portal = await portalSelector.SelectAsync().ConfigureAwait(false)
             ?? throw new VirtualPortalException("No virtual portal is available. Is RPCS3 running with its Skylanders portal server enabled?");
-        await request(portal, await GetFiguresAsync(portal).ConfigureAwait(false)).ConfigureAwait(false);
-        return new PortalState(portal.Name, await GetFiguresAsync(portal).ConfigureAwait(false));
+        await request(portal, await GetContentsAsync(portal).ConfigureAwait(false)).ConfigureAwait(false);
+        return new PortalState(portal.Name, (await GetContentsAsync(portal).ConfigureAwait(false)).Figures);
     }
 
-    private async Task<IReadOnlyList<LoadedFigure>> GetFiguresAsync(IVirtualPortal portal)
-    {
-        var figures = await portal.GetFiguresAsync().ConfigureAwait(false);
-        return [.. figures.Where(figure => figure.Slot < SlotCount)];
-    }
+    private async Task<PortalContents> GetContentsAsync(IVirtualPortal portal) => new(await portal.GetFiguresAsync().ConfigureAwait(false), repository);
 }

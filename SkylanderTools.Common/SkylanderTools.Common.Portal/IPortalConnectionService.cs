@@ -11,9 +11,6 @@ public interface IPortalConnectionService : IDisposable
     /// <summary>Whether the HID device is currently open and the wake handshake has completed.</summary>
     bool IsConnected { get; }
 
-    /// <summary>Whether a figure is currently resolved as present in the tracked slot.</summary>
-    bool IsFigurePresent { get; }
-
     /// <summary>Whether any USB driver was registered for this platform - false disables portal
     /// support entirely (e.g. the browser build, which has no USB access at all).</summary>
     bool IsSupported { get; }
@@ -32,13 +29,14 @@ public interface IPortalConnectionService : IDisposable
     /// </summary>
     event EventHandler<bool>? ConnectionChanged;
 
-    /// <summary>Raised when the figure on the portal changes. Fires on the poll thread - marshal to the UI thread yourself.</summary>
-    event EventHandler<PortalFigureChangedEventArgs>? FigureChanged;
+    /// <summary>Raised when figures were put on the portal or taken off. Fires on the poll thread - marshal to the UI thread yourself.</summary>
+    event EventHandler<PortalFiguresChangedEventArgs>? FiguresChanged;
 
-    /// <summary>Writes a 1024-byte dump back onto whichever figure is currently present.</summary>
+    /// <summary>Writes a 1024-byte dump back onto a figure that is still on the portal.</summary>
+    /// <param name="figure">The figure, as <see cref="FiguresChanged"/> reported it.</param>
     /// <param name="dump">The 1024-byte figure dump to write.</param>
     /// <param name="timing">Timing for this write, or null to use the service's configured timing.</param>
     /// <param name="cancellationToken">Cancels waiting for the device lock.</param>
-    /// <returns>The outcome, which is a failure when the portal is unplugged during the write.</returns>
-    Task<PortalWriteResult> WriteCurrentFigureAsync(byte[] dump, PortalWriteTiming? timing = null, CancellationToken cancellationToken = default);
+    /// <returns>The outcome, which is a failure when the figure is gone or the portal is unplugged during the write.</returns>
+    Task<PortalWriteResult> WriteFigureAsync(PortalFigure figure, byte[] dump, PortalWriteTiming? timing = null, CancellationToken cancellationToken = default);
 }

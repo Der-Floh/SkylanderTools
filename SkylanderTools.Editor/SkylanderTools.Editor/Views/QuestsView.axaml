@@ -44,7 +44,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="editors:QuestViewModel">
                                             <DockPanel Classes="quest" Classes.counter="{Binding IsCounter}">
-                                                <shared:SvgIcon Classes="large" Source="{Binding IconKey, Converter={x:Static sharedConverters:ResourceKeyConverter.Instance}}" Path="{Binding Symbol}"/>
+                                                <shared:SvgIcon Classes="large" Source="{Binding IconKey, Converter={x:Static sharedConverters:ResourceKeyConverter.Instance}}"/>
                                                 <ToggleSwitch DockPanel.Dock="Right" AutomationProperties.Name="{Binding Label}" IsChecked="{Binding IsComplete}"
                                                               OnContent="{x:Null}" OffContent="{x:Null}"/>
                                                 <StackPanel Classes="quest-content">

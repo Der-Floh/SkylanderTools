@@ -6,6 +6,7 @@ using SkylanderTools.Common.Avalonia.Desktop;
 using SkylanderTools.Common.Portal.HidUsb;
 using SkylanderTools.Common.Portal.LibUsb;
 using SkylanderTools.Common.Portal.Transport;
+using SkylanderTools.Editor.Assets;
 
 using Velopack;
 
@@ -26,7 +27,7 @@ internal static class Program
 
     private static void AddPlatformServices(IServiceCollection services)
     {
-        services.AddDesktopServices();
+        services.AddDesktopServices(new EditorPictureStore());
         services.AddSingleton<IPortalDeviceTransport, HidPortalDeviceTransport>();
         services.AddSingleton<IPortalDeviceTransport, LibUsbPortalDeviceTransport>();
     }

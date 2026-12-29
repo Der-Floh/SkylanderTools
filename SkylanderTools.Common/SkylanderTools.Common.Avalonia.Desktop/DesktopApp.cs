@@ -2,7 +2,6 @@ using Avalonia;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using SkylanderTools.Common.Avalonia.Assets;
 using SkylanderTools.Common.Avalonia.Extensions;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Avalonia.Service.UpdateServ;
@@ -26,9 +25,10 @@ public static class DesktopApp
 
     /// <summary>Registers the built-in pictures and the updates from GitHub.</summary>
     /// <param name="services">The service collection to add to.</param>
-    public static IServiceCollection AddDesktopServices(this IServiceCollection services)
+    /// <param name="pictures">The pictures that are built into the app.</param>
+    public static IServiceCollection AddDesktopServices(this IServiceCollection services, IPictureStore pictures)
     {
-        services.AddSingleton<IPictureStore, EmbeddedPictureStore>();
+        services.AddSingleton(pictures);
         services.AddSingleton<IUpdateService, GitHubUpdateService>();
         if (OperatingSystem.IsWindows() && VelopackLocator.IsCurrentSet && VelopackLocator.Current.CurrentlyInstalledVersion is not null)
         {

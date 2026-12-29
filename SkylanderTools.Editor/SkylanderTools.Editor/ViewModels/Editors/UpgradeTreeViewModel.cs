@@ -2,8 +2,6 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-using SkylanderTools.Common.Avalonia.Data;
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 
@@ -14,35 +12,34 @@ public sealed class UpgradeTreeViewModel : ObservableObject
 {
     private readonly SkylanderFile _figure;
     private readonly IReadOnlyList<UpgradeGroupViewModel> _groups;
+    private readonly int _pathBits;
     private readonly int _purchasableCount;
 
     /// <param name="figure">The figure under edit.</param>
-    /// <param name="catalog">Provides the names of the upgrades.</param>
+    /// <param name="catalog">Provides the upgrades.</param>
     public UpgradeTreeViewModel(SkylanderFile figure, IFigureCatalogService catalog)
     {
         _figure = figure;
-        var upgrades = catalog.GetUpgrades(figure.Entry);
-        var pathBit = upgrades.Base.Count;
-        var soulGemBit = pathBit + upgrades.PathA.Upgrades.Count;
+        var tree = catalog.GetUpgradeTree(figure.Entry);
+        var firstPathBit = tree.Base.Count;
+        var soulGemBit = firstPathBit + tree.PathA.Upgrades.Count;
+        _pathBits = (1 << soulGemBit) - (1 << firstPathBit);
 
-        SkillPaths =
-        [
-            new("None", SkylanderSkillPath.None),
-            new(upgrades.PathA.DisplayName, SkylanderSkillPath.PathA),
-            new(upgrades.PathB.DisplayName, SkylanderSkillPath.PathB),
-        ];
-        Base = new("Basic", [.. upgrades.Base.Select(CreateSlot)]);
-        PathA = CreatePath(upgrades.PathA, SkylanderSkillPath.PathA, pathBit);
-        PathB = CreatePath(upgrades.PathB, SkylanderSkillPath.PathB, pathBit);
-        Specials = [new("Soul Gem", [CreateSlot(upgrades.SoulGem, soulGemBit)]), .. CreateExtraAbility("Sky-Chi", upgrades.SkyChi), .. CreateExtraAbility("Wow Pow", catalog.GetWowPow(figure.Entry))];
+        Base = new("Basic", [.. tree.Base.Select(CreateSlot)]);
+        PathA = CreatePath(tree.PathA, SkylanderSkillPath.PathA, firstPathBit);
+        PathB = CreatePath(tree.PathB, SkylanderSkillPath.PathB, firstPathBit);
+        SoulGem = new("Soul Gem", [CreateSlot(tree.SoulGem, soulGemBit)]);
+        ExtraAbility = tree switch
+        {
+            { SkyChi: { } skyChi } => CreateExtraAbility("Sky-Chi", skyChi),
+            { WowPow: { } wowPow } => CreateExtraAbility("Wow Pow", wowPow),
+            _ => new(string.Empty, []),
+        };
 
-        _groups = [Base, PathA, PathB, .. Specials];
+        _groups = [Base, PathA, PathB, SoulGem, ExtraAbility];
         _purchasableCount = _groups.Except([PathB]).Sum(group => group.Slots.Count);
         figure.PropertyChanged += OnFigureChanged;
     }
-
-    /// <summary>The selectable paths.</summary>
-    public IReadOnlyList<Choice<SkylanderSkillPath>> SkillPaths { get; }
 
     /// <summary>The upgrades that don't depend on a path.</summary>
     public UpgradeGroupViewModel Base { get; }
@@ -51,46 +48,48 @@ public sealed class UpgradeTreeViewModel : ObservableObject
 
     public UpgradeGroupViewModel PathB { get; }
 
-    /// <summary>The Soul Gem, and the Wow Pow or Sky-Chi if the figure has one of them.</summary>
-    public IReadOnlyList<UpgradeGroupViewModel> Specials { get; }
+    public UpgradeGroupViewModel SoulGem { get; }
 
-    /// <summary>The path the figure is on, or <see langword="null"/> if it holds a value that doesn't exist.</summary>
-    public Choice<SkylanderSkillPath>? SelectedSkillPath
-    {
-        get => SkillPaths.FirstOrDefault(path => path.Value == _figure.SkillPath);
-        set => _figure.SkillPath = value?.Value ?? _figure.SkillPath;
-    }
+    /// <summary>The Wow Pow or Sky-Chi, or nothing if the figure has none of them.</summary>
+    public UpgradeGroupViewModel ExtraAbility { get; }
 
     /// <summary>How many of the figure's upgrades are bought, as text.</summary>
-    public string Summary => $"{_groups.Sum(group => group.Slots.Count(slot => slot.IsUnlocked))} of {_purchasableCount} bought";
+    public string Summary => Summarize([this]);
 
-    private UpgradeSlotViewModel CreateSlot(string name, int bit) => new(name, () => HasUpgrade(bit), () => ToggleUpgrade(bit));
+    private int BoughtCount => _groups.Sum(group => group.Slots.Count(slot => slot.IsUnlocked));
 
-    private UpgradeGroupViewModel CreatePath(UpgradePath path, SkylanderSkillPath value, int firstBit) => new(
-        path.DisplayName,
-        [.. path.Upgrades.Select((name, index) => new UpgradeSlotViewModel(
-            name,
-            () => IsOnPath(value) && HasUpgrade(firstBit + index),
-            () => TogglePathUpgrade(value, firstBit + index)))],
-        () => IsOnPath(value));
-
-    private IEnumerable<UpgradeGroupViewModel> CreateExtraAbility(string title, string? name)
-        => name is null ? [] : [new(title, [new(name, () => _figure.WowPowPurchased, () => _figure.WowPowPurchased = !_figure.WowPowPurchased)])];
-
-    // Both paths share the same bits, so an upgrade can only be bought on the path the figure is on.
-    private void TogglePathUpgrade(SkylanderSkillPath path, int bit)
+    /// <summary>Tells how many upgrades of several trees are bought.</summary>
+    public static string Summarize(IEnumerable<UpgradeTreeViewModel> trees)
     {
-        if (IsOnPath(path))
-            ToggleUpgrade(bit);
-        else
-            _figure.SkillPath = path;
+        var (bought, total) = trees.Aggregate((Bought: 0, Total: 0), (sum, tree) => (sum.Bought + tree.BoughtCount, sum.Total + tree._purchasableCount));
+        return $"{bought} of {total} bought";
     }
 
-    private bool IsOnPath(SkylanderSkillPath path) => _figure.SkillPath == path;
+    private UpgradeSlotViewModel CreateSlot(UpgradeInfo upgrade, int bit) => new(upgrade, () => HasUpgrade(bit), () => _figure.UpgradesPurchased ^= (byte)(1 << bit));
+
+    private UpgradeGroupViewModel CreatePath(UpgradePathInfo path, SkylanderSkillPath value, int firstBit) => new(
+        path.Name,
+        [.. path.Upgrades.Select((upgrade, index) => new UpgradeSlotViewModel(
+            upgrade,
+            () => IsPath(value) && HasUpgrade(firstBit + index),
+            () => TogglePathUpgrade(value, 1 << (firstBit + index))))],
+        path.Description,
+        () => IsPath(value));
+
+    private UpgradeGroupViewModel CreateExtraAbility(string title, UpgradeInfo ability)
+        => new(title, [new(ability, () => _figure.WowPowPurchased, () => _figure.WowPowPurchased = !_figure.WowPowPurchased)]);
+
+    // A figure is only on the path that it has upgrades of. Both paths share the same bits, so its upgrades come along when it changes the path.
+    private void TogglePathUpgrade(SkylanderSkillPath path, int upgrade)
+    {
+        var upgrades = IsPath(path) ? _figure.UpgradesPurchased ^ upgrade : _figure.UpgradesPurchased | upgrade;
+        _figure.SkillPath = (upgrades & _pathBits) == 0 ? SkylanderSkillPath.None : path;
+        _figure.UpgradesPurchased = (byte)upgrades;
+    }
+
+    private bool IsPath(SkylanderSkillPath path) => _figure.SkillPath == path;
 
     private bool HasUpgrade(int bit) => (_figure.UpgradesPurchased & (1 << bit)) != 0;
-
-    private void ToggleUpgrade(int bit) => _figure.UpgradesPurchased ^= (byte)(1 << bit);
 
     private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -99,7 +98,6 @@ public sealed class UpgradeTreeViewModel : ObservableObject
 
         foreach (var group in _groups)
             group.Refresh();
-        OnPropertyChanged(nameof(SelectedSkillPath));
         OnPropertyChanged(nameof(Summary));
     }
 }

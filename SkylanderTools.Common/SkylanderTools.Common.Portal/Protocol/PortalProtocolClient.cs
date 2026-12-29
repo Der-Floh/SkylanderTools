@@ -15,13 +15,17 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     // state, so drain with a short timeout until the buffer is momentarily empty and keep the last.
     private const int StatusDrainTimeoutMs = 12;
     private const int StatusDrainMaxReads = 4096;
-    private const int ChangeBits = 0b10101010;
 
-    // Block replies are solicited and arrive quickly; a resend covers the rare race where the
-    // reply wasn't ready yet when the read window closed.
+    // A reply usually is the next report or the one after it. The portal drops requests now and then, so after a few reports without a
+    // reply it is asked again.
     private const int BlockReadTimeoutMs = 60;
-    private const int BlockDrainPerSend = 24;
-    private const int ReadBlockSendAttempts = 4;
+    private const int ReportsPerRequest = 6;
+    private const int RequestsPerBlock = 16;
+
+    // A figure that was just put on the portal needs a moment until it can be read. Checking for that must not hold up the other figures.
+    private const int RequestsPerCheck = 3;
+
+    private const int HeaderBlockCount = 2;
 
     public bool IsOpen => transport.IsOpen;
 
@@ -58,8 +62,7 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
         // Drain the whole backlog and keep the newest status; leftover command replies parse to
         // Unknown and are skipped. The marks for just added and removed figures are only reported once,
         // so those of the older reports are kept as well.
-        var latest = new PortalStatus(PortalState.Unknown, 0);
-        var changes = 0;
+        var latest = new PortalStatus(PortalState.Unknown, default);
         for (var attempt = 0; attempt < StatusDrainMaxReads; attempt++)
         {
             if (!transport.TryRead(out var response, StatusDrainTimeoutMs))
@@ -69,26 +72,38 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
             if (status.State == PortalState.Unknown)
                 continue;
 
-            latest = status;
-            changes |= status.PresenceMask & ChangeBits;
+            latest = status with { Presence = status.Presence.WithChangesOf(latest.Presence) };
         }
-        return latest with { PresenceMask = (byte)(latest.PresenceMask | changes) };
+        return latest;
     }
 
-    public byte[]? ReadIdentity(int slotZeroBased) => ReadBlock(slotZeroBased, MifareBlocks.Identity);
+    public byte[]? ReadIdentity(int slotZeroBased) => ReadBlock(slotZeroBased, MifareBlocks.Identity, RequestsPerCheck);
 
-    public byte[] ReadFullDump(int slotZeroBased)
+    public byte[]? ReadHeader(int slotZeroBased)
+    {
+        List<byte> header = [];
+        for (var page = 0; page < HeaderBlockCount; page++)
+        {
+            if (ReadBlock(slotZeroBased, page, RequestsPerCheck) is not { } block)
+                return null;
+            header.AddRange(block);
+        }
+        return [.. header];
+    }
+
+    public byte[] ReadDump(int slotZeroBased, byte[] header)
     {
         var dump = new byte[DumpSize];
-        for (var page = 0; page < MifareBlocks.Count; page++)
+        header.CopyTo(dump, 0);
+        for (var page = HeaderBlockCount; page < MifareBlocks.Count; page++)
         {
             var block = ReadBlock(slotZeroBased, page)
                 ?? throw new PortalIOException($"Failed to read page {page} from the portal.");
-            Array.Copy(block, 0, dump, page * MifareBlocks.Size, MifareBlocks.Size);
+            block.CopyTo(dump, page * MifareBlocks.Size);
         }
 
         // Without this check, a figure that was swapped in the meantime would leave a mix of both.
-        if (ReadIdentity(slotZeroBased) is not { } identity || !dump.AsSpan(0, MifareBlocks.Size).SequenceEqual(identity))
+        if (ReadBlock(slotZeroBased, MifareBlocks.Identity) is not { } identity || !header.AsSpan(0, MifareBlocks.Size).SequenceEqual(identity))
             throw new PortalIOException("The figure changed while it was read.");
         return dump;
     }
@@ -111,12 +126,12 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     }
 
     /// <summary>Reads one block, or returns null if the figure can't be read right now.</summary>
-    public byte[]? ReadBlock(int slotZeroBased, int pageIndex)
+    public byte[]? ReadBlock(int slotZeroBased, int pageIndex, int requests = RequestsPerBlock)
     {
-        for (var send = 0; send < ReadBlockSendAttempts; send++)
+        for (var request = 0; request < requests; request++)
         {
             transport.Write(PortalCommandBuilder.BuildReadBlock(slotZeroBased, pageIndex));
-            for (var attempt = 0; attempt < BlockDrainPerSend; attempt++)
+            for (var report = 0; report < ReportsPerRequest; report++)
             {
                 if (!transport.TryRead(out var response, BlockReadTimeoutMs))
                     break; // buffer momentarily drained - resend the request and drain again
@@ -138,7 +153,7 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     public bool IsFigureGone(int slotZeroBased)
     {
         var status = PollStatus();
-        return status.State == PortalState.Normal && !PortalSlotResolver.IsPresent(status.PresenceMask, slotZeroBased);
+        return status.State == PortalState.Normal && !status.Presence.IsPresent(slotZeroBased);
     }
 
     public void Dispose() => transport.Dispose();

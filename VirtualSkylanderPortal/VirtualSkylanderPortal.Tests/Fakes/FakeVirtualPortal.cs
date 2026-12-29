@@ -1,4 +1,5 @@
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Service.PortalServ;
 
 namespace VirtualSkylanderPortal.Tests.Fakes;
 
@@ -12,6 +13,8 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
 
     public string Name { get; init; } = "Fake";
 
+    public FakeGame Game { get; } = new();
+
     public bool IsOnline { get; set; } = true;
 
     public TimeSpan Delay { get; set; }
@@ -22,15 +25,23 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
 
     public string Content => string.Join(" ", _figures.Values.Select(figure => $"{figure.Slot}:{figure.CharacterId}/{figure.Variant}"));
 
+    /// <summary>Creates a service that only knows this portal. It doesn't wait for a game to put halves together.</summary>
+    public VirtualPortalService CreateService()
+        => new(new VirtualPortalSelector([this]), new FakeFigureStore(this), TestCatalog.Repository) { PairingTime = TimeSpan.Zero };
+
     /// <summary>Loads a figure like somebody does it in the emulator, from a file the app doesn't know.</summary>
     public void Load(int slot, ushort characterId, ushort variant)
-        => _figures.Add(slot, new LoadedFigure(slot, characterId, variant));
+    {
+        _figures.Add(slot, new LoadedFigure(slot, characterId, variant));
+        Game.Add(slot, characterId);
+    }
 
     public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(IsOnline);
 
     public async Task<IReadOnlyList<LoadedFigure>> GetFiguresAsync(CancellationToken cancellationToken = default)
     {
         await AnswerAsync(canFail: false);
+        Game.CatchUp();
         return [.. _figures.Values];
     }
 
@@ -48,9 +59,10 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
     public async Task RemoveAsync(int slot, CancellationToken cancellationToken = default)
     {
         await AnswerAsync();
-        if (!_figures.Remove(slot))
+        if (!_figures.Remove(slot, out var removed))
             throw new VirtualPortalException("slot empty");
         OpenFiles.Remove(slot);
+        Game.Remove(slot, removed.CharacterId);
     }
 
     private async Task AnswerAsync(bool canFail = true)

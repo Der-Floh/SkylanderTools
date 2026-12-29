@@ -4,5 +4,6 @@
     <!-- For what is drawn on the picture of the portal, which looks the same in both themes. -->
     <SolidColorBrush x:Key="PortalInkColor">#10262b</SolidColorBrush>
     <SolidColorBrush x:Key="PortalInkColorDamp">#8c10262b</SolidColorBrush>
+    <SolidColorBrush x:Key="PortalTargetColor">#ffd600</SolidColorBrush>
 
 </ResourceDictionary>

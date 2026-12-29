@@ -1,3 +1,6 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+
 using Avalonia.Platform.Storage;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +13,7 @@ using SkylanderTools.Common.Avalonia.Service.ClipboardServ;
 using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 using SkylanderTools.Common.Portal;
@@ -19,7 +23,7 @@ using SkylanderTools.Editor.ViewModels.Editors;
 
 namespace SkylanderTools.Editor.ViewModels;
 
-/// <summary>The open figure: loads it from a file or a physical portal, holds the editor of its type and saves it again.</summary>
+/// <summary>The open figures: loads one from a file or all that stand on a physical portal, and saves the one that is shown.</summary>
 public sealed partial class FigureDocumentViewModel : ViewModelBase
 {
     private readonly ISkyFileSerializer _serializer;
@@ -30,54 +34,64 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     private readonly IClipboardService _clipboard;
     private readonly IDialogService _dialogs;
     private readonly IPortalConnectionService _portalService;
-    private FigureSession? _session;
 
-    /// <summary>Raised when another figure was opened.</summary>
+    /// <summary>Raised when a figure was opened while there was none, or in place of the others.</summary>
     public event Action? Opened;
 
-    /// <summary>The open figure.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFigure), nameof(HasWebCode))]
-    [NotifyCanExecuteChangedFor(nameof(CopyWebCodeCommand))]
-    public partial SkyFile? Figure { get; private set; }
+    /// <summary>The figures that are open: the one from a file, or those on the portal.</summary>
+    public ObservableCollection<OpenFigureViewModel> Figures { get; } = [];
 
-    /// <summary>The identity of the open figure.</summary>
+    /// <summary>The figure that is shown.</summary>
     [ObservableProperty]
-    public partial FigureInfo? Info { get; private set; }
+    [NotifyPropertyChangedFor(nameof(Figure), nameof(HasBothHalves), nameof(Info), nameof(Editor), nameof(HasFigure), nameof(HasChanges), nameof(LocationText), nameof(StatusText))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ResetCommand))]
+    public partial OpenFigureViewModel? Current { get; set; }
 
-    /// <summary>The editor of the open figure, or <see langword="null"/> if it has nothing to edit.</summary>
-    [ObservableProperty]
-    public partial FigureEditorViewModel? Editor { get; private set; }
+    /// <summary>The content of the figure that is shown, or of the first half of a SWAP Force figure.</summary>
+    public SkyFile? Figure => Current?.Sessions[0].Figure;
+
+    /// <summary>Whether the figure that is shown consists of both halves of a SWAP Force figure.</summary>
+    public bool HasBothHalves => Current?.Sessions.Count > 1;
+
+    /// <summary>The identity of the figure that is shown.</summary>
+    public FigureInfo? Info => Current?.Info;
+
+    /// <summary>The editor of the figure that is shown, or <see langword="null"/> if it has nothing to edit.</summary>
+    public FigureEditorViewModel? Editor => Current?.Editor;
 
     /// <summary>Whether a figure is open.</summary>
-    public bool HasFigure => Figure is not null;
+    public bool HasFigure => Current is not null;
 
-    /// <summary>Whether the figure differs from its last saved state.</summary>
-    public bool HasChanges => Figure is not null && _session?.HasChanges(Figure) == true;
+    /// <summary>Whether there are several figures to switch between.</summary>
+    public bool HasSeveralFigures => Figures.Count > 1;
 
-    public bool HasWebCode => Figure?.HasWebCode == true;
+    /// <summary>Whether the figure that is shown differs from its last saved state.</summary>
+    public bool HasChanges => Current?.HasChanges == true;
+
+    /// <summary>Whether any of the open figures differs from its last saved state.</summary>
+    public bool HasUnsavedChanges => Figures.Any(figure => figure.HasChanges);
 
     /// <summary>Where the figure is stored, and whether that lacks its latest changes.</summary>
     public string? LocationText
     {
         get
         {
-            if (_session is null)
+            if (Current is null)
                 return null;
 
-            var place = _session.Location?.Name ?? (IsPortalMode ? "On the portal" : "From the portal");
+            var place = string.Join(" and ", Current.Sessions.Select(session => session.Location?.Name ?? PortalText).Distinct());
             return HasChanges ? $"{place} · not saved yet" : place;
         }
     }
 
-    /// <summary>The path of the figure's file, or the state of the portal.</summary>
+    /// <summary>The path of the figure's files, or the state of the portal.</summary>
     public string? StatusText
     {
         get
         {
             if (IsPortalMode)
                 return IsPortalConnected ? "Portal connected" : "Looking for a portal…";
-            return _session?.Location?.LocalPath ?? _session?.Location?.Name;
+            return Current is null ? null : string.Join(" · ", Current.Sessions.Select(session => session.Location?.LocalPath ?? session.Location?.Name).OfType<string>());
         }
     }
 
@@ -105,148 +119,223 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
         _dialogs = dialogs;
         _portalService = portalService;
 
-        _portalService.FigureChanged += OnPortalFigureChanged;
+        Figures.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasSeveralFigures));
+        _portalService.FiguresChanged += OnPortalFiguresChanged;
         _portalService.ConnectionChanged += OnPortalConnectionChanged;
     }
 
-    /// <summary>Opens the figure file at <paramref name="path"/>.</summary>
-    public Task OpenAsync(string path)
-        => RunGuardedAsync(async () => await OpenAsync(await _fileService.ReadAsync(path)));
+    /// <summary>Opens the figure file at a path, or the files of both halves of a SWAP Force figure.</summary>
+    public Task OpenAsync(params IReadOnlyList<string> paths)
+        => RunGuardedAsync(async () => await OpenAsync(await Task.WhenAll(paths.Select(_fileService.ReadAsync))));
 
-    /// <summary>Opens a figure file that was dropped onto the app.</summary>
-    public Task OpenAsync(IStorageFile file) => RunGuardedAsync(async () =>
+    /// <summary>Opens files that were dropped onto the app.</summary>
+    public Task OpenAsync(IReadOnlyList<IStorageFile> files) => RunGuardedAsync(async () =>
     {
         if (IsPortalMode)
             Notifications.ShowWarning("Portal mode is on. Turn it off to open a file.");
         else
-            await OpenAsync(await _fileService.ReadAsync(file));
+            await OpenAsync(await Task.WhenAll(files.Select(_fileService.ReadAsync)));
     });
 
     /// <summary>Whether a file with this name can be opened.</summary>
     public bool CanOpen(string fileName) => _fileService.IsFigureFile(fileName);
 
     /// <summary>Asks whether unsaved changes can be dropped, if there are any.</summary>
-    /// <returns>Whether nothing stands in the way of closing the figure.</returns>
+    /// <returns>Whether nothing stands in the way of closing the figures.</returns>
     public async Task<bool> ConfirmCloseAsync()
-        => !HasChanges || await _dialogs.ConfirmAsync("Discard your changes?", $"{Info?.Name} has changes that aren't saved yet.", "Discard");
+    {
+        var changed = Figures.Where(figure => figure.HasChanges).Select(figure => figure.Info.Name).ToList();
+        return changed.Count == 0 || await _dialogs.ConfirmAsync(
+            "Discard your changes?",
+            $"{string.Join(" and ", changed)} {(changed.Count == 1 ? "has" : "have")} changes that aren't saved yet.",
+            "Discard");
+    }
 
     [RelayCommand(CanExecute = nameof(CanPickFile))]
     private Task PickFile() => RunGuardedAsync(async () =>
     {
-        if (await _fileService.PickAsync() is { } file)
-            await OpenAsync(file);
+        if (await _fileService.PickAsync(allowMultiple: true) is { Count: > 0 } files)
+            await OpenAsync(files);
+    }, browserFireAndForget: true);
+
+    [RelayCommand(CanExecute = nameof(CanPickFile))]
+    private Task PickMissingHalf() => RunGuardedAsync(async () =>
+    {
+        if (Current is not { MissingHalf: { } missing } figure || await _fileService.PickAsync(allowMultiple: false) is not [var file])
+            return;
+
+        var session = Open(file);
+        if (figure.IsMissing(session.Half))
+        {
+            figure.Add(session);
+            return;
+        }
+
+        session.Dispose();
+        Notifications.ShowWarning($"{file.Location.Name} isn't the {missing.ToString().ToLowerInvariant()} half of a SWAP Force figure.");
     }, browserFireAndForget: true);
 
     [RelayCommand(CanExecute = nameof(HasChanges))]
-    private void Reset()
-    {
-        if (_session is not null)
-            Show(_session.RestoreSaved());
-    }
+    private void Reset() => Current?.Reset();
 
     [RelayCommand(CanExecute = nameof(HasChanges))]
     private Task Save() => RunGuardedAsync(SaveAsync, browserFireAndForget: true);
 
-    [RelayCommand(CanExecute = nameof(HasWebCode))]
-    private Task CopyWebCode() => RunGuardedAsync(async () =>
+    [RelayCommand]
+    private Task CopyWebCode(string webCode) => RunGuardedAsync(async () =>
     {
-        await _clipboard.SetTextAsync(Figure!.WebCode);
+        await _clipboard.SetTextAsync(webCode);
         Notifications.ShowSuccess("The web code is on the clipboard.", "Copied");
     });
 
-    private async Task OpenAsync(FigureFile file)
+    private async Task OpenAsync(IReadOnlyList<FigureFile> files)
     {
-        if (await ConfirmCloseAsync())
-            Open(file.Dump, file.Location);
+        var sessions = files.Select(Open).ToList();
+        if (sessions is not [_] and not [{ Half.Half: SwapForceHalf.Top }, { Half.Half: SwapForceHalf.Bottom }] and not [{ Half.Half: SwapForceHalf.Bottom }, { Half.Half: SwapForceHalf.Top }])
+            Notifications.ShowWarning("Only the two halves of a SWAP Force figure can be opened together.");
+        else if (await ConfirmCloseAsync())
+        {
+            CloseAll();
+            sessions.ForEach(Add);
+            return;
+        }
+        sessions.ForEach(session => session.Dispose());
     }
 
-    private void Open(byte[] dump, FigureLocation? location)
+    private FigureSession Open(FigureFile file) => new(_serializer, _catalog, _editorFactory, file);
+
+    private void Add(FigureSession session)
     {
-        var figure = _serializer.Deserialize(dump);
-        _session?.Dispose();
-        _session = new FigureSession(_serializer, figure, location);
-        Show(figure);
+        if (session.Half is { } half && FindMissingHalf(half) is { } other)
+        {
+            other.Add(session);
+            return;
+        }
+
+        var figure = new OpenFigureViewModel(session, _catalog);
+        figure.PropertyChanged += OnFigureChanged;
+        DescribeMissingHalf(figure);
+        Figures.Add(figure);
+        if (Figures.Count > 1)
+            return;
+
+        Current = figure;
         Opened?.Invoke();
     }
 
-    private void Show(SkyFile figure)
+    // The chips don't tell which halves are stuck together. Those of one character most likely are, and otherwise those that were put on the
+    // portal one after the other.
+    private OpenFigureViewModel? FindMissingHalf(SkylanderEntry half)
+        => Figures.Reverse().Where(figure => figure.IsMissing(half)).OrderByDescending(figure => figure.IsSameCharacter(half))
+            .FirstOrDefault(figure => figure.IsSameCharacter(half) || !_unreadHalves.Any(other => figure.IsMissing(other) && figure.IsSameCharacter(other)));
+
+    private void Remove(OpenFigureViewModel figure)
     {
-        if (Editor is not null)
-            Editor.Changed -= UpdateChangeState;
-
-        Figure = figure;
-        Info = _catalog.GetInfo(figure);
-        Editor = _editorFactory.Create(figure);
-
-        if (Editor is not null)
-            Editor.Changed += UpdateChangeState;
-        UpdateChangeState();
+        if (Current == figure)
+            Current = Figures.SkipWhile(other => other != figure).Skip(1).FirstOrDefault() ?? Figures.TakeWhile(other => other != figure).LastOrDefault();
+        Figures.Remove(figure);
+        figure.PropertyChanged -= OnFigureChanged;
+        figure.Dispose();
     }
 
-    private void Close()
+    private void CloseAll()
     {
-        _session?.Dispose();
-        _session = null;
-        Figure = null;
-        Info = null;
-        Editor = null;
-        UpdateChangeState();
+        Current = null;
+        foreach (var figure in Figures.ToList())
+            Remove(figure);
     }
 
     private Task SaveAsync()
     {
         // Editing goes on while a save is running, so only the state from its start counts as saved.
-        var snapshot = Editor?.CreateSnapshot() ?? Figure!.Clone();
-        return IsPortalMode ? SaveToPortalAsync(_session!, snapshot) : SaveToFileAsync(_session!, snapshot);
+        var saves = Current!.Sessions.Where(session => session.HasChanges).Select(session => (session, session.CreateSnapshot())).ToList();
+        return IsPortalMode ? SaveToPortalAsync(saves) : SaveToFilesAsync(saves);
     }
 
-    private async Task SaveToFileAsync(FigureSession session, SkyFile snapshot)
+    private async Task SaveToFilesAsync(IReadOnlyList<(FigureSession Session, SkyFile Snapshot)> saves)
     {
-        var isNewFile = session.Location is null;
-        var dump = _serializer.Serialize(snapshot);
+        List<string> names = [];
+        string? newFile = null;
+        foreach (var (session, snapshot) in saves)
+        {
+            var isNew = session.Location is null;
+            var dump = _serializer.Serialize(snapshot);
+            if (await _fileService.SaveAsync(dump, session.Location, GetFileName(session, snapshot)) is not { } location)
+                break;
 
-        var location = await _fileService.SaveAsync(dump, session.Location, GetFileName(snapshot));
-        if (location is null)
+            session.Location = location;
+            session.MarkSaved(snapshot, dump);
+            UpdateLocation();
+            names.Add(isNew ? location.LocalPath ?? location.Name : location.Name);
+            newFile ??= isNew ? location.LocalPath : null;
+        }
+
+        if (names.Count > 0)
+            Notifications.ShowSuccess($"Saved {(newFile is null ? string.Empty : "to ")}{string.Join(" and ", names)}", "Saved", newFile is null ? null : () => _launcher.RevealFileAsync(newFile));
+    }
+
+    private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OpenFigureViewModel.HasChanges))
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+        if (e.PropertyName == nameof(OpenFigureViewModel.Editor))
+            DescribeMissingHalf((OpenFigureViewModel)sender!);
+        if (sender != Current)
             return;
 
-        session.Location = location;
-        MarkSaved(session, snapshot, dump);
-
-        if (isNewFile && location.LocalPath is { } path)
-            Notifications.ShowSuccess($"Saved to {path}", "Saved", () => _launcher.RevealFileAsync(path));
-        else
-            Notifications.ShowSuccess($"Saved {location.Name}", "Saved");
+        switch (e.PropertyName)
+        {
+            case nameof(OpenFigureViewModel.Info):
+                OnPropertyChanged(nameof(Info));
+                break;
+            case nameof(OpenFigureViewModel.Editor):
+                OnPropertyChanged(nameof(Figure));
+                OnPropertyChanged(nameof(HasBothHalves));
+                OnPropertyChanged(nameof(Editor));
+                UpdateLocation();
+                break;
+            case nameof(OpenFigureViewModel.HasChanges):
+                OnPropertyChanged(nameof(HasChanges));
+                UpdateLocation();
+                SaveCommand.NotifyCanExecuteChanged();
+                ResetCommand.NotifyCanExecuteChanged();
+                break;
+        }
     }
 
-    private void MarkSaved(FigureSession session, SkyFile snapshot, byte[] dump)
+    private void UpdateLocation()
     {
-        session.MarkSaved(snapshot, dump);
-        if (session != _session || Figure is null)
-            return; // another figure was opened in the meantime
-
-        _serializer.ContinueFrom(Figure, dump);
-        Editor?.HandleSaved(snapshot);
-        Info = _catalog.GetInfo(Figure);
-        UpdateChangeState();
-    }
-
-    private void UpdateChangeState()
-    {
-        OnPropertyChanged(nameof(HasChanges));
         OnPropertyChanged(nameof(LocationText));
         OnPropertyChanged(nameof(StatusText));
-        SaveCommand.NotifyCanExecuteChanged();
-        ResetCommand.NotifyCanExecuteChanged();
     }
 
-    private string GetFileName(SkyFile figure)
+    private void DescribeMissingHalf(OpenFigureViewModel figure)
     {
-        var nickname = figure switch
+        if (figure.Editor is SwapForceEditorViewModel editor)
+            editor.MissingHalf = figure.MissingHalf is not { } missing ? null
+                : figure.NextHalf is null ? CreateMissingHalf(missing)
+                : new MissingHalfViewModel($"Reading the {missing.ToString().ToLowerInvariant()} half…");
+    }
+
+    private MissingHalfViewModel CreateMissingHalf(SwapForceHalf missing) => (missing, IsPortalMode, IsReadingPortal) switch
+    {
+        (_, true, true) => new("Reading the other figure on the portal…"),
+        (SwapForceHalf.Top, true, _) => new("Only the bottom half is on the portal. Level, gold, hat and quests are stored in the top half: put it on as well to see them."),
+        (_, true, _) => new("Only the top half is on the portal. Put the bottom half on as well to see its upgrades."),
+        (SwapForceHalf.Top, _, _) => new("This is only the bottom half. Level, gold, hat and quests are stored in the top half.", "Open the top half", PickMissingHalfCommand),
+        _ => new("This is only the top half. The bottom half has upgrades of its own.", "Open the bottom half", PickMissingHalfCommand),
+    };
+
+    private static string GetFileName(FigureSession session, SkyFile snapshot)
+    {
+        var nickname = snapshot switch
         {
             SkylanderFile skylander => skylander.Nickname,
             CreationCrystalFile crystal => crystal.Nickname,
             _ => null,
         };
-        return string.IsNullOrWhiteSpace(nickname) ? _catalog.GetInfo(figure).Name : nickname!;
+        if (string.IsNullOrWhiteSpace(nickname))
+            return session.Info.Name;
+        return session.Half is { } half ? $"{nickname} ({half.Half})" : nickname;
     }
 }

@@ -25,15 +25,16 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
         => Extensions.Contains(Path.GetExtension(fileName), StringComparer.OrdinalIgnoreCase);
 
     /// <inheritdoc/>
-    public async Task<FigureFile?> PickAsync()
+    public async Task<IReadOnlyList<FigureFile>> PickAsync(bool allowMultiple)
     {
-        var file = await storageService.PickFileAsync(new FilePickerOpenOptions
+        var files = await storageService.PickFilesAsync(new FilePickerOpenOptions
         {
             Title = "Pick Skylander File",
+            AllowMultiple = allowMultiple,
             FileTypeFilter = [FigureFileType, FilePickerFileTypes.All],
             SuggestedFileType = FigureFileType,
         });
-        return file is null ? null : await ReadAsync(file);
+        return await Task.WhenAll(files.Select(ReadAsync));
     }
 
     /// <inheritdoc/>

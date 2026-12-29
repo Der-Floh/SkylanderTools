@@ -1,4 +1,5 @@
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Core;
 
@@ -10,11 +11,16 @@ public interface IFigureService
     /// <summary>The games to choose from, in the order of their release.</summary>
     IReadOnlyList<GameInfo> Games { get; }
 
-    /// <summary>Gets the figures of a game that can be placed on a portal, one group per character.</summary>
+    /// <summary>Gets the figures of a game that can be placed on a portal, one group per character. SWAP Force figures have their own halves.</summary>
     /// <param name="game">The game to list.</param>
     IReadOnlyList<FigureGroup> GetFigures(SkylanderGame game);
 
+    /// <summary>Gets the halves that one of a SWAP Force figure can be swapped for, one group per character. They look like the figure that comes out.</summary>
+    /// <param name="half">The half to swap.</param>
+    /// <param name="figure">The figure that it is swapped on.</param>
+    IReadOnlyList<FigureGroup> GetHalves(SwapForceHalf half, SwapForceFigure figure);
+
     /// <summary>Finds what to show for a figure that a portal reports.</summary>
-    /// <param name="figure">The figure on the portal.</param>
-    FigureItem Describe(LoadedFigure figure);
+    /// <param name="chips">What the figure consists of: one chip, or halves of a SWAP Force figure.</param>
+    FigureItem Describe(IReadOnlyList<LoadedFigure> chips);
 }

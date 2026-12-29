@@ -24,7 +24,7 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
             Directory.Delete(_folder, recursive: true);
     }
 
-    Task<IStorageFile?> IStorageService.PickFileAsync(FilePickerOpenOptions options) => Task.FromResult<IStorageFile?>(null);
+    Task<IReadOnlyList<IStorageFile>> IStorageService.PickFilesAsync(FilePickerOpenOptions options) => Task.FromResult<IReadOnlyList<IStorageFile>>([]);
 
     Task<IStorageFile?> IStorageService.PickSaveFileAsync(FilePickerSaveOptions options) => Task.FromResult<IStorageFile?>(null);
 

@@ -6,11 +6,11 @@ namespace SkylanderTools.Common.Portal.Tests;
 
 public class PortalResponseParserTests
 {
-    private static byte[] StatusResponse(byte stateByte, byte presenceMask)
+    private static byte[] StatusResponse(byte stateByte, params byte[] presence)
     {
         var response = new byte[33];
         response[1] = stateByte;
-        response[2] = presenceMask;
+        presence.CopyTo(response, 2);
         return response;
     }
 
@@ -30,20 +30,20 @@ public class PortalResponseParserTests
     }
 
     [Fact]
-    public void ParseStatus_ReadsPresenceMask()
+    public void ParseStatus_ReadsThePresenceOfAllSlots()
     {
         // Act
-        var status = PortalResponseParser.ParseStatus(StatusResponse(0x53, 0x0B));
+        var status = PortalResponseParser.ParseStatus(StatusResponse(0x53, 0x0B, 0x01, 0x00, 0x40));
 
         // Assert
-        Assert.Equal(0x0B, status.PresenceMask);
+        Assert.Equal(new PortalPresence(0x4000_010B), status.Presence);
     }
 
     [Fact]
     public void ParseStatus_TooShort_ReturnsUnknown()
     {
         // Act
-        var status = PortalResponseParser.ParseStatus([0x00, 0x53]);
+        var status = PortalResponseParser.ParseStatus([0x00, 0x53, 0x01, 0x00]);
 
         // Assert
         Assert.Equal(PortalState.Unknown, status.State);

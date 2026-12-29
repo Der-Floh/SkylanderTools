@@ -9,13 +9,13 @@ internal sealed class FakeFigureFileService : IFigureFileService
 {
     public Dictionary<string, byte[]> Files { get; } = [];
 
-    public string? PickedPath { get; set; }
+    public IReadOnlyList<string> PickedPaths { get; set; } = [];
 
     public Func<Task> BeforeSaving { get; set; } = () => Task.CompletedTask;
 
     public bool IsFigureFile(string fileName) => fileName.EndsWith(".sky", StringComparison.Ordinal);
 
-    public async Task<FigureFile?> PickAsync() => PickedPath is null ? null : await ReadAsync(PickedPath);
+    public async Task<IReadOnlyList<FigureFile>> PickAsync(bool allowMultiple) => await Task.WhenAll(PickedPaths.Select(ReadAsync));
 
     public Task<FigureFile> ReadAsync(string path) => Files.TryGetValue(path, out var dump)
         ? Task.FromResult(new FigureFile(dump, new FigureLocation(path, path, File: null)))

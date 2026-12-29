@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -10,12 +11,15 @@ using VirtualSkylanderPortal.Service.FigureServ;
 namespace VirtualSkylanderPortal.ViewModels;
 
 /// <summary>The figures of all games. Every game has a list of its own, which keeps its filters and its place while another one is
-/// shown. The search applies to all of them.</summary>
+/// shown. The search applies to all of them. While a half of a SWAP Force figure is swapped, there is a list of the halves to pick from instead.</summary>
 public sealed partial class SkylanderListsViewModel : ObservableObject
 {
     private readonly IFigureService _figureService;
     private readonly ISkyAssetService _assetService;
     private readonly SkylanderPortalViewModel _portal;
+    private readonly Dictionary<SkylanderGame, SkylanderListViewModel> _games = [];
+    private SkylanderListViewModel _currentGame;
+    private string _searchBeforeSwap = string.Empty;
 
     /// <param name="figureService">Provides the figures.</param>
     /// <param name="assetService">Provides the symbols of the filters.</param>
@@ -25,7 +29,9 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
         _figureService = figureService;
         _assetService = assetService;
         _portal = portal;
-        Current = Open(figureService.Games[0].Game);
+        _currentGame = Open(figureService.Games[0].Game);
+        Current = _currentGame;
+        portal.PropertyChanged += OnPortalChanged;
     }
 
     public FigureSearchViewModel Search { get; } = new();
@@ -40,18 +46,49 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     /// <summary>Shows the figures of <paramref name="game"/>. A controller that is in use moves along.</summary>
     public void Show(SkylanderGame game)
     {
-        var isNavigating = Current.IsNavigating;
-        Current.Hide();
+        _portal.CancelSwapCommand.Execute(null);
+        _currentGame = _games.GetValueOrDefault(game) ?? Open(game);
+        Show(_currentGame, Search.Text);
+    }
 
-        Current = Opened.FirstOrDefault(list => list.Game == game) ?? Open(game);
+    private void Show(SkylanderListViewModel list, string search)
+    {
+        var last = Current;
+        var isNavigating = last.IsNavigating;
+        last.Hide();
+
+        // The hidden list doesn't follow the search, so it is as it was left once its search is back.
+        Search.Text = search;
+        Current = list;
         Current.Show();
         if (isNavigating)
             Current.StartNavigation();
+
+        if (last.Swap is not null)
+        {
+            Opened.Remove(last);
+            last.Dispose();
+        }
     }
 
-    private SkylanderListViewModel Open(SkylanderGame game)
+    private void OnPortalChanged(object? sender, PropertyChangedEventArgs e)
     {
-        var list = new SkylanderListViewModel(game, _figureService, _assetService, _portal, Search);
+        if (e.PropertyName != nameof(SkylanderPortalViewModel.Swap))
+            return;
+
+        if (Current.Swap is null)
+            _searchBeforeSwap = Search.Text;
+        if (_portal.Swap is { } swap)
+            Show(Add(_figureService.GetHalves(swap.Half, swap.Figure.SwapForce!), swap), search: string.Empty);
+        else
+            Show(_currentGame, _searchBeforeSwap);
+    }
+
+    private SkylanderListViewModel Open(SkylanderGame game) => _games[game] = Add(_figureService.GetFigures(game), _portal);
+
+    private SkylanderListViewModel Add(IReadOnlyList<FigureGroup> figures, IFigureTarget target)
+    {
+        var list = new SkylanderListViewModel(figures, target, _assetService, Search);
         Opened.Add(list);
         return list;
     }

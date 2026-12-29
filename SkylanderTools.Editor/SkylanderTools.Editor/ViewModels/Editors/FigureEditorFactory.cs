@@ -10,7 +10,7 @@ namespace SkylanderTools.Editor.ViewModels.Editors;
 public sealed class FigureEditorFactory(IFigureCatalogService catalog, AdvancedModeViewModel advancedMode) : IFigureEditorFactory
 {
     /// <inheritdoc/>
-    public FigureEditorViewModel? Create(SkyFile file) => file switch
+    public SkyFileEditorViewModel? Create(SkyFile file) => file switch
     {
         SkylanderFile skylander => new SkylanderEditorViewModel(skylander, catalog, advancedMode),
         VehicleFile vehicle => new VehicleEditorViewModel(vehicle, catalog, advancedMode),

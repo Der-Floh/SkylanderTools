@@ -18,29 +18,43 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 {
     private const string NotAvailable = "N/A";
 
-    private static readonly SkylanderUpgrades NumberedUpgrades = new()
-    {
-        Base = ["Upgrade 1", "Upgrade 2", "Upgrade 3", "Upgrade 4"],
-        PathA = new() { DisplayName = "Path A", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
-        PathB = new() { DisplayName = "Path B", Upgrades = ["Upgrade 5", "Upgrade 6", "Upgrade 7"] },
-        SoulGem = "Soul Gem",
-    };
+    private static readonly UpgradeTree NumberedUpgrades = new(
+        [new("Upgrade 1"), new("Upgrade 2"), new("Upgrade 3"), new("Upgrade 4")],
+        new("Path A", [new("Upgrade 5"), new("Upgrade 6"), new("Upgrade 7")]),
+        new("Path B", [new("Upgrade 5"), new("Upgrade 6"), new("Upgrade 7")]),
+        new("Soul Gem"));
 
     /// <inheritdoc/>
-    public FigureInfo GetInfo(SkyFile file)
+    public FigureInfo GetInfo(SkyFile file) => GetInfo(file.Entry, file.CharacterId, !file.IsChecksumValid);
+
+    /// <inheritdoc/>
+    public FigureInfo GetInfo(SkyObjectEntry entry) => GetInfo(entry, entry.Id, isCorrupted: false);
+
+    /// <inheritdoc/>
+    public FigureInfo GetInfo(SwapForceFigure figure, bool isCorrupted)
     {
-        var entry = file.Entry;
+        var main = figure.Top ?? figure.Bottom;
         return new FigureInfo(
-            Name: entry?.DisplayName ?? $"Unknown (ID {file.CharacterId})",
-            Picture: assetService.GetFigurePicture(entry),
-            Element: entry?.Element,
-            ElementSymbol: entry?.Element is { } element ? assetService.GetElementSymbol(element) : null,
-            TypeName: GetTypeName(entry?.Type),
-            TypeSymbol: entry is null ? null : assetService.GetTypeSymbol(entry.Type),
-            Series: entry?.Game is { } game ? $"Skylanders {game.Title}" : NotAvailable,
-            Variant: entry?.Variants is { Count: > 0 } variants ? string.Join(", ", variants) : "None",
-            IsCorrupted: !file.IsChecksumValid);
+            Name: figure.Name ?? NotAvailable,
+            Picture: assetService.GetSwapForcePicture(figure),
+            Element: main?.Element,
+            ElementText: string.Join(" and ", figure.Elements),
+            ElementSymbol: GetElementSymbol(main),
+            TypeName: GetTypeName(main?.Type),
+            TypeSymbol: assetService.GetTypeSymbol(SkyObjectType.Skylander),
+            Series: GetSeries(main),
+            Variant: NotAvailable,
+            IsCorrupted: isCorrupted);
     }
+
+    /// <inheritdoc/>
+    public SwapForceHalfInfo GetHalfInfo(SkylanderEntry half) => new(
+        half.Half!.Value,
+        half.WholeName ?? NotAvailable,
+        assetService.GetHalfPicture(half),
+        half.Element?.ToString() ?? NotAvailable,
+        GetElementSymbol(half),
+        half.SwapSkill?.ToString());
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetHats(SkylanderGame? upToGame = null)
@@ -62,7 +76,7 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetBattleClasses()
-        => [.. repository.GetBattleClasses().Select(battleClass => CreateOption(battleClass.Id, battleClass.DisplayName))];
+        => [.. repository.GetBattleClasses().Select(battleClass => CreatePartOption(CyosField.BattleClass, battleClass.Id, battleClass.DisplayName))];
 
     /// <inheritdoc/>
     public BattleClassEntry? FindBattleClass(int id) => repository.GetBattleClasses().FirstOrDefault(battleClass => battleClass.Id == id);
@@ -70,37 +84,40 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     /// <inheritdoc/>
     public BattleClassOptions GetBattleClassOptions(int id)
         => FindBattleClass(id) is { } battleClass
-            ? new BattleClassOptions(CreateSortedOptions(battleClass.Weapons), CreateOptions(battleClass.WeaponPowers), CreateOptions(battleClass.SecretTechniques))
+            ? new BattleClassOptions(
+                CreateSortedPartOptions(CyosField.Weapon, battleClass.Weapons),
+                CreatePartOptions(CyosField.WeaponPower, battleClass.WeaponPowers),
+                CreatePartOptions(CyosField.SecretTechnique, battleClass.SecretTechniques))
             : new BattleClassOptions([], [], []);
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureOption> GetElementalPowers(SkylanderElement? element)
-        => [.. repository.GetImaginatorParts().ElementalPowers.Where(power => power.Element == element).Select(power => CreateOption(power.Id, power.DisplayName))];
+        => [.. repository.GetImaginatorParts().ElementalPowers.Where(power => power.Element == element).Select(power => CreatePartOption(CyosField.ElementalPower, power.Id, power.DisplayName))];
 
     /// <inheritdoc/>
     public ImaginatorOptions GetImaginatorOptions()
     {
         var parts = repository.GetImaginatorParts();
         return new ImaginatorOptions(
-            CreateSortedOptions(parts.Heads),
-            CreateSortedOptions(parts.Eyes),
-            CreateSortedOptions(parts.Ears),
-            CreateSortedOptions(parts.Chests),
-            CreateSortedOptions(parts.Arms),
-            CreateSortedOptions(parts.Legs),
-            CreateSortedOptions(parts.Tails),
-            CreateSortedOptions(parts.Headgear),
-            CreateSortedOptions(parts.Backpacks),
-            CreateSortedOptions(parts.ShoulderGuards),
-            CreateSortedOptions(parts.ArmGuards),
-            CreateSortedOptions(parts.LegGuards),
-            CreateSortedOptions(parts.Auras),
-            CreateSortedOptions(parts.CatchphraseStarts),
-            CreateSortedOptions(parts.CatchphraseEnds),
-            CreateSortedOptions(parts.Voices),
-            CreateSortedOptions(parts.VoiceEffects),
-            CreateSortedOptions(parts.SoundEffects),
-            CreateSortedOptions(parts.Music),
+            CreateSortedPartOptions(CyosField.Head, parts.Heads),
+            CreateSortedPartOptions(CyosField.Eyes, parts.Eyes),
+            CreateSortedPartOptions(CyosField.Ears, parts.Ears),
+            CreateSortedPartOptions(CyosField.Chest, parts.Chests),
+            CreateSortedPartOptions(CyosField.Arms, parts.Arms),
+            CreateSortedPartOptions(CyosField.Legs, parts.Legs),
+            CreateSortedPartOptions(CyosField.Tail, parts.Tails),
+            CreateSortedPartOptions(CyosField.Headgear, parts.Headgear),
+            CreateSortedPartOptions(CyosField.Backpack, parts.Backpacks),
+            CreateSortedPartOptions(CyosField.ShoulderGuards, parts.ShoulderGuards),
+            CreateSortedPartOptions(CyosField.ArmGuards, parts.ArmGuards),
+            CreateSortedPartOptions(CyosField.LegGuards, parts.LegGuards),
+            CreateSortedPartOptions(CyosField.Aura, parts.Auras),
+            CreateSortedPartOptions(CyosField.CatchphraseStart, parts.CatchphraseStarts),
+            CreateSortedPartOptions(CyosField.CatchphraseEnd, parts.CatchphraseEnds),
+            CreateSortedPartOptions(CyosField.Voice, parts.Voices),
+            CreateSortedPartOptions(CyosField.VoiceEffect, parts.VoiceEffects),
+            CreateSortedPartOptions(CyosField.SoundEffects, parts.SoundEffects),
+            CreateSortedPartOptions(CyosField.Music, parts.Music),
             [new FigureOption(0, "Default colour"), .. parts.Colors.Select((color, index) => new FigureOption(index + 1, $"Colour {index + 1}", Color: color))]);
     }
 
@@ -139,14 +156,43 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     public IReadOnlyList<QuestEntry> GetQuests(SkylanderGame game, SkyObjectEntry? entry) => entry is null ? [] : repository.GetQuests(game, entry);
 
     /// <inheritdoc/>
-    public string GetElementSymbol(SkylanderElement element) => assetService.GetElementSymbol(element);
+    public UpgradeTree GetUpgradeTree(SkyObjectEntry? entry)
+    {
+        if (entry is not SkylanderEntry skylander || repository.FindUpgrades(skylander) is not { } upgrades)
+            return NumberedUpgrades;
 
-    /// <inheritdoc/>
-    public SkylanderUpgrades GetUpgrades(SkyObjectEntry? entry)
-        => entry is SkylanderEntry skylander && repository.FindUpgrades(skylander) is { } upgrades ? upgrades : NumberedUpgrades;
+        var firstOfPath = upgrades.Base.Count + 1;
+        return new UpgradeTree(
+            [.. upgrades.Base.Select((upgrade, index) => CreateUpgrade(upgrade, $"{index + 1}"))],
+            CreatePath(upgrades.PathA, "A"),
+            CreatePath(upgrades.PathB, "B"),
+            CreateUpgrade(upgrades.SoulGem, $"{firstOfPath + upgrades.PathA.Upgrades.Count}"),
+            repository.FindWowPow(skylander) is { } wowPow ? new(wowPow.DisplayName, wowPow.Description, GetPicture($"WowPow_{skylander.Game}")) : null,
+            upgrades.SkyChi is { } skyChi ? CreateUpgrade(skyChi, "SkyChi") : null);
 
-    /// <inheritdoc/>
-    public string? GetWowPow(SkyObjectEntry? entry) => entry is SkylanderEntry skylander ? repository.FindWowPow(skylander)?.DisplayName : null;
+        UpgradePathInfo CreatePath(UpgradePath path, string letter)
+            => new(path.DisplayName, [.. path.Upgrades.Select((upgrade, index) => CreateUpgrade(upgrade, $"{firstOfPath + index}{letter}"))], path.Description);
+
+        UpgradeInfo CreateUpgrade(UpgradeEntry upgrade, string place) => new(upgrade.DisplayName, upgrade.Description, GetPicture(place));
+
+        string? GetPicture(string place) => assetService.GetUpgradePicture(upgrades.Ids[0], place);
+    }
+
+    private FigureInfo GetInfo(SkyObjectEntry? entry, int? characterId, bool isCorrupted) => new(
+        Name: entry?.DisplayName ?? $"Unknown (ID {characterId})",
+        Picture: assetService.GetFigurePicture(entry),
+        Element: entry?.Element,
+        ElementText: entry?.Element?.ToString(),
+        ElementSymbol: GetElementSymbol(entry),
+        TypeName: GetTypeName(entry?.Type),
+        TypeSymbol: entry is null ? null : assetService.GetTypeSymbol(entry.Type),
+        Series: GetSeries(entry),
+        Variant: entry?.Variants is { Count: > 0 } variants ? string.Join(", ", variants) : "None",
+        IsCorrupted: isCorrupted);
+
+    private string? GetElementSymbol(SkyObjectEntry? entry) => entry?.Element is { } element ? assetService.GetElementSymbol(element) : null;
+
+    private static string GetSeries(SkyObjectEntry? entry) => entry?.Game is { } game ? $"Skylanders {game.Title}" : NotAvailable;
 
     private static string GetTypeName(SkyObjectType? type) => type switch
     {
@@ -165,9 +211,16 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
     private static IReadOnlyList<FigureOption> CreateOptions(IEnumerable<NamedCatalogEntry> entries, Func<int, string?>? findPicture = null)
         => [.. entries.Select(entry => CreateOption(entry.Id, entry.DisplayName, findPicture))];
 
-    // Parts that stand for nothing special come first.
-    private static IReadOnlyList<FigureOption> CreateSortedOptions(IEnumerable<NamedCatalogEntry> entries)
-        => [.. CreateOptions(entries).OrderBy(option => option.Name is not ("None" or "Default")).ThenBy(option => option.Name, StringComparer.OrdinalIgnoreCase)];
+    private IReadOnlyList<FigureOption> CreateSortedPartOptions(CyosField part, IEnumerable<NamedCatalogEntry> entries)
+        => CreatePartOptions(part, entries.OrderByDescending(entry => IsNothingSpecial(entry.DisplayName)).ThenBy(entry => entry.DisplayName, StringComparer.OrdinalIgnoreCase));
+
+    private IReadOnlyList<FigureOption> CreatePartOptions(CyosField part, IEnumerable<NamedCatalogEntry> entries)
+        => [.. entries.Select(entry => CreatePartOption(part, entry.Id, entry.DisplayName))];
+
+    private FigureOption CreatePartOption(CyosField part, int? id, string? name)
+        => CreateOption(id, name, value => assetService.GetImaginatorPartPicture(part, IsNothingSpecial(name) ? null : value));
+
+    private static bool IsNothingSpecial(string? name) => name is "None" or "Default";
 
     private static FigureOption CreateOption(int? id, string? name, Func<int, string?>? findPicture = null)
         => new(id ?? 0, name ?? $"#{id}", findPicture?.Invoke(id ?? 0));

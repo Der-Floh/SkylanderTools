@@ -18,10 +18,13 @@ The repository ships **two applications**:
 ## Features
 
 - Edit Skylanders: experience, gold, hero points, hats, upgrades, quests, heroic challenges, nickname, timestamps
+- Edit both halves of a SWAP Force figure on one page, also of mixed ones such as Hoot Ranger
 - Edit trapped villains, vehicles with their mods, and Creation Crystals with their experience and whole appearance
-- Upgrades, quests, mods and the parts of Imaginators have the names that the games give them
-- Read and write **physical Portals of Power** over USB (HID and WinUSB/libusb drivers)
+- Upgrades to click in a tree like in the games, with their names, pictures and descriptions
+- Names and pictures of mods and of the parts of Imaginators
+- Read and write **physical Portals of Power** over USB (HID and WinUSB/libusb drivers), with several figures at once
 - Place figures on the **virtual portal** of emulators with a click, drag-and-drop or a controller, with search and filters for every game
+- Combine the tops and bottoms of SWAP Force figures on the virtual portal
 - Windows and Linux on x64 and ARM64, and the Editor in the browser
 - Light and dark mode, a compact or roomy layout and an adjustable interface size
 - Hats in their newest design or as in the game they come from
@@ -63,7 +66,9 @@ The Editor talks to a real portal over USB. Depending on your OS and how the por
 - **Windows:** if the portal isn't picked up through the built-in HID path, install the **WinUSB** driver for it with [Zadig](https://zadig.akeo.ie/) (the app also talks to the portal via libusb).
 - **Linux:** libusb is present on desktop distributions by default; you may need a udev rule granting your user access to the device.
 
-Place a figure on the portal, turn on **Portal mode** in the Editor, and the figure's data loads automatically. Saving writes the edited data back to the figure.
+Place a figure on the portal, turn on **Portal mode** in the Editor, and the figure's data loads automatically. Saving writes the edited data back to the figure. If there are several figures on the portal, a row at the top lets you switch between them.
+
+Both halves of a SWAP Force figure open as one figure. Its level, gold, hat and quests are stored in the top half, so without it the Editor only shows what the bottom half has: its nickname, upgrades and play history. For figure files, open or drop those of both halves together.
 
 ## Using the Virtual Portal with RPCS3
 
@@ -74,6 +79,8 @@ In RPCS3 in the menubar open `Manage -> Network Services -> Skylanders Portal IP
 ### Use the Virtual Portal
 
 Have RPCS3 running and start **Virtual Skylander Portal**. It should connect to RPCS3 and show the figures that are already on the emulated portal. Then click a figure to put it on the portal and click it again to take it off, or drag it onto one of the places.
+
+To combine SWAP Force figures, click the top or the bottom of one on the portal and pick another half. You can also drag a second SWAP Force figure onto the half.
 
 With a controller, press Start or push in a stick to begin. The bar at the bottom then shows what the buttons do.
 

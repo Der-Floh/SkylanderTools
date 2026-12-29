@@ -74,7 +74,7 @@ public class CatalogIntegrityTests
     {
         var missing = Entries
             .Where(e => e.Existence is SkyExistence.Normal)
-            .Select(GetArtworkName)
+            .Select(entry => entry.IconPath)
             .Where(name => !File.Exists(GetArtworkPath(name)))
             .Except(FiguresWithoutArtwork);
 
@@ -85,11 +85,12 @@ public class CatalogIntegrityTests
     public void Figures_DoNotShareArtwork()
     {
         var shared = Entries
-            .DistinctBy(GetArtworkName)
-            .Where(e => File.Exists(GetArtworkPath(GetArtworkName(e))))
-            .Where(e => !FiguresWithIdenticalLook.Contains(GetArtworkName(e)))
-            .GroupBy(e => GetArtworkHash(GetArtworkName(e)), GetFigure)
-            .Where(figures => figures.Distinct().Count() > 1)
+            .Select(entry => entry.IconPath)
+            .Distinct()
+            .Where(name => File.Exists(GetArtworkPath(name)))
+            .Except(FiguresWithIdenticalLook)
+            .GroupBy(GetArtworkHash)
+            .Where(figures => figures.Count() > 1)
             .Select(figures => string.Join(" / ", figures));
 
         Assert.Empty(shared);
@@ -104,39 +105,13 @@ public class CatalogIntegrityTests
     }
 
     [Fact]
-    public void Hats_HaveArtworkOfTheirOwn()
-    {
-        var hats = SkyFileTestHelper.CreateRepository().GetHats().Select(hat => $"Hat/{hat.Id}.webp").Prepend("Hat/0.webp");
-
-        AssertEachHasItsOwnArtwork("Hat", hats);
-    }
-
-    [Fact]
-    public void OriginalHats_AreOlderPicturesOfHatsThatWereRedesigned()
-    {
-        var originals = GetArtworkNames("Hat/Original");
-
-        Assert.NotEmpty(originals);
-        Assert.All(originals, name => Assert.True(File.Exists(GetArtworkPath(name.Replace("Original/", string.Empty)))));
-        AssertNoneIsStoredTwice([.. originals, .. GetArtworkNames("Hat")]);
-    }
-
-    [Fact]
-    public void VehicleMods_ComeInFoursAndHaveArtworkOfTheirOwn()
-    {
-        var vehicles = Entries.OfType<VehicleEntry>().Where(vehicle => vehicle.Mods is not null).ToList();
-        var horns = Enumerable.Range(0, 4).Select(horn => $"VehicleMods/Horn_{horn}.webp");
-        var mods = vehicles.Select(vehicle => vehicle.Id).Distinct().SelectMany(id => Enumerable.Range(0, 4)
-            .SelectMany(mod => new[] { $"VehicleMods/{id}_Performance_{mod}.webp", $"VehicleMods/{id}_Specialty_{mod}.webp" }));
-
-        Assert.All(vehicles, vehicle =>
+    public void VehicleMods_ComeInFours()
+        => Assert.All(Entries.OfType<VehicleEntry>().Select(vehicle => vehicle.Mods).OfType<VehicleMods>(), mods =>
         {
-            Assert.Equal(4, vehicle.Mods!.Performance.Distinct().Count());
-            Assert.Equal(4, vehicle.Mods.Specialty.Distinct().Count());
-            Assert.Equal(4, vehicle.Mods.Horn.Distinct().Count());
+            Assert.Equal(4, mods.Performance.Distinct().Count());
+            Assert.Equal(4, mods.Specialty.Distinct().Count());
+            Assert.Equal(4, mods.Horn.Distinct().Count());
         });
-        AssertEachHasItsOwnArtwork("VehicleMods", [.. horns, .. mods]);
-    }
 
     [Fact]
     public void VariantsOfAVehicle_HaveTheSameMods()
@@ -204,10 +179,29 @@ public class CatalogIntegrityTests
         Assert.Distinct(upgrades.SelectMany(skylander => skylander.Ids));
         Assert.All(upgrades, skylander =>
         {
-            string[] names = [.. skylander.Base, .. skylander.PathA.Upgrades, .. skylander.PathB.Upgrades, skylander.SoulGem, skylander.SkyChi ?? "-"];
+            string[] names = [.. GetUpgrades(skylander).Select(upgrade => upgrade.DisplayName)];
             Assert.Distinct(names);
             Assert.NotEqual(skylander.PathA.DisplayName, skylander.PathB.DisplayName);
             Assert.All([.. names, skylander.PathA.DisplayName, skylander.PathB.DisplayName], name => Assert.Matches(@"^\S(.*\S)?$", name));
+        });
+    }
+
+    [Fact]
+    public void Upgrades_HaveADescriptionWithoutTheButtonSignsOfTheGames()
+    {
+        var games = SkyFileTestHelper.CreateRepository().Games;
+        var upgrades = games.SelectMany(game => game.Upgrades).ToList();
+        string[] descriptions =
+        [
+            .. upgrades.SelectMany(GetUpgrades).Select(upgrade => upgrade.Description),
+            .. upgrades.SelectMany(skylander => new[] { skylander.PathA.Description, skylander.PathB.Description }),
+            .. games.SelectMany(game => game.WowPows).Select(wowPow => wowPow.Description),
+        ];
+
+        Assert.All(descriptions, description =>
+        {
+            Assert.Matches(@"^[\w'""].*[.!?]$", description);
+            Assert.DoesNotMatch(@"[][{}<>`^~|_]|\s\s", description);
         });
     }
 
@@ -272,6 +266,9 @@ public class CatalogIntegrityTests
         Assert.All(parts.Colors, color => Assert.Matches("^#[0-9A-F]{6}$", color));
     }
 
+    private static IEnumerable<UpgradeEntry> GetUpgrades(SkylanderUpgrades skylander)
+        => [.. skylander.Base, .. skylander.PathA.Upgrades, .. skylander.PathB.Upgrades, .. new[] { skylander.SoulGem, skylander.SkyChi }.OfType<UpgradeEntry>()];
+
     private static void AssertCanBeStored(CyosField field, IReadOnlyCollection<NamedCatalogEntry> parts)
     {
         Assert.NotEmpty(parts);
@@ -281,28 +278,7 @@ public class CatalogIntegrityTests
         Assert.Equal(parts.Count, parts.DistinctBy(part => part.DisplayName).Count());
     }
 
-    private static void AssertEachHasItsOwnArtwork(string folder, IEnumerable<string> names)
-    {
-        var files = GetArtworkNames(folder);
-
-        Assert.Equal(names.Order(StringComparer.Ordinal), files.Order(StringComparer.Ordinal));
-        AssertNoneIsStoredTwice(files);
-    }
-
-    private static void AssertNoneIsStoredTwice(IReadOnlyList<string> names)
-        => Assert.Equal(names.Count, names.Select(GetArtworkHash).Distinct().Count());
-
-    private static IReadOnlyList<string> GetArtworkNames(string folder)
-        => [.. Directory.GetFiles(GetArtworkPath(folder)).Select(path => $"{folder}/{Path.GetFileName(path)}")];
-
     private static string GetArtworkHash(string name) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(name))));
-
-    private static string GetFigure(SkyObjectEntry entry)
-        => entry is SkylanderEntry { SubType: SkylanderSubType.Swappable }
-            ? entry.DisplayName!.Replace(" (Top)", "").Replace(" (Bottom)", "")
-            : GetArtworkName(entry);
-
-    private static string GetArtworkName(SkyObjectEntry entry) => $"{entry.Type}/{entry.Id}_{entry.VariantId}.webp";
 
     private static string GetArtworkPath(string name)
         => Path.Combine(GetTestDirectory(), "..", "SkylanderTools.Common.Avalonia.Assets", "Assets", "SkyAssets", name);

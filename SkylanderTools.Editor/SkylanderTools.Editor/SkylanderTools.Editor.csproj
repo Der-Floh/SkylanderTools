@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <InternalsVisibleTo Include="SkylanderTools.Editor.Tests" />
   </ItemGroup>
 
   <ItemGroup>

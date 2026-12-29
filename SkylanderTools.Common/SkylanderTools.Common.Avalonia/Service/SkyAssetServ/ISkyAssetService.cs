@@ -1,6 +1,7 @@
 using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 
@@ -10,6 +11,15 @@ public interface ISkyAssetService
     /// <summary>The picture of a figure, or a placeholder if it has none of its own.</summary>
     /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
     string GetFigurePicture(SkyObjectEntry? entry);
+
+    /// <summary>The picture of a SWAP Force figure, put together from those of its halves. The one that is missing is a grey shape.</summary>
+    string GetSwapForcePicture(SwapForceFigure figure);
+
+    /// <summary>The portrait of the character that a half of a SWAP Force figure belongs to.</summary>
+    string GetPortrait(SkylanderEntry half);
+
+    /// <summary>The picture of nothing but a half of a SWAP Force figure, at its place in the picture of the whole figure.</summary>
+    string GetHalfPicture(SkylanderEntry half);
 
     /// <summary>The symbol of an element.</summary>
     string GetElementSymbol(SkylanderElement element);
@@ -41,6 +51,16 @@ public interface ISkyAssetService
     /// <summary>The picture of a horn, or <see langword="null"/> if it has none. It is the same for all vehicles.</summary>
     /// <param name="horn">The place of the horn among the horns of a vehicle.</param>
     string? GetHornPicture(int horn);
+
+    /// <summary>The picture of an upgrade, or <see langword="null"/> if it has none.</summary>
+    /// <param name="skylanderId">The first of the character ids that the Skylander has.</param>
+    /// <param name="upgrade">The place of the upgrade, for example <c>5A</c> for the first one of the first path.</param>
+    string? GetUpgradePicture(int skylanderId, string upgrade);
+
+    /// <summary>The picture of a part, power or sound of a self-made Imaginator, or <see langword="null"/> if it has none.</summary>
+    /// <param name="part">Where the choice is stored.</param>
+    /// <param name="id">The chosen value, or <see langword="null"/> for the sign that nothing was chosen.</param>
+    string? GetImaginatorPartPicture(CyosField part, int? id);
 
     /// <summary>The picture of a trinket, or <see langword="null"/> if it has none.</summary>
     string? GetTrinketPicture(int trinketId);

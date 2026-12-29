@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="100"
+             x:Class="SkylanderTools.Editor.Views.SkylanderLinksView"
+             x:DataType="editors:SkylanderEditorViewModel">
+
+    <shared:TilePanel Classes="columns-2">
+        <controls:PageLink Title="Heroic Challenges" Icon="{StaticResource ChallengesIcon}" Summary="{Binding Challenges.Summary}" Share="{Binding Challenges.CompletedShare}"
+                           Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Challenges}"/>
+        <controls:PageLink Title="Quests" Icon="{StaticResource QuestsIcon}" Summary="{Binding Quests.Summary}" Share="{Binding Quests.CompletedShare}"
+                           Command="{Binding ShowPageCommand}" CommandParameter="{x:Static vm:EditorPage.Quests}" IsVisible="{Binding Quests.HasQuests}"/>
+    </shared:TilePanel>
+
+</UserControl>
