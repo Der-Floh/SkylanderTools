@@ -58,7 +58,6 @@ public class PortalConnectionServicePollTests
 
         // Assert
         Assert.False(service.IsConnected);
-        Assert.Equal(2, _reports.Count);
         Assert.Empty(Figures);
     }
 
@@ -83,7 +82,7 @@ public class PortalConnectionServicePollTests
     [InlineData(3)]
     [InlineData(4)]
     [InlineData(15)]
-    public void PollOnce_FigureAppears_ReportsItOnce(int slot)
+    public void PollOnce_FigureAppears_ReportsWhichOneItIsAndThenItsContent(int slot)
     {
         // Arrange & Act
         var service = CreateServiceWith(slots: [slot]);
@@ -92,22 +91,46 @@ public class PortalConnectionServicePollTests
 
         // Assert
         Assert.True(service.IsConnected);
-        var report = Assert.Single(_reports);
-        Assert.False(report.IsReading);
-        var figure = Assert.Single(report.Figures);
+        Assert.Equal(2, _reports.Count);
+        Assert.Empty(_reports[0].Figures);
+        var unread = Assert.Single(_reports[0].Unread);
+        Assert.Equal(slot, unread.Slot);
+        Assert.Equal(_protocol.Figures[slot].Take(32), unread.Header);
+        Assert.Empty(_reports[1].Unread);
+        var figure = Assert.Single(_reports[1].Figures);
         Assert.Equal(slot, figure.Slot);
         Assert.Equal(_protocol.Figures[slot], figure.Dump);
     }
 
     [Fact]
-    public void PollOnce_SeveralFiguresAtOnce_ReportsOneAfterAnother()
+    public void PollOnce_SeveralFiguresAtOnce_ReportsAllOfThemAndThenTheirContentsOneAfterAnother()
     {
         // Arrange & Act
         CreateServiceWith(slots: [0, 1, 4]);
 
         // Assert
-        Assert.Equal([[0], [0, 1], [0, 1, 4]], _reports.Select(report => report.Figures.Select(figure => figure.Slot)));
-        Assert.Equal([true, true, false], _reports.Select(report => report.IsReading));
+        Assert.Equal([[], [0], [0, 1], [0, 1, 4]], _reports.Select(report => report.Figures.Select(figure => figure.Slot)));
+        Assert.Equal([[0, 1, 4], [1, 4], [4], []], _reports.Select(report => report.Unread.Select(figure => figure.Slot)));
+        Assert.All(_reports.SelectMany(report => report.Unread), figure => Assert.NotNull(figure.Header));
+    }
+
+    [Fact]
+    public void PollOnce_TellsWhetherFiguresAreLeftToRead()
+    {
+        // Arrange
+        var service = CreateService();
+        _protocol.Figures[0] = CreateDump(0);
+        _protocol.Figures[1] = CreateDump(1);
+
+        // Act
+        var results = Enumerable.Range(0, 3).Select(_ =>
+        {
+            _protocol.EnqueuePresence(GetBits(0, 1));
+            return service.PollOnce(Token);
+        });
+
+        // Assert
+        Assert.Equal([true, false, false], results.ToList());
     }
 
     [Fact]
@@ -153,7 +176,7 @@ public class PortalConnectionServicePollTests
 
         // Assert
         Assert.Equal(1, Assert.Single(Figures).Slot);
-        Assert.True(_reports[^1].IsReading);
+        Assert.Equal(new UnreadPortalFigure(0, null), Assert.Single(_reports[^1].Unread));
 
         // Act
         _protocol.EnqueuePresence(GetBits(1));
@@ -161,7 +184,27 @@ public class PortalConnectionServicePollTests
 
         // Assert
         Assert.Equal(1, Assert.Single(Figures).Slot);
-        Assert.False(_reports[^1].IsReading);
+        Assert.Empty(_reports[^1].Unread);
+    }
+
+    [Fact]
+    public void PollOnce_FigureSwappedWhileItIsRead_ReadsTheNewOneNext()
+    {
+        // Arrange
+        var service = CreateService();
+        var newDump = CreateDump(0x42);
+        _protocol.Figures[0] = CreateDump(0);
+        _protocol.OnReadDump = () => _protocol.Figures[0] = newDump;
+        _protocol.EnqueuePresence(GetBits(0));
+        _protocol.EnqueuePresence(GetBits(0));
+
+        // Act
+        service.PollOnce(Token);
+        service.PollOnce(Token);
+
+        // Assert
+        Assert.Equal(newDump, Assert.Single(Figures).Dump);
+        Assert.Equal([0, 0x42], _reports.SelectMany(report => report.Unread).Select(figure => figure.Header![0]));
     }
 
     [Fact]
@@ -182,7 +225,7 @@ public class PortalConnectionServicePollTests
         service.PollOnce(Token);
 
         // Assert
-        Assert.Equal(reportsBefore + 1, _reports.Count);
+        Assert.Equal(reportsBefore + 2, _reports.Count);
         Assert.Same(other, Figures[0]);
         Assert.Equal(newDump, Figures[1].Dump);
     }
@@ -192,13 +235,14 @@ public class PortalConnectionServicePollTests
     {
         // Arrange
         var service = CreateServiceWith(slots: [0]);
+        var reportsBefore = _reports.Count;
 
         // Act
         _protocol.EnqueuePresence(0b11);
         service.PollOnce(Token);
 
         // Assert
-        Assert.Single(_reports);
+        Assert.Equal(reportsBefore, _reports.Count);
     }
 
     [Fact]
@@ -242,6 +286,7 @@ public class PortalConnectionServicePollTests
     {
         // Arrange
         var service = CreateServiceWith(slots: [0]);
+        var reportsBefore = _reports.Count;
         _protocol.WriteDumpThrows = new PortalIOException("Simulated glitch.");
         _protocol.ClosesOnWriteFailure = true;
 
@@ -251,7 +296,7 @@ public class PortalConnectionServicePollTests
         service.PollOnce(Token);
 
         // Assert
-        Assert.Single(_reports);
+        Assert.Equal(reportsBefore, _reports.Count);
     }
 
     [Fact]
@@ -278,9 +323,10 @@ public class PortalConnectionServicePollTests
         var service = CreateService();
 
         // Act
-        service.PollOnce(Token);
+        var hasFiguresLeftToRead = service.PollOnce(Token);
 
         // Assert
+        Assert.False(hasFiguresLeftToRead);
         Assert.Contains(nameof(FakePortalProtocolClient.SendWakeHandshake), _protocol.Calls);
         Assert.Empty(_reports);
     }
@@ -291,6 +337,7 @@ public class PortalConnectionServicePollTests
         // Arrange: a leftover command reply parses to Unknown, not a status - it must be skipped for
         // the tick, not treated as a device fault that tears the connection down.
         var service = CreateServiceWith(slots: [0]);
+        var reportsBefore = _reports.Count;
         var connectionStates = new List<bool>();
         service.ConnectionChanged += (_, connected) => connectionStates.Add(connected);
 
@@ -302,7 +349,7 @@ public class PortalConnectionServicePollTests
         Assert.True(service.IsConnected);
         Assert.DoesNotContain(nameof(FakePortalProtocolClient.Disconnect), _protocol.Calls);
         Assert.Empty(connectionStates);
-        Assert.Single(_reports);
+        Assert.Equal(reportsBefore, _reports.Count);
     }
 
     [Fact]
@@ -335,7 +382,7 @@ public class PortalConnectionServicePollTests
 
         // Assert
         Assert.Empty(Figures);
-        Assert.True(_reports[^1].IsReading);
+        Assert.Null(Assert.Single(_reports[^1].Unread).Header);
 
         // Act
         _protocol.Figures[0] = CreateDump(0);
@@ -343,7 +390,7 @@ public class PortalConnectionServicePollTests
 
         // Assert
         Assert.Single(Figures);
-        Assert.False(_reports[^1].IsReading);
+        Assert.Empty(_reports[^1].Unread);
     }
 
     [Fact]

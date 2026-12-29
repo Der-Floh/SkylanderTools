@@ -41,21 +41,24 @@ internal sealed class FakePortalConnectionService : IPortalConnectionService
 
     /// <summary>Puts a figure on the next slot.</summary>
     /// <param name="dump">The content of the figure.</param>
-    /// <param name="isReading">Whether there is another figure that can't be read yet.</param>
-    public void Put(byte[] dump, bool isReading = false)
+    /// <param name="unread">The headers of the figures that are still being read, or <see langword="null"/> for those that aren't known yet.</param>
+    public void Put(byte[] dump, params byte[]?[] unread)
     {
         _figures.Add(new PortalFigure(_figures.Select(figure => figure.Slot + 1).DefaultIfEmpty().Max(), dump));
-        Report(isReading);
+        Report(unread);
     }
 
     /// <summary>Takes figures off, by their slots.</summary>
     public void TakeOff(params int[] slots)
     {
         _figures.RemoveAll(figure => slots.Contains(figure.Slot));
-        Report(isReading: false);
+        Report();
     }
 
-    private void Report(bool isReading) => FiguresChanged?.Invoke(this, new PortalFiguresChangedEventArgs([.. _figures], isReading));
+    /// <summary>Reports figures that are still being read.</summary>
+    /// <param name="unread">Their headers, or <see langword="null"/> for those that aren't known yet.</param>
+    public void Report(params byte[]?[] unread)
+        => FiguresChanged?.Invoke(this, new PortalFiguresChangedEventArgs([.. _figures], [.. unread.Select((header, index) => new UnreadPortalFigure(_figures.Count + index, header))]));
 
     public void Dispose() { }
 }

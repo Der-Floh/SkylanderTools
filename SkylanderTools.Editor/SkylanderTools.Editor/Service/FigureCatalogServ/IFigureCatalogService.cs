@@ -11,6 +11,10 @@ public interface IFigureCatalogService
     /// <param name="file">The loaded figure.</param>
     FigureInfo GetInfo(SkyFile file);
 
+    /// <summary>Describes the identity of a figure in the catalog.</summary>
+    /// <param name="entry">The figure's catalog entry.</param>
+    FigureInfo GetInfo(SkyObjectEntry entry);
+
     /// <summary>Describes the identity of a whole SWAP Force figure.</summary>
     /// <param name="figure">Its halves.</param>
     /// <param name="isCorrupted">Whether the checksums of a half are wrong.</param>

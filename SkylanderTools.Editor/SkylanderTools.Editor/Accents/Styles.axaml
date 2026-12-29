@@ -305,6 +305,11 @@
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
     </Style>
+    <Style Selector="shared|AssetImage.unread">
+        <Setter Property="Width" Value="128"/>
+        <Setter Property="Height" Value="128"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
     <Style Selector="shared|SvgIcon.portal">
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="40"/>

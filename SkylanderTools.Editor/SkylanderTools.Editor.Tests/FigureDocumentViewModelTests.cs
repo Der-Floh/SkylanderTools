@@ -430,16 +430,36 @@ public sealed partial class FigureDocumentViewModelTests
     }
 
     [AvaloniaFact]
-    public void PortalMode_KnowsThatThereIsAnotherFigureToRead()
+    public void PortalMode_TellsWhichFigureIsRead()
     {
         ConnectPortal();
 
-        _portal.Put(TestFigures.CreateDump(TestFigures.Spyro), isReading: true);
-        Dispatcher.UIThread.RunJobs();
-        Assert.True(_viewModel.IsReadingPortal);
+        Announce(null);
+        Assert.Equal((true, null, "Reading the figure…"), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure, _viewModel.ReadingText));
+
+        Announce(TestFigures.Spyro, TestFigures.HotHead);
+        Assert.Equal((true, "Reading Spyro…"), (_viewModel.IsReadingPortal, _viewModel.ReadingText));
+        Assert.Empty(_viewModel.Figures);
+
+        PutOnPortal(TestFigures.Spyro, TestFigures.HotHead);
+        Assert.Equal((true, "Hot Head"), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure?.Name));
 
         PutOnPortal(TestFigures.HotHead);
-        Assert.False(_viewModel.IsReadingPortal);
+        Assert.Equal((false, null), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure));
+        Assert.Equal(["Spyro", "Hot Head"], _viewModel.Figures.Select(figure => figure.Info.Name));
+    }
+
+    [AvaloniaFact]
+    public async Task PortalModeEndsWhileAFigureIsRead_ForgetsIt()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.HootLoopBottom, TestFigures.HootLoopTop);
+
+        await _viewModel.TogglePortalModeCommand.ExecuteAsync(null);
+
+        Assert.Equal((false, null), (_viewModel.IsReadingPortal, _viewModel.UnreadFigure));
+        Assert.Equal("Hoot Loop (Bottom)", _viewModel.Info?.Name);
+        Assert.Equal("Open the top half", SwapForceEditor.MissingHalf?.ActionText);
     }
 
     [AvaloniaTheory]
@@ -496,11 +516,19 @@ public sealed partial class FigureDocumentViewModelTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private void PutOnPortal(ushort characterId)
+    private void PutOnPortal(ushort characterId, params ushort?[] unread)
     {
-        _portal.Put(TestFigures.CreateDump(characterId));
+        _portal.Put(TestFigures.CreateDump(characterId), [.. unread.Select(CreateHeader)]);
         Dispatcher.UIThread.RunJobs();
     }
+
+    private void Announce(params ushort?[]? unread)
+    {
+        _portal.Report([.. (unread ?? [null]).Select(CreateHeader)]);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static byte[]? CreateHeader(ushort? characterId) => characterId is { } id ? TestFigures.CreateDump(id)[..32] : null;
 
     private void TakeOffPortal(params int[] slots)
     {

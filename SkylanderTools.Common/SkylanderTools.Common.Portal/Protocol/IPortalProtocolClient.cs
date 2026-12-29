@@ -17,8 +17,16 @@ internal interface IPortalProtocolClient : IDisposable
     /// <param name="slotZeroBased">The zero-based portal slot to read.</param>
     byte[]? ReadIdentity(int slotZeroBased);
 
-    /// <summary>Reads all 64 pages for the given slot and concatenates them into a 1024-byte dump.</summary>
-    byte[] ReadFullDump(int slotZeroBased);
+    /// <summary>Reads the first blocks, which tell what figure it is, or null if the figure can't be read right now.</summary>
+    /// <param name="slotZeroBased">The zero-based portal slot to read.</param>
+    byte[]? ReadHeader(int slotZeroBased);
+
+    /// <summary>Reads the rest of a figure.</summary>
+    /// <param name="slotZeroBased">The zero-based portal slot to read.</param>
+    /// <param name="header">What <see cref="ReadHeader"/> returned for the figure.</param>
+    /// <returns>All 1024 bytes of the figure.</returns>
+    /// <exception cref="PortalIOException">The figure can't be read right now, or another one took its place.</exception>
+    byte[] ReadDump(int slotZeroBased, byte[] header);
 
     /// <summary>
     /// Writes a 1024-byte dump back to the figure on the given slot, skipping identity/trailer pages and

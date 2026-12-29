@@ -35,6 +35,9 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
     /// <summary>Runs while <see cref="WriteDump"/> is in progress.</summary>
     public Action? OnWrite { get; init; }
 
+    /// <summary>Runs while <see cref="ReadDump"/> is in progress.</summary>
+    public Action? OnReadDump { get; set; }
+
     public void EnqueueStatus(PortalStatus status) => _statuses.Enqueue(status);
 
     public void EnqueuePresence(uint bits) => EnqueueStatus(new PortalStatus(PortalState.Normal, new PortalPresence(bits)));
@@ -68,10 +71,15 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 
     public byte[]? ReadIdentity(int slotZeroBased) => Figures.TryGetValue(slotZeroBased, out var dump) ? [.. dump.Take(16)] : null;
 
-    public byte[] ReadFullDump(int slotZeroBased)
+    public byte[]? ReadHeader(int slotZeroBased) => Figures.TryGetValue(slotZeroBased, out var dump) ? [.. dump.Take(32)] : null;
+
+    public byte[] ReadDump(int slotZeroBased, byte[] header)
     {
-        _calls.Enqueue(nameof(ReadFullDump));
-        return Figures.TryGetValue(slotZeroBased, out var dump) ? dump : throw new PortalIOException("Simulated: figure not ready to read yet.");
+        _calls.Enqueue(nameof(ReadDump));
+        OnReadDump?.Invoke();
+        return Figures.TryGetValue(slotZeroBased, out var dump) && dump.AsSpan(0, 16).SequenceEqual(header.AsSpan(0, 16))
+            ? dump
+            : throw new PortalIOException("Simulated: the figure can't be read right now or is another one.");
     }
 
     public PortalWriteResult WriteDump(int slotZeroBased, byte[] dump, PortalWriteTiming? timingOverride = null)

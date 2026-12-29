@@ -12,12 +12,13 @@
         <Panel Classes="drop solid">
             <Rectangle/>
             <StackPanel IsVisible="{Binding Document.IsPortalConnected}">
-                <Border Classes="drop-icon">
+                <Border Classes="drop-icon" IsVisible="{Binding Document.UnreadFigure, Converter={x:Static ObjectConverters.IsNull}}">
                     <shared:SvgIcon Source="{StaticResource PortalIcon}"/>
                 </Border>
+                <shared:AssetImage Classes="unread" Picture="{Binding Document.UnreadFigure?.Picture}" IsVisible="{Binding Document.UnreadFigure, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 <TextBlock Classes="page-title" Text="Put a figure on the portal" IsVisible="{Binding !Document.IsReadingPortal}"/>
                 <TextBlock Classes="damp" Text="The portal is connected. The figure opens as soon as it stands on it." IsVisible="{Binding !Document.IsReadingPortal}"/>
-                <TextBlock Classes="page-title" Text="Reading the figure…" IsVisible="{Binding Document.IsReadingPortal}"/>
+                <TextBlock Classes="page-title" Text="{Binding Document.ReadingText}" IsVisible="{Binding Document.IsReadingPortal}"/>
                 <TextBlock Classes="damp" Text="Leave it on the portal for a moment." IsVisible="{Binding Document.IsReadingPortal}"/>
                 <Button Classes="outlined" Content="Turn off Portal mode" Command="{Binding Document.TogglePortalModeCommand}"/>
             </StackPanel>

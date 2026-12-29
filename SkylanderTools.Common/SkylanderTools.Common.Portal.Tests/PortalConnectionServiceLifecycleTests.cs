@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 using SkylanderTools.Common.Portal.Protocol;
 using SkylanderTools.Common.Portal.Tests.Fakes;
 
@@ -47,6 +49,35 @@ public class PortalConnectionServiceLifecycleTests
 
         // Assert
         Assert.Single(protocol.Calls, call => call == nameof(FakePortalProtocolClient.Connect));
+    }
+
+    [Fact]
+    public async Task Start_ReadsSeveralFiguresWithoutAPauseInBetween()
+    {
+        // Arrange
+        const int Count = 12;
+        var protocol = new FakePortalProtocolClient();
+        for (var slot = 0; slot < Count; slot++)
+        {
+            protocol.Figures[slot] = new byte[1024];
+            protocol.EnqueuePresence(0x0055_5555);
+        }
+        var service = new PortalConnectionService(protocol);
+        var allRead = new TaskCompletionSource();
+        service.FiguresChanged += (_, e) =>
+        {
+            if (e.Figures.Count == Count)
+                allRead.SetResult();
+        };
+
+        // Act
+        var stopwatch = Stopwatch.StartNew();
+        service.Start();
+        await allRead.Task.WaitAsync(Timeout, Token);
+        await service.StopAsync();
+
+        // Assert: with the usual pause of 250 ms after every figure it would take almost three seconds.
+        Assert.InRange(stopwatch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(2));
     }
 
     [Fact]
@@ -183,7 +214,7 @@ public class PortalConnectionServiceLifecycleTests
         protocol.EnqueuePresence(0x01);
         var service = new PortalConnectionService(protocol);
         PortalFigure? figure = null;
-        service.FiguresChanged += (_, e) => figure = e.Figures.Single();
+        service.FiguresChanged += (_, e) => figure = e.Figures.SingleOrDefault();
         service.PollOnce(Token);
 
         // Act
@@ -205,7 +236,7 @@ public class PortalConnectionServiceLifecycleTests
         transport.EnqueueRead([0x00, 0x53, 0x01, 0x00, 0x00, 0x00]); // status: normal, slot 0 present
         var service = new PortalConnectionService([transport]);
         byte[]? lastDump = null;
-        service.FiguresChanged += (_, e) => lastDump = e.Figures.Single().Dump;
+        service.FiguresChanged += (_, e) => lastDump = e.Figures.SingleOrDefault()?.Dump;
 
         // Act
         service.PollOnce(Token);
@@ -243,7 +274,7 @@ public class PortalConnectionServiceLifecycleTests
         protocol.EnqueuePresence(0x01);
         var service = new PortalConnectionService(protocol);
         var figureRead = new TaskCompletionSource<PortalFigure>();
-        service.FiguresChanged += (_, e) => figureRead.TrySetResult(e.Figures.Single());
+        service.FiguresChanged += (_, e) => e.Figures.ToList().ForEach(figure => figureRead.TrySetResult(figure));
         service.Start();
         return (service, protocol, await figureRead.Task.WaitAsync(Timeout, Token));
     }

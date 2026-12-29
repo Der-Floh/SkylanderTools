@@ -251,11 +251,57 @@ public sealed partial class FigureDocumentViewModelTests
     }
 
     [AvaloniaFact]
-    public void MissingHalf_IsExpectedWhileAnotherFigureIsRead()
+    public void HalvesThatAreRead_ShowTheWholeFigureAtOnce()
     {
         ConnectPortal();
-        _portal.Put(TestFigures.CreateDump(TestFigures.HootLoopBottom), isReading: true);
+
+        Announce(TestFigures.FreeRangerBottom, TestFigures.HootLoopTop);
+        Assert.Equal(("Reading Hoot Ranger…", "2008+1001"), (_viewModel.ReadingText, _viewModel.UnreadFigure?.Picture));
+
+        PutOnPortal(TestFigures.FreeRangerBottom, TestFigures.HootLoopTop);
+        Assert.Equal(("Hoot Ranger", "2008+1001"), (_viewModel.Info?.Name, _viewModel.Info?.Picture));
+        Assert.Equal("Reading the top half…", SwapForceEditor.MissingHalf?.Text);
+        Assert.False(_viewModel.HasBothHalves);
+
+        PutOnPortal(TestFigures.HootLoopTop);
+        Assert.Equal("Hoot Ranger", _viewModel.Info?.Name);
+        Assert.Null(SwapForceEditor.MissingHalf);
+        Assert.True(_viewModel.HasBothHalves);
+    }
+
+    [AvaloniaFact]
+    public void HalfThatIsTakenOffBeforeItWasRead_IsMissingAgain()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.FreeRangerBottom, TestFigures.HootLoopTop);
+
+        _portal.Report();
         Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("Free Ranger (Bottom)", _viewModel.Info?.Name);
+        Assert.StartsWith("Only the bottom half is on the portal.", SwapForceEditor.MissingHalf?.Text);
+    }
+
+    [AvaloniaFact]
+    public void HalfOfAnotherFigure_DoesNotTakeThePlaceOfOneThatIsStillRead()
+    {
+        ConnectPortal();
+
+        PutOnPortal(TestFigures.HootLoopBottom, TestFigures.FreeRangerTop, TestFigures.HootLoopTop);
+        Assert.Equal("Hoot Loop", _viewModel.Info?.Name);
+
+        PutOnPortal(TestFigures.FreeRangerTop, TestFigures.HootLoopTop);
+        Assert.Equal(["Hoot Loop", "Free Ranger (Top)"], _viewModel.Figures.Select(figure => figure.Info.Name));
+
+        PutOnPortal(TestFigures.HootLoopTop);
+        Assert.Equal([2, 1], _viewModel.Figures.Select(figure => figure.Sessions.Count));
+    }
+
+    [AvaloniaFact]
+    public void MissingHalf_IsExpectedWhileAnUnknownFigureIsRead()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.HootLoopBottom, [null]);
         Assert.Equal("Reading the other figure on the portal…", SwapForceEditor.MissingHalf?.Text);
 
         PutOnPortal(TestFigures.Spyro);

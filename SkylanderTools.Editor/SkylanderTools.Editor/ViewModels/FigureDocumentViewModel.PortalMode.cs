@@ -3,9 +3,11 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 using SkylanderTools.Common.Portal;
+using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels;
 
@@ -13,6 +15,7 @@ namespace SkylanderTools.Editor.ViewModels;
 public sealed partial class FigureDocumentViewModel
 {
     private bool _wasPortalFound;
+    private IReadOnlyList<SkylanderEntry> _unreadHalves = [];
 
     /// <summary>Whether the figures come from a physical portal.</summary>
     [ObservableProperty]
@@ -25,9 +28,16 @@ public sealed partial class FigureDocumentViewModel
     [NotifyPropertyChangedFor(nameof(StatusText))]
     public partial bool IsPortalConnected { get; private set; }
 
-    /// <summary>Whether there is a figure on the portal that couldn't be read yet.</summary>
+    /// <summary>Whether there is a figure on the portal that is still being read.</summary>
     [ObservableProperty]
     public partial bool IsReadingPortal { get; private set; }
+
+    /// <summary>The figure on the portal that is being read, or <see langword="null"/> while it isn't known which one it is.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReadingText))]
+    public partial FigureInfo? UnreadFigure { get; private set; }
+
+    public string ReadingText => $"Reading {UnreadFigure?.Name ?? "the figure"}…";
 
     /// <summary>Where figures are that don't come from a file. They stay open after Portal Mode.</summary>
     public string PortalText => IsPortalMode ? "On the portal" : "From the portal";
@@ -47,9 +57,9 @@ public sealed partial class FigureDocumentViewModel
     partial void OnIsPortalModeChanged(bool value)
     {
         IsPortalConnected = false;
-        IsReadingPortal = false;
         _wasPortalFound = false;
-        DescribeMissingHalves();
+        SetUnreadFigures([]);
+        AnnounceHalves();
         if (value)
             _portalService.Start();
         else
@@ -67,7 +77,7 @@ public sealed partial class FigureDocumentViewModel
         if (!IsPortalMode)
             return;
 
-        IsReadingPortal = portal.IsReading;
+        SetUnreadFigures(portal.Unread);
         foreach (var figure in Figures.ToList())
         {
             if (figure.Sessions.Where(session => !portal.Figures.Any(session.IsFrom)).ToList() is { Count: > 0 } sessions)
@@ -76,6 +86,29 @@ public sealed partial class FigureDocumentViewModel
 
         foreach (var figure in portal.Figures.Where(figure => !Figures.SelectMany(open => open.Sessions).Any(session => session.IsFrom(figure))).ToList())
             Add(new FigureSession(_serializer, _catalog, _editorFactory, figure));
+        AnnounceHalves();
+    }
+
+    private void SetUnreadFigures(IReadOnlyList<UnreadPortalFigure> figures)
+    {
+        var entries = figures.Select(figure => figure.Header).OfType<byte[]>().Select(_serializer.Identify).OfType<SkyObjectEntry>().ToList();
+        _unreadHalves = [.. entries.OfType<SkylanderEntry>().Where(entry => entry.Half is not null)];
+        UnreadFigure = entries switch
+        {
+            [] => null,
+            [SkylanderEntry { Half: not null } half, ..] => _catalog.GetInfo(_unreadHalves.Aggregate(SwapForceFigure.From(half), (figure, other) => figure.With(other)), isCorrupted: false),
+            [var entry, ..] => _catalog.GetInfo(entry),
+        };
+        IsReadingPortal = figures.Count > 0;
+    }
+
+    private void AnnounceHalves()
+    {
+        foreach (var figure in Figures)
+        {
+            figure.NextHalf = _unreadHalves.FirstOrDefault(half => FindMissingHalf(half) == figure);
+            DescribeMissingHalf(figure);
+        }
     }
 
     private void TakeOff(OpenFigureViewModel figure, IReadOnlyList<FigureSession> sessions)
@@ -130,13 +163,5 @@ public sealed partial class FigureDocumentViewModel
             milliseconds += result.ElapsedMilliseconds;
         }
         Notifications.ShowSuccess($"Figure written to the portal in {milliseconds / 1000.0:0.0}s.", "Saved");
-    }
-
-    partial void OnIsReadingPortalChanged(bool value) => DescribeMissingHalves();
-
-    private void DescribeMissingHalves()
-    {
-        foreach (var figure in Figures)
-            DescribeMissingHalf(figure);
     }
 }

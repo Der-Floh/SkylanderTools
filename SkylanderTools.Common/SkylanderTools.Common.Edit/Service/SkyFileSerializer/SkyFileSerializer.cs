@@ -1,4 +1,5 @@
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Protocol;
 using SkylanderTools.Common.Core.Repository;
@@ -13,6 +14,13 @@ namespace SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 /// <param name="repository">The catalog used to tell what kind of figure a file belongs to.</param>
 public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFileSerializer
 {
+    /// <inheritdoc/>
+    public SkyObjectEntry? Identify(byte[] data)
+    {
+        var characterId = SkyFileHeader.ReadCharacterId(data);
+        return repository.FindEntry(characterId, SkyFileHeader.ReadVariant(data)) ?? repository.FindEntry(characterId);
+    }
+
     /// <inheritdoc/>
     public SkyFile Deserialize(byte[] data)
     {
@@ -96,13 +104,10 @@ public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFil
 
     private SkyFile CreateFile(byte[] decrypted)
     {
-        var characterId = SkyFileHeader.ReadCharacterId(decrypted);
-        var variant = SkyFileHeader.ReadVariant(decrypted);
-        var entry = repository.FindEntry(characterId, variant) ?? repository.FindEntry(characterId);
-
+        var entry = Identify(decrypted);
         var file = FigureCodecs.For(entry?.Type ?? SkyObjectType.Skylander).Create(decrypted);
-        file.CharacterId = characterId;
-        file.Variant = variant;
+        file.CharacterId = SkyFileHeader.ReadCharacterId(decrypted);
+        file.Variant = SkyFileHeader.ReadVariant(decrypted);
         file.Entry = entry;
         return file;
     }

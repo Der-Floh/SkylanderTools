@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Common.Edit.Service.SkyFileSerializer;
@@ -7,6 +8,10 @@ namespace SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 /// yet stays blank until the first value is set.</remarks>
 public interface ISkyFileSerializer
 {
+    /// <summary>Tells what figure the bytes belong to, or returns <see langword="null"/> if it is unknown.</summary>
+    /// <param name="data">The file's raw bytes. The first 32 of them are enough.</param>
+    SkyObjectEntry? Identify(byte[] data);
+
     /// <summary>Deserializes a raw byte buffer into a <see cref="SkyFile"/>, decrypting it if necessary.</summary>
     /// <param name="data">The file's raw bytes. Must be exactly <see cref="SkyFile.FileSize"/> bytes.</param>
     SkyFile Deserialize(byte[] data);

@@ -25,21 +25,10 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
         new("Soul Gem"));
 
     /// <inheritdoc/>
-    public FigureInfo GetInfo(SkyFile file)
-    {
-        var entry = file.Entry;
-        return new FigureInfo(
-            Name: entry?.DisplayName ?? $"Unknown (ID {file.CharacterId})",
-            Picture: assetService.GetFigurePicture(entry),
-            Element: entry?.Element,
-            ElementText: entry?.Element?.ToString(),
-            ElementSymbol: GetElementSymbol(entry),
-            TypeName: GetTypeName(entry?.Type),
-            TypeSymbol: entry is null ? null : assetService.GetTypeSymbol(entry.Type),
-            Series: GetSeries(entry),
-            Variant: entry?.Variants is { Count: > 0 } variants ? string.Join(", ", variants) : "None",
-            IsCorrupted: !file.IsChecksumValid);
-    }
+    public FigureInfo GetInfo(SkyFile file) => GetInfo(file.Entry, file.CharacterId, !file.IsChecksumValid);
+
+    /// <inheritdoc/>
+    public FigureInfo GetInfo(SkyObjectEntry entry) => GetInfo(entry, entry.Id, isCorrupted: false);
 
     /// <inheritdoc/>
     public FigureInfo GetInfo(SwapForceFigure figure, bool isCorrupted)
@@ -188,6 +177,18 @@ public sealed class FigureCatalogService(ISkylanderRepository repository, ISkyAs
 
         string? GetPicture(string place) => assetService.GetUpgradePicture(upgrades.Ids[0], place);
     }
+
+    private FigureInfo GetInfo(SkyObjectEntry? entry, int? characterId, bool isCorrupted) => new(
+        Name: entry?.DisplayName ?? $"Unknown (ID {characterId})",
+        Picture: assetService.GetFigurePicture(entry),
+        Element: entry?.Element,
+        ElementText: entry?.Element?.ToString(),
+        ElementSymbol: GetElementSymbol(entry),
+        TypeName: GetTypeName(entry?.Type),
+        TypeSymbol: entry is null ? null : assetService.GetTypeSymbol(entry.Type),
+        Series: GetSeries(entry),
+        Variant: entry?.Variants is { Count: > 0 } variants ? string.Join(", ", variants) : "None",
+        IsCorrupted: isCorrupted);
 
     private string? GetElementSymbol(SkyObjectEntry? entry) => entry?.Element is { } element ? assetService.GetElementSymbol(element) : null;
 

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Core.Protocol;
@@ -11,12 +13,16 @@ public sealed class PortalConnectionService : IPortalConnectionService
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
 
-    private static readonly PortalFiguresChangedEventArgs Empty = new([], IsReading: false);
+    // Long enough for a write to get its turn between two figures.
+    private static readonly TimeSpan ReadingInterval = TimeSpan.FromMilliseconds(20);
+
+    private static readonly PortalFiguresChangedEventArgs Empty = new([], []);
 
     private readonly IPortalProtocolClient _protocol;
     private readonly SemaphoreSlim _deviceLock = new(1, 1);
     private readonly ILogger<PortalConnectionService>? _logger;
     private readonly List<TrackedFigure> _figures = [];
+    private readonly List<UnreadPortalFigure> _unread = [];
     private CancellationTokenSource? _polling;
     private PortalFiguresChangedEventArgs _lastReportedFigures = Empty;
     private bool? _lastReportedConnected;
@@ -84,6 +90,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
     private void ResetState()
     {
         _figures.Clear();
+        _unread.Clear();
         _lastReportedFigures = Empty;
         _lastReportedConnected = null;
         _isConnected = false;
@@ -93,9 +100,10 @@ public sealed class PortalConnectionService : IPortalConnectionService
     {
         while (!ct.IsCancellationRequested)
         {
+            var isReading = false;
             try
             {
-                PollOnce(ct);
+                isReading = PollOnce(ct);
             }
             catch (Exception ex)
             {
@@ -105,7 +113,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
 
             try
             {
-                await Task.Delay(PollInterval, ct).ConfigureAwait(false);
+                await Task.Delay(isReading ? ReadingInterval : PollInterval, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -116,23 +124,24 @@ public sealed class PortalConnectionService : IPortalConnectionService
 
     /// <summary>Runs a single poll tick: (re)connects if needed, reads portal status, and raises
     /// figure/connection events. Internal so tests can drive one tick without the timer loop.</summary>
-    internal void PollOnce(CancellationToken ct = default)
+    /// <returns>Whether there are figures left to read.</returns>
+    internal bool PollOnce(CancellationToken ct = default)
     {
         if (!_deviceLock.Wait(0))
-            return; // a write is in progress this tick - skip, the next tick will retry
+            return false; // a write is in progress this tick - skip, the next tick will retry
 
         try
         {
             if (ct.IsCancellationRequested)
-                return; // stopped while this tick was starting - don't open the device again
+                return false; // stopped while this tick was starting - don't open the device again
 
-            if (EnsureConnected())
-                UpdateFigures();
+            return EnsureConnected() && UpdateFigures();
         }
         catch (PortalIOException ex)
         {
             _logger?.LogWarning(ex, "Portal poll failed; will retry.");
             HandleLostConnection();
+            return false;
         }
         finally
         {
@@ -160,7 +169,8 @@ public sealed class PortalConnectionService : IPortalConnectionService
     private void HandleLostConnection()
     {
         _figures.Clear();
-        ReportFigures(isReading: false);
+        _unread.Clear();
+        ReportFigures();
         SetConnected(false);
     }
 
@@ -170,26 +180,39 @@ public sealed class PortalConnectionService : IPortalConnectionService
             figure.MayBeReplaced = true;
     }
 
-    private void UpdateFigures()
+    /// <returns>Whether there are figures left to read.</returns>
+    private bool UpdateFigures()
     {
         var status = _protocol.PollStatus();
         if (status.State == PortalState.Asleep)
             _protocol.SendWakeHandshake();
         if (status.State != PortalState.Normal)
-            return; // asleep, leftover command replies or a read timeout - skip this tick, not a disconnect
+            return false; // asleep, leftover command replies or a read timeout - skip this tick, not a disconnect
 
         _figures.RemoveAll(figure => !status.Presence.IsPresent(figure.Slot));
-        var newSlots = status.Presence.Slots.Where(slot => IsNew(slot, status.Presence)).ToList();
+        FindUnreadFigures(status.Presence);
+        ReportFigures();
 
-        // Reading a figure takes about a second. With one figure per tick, a write never has to wait for all of them, and the first one
+        // Reading a figure takes more than a second. With one figure per tick, a write never has to wait for all of them, and the first one
         // is shown while the others are read.
-        if (newSlots.Select(TryReadFigure).FirstOrDefault(figure => figure is not null) is { } figure)
-        {
-            _figures.RemoveAll(known => known.Slot == figure.Slot);
-            _figures.Add(figure);
-            newSlots.Remove(figure.Slot);
-        }
-        ReportFigures(isReading: newSlots.Count > 0);
+        if (_unread.Where(figure => figure.Header is not null).ToList().Exists(TryReadFigure))
+            ReportFigures();
+        return _unread.Count > 0;
+    }
+
+    // The headers of all new figures come first. They only take a moment and already tell which figures stand on the portal.
+    private void FindUnreadFigures(PortalPresence presence)
+    {
+        var known = _unread.Where(figure => figure.Header is not null && !presence.IsJustAdded(figure.Slot)).ToDictionary(figure => figure.Slot);
+        var unread = presence.Slots.Where(slot => IsNew(slot, presence))
+            .Select(slot => known.GetValueOrDefault(slot) ?? new UnreadPortalFigure(slot, _protocol.ReadHeader(slot))).ToList();
+
+        // Figures that were put down together become ready together, so if one of them wasn't ready before the others, it is now.
+        if (unread.Exists(figure => figure.Header is not null))
+            unread = [.. unread.Select(figure => figure.Header is null ? figure with { Header = _protocol.ReadHeader(figure.Slot) } : figure)];
+
+        _unread.Clear();
+        _unread.AddRange(unread);
     }
 
     // A figure that is swapped between two polls never looks absent, but the new one is marked as just added.
@@ -206,24 +229,31 @@ public sealed class PortalConnectionService : IPortalConnectionService
         return known.MayBeReplaced;
     }
 
-    private TrackedFigure? TryReadFigure(int slot)
+    private bool TryReadFigure(UnreadPortalFigure figure)
     {
+        _unread.Remove(figure);
+        var stopwatch = Stopwatch.StartNew();
         try
         {
-            return new TrackedFigure(new PortalFigure(slot, _protocol.ReadFullDump(slot)));
+            var dump = _protocol.ReadDump(figure.Slot, figure.Header!);
+            _logger?.LogInformation("Figure on slot {Slot} read in {Elapsed}ms.", figure.Slot, stopwatch.ElapsedMilliseconds);
+            _figures.RemoveAll(known => known.Slot == figure.Slot);
+            _figures.Add(new TrackedFigure(new PortalFigure(figure.Slot, dump)));
+            return true;
         }
-        catch (PortalIOException)
+        catch (PortalIOException ex)
         {
-            // Expected for ~1-2s after placement while the NFC read settles - Debug, not Warning.
-            _logger?.LogDebug("Figure on slot {Slot} detected but not ready to read yet; retrying next tick.", slot);
-            return null;
+            // Expected while a figure is moved or swapped - Debug, not Warning. The header may be that of another figure now.
+            _logger?.LogDebug(ex, "Figure on slot {Slot} can't be read right now; retrying next tick.", figure.Slot);
+            _unread.Add(figure with { Header = null });
+            return false;
         }
     }
 
-    private void ReportFigures(bool isReading)
+    private void ReportFigures()
     {
-        var report = new PortalFiguresChangedEventArgs([.. _figures.Select(tracked => tracked.Figure)], isReading);
-        if (report.IsReading == _lastReportedFigures.IsReading && report.Figures.SequenceEqual(_lastReportedFigures.Figures))
+        var report = new PortalFiguresChangedEventArgs([.. _figures.Select(tracked => tracked.Figure)], [.. _unread]);
+        if (report.Figures.SequenceEqual(_lastReportedFigures.Figures) && report.Unread.SequenceEqual(_lastReportedFigures.Unread))
             return;
 
         _lastReportedFigures = report;

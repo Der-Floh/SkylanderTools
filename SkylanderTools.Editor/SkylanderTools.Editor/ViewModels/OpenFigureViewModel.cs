@@ -63,11 +63,15 @@ public sealed partial class OpenFigureViewModel : ObservableObject, IDisposable
         _ => null,
     };
 
-    /// <summary>Whether <paramref name="session"/> is the half that is missing.</summary>
-    public bool IsMissing(FigureSession session) => MissingHalf is { } missing && session.Half?.Half == missing;
+    /// <summary>The missing half if it is on the portal already and only has to be read.</summary>
+    [ObservableProperty]
+    public partial SkylanderEntry? NextHalf { get; set; }
+
+    /// <summary>Whether <paramref name="half"/> is the half that is missing.</summary>
+    public bool IsMissing(SkylanderEntry? half) => MissingHalf is { } missing && half?.Half == missing;
 
     /// <summary>Whether both halves would be those of the same character.</summary>
-    public bool IsSameCharacter(FigureSession session) => _sessions[0].Half?.WholeBaseName == session.Half?.WholeBaseName;
+    public bool IsSameCharacter(SkylanderEntry half) => _sessions[0].Half?.WholeBaseName == half.WholeBaseName;
 
     /// <summary>Completes the figure with the half that is missing.</summary>
     public void Add(FigureSession half)
@@ -115,9 +119,12 @@ public sealed partial class OpenFigureViewModel : ObservableObject, IDisposable
 
     private void UpdateHalves()
     {
-        Info = _sessions is [var top, var bottom]
-            ? _catalog.GetInfo(new SwapForceFigure(top.Half, bottom.Half), isCorrupted: top.Info.IsCorrupted || bottom.Info.IsCorrupted)
-            : _sessions[0].Info;
+        Info = (_sessions, NextHalf) switch
+        {
+            ([var top, var bottom], _) => _catalog.GetInfo(new SwapForceFigure(top.Half, bottom.Half), isCorrupted: top.Info.IsCorrupted || bottom.Info.IsCorrupted),
+            ([var half], { } next) => _catalog.GetInfo(SwapForceFigure.From(half.Half!).With(next), half.Info.IsCorrupted),
+            _ => _sessions[0].Info,
+        };
 
         IReadOnlyList<SkyFileEditorViewModel?> editors = [.. _sessions.Select(session => session.Editor)];
         if (editors.SequenceEqual(_halfEditors))
@@ -126,6 +133,8 @@ public sealed partial class OpenFigureViewModel : ObservableObject, IDisposable
         _halfEditors = editors;
         Editor = new SwapForceEditorViewModel([.. _sessions.Select(session => new SwapForceHalfViewModel(_catalog.GetHalfInfo(session.Half!), (SkylanderEditorViewModel)session.Editor!))]);
     }
+
+    partial void OnNextHalfChanged(SkylanderEntry? value) => Update();
 
     partial void OnEditorChanged(FigureEditorViewModel? oldValue, FigureEditorViewModel? newValue)
     {

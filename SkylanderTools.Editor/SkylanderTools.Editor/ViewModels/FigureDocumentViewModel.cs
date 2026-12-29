@@ -165,7 +165,7 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
             return;
 
         var session = Open(file);
-        if (figure.IsMissing(session))
+        if (figure.IsMissing(session.Half))
         {
             figure.Add(session);
             return;
@@ -206,7 +206,7 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
 
     private void Add(FigureSession session)
     {
-        if (FindMissingHalf(session) is { } other)
+        if (session.Half is { } half && FindMissingHalf(half) is { } other)
         {
             other.Add(session);
             return;
@@ -225,8 +225,9 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
 
     // The chips don't tell which halves are stuck together. Those of one character most likely are, and otherwise those that were put on the
     // portal one after the other.
-    private OpenFigureViewModel? FindMissingHalf(FigureSession session)
-        => Figures.Reverse().Where(figure => figure.IsMissing(session)).OrderByDescending(figure => figure.IsSameCharacter(session)).FirstOrDefault();
+    private OpenFigureViewModel? FindMissingHalf(SkylanderEntry half)
+        => Figures.Reverse().Where(figure => figure.IsMissing(half)).OrderByDescending(figure => figure.IsSameCharacter(half))
+            .FirstOrDefault(figure => figure.IsSameCharacter(half) || !_unreadHalves.Any(other => figure.IsMissing(other) && figure.IsSameCharacter(other)));
 
     private void Remove(OpenFigureViewModel figure)
     {
@@ -311,7 +312,9 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     private void DescribeMissingHalf(OpenFigureViewModel figure)
     {
         if (figure.Editor is SwapForceEditorViewModel editor)
-            editor.MissingHalf = figure.MissingHalf is { } missing ? CreateMissingHalf(missing) : null;
+            editor.MissingHalf = figure.MissingHalf is not { } missing ? null
+                : figure.NextHalf is null ? CreateMissingHalf(missing)
+                : new MissingHalfViewModel($"Reading the {missing.ToString().ToLowerInvariant()} half…");
     }
 
     private MissingHalfViewModel CreateMissingHalf(SwapForceHalf missing) => (missing, IsPortalMode, IsReadingPortal) switch
