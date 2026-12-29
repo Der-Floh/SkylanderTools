@@ -18,6 +18,7 @@ using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Avalonia.Views;
 using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Common.Portal;
 using SkylanderTools.Editor.Controls;
 using SkylanderTools.Editor.Service.FigureCatalogServ;
 using SkylanderTools.Editor.Tests.Fakes;
@@ -402,6 +403,35 @@ public sealed class MainWindowTests
         Assert.Equal(isConfirmed, isClosed);
     });
 
+    [AvaloniaFact]
+    public Task SeveralFiguresOnThePortal_CanBeChosen() => RunAsync((window, viewModel, services) =>
+    {
+        var portal = ConnectPortal(viewModel, services);
+        PutOnPortal(portal, TestFigures.Spyro);
+        Assert.Empty(GetVisible<FigurePickerView>(window));
+
+        PutOnPortal(portal, TestFigures.HotHead, TestFigures.AnvilRain);
+        var figures = GetVisible<ListBoxItem>(GetVisible<FigurePickerView>(window).Single()).ToList();
+        Assert.Equal([true, false, false], figures.Select(figure => figure.IsSelected));
+
+        ShowPage(viewModel, EditorPage.Hats);
+        Click(window, figures[1]);
+        Assert.Equal("Hot Head", viewModel.Document.Info?.Name);
+        Assert.Equal(EditorPage.Hats, viewModel.Navigation.Page);
+
+        Click(window, figures[2]);
+        Assert.Equal("Anvil Rain", viewModel.Document.Info?.Name);
+        Assert.Equal(EditorPage.Figure, viewModel.Navigation.Page);
+
+        ShowPage(viewModel, EditorPage.Settings);
+        Assert.Empty(GetVisible<FigurePickerView>(window));
+
+        portal.TakeOff(0, 1);
+        ShowPage(viewModel, EditorPage.Figure);
+        Assert.Empty(GetVisible<FigurePickerView>(window));
+        return Task.CompletedTask;
+    });
+
     private async Task RunAsync(Func<MainWindow, MainViewModel, IServiceProvider, Task> test)
     {
         using var services = TestServices.Create(_files);
@@ -425,6 +455,22 @@ public sealed class MainWindowTests
     private static void ShowPage(MainViewModel viewModel, EditorPage page)
     {
         viewModel.Navigation.GoTo(page);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static FakePortalConnectionService ConnectPortal(MainViewModel viewModel, IServiceProvider services)
+    {
+        var portal = (FakePortalConnectionService)services.GetRequiredService<IPortalConnectionService>();
+        viewModel.Document.IsPortalMode = true;
+        portal.Connect(true);
+        Dispatcher.UIThread.RunJobs();
+        return portal;
+    }
+
+    private static void PutOnPortal(FakePortalConnectionService portal, params ushort[] characterIds)
+    {
+        foreach (var characterId in characterIds)
+            portal.Put(TestFigures.CreateDump(characterId));
         Dispatcher.UIThread.RunJobs();
     }
 

@@ -8,17 +8,18 @@ internal sealed class FakePortalConnectionService : IPortalConnectionService
 {
     public event EventHandler<bool>? ConnectionChanged;
 
-    public event EventHandler<PortalFigureChangedEventArgs>? FigureChanged;
+    private readonly List<PortalFigure> _figures = [];
+
+    public event EventHandler<PortalFiguresChangedEventArgs>? FiguresChanged;
 
     public bool IsConnected => IsStarted;
-
-    public bool IsFigurePresent => Written is not null;
 
     public bool IsSupported => true;
 
     public bool IsStarted { get; private set; }
 
-    public byte[]? Written { get; private set; }
+    /// <summary>What was written, by the slot of the figure.</summary>
+    public Dictionary<int, byte[]> Written { get; } = [];
 
     public PortalWriteResult WriteResult { get; set; } = new(true, null);
 
@@ -30,15 +31,31 @@ internal sealed class FakePortalConnectionService : IPortalConnectionService
         return Task.CompletedTask;
     }
 
-    public Task<PortalWriteResult> WriteCurrentFigureAsync(byte[] dump, PortalWriteTiming? timing = null, CancellationToken cancellationToken = default)
+    public Task<PortalWriteResult> WriteFigureAsync(PortalFigure figure, byte[] dump, PortalWriteTiming? timing = null, CancellationToken cancellationToken = default)
     {
-        Written = dump;
+        Written[figure.Slot] = dump;
         return Task.FromResult(WriteResult);
     }
 
     public void Connect(bool isConnected) => ConnectionChanged?.Invoke(this, isConnected);
 
-    public void Place(byte[]? dump) => FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(dump));
+    /// <summary>Puts a figure on the next slot.</summary>
+    /// <param name="dump">The content of the figure.</param>
+    /// <param name="isReading">Whether there is another figure that can't be read yet.</param>
+    public void Put(byte[] dump, bool isReading = false)
+    {
+        _figures.Add(new PortalFigure(_figures.Select(figure => figure.Slot + 1).DefaultIfEmpty().Max(), dump));
+        Report(isReading);
+    }
+
+    /// <summary>Takes figures off, by their slots.</summary>
+    public void TakeOff(params int[] slots)
+    {
+        _figures.RemoveAll(figure => slots.Contains(figure.Slot));
+        Report(isReading: false);
+    }
+
+    private void Report(bool isReading) => FiguresChanged?.Invoke(this, new PortalFiguresChangedEventArgs([.. _figures], isReading));
 
     public void Dispose() { }
 }

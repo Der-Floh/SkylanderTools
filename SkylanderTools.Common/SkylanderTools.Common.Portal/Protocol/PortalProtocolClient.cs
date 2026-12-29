@@ -15,7 +15,6 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     // state, so drain with a short timeout until the buffer is momentarily empty and keep the last.
     private const int StatusDrainTimeoutMs = 12;
     private const int StatusDrainMaxReads = 4096;
-    private const int ChangeBits = 0b10101010;
 
     // Block replies are solicited and arrive quickly; a resend covers the rare race where the
     // reply wasn't ready yet when the read window closed.
@@ -58,8 +57,7 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
         // Drain the whole backlog and keep the newest status; leftover command replies parse to
         // Unknown and are skipped. The marks for just added and removed figures are only reported once,
         // so those of the older reports are kept as well.
-        var latest = new PortalStatus(PortalState.Unknown, 0);
-        var changes = 0;
+        var latest = new PortalStatus(PortalState.Unknown, default);
         for (var attempt = 0; attempt < StatusDrainMaxReads; attempt++)
         {
             if (!transport.TryRead(out var response, StatusDrainTimeoutMs))
@@ -69,10 +67,9 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
             if (status.State == PortalState.Unknown)
                 continue;
 
-            latest = status;
-            changes |= status.PresenceMask & ChangeBits;
+            latest = status with { Presence = status.Presence.WithChangesOf(latest.Presence) };
         }
-        return latest with { PresenceMask = (byte)(latest.PresenceMask | changes) };
+        return latest;
     }
 
     public byte[]? ReadIdentity(int slotZeroBased) => ReadBlock(slotZeroBased, MifareBlocks.Identity);
@@ -138,7 +135,7 @@ internal sealed class PortalProtocolClient(IPortalDeviceTransport transport, Por
     public bool IsFigureGone(int slotZeroBased)
     {
         var status = PollStatus();
-        return status.State == PortalState.Normal && !PortalSlotResolver.IsPresent(status.PresenceMask, slotZeroBased);
+        return status.State == PortalState.Normal && !status.Presence.IsPresent(slotZeroBased);
     }
 
     public void Dispose() => transport.Dispose();

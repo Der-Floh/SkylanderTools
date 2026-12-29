@@ -11,24 +11,21 @@ public sealed class PortalConnectionService : IPortalConnectionService
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
 
+    private static readonly PortalFiguresChangedEventArgs Empty = new([], IsReading: false);
+
     private readonly IPortalProtocolClient _protocol;
     private readonly SemaphoreSlim _deviceLock = new(1, 1);
     private readonly ILogger<PortalConnectionService>? _logger;
+    private readonly List<TrackedFigure> _figures = [];
     private CancellationTokenSource? _polling;
-    private int? _lastSlot;
-    private byte[] _lastIdentity = [];
-    private bool _mayBeReplaced;
+    private PortalFiguresChangedEventArgs _lastReportedFigures = Empty;
     private bool? _lastReportedConnected;
 
     // Written on the poll thread, read from the UI thread - volatile for cross-thread visibility.
     private volatile bool _isConnected;
-    private volatile bool _isFigurePresent;
 
     /// <inheritdoc/>
     public bool IsConnected => _isConnected;
-
-    /// <inheritdoc/>
-    public bool IsFigurePresent => _isFigurePresent;
 
     /// <inheritdoc/>
     public bool IsSupported { get; }
@@ -37,7 +34,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
     public event EventHandler<bool>? ConnectionChanged;
 
     /// <inheritdoc/>
-    public event EventHandler<PortalFigureChangedEventArgs>? FigureChanged;
+    public event EventHandler<PortalFiguresChangedEventArgs>? FiguresChanged;
 
     /// <summary>Creates a service that tries each registered transport (driver) in order to reach the device.</summary>
     public PortalConnectionService(IEnumerable<IPortalDeviceTransport> transports, ILogger<PortalConnectionService>? logger = null)
@@ -86,10 +83,10 @@ public sealed class PortalConnectionService : IPortalConnectionService
 
     private void ResetState()
     {
-        _lastSlot = null;
+        _figures.Clear();
+        _lastReportedFigures = Empty;
         _lastReportedConnected = null;
         _isConnected = false;
-        _isFigurePresent = false;
     }
 
     private async Task PollLoopAsync(CancellationToken ct)
@@ -130,7 +127,7 @@ public sealed class PortalConnectionService : IPortalConnectionService
                 return; // stopped while this tick was starting - don't open the device again
 
             if (EnsureConnected())
-                UpdateFigure();
+                UpdateFigures();
         }
         catch (PortalIOException ex)
         {
@@ -154,19 +151,26 @@ public sealed class PortalConnectionService : IPortalConnectionService
             return false;
         }
 
-        _mayBeReplaced = true;
+        DistrustFigures();
         SetConnected(true);
         return true;
     }
 
-    // Without a connection, the shown figure is no longer trustworthy - clear it like a normal removal.
+    // Without a connection, the shown figures are no longer trustworthy - clear them like a normal removal.
     private void HandleLostConnection()
     {
-        ForgetFigure();
+        _figures.Clear();
+        ReportFigures(isReading: false);
         SetConnected(false);
     }
 
-    private void UpdateFigure()
+    private void DistrustFigures()
+    {
+        foreach (var figure in _figures)
+            figure.MayBeReplaced = true;
+    }
+
+    private void UpdateFigures()
     {
         var status = _protocol.PollStatus();
         if (status.State == PortalState.Asleep)
@@ -174,73 +178,72 @@ public sealed class PortalConnectionService : IPortalConnectionService
         if (status.State != PortalState.Normal)
             return; // asleep, leftover command replies or a read timeout - skip this tick, not a disconnect
 
-        if (PortalSlotResolver.Resolve(status.PresenceMask) is not { } slot)
-            ForgetFigure();
-        else if (slot != _lastSlot || IsReplaced(status))
-            ReadFigure(slot);
+        _figures.RemoveAll(figure => !status.Presence.IsPresent(figure.Slot));
+        var newSlots = status.Presence.Slots.Where(slot => IsNew(slot, status.Presence)).ToList();
+
+        // Reading a figure takes about a second. With one figure per tick, a write never has to wait for all of them, and the first one
+        // is shown while the others are read.
+        if (newSlots.Select(TryReadFigure).FirstOrDefault(figure => figure is not null) is { } figure)
+        {
+            _figures.RemoveAll(known => known.Slot == figure.Slot);
+            _figures.Add(figure);
+            newSlots.Remove(figure.Slot);
+        }
+        ReportFigures(isReading: newSlots.Count > 0);
     }
 
-    private void ForgetFigure()
+    // A figure that is swapped between two polls never looks absent, but the new one is marked as just added.
+    private bool IsNew(int slot, PortalPresence presence)
     {
-        if (_lastSlot is null)
-            return;
+        if (_figures.Find(figure => figure.Slot == slot) is not { } known)
+            return true;
 
-        _lastSlot = null;
-        _isFigurePresent = false;
-        FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(null));
+        known.MayBeReplaced |= presence.IsJustAdded(slot);
+        if (!known.MayBeReplaced || _protocol.ReadIdentity(slot) is not { } identity)
+            return false;
+
+        known.MayBeReplaced = !identity.SequenceEqual(known.Identity);
+        return known.MayBeReplaced;
     }
 
-    // Commits _lastSlot only after the dump actually reads, so a failed read right after placement gets
-    // retried next tick instead of being latched as already handled.
-    private void ReadFigure(int slot)
+    private TrackedFigure? TryReadFigure(int slot)
     {
-        byte[] dump;
         try
         {
-            dump = _protocol.ReadFullDump(slot);
+            return new TrackedFigure(new PortalFigure(slot, _protocol.ReadFullDump(slot)));
         }
         catch (PortalIOException)
         {
             // Expected for ~1-2s after placement while the NFC read settles - Debug, not Warning.
-            _logger?.LogDebug("Figure detected but not ready to read yet; retrying next tick.");
-            return;
+            _logger?.LogDebug("Figure on slot {Slot} detected but not ready to read yet; retrying next tick.", slot);
+            return null;
         }
-
-        _lastSlot = slot;
-        _lastIdentity = [.. dump.Take(MifareBlocks.Size)];
-        _mayBeReplaced = false;
-        _isFigurePresent = true;
-        FigureChanged?.Invoke(this, new PortalFigureChangedEventArgs(dump));
     }
 
-    // A figure that is swapped between two polls never looks absent, but the new one is marked as just added.
-    private bool IsReplaced(PortalStatus status)
+    private void ReportFigures(bool isReading)
     {
-        if (_lastSlot is not { } slot)
-            return false;
+        var report = new PortalFiguresChangedEventArgs([.. _figures.Select(tracked => tracked.Figure)], isReading);
+        if (report.IsReading == _lastReportedFigures.IsReading && report.Figures.SequenceEqual(_lastReportedFigures.Figures))
+            return;
 
-        _mayBeReplaced |= PortalSlotResolver.IsJustAdded(status.PresenceMask, slot);
-        if (!_mayBeReplaced || _protocol.ReadIdentity(slot) is not { } identity)
-            return false;
-
-        _mayBeReplaced = !identity.SequenceEqual(_lastIdentity);
-        return _mayBeReplaced;
+        _lastReportedFigures = report;
+        FiguresChanged?.Invoke(this, report);
     }
 
     /// <inheritdoc/>
-    public async Task<PortalWriteResult> WriteCurrentFigureAsync(byte[] dump, PortalWriteTiming? timing = null, CancellationToken cancellationToken = default)
+    public async Task<PortalWriteResult> WriteFigureAsync(PortalFigure figure, byte[] dump, PortalWriteTiming? timing = null, CancellationToken cancellationToken = default)
     {
         await _deviceLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            // Read _lastSlot inside the lock the poll thread also writes it under, so the figure
-            // can't be swapped out between the presence check and the write.
-            if (_lastSlot is not { } slot)
-                return new PortalWriteResult(false, "No figure is currently present on the portal.");
+            // Only the poll thread changes the figures, and it needs the same lock, so the figure can't be
+            // swapped out between this check and the write.
+            if (!_figures.Exists(tracked => tracked.Figure == figure))
+                return new PortalWriteResult(false, "The figure is no longer on the portal.");
 
             // The write also consumes the portal's marks for just added figures.
-            _mayBeReplaced = true;
-            var result = await Task.Run(() => _protocol.WriteDump(slot, dump, timing), cancellationToken).ConfigureAwait(false);
+            DistrustFigures();
+            var result = await Task.Run(() => _protocol.WriteDump(figure.Slot, dump, timing), cancellationToken).ConfigureAwait(false);
             _logger?.LogInformation(
                 "Portal write succeeded in {Elapsed}ms ({Written} blocks written, {Rewritten} rewritten).",
                 result.ElapsedMilliseconds, result.BlocksWritten, result.BlocksRewritten);
@@ -274,5 +277,18 @@ public sealed class PortalConnectionService : IPortalConnectionService
     {
         StopAsync().GetAwaiter().GetResult();
         _protocol.Dispose();
+    }
+
+    /// <summary>A figure on the portal, as long as it stays there.</summary>
+    private sealed class TrackedFigure(PortalFigure figure)
+    {
+        public PortalFigure Figure => figure;
+
+        public int Slot => figure.Slot;
+
+        public byte[] Identity { get; } = [.. figure.Dump.Take(MifareBlocks.Size)];
+
+        /// <summary>Whether another figure could have taken the slot since the last check.</summary>
+        public bool MayBeReplaced { get; set; }
     }
 }

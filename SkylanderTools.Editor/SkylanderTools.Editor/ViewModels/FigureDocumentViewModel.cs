@@ -1,3 +1,6 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+
 using Avalonia.Platform.Storage;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -19,7 +22,7 @@ using SkylanderTools.Editor.ViewModels.Editors;
 
 namespace SkylanderTools.Editor.ViewModels;
 
-/// <summary>The open figure: loads it from a file or a physical portal, holds the editor of its type and saves it again.</summary>
+/// <summary>The open figures: loads one from a file or all that stand on a physical portal, and saves the one that is shown.</summary>
 public sealed partial class FigureDocumentViewModel : ViewModelBase
 {
     private readonly ISkyFileSerializer _serializer;
@@ -30,42 +33,51 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     private readonly IClipboardService _clipboard;
     private readonly IDialogService _dialogs;
     private readonly IPortalConnectionService _portalService;
-    private FigureSession? _session;
 
-    /// <summary>Raised when another figure was opened.</summary>
+    /// <summary>Raised when a figure was opened while there was none, or in place of the others.</summary>
     public event Action? Opened;
 
-    /// <summary>The open figure.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFigure), nameof(HasWebCode))]
-    [NotifyCanExecuteChangedFor(nameof(CopyWebCodeCommand))]
-    public partial SkyFile? Figure { get; private set; }
+    /// <summary>The figures that are open: the one from a file, or those on the portal.</summary>
+    public ObservableCollection<OpenFigureViewModel> Figures { get; } = [];
 
-    /// <summary>The identity of the open figure.</summary>
+    /// <summary>The figure that is shown.</summary>
     [ObservableProperty]
-    public partial FigureInfo? Info { get; private set; }
+    [NotifyPropertyChangedFor(nameof(Figure), nameof(HasWebCode), nameof(Info), nameof(Editor), nameof(HasFigure), nameof(HasChanges), nameof(LocationText), nameof(StatusText))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ResetCommand), nameof(CopyWebCodeCommand))]
+    public partial OpenFigureViewModel? Current { get; set; }
 
-    /// <summary>The editor of the open figure, or <see langword="null"/> if it has nothing to edit.</summary>
-    [ObservableProperty]
-    public partial FigureEditorViewModel? Editor { get; private set; }
+    /// <summary>The content of the figure that is shown.</summary>
+    public SkyFile? Figure => Current?.Session.Figure;
+
+    /// <summary>The identity of the figure that is shown.</summary>
+    public FigureInfo? Info => Current?.Info;
+
+    /// <summary>The editor of the figure that is shown, or <see langword="null"/> if it has nothing to edit.</summary>
+    public FigureEditorViewModel? Editor => Current?.Editor;
 
     /// <summary>Whether a figure is open.</summary>
-    public bool HasFigure => Figure is not null;
-
-    /// <summary>Whether the figure differs from its last saved state.</summary>
-    public bool HasChanges => Figure is not null && _session?.HasChanges(Figure) == true;
+    public bool HasFigure => Current is not null;
 
     public bool HasWebCode => Figure?.HasWebCode == true;
+
+    /// <summary>Whether there are several figures to switch between.</summary>
+    public bool HasSeveralFigures => Figures.Count > 1;
+
+    /// <summary>Whether the figure that is shown differs from its last saved state.</summary>
+    public bool HasChanges => Current?.HasChanges == true;
+
+    /// <summary>Whether any of the open figures differs from its last saved state.</summary>
+    public bool HasUnsavedChanges => Figures.Any(figure => figure.HasChanges);
 
     /// <summary>Where the figure is stored, and whether that lacks its latest changes.</summary>
     public string? LocationText
     {
         get
         {
-            if (_session is null)
+            if (Current is null)
                 return null;
 
-            var place = _session.Location?.Name ?? (IsPortalMode ? "On the portal" : "From the portal");
+            var place = Current.Session.Location?.Name ?? PortalText;
             return HasChanges ? $"{place} · not saved yet" : place;
         }
     }
@@ -77,7 +89,7 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
         {
             if (IsPortalMode)
                 return IsPortalConnected ? "Portal connected" : "Looking for a portal…";
-            return _session?.Location?.LocalPath ?? _session?.Location?.Name;
+            return Current?.Session.Location?.LocalPath ?? Current?.Session.Location?.Name;
         }
     }
 
@@ -105,7 +117,8 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
         _dialogs = dialogs;
         _portalService = portalService;
 
-        _portalService.FigureChanged += OnPortalFigureChanged;
+        Figures.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasSeveralFigures));
+        _portalService.FiguresChanged += OnPortalFiguresChanged;
         _portalService.ConnectionChanged += OnPortalConnectionChanged;
     }
 
@@ -126,9 +139,15 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     public bool CanOpen(string fileName) => _fileService.IsFigureFile(fileName);
 
     /// <summary>Asks whether unsaved changes can be dropped, if there are any.</summary>
-    /// <returns>Whether nothing stands in the way of closing the figure.</returns>
+    /// <returns>Whether nothing stands in the way of closing the figures.</returns>
     public async Task<bool> ConfirmCloseAsync()
-        => !HasChanges || await _dialogs.ConfirmAsync("Discard your changes?", $"{Info?.Name} has changes that aren't saved yet.", "Discard");
+    {
+        var changed = Figures.Where(figure => figure.HasChanges).Select(figure => figure.Info.Name).ToList();
+        return changed.Count == 0 || await _dialogs.ConfirmAsync(
+            "Discard your changes?",
+            $"{string.Join(" and ", changed)} {(changed.Count == 1 ? "has" : "have")} changes that aren't saved yet.",
+            "Discard");
+    }
 
     [RelayCommand(CanExecute = nameof(CanPickFile))]
     private Task PickFile() => RunGuardedAsync(async () =>
@@ -138,11 +157,7 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     }, browserFireAndForget: true);
 
     [RelayCommand(CanExecute = nameof(HasChanges))]
-    private void Reset()
-    {
-        if (_session is not null)
-            Show(_session.RestoreSaved());
-    }
+    private void Reset() => Current?.Reset();
 
     [RelayCommand(CanExecute = nameof(HasChanges))]
     private Task Save() => RunGuardedAsync(SaveAsync, browserFireAndForget: true);
@@ -156,48 +171,48 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
 
     private async Task OpenAsync(FigureFile file)
     {
-        if (await ConfirmCloseAsync())
-            Open(file.Dump, file.Location);
+        if (!await ConfirmCloseAsync())
+            return;
+
+        var session = new FigureSession(_serializer, _catalog, _editorFactory, file);
+        CloseAll();
+        Add(session);
     }
 
-    private void Open(byte[] dump, FigureLocation? location)
+    private void Add(FigureSession session)
     {
-        var figure = _serializer.Deserialize(dump);
-        _session?.Dispose();
-        _session = new FigureSession(_serializer, figure, location);
-        Show(figure);
+        var figure = new OpenFigureViewModel(session);
+        figure.PropertyChanged += OnFigureChanged;
+        Figures.Add(figure);
+        if (Figures.Count > 1)
+            return;
+
+        Current = figure;
         Opened?.Invoke();
     }
 
-    private void Show(SkyFile figure)
+    private void Remove(OpenFigureViewModel figure)
     {
-        if (Editor is not null)
-            Editor.Changed -= UpdateChangeState;
-
-        Figure = figure;
-        Info = _catalog.GetInfo(figure);
-        Editor = _editorFactory.Create(figure);
-
-        if (Editor is not null)
-            Editor.Changed += UpdateChangeState;
-        UpdateChangeState();
+        if (Current == figure)
+            Current = Figures.SkipWhile(other => other != figure).Skip(1).FirstOrDefault() ?? Figures.TakeWhile(other => other != figure).LastOrDefault();
+        Figures.Remove(figure);
+        figure.PropertyChanged -= OnFigureChanged;
+        figure.Dispose();
     }
 
-    private void Close()
+    private void CloseAll()
     {
-        _session?.Dispose();
-        _session = null;
-        Figure = null;
-        Info = null;
-        Editor = null;
-        UpdateChangeState();
+        Current = null;
+        foreach (var figure in Figures.ToList())
+            Remove(figure);
     }
 
     private Task SaveAsync()
     {
         // Editing goes on while a save is running, so only the state from its start counts as saved.
-        var snapshot = Editor?.CreateSnapshot() ?? Figure!.Clone();
-        return IsPortalMode ? SaveToPortalAsync(_session!, snapshot) : SaveToFileAsync(_session!, snapshot);
+        var session = Current!.Session;
+        var snapshot = session.CreateSnapshot();
+        return IsPortalMode ? SaveToPortalAsync(session, snapshot) : SaveToFileAsync(session, snapshot);
     }
 
     private async Task SaveToFileAsync(FigureSession session, SkyFile snapshot)
@@ -210,7 +225,8 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
             return;
 
         session.Location = location;
-        MarkSaved(session, snapshot, dump);
+        session.MarkSaved(snapshot, dump);
+        UpdateLocation();
 
         if (isNewFile && location.LocalPath is { } path)
             Notifications.ShowSuccess($"Saved to {path}", "Saved", () => _launcher.RevealFileAsync(path));
@@ -218,25 +234,35 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
             Notifications.ShowSuccess($"Saved {location.Name}", "Saved");
     }
 
-    private void MarkSaved(FigureSession session, SkyFile snapshot, byte[] dump)
+    private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
     {
-        session.MarkSaved(snapshot, dump);
-        if (session != _session || Figure is null)
-            return; // another figure was opened in the meantime
+        if (e.PropertyName == nameof(OpenFigureViewModel.HasChanges))
+            OnPropertyChanged(nameof(HasUnsavedChanges));
+        if (sender != Current)
+            return;
 
-        _serializer.ContinueFrom(Figure, dump);
-        Editor?.HandleSaved(snapshot);
-        Info = _catalog.GetInfo(Figure);
-        UpdateChangeState();
+        switch (e.PropertyName)
+        {
+            case nameof(OpenFigureViewModel.Info):
+                OnPropertyChanged(nameof(Info));
+                break;
+            case nameof(OpenFigureViewModel.Editor):
+                OnPropertyChanged(nameof(Figure));
+                OnPropertyChanged(nameof(Editor));
+                break;
+            case nameof(OpenFigureViewModel.HasChanges):
+                OnPropertyChanged(nameof(HasChanges));
+                UpdateLocation();
+                SaveCommand.NotifyCanExecuteChanged();
+                ResetCommand.NotifyCanExecuteChanged();
+                break;
+        }
     }
 
-    private void UpdateChangeState()
+    private void UpdateLocation()
     {
-        OnPropertyChanged(nameof(HasChanges));
         OnPropertyChanged(nameof(LocationText));
         OnPropertyChanged(nameof(StatusText));
-        SaveCommand.NotifyCanExecuteChanged();
-        ResetCommand.NotifyCanExecuteChanged();
     }
 
     private string GetFileName(SkyFile figure)

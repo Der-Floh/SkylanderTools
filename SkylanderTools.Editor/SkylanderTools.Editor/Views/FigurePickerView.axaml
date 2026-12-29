@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:SkylanderTools.Editor.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="72"
+             x:Class="SkylanderTools.Editor.Views.FigurePickerView"
+             x:DataType="vm:FigureDocumentViewModel">
+
+    <DockPanel>
+        <TextBlock Classes="damp wide-only" Text="{Binding PortalText}"/>
+        <ScrollViewer Classes="filter-row">
+            <ListBox Classes="figures" ItemsSource="{Binding Figures}" SelectedItem="{Binding Current}" AutomationProperties.Name="{Binding PortalText}">
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem" x:DataType="vm:OpenFigureViewModel">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Info.Name}"/>
+                        <Setter Property="AutomationProperties.HelpText" Value="{Binding Details}"/>
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:OpenFigureViewModel">
+                        <DockPanel>
+                            <shared:AssetImage Picture="{Binding Info.Picture}"/>
+                            <StackPanel>
+                                <TextBlock Classes="title" Text="{Binding Info.Name}"/>
+                                <TextBlock Classes="help" Text="{Binding Details}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </ScrollViewer>
+    </DockPanel>
+
+</UserControl>

@@ -28,7 +28,7 @@ public sealed partial class MainWindow : AppWindow
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (_document.HasChanges && !_isCloseConfirmed && e.CloseReason != WindowCloseReason.OSShutdown)
+        if (_document.HasUnsavedChanges && !_isCloseConfirmed && e.CloseReason != WindowCloseReason.OSShutdown)
         {
             e.Cancel = true;
             _ = CloseAfterConfirmationAsync();

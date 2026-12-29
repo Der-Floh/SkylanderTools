@@ -7,16 +7,14 @@ namespace SkylanderTools.Common.Portal.Tests.Fakes;
 internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 {
     private readonly Queue<PortalStatus> _statuses = new();
-    private readonly Queue<byte[]> _dumps = new();
     private readonly ConcurrentQueue<string> _calls = new();
 
     public bool ConnectSucceeds { get; set; } = true;
     public bool IsOpen { get; private set; }
     public IReadOnlyCollection<string> Calls => _calls;
 
-    /// <summary>Number of leading <see cref="ReadFullDump"/> calls that throw before one succeeds,
-    /// simulating a figure whose NFC read hasn't settled right after placement.</summary>
-    public int ReadFullDumpFailuresBeforeSuccess { get; set; }
+    /// <summary>The slots that were written to.</summary>
+    public List<int> WrittenSlots { get; } = [];
 
     /// <summary>When set, the next <see cref="PollStatus"/> call throws this instead of returning a
     /// status, simulating a genuine I/O failure (e.g. the device being physically unplugged).</summary>
@@ -26,10 +24,10 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
     public PortalIOException? WriteDumpThrows { get; set; }
 
     /// <summary>Whether a failing <see cref="WriteDump"/> also closes the device, like an unplugged portal.</summary>
-    public bool ClosesOnWriteFailure { get; init; }
+    public bool ClosesOnWriteFailure { get; set; }
 
-    /// <summary>What <see cref="ReadIdentity"/> returns, or null while the figure can't be read.</summary>
-    public byte[]? Identity { get; set; }
+    /// <summary>The figures that can be read, by their slot. The others aren't ready yet.</summary>
+    public Dictionary<int, byte[]> Figures { get; } = [];
 
     /// <summary>Runs while <see cref="Connect"/> is in progress.</summary>
     public Action? OnConnect { get; init; }
@@ -39,7 +37,7 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
 
     public void EnqueueStatus(PortalStatus status) => _statuses.Enqueue(status);
 
-    public void EnqueueDump(byte[] dump) => _dumps.Enqueue(dump);
+    public void EnqueuePresence(uint bits) => EnqueueStatus(new PortalStatus(PortalState.Normal, new PortalPresence(bits)));
 
     public bool Connect()
     {
@@ -65,25 +63,21 @@ internal sealed class FakePortalProtocolClient : IPortalProtocolClient
             PollStatusThrows = null;
             throw ex;
         }
-        return _statuses.Count > 0 ? _statuses.Dequeue() : new PortalStatus(PortalState.Unknown, 0);
+        return _statuses.Count > 0 ? _statuses.Dequeue() : new PortalStatus(PortalState.Unknown, default);
     }
 
-    public byte[]? ReadIdentity(int slotZeroBased) => Identity;
+    public byte[]? ReadIdentity(int slotZeroBased) => Figures.TryGetValue(slotZeroBased, out var dump) ? [.. dump.Take(16)] : null;
 
     public byte[] ReadFullDump(int slotZeroBased)
     {
         _calls.Enqueue(nameof(ReadFullDump));
-        if (ReadFullDumpFailuresBeforeSuccess > 0)
-        {
-            ReadFullDumpFailuresBeforeSuccess--;
-            throw new PortalIOException("Simulated: figure not ready to read yet.");
-        }
-        return _dumps.Count > 0 ? _dumps.Dequeue() : new byte[1024];
+        return Figures.TryGetValue(slotZeroBased, out var dump) ? dump : throw new PortalIOException("Simulated: figure not ready to read yet.");
     }
 
     public PortalWriteResult WriteDump(int slotZeroBased, byte[] dump, PortalWriteTiming? timingOverride = null)
     {
         _calls.Enqueue(nameof(WriteDump));
+        WrittenSlots.Add(slotZeroBased);
         OnWrite?.Invoke();
         if (WriteDumpThrows is { } ex)
         {

@@ -139,7 +139,7 @@ public class PortalProtocolClientReadTests
 
         // Assert
         Assert.Equal(PortalState.Normal, status.State);
-        Assert.Equal(0x00, status.PresenceMask);
+        Assert.Equal(new PortalPresence(0x00), status.Presence);
     }
 
     [Theory]
@@ -158,7 +158,7 @@ public class PortalProtocolClientReadTests
         var status = client.PollStatus();
 
         // Assert
-        Assert.Equal(expected, status.PresenceMask);
+        Assert.Equal(new PortalPresence(expected), status.Presence);
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public class PortalProtocolClientReadTests
 
         // Assert
         Assert.Equal(PortalState.Normal, status.State);
-        Assert.Equal(0x01, status.PresenceMask);
+        Assert.Equal(new PortalPresence(0x01), status.Presence);
     }
 
     [Fact]
