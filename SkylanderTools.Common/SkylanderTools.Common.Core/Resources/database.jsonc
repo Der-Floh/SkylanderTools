@@ -5803,7 +5803,8 @@
                     "baseName": "Boom Jet (Bottom)",
                     "element": "Air",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Rocket"
                 },
                 {
                     "id": 1001,
@@ -5812,7 +5813,8 @@
                     "baseName": "Free Ranger (Bottom)",
                     "element": "Air",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Spin"
                 },
                 {
                     "id": 1001,
@@ -5823,7 +5825,8 @@
                     "variants": [
                         "Legendary"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Spin"
                 },
                 {
                     "id": 1002,
@@ -5832,7 +5835,8 @@
                     "baseName": "Rubble Rouser (Bottom)",
                     "element": "Earth",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Dig"
                 },
                 {
                     "id": 1003,
@@ -5841,7 +5845,8 @@
                     "baseName": "Doom Stone (Bottom)",
                     "element": "Earth",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Spin"
                 },
                 {
                     "id": 1003,
@@ -5853,6 +5858,7 @@
                         "Gold & Bronze"
                     ],
                     "subType": "Swappable",
+                    "swapSkill": "Spin",
                     "existence": "Physical"
                 },
                 {
@@ -5862,7 +5868,8 @@
                     "baseName": "Blast Zone (Bottom)",
                     "element": "Fire",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Rocket"
                 },
                 {
                     "id": 1004,
@@ -5873,7 +5880,8 @@
                     "variants": [
                         "Dark"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Rocket"
                 },
                 {
                     "id": 1005,
@@ -5882,7 +5890,8 @@
                     "baseName": "Fire Kraken (Bottom)",
                     "element": "Fire",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Bounce"
                 },
                 {
                     "id": 1005,
@@ -5894,6 +5903,7 @@
                         "Gold"
                     ],
                     "subType": "Swappable",
+                    "swapSkill": "Bounce",
                     "existence": "Physical"
                 },
                 {
@@ -5905,7 +5915,8 @@
                     "variants": [
                         "Jade"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Bounce"
                 },
                 {
                     "id": 1006,
@@ -5914,7 +5925,8 @@
                     "baseName": "Stink Bomb (Bottom)",
                     "element": "Life",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Sneak"
                 },
                 {
                     "id": 1006,
@@ -5926,6 +5938,7 @@
                         "Silver & Gold"
                     ],
                     "subType": "Swappable",
+                    "swapSkill": "Sneak",
                     "existence": "Physical"
                 },
                 {
@@ -5935,7 +5948,8 @@
                     "baseName": "Grilla Drilla (Bottom)",
                     "element": "Life",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Dig"
                 },
                 {
                     "id": 1008,
@@ -5944,7 +5958,8 @@
                     "baseName": "Hoot Loop (Bottom)",
                     "element": "Magic",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Teleport"
                 },
                 {
                     "id": 1008,
@@ -5955,7 +5970,8 @@
                     "variants": [
                         "Enchanted"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Teleport"
                 },
                 {
                     "id": 1009,
@@ -5964,7 +5980,8 @@
                     "baseName": "Trap Shadow (Bottom)",
                     "element": "Magic",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Sneak"
                 },
                 {
                     "id": 1009,
@@ -5976,6 +5993,7 @@
                         "Bronze & Silver"
                     ],
                     "subType": "Swappable",
+                    "swapSkill": "Sneak",
                     "existence": "Physical"
                 },
                 {
@@ -5985,7 +6003,8 @@
                     "baseName": "Magna Charge (Bottom)",
                     "element": "Tech",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Speed"
                 },
                 {
                     "id": 1010,
@@ -5996,7 +6015,8 @@
                     "variants": [
                         "Nitro"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Speed"
                 },
                 {
                     "id": 1011,
@@ -6005,7 +6025,8 @@
                     "baseName": "Spy Rise (Bottom)",
                     "element": "Tech",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Climb"
                 },
                 {
                     "id": 1012,
@@ -6014,7 +6035,8 @@
                     "baseName": "Night Shift (Bottom)",
                     "element": "Undead",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Teleport"
                 },
                 {
                     "id": 1012,
@@ -6025,7 +6047,8 @@
                     "variants": [
                         "Legendary"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Teleport"
                 },
                 {
                     "id": 1013,
@@ -6034,7 +6057,8 @@
                     "baseName": "Rattle Shake (Bottom)",
                     "element": "Undead",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Bounce"
                 },
                 {
                     "id": 1013,
@@ -6045,7 +6069,8 @@
                     "variants": [
                         "Quickdraw"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Bounce"
                 },
                 {
                     "id": 1014,
@@ -6054,7 +6079,8 @@
                     "baseName": "Freeze Blade (Bottom)",
                     "element": "Water",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Speed"
                 },
                 {
                     "id": 1014,
@@ -6065,7 +6091,8 @@
                     "variants": [
                         "Nitro"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Speed"
                 },
                 {
                     "id": 1015,
@@ -6074,7 +6101,8 @@
                     "baseName": "Wash Buckler (Bottom)",
                     "element": "Water",
                     "variants": [],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Climb"
                 },
                 {
                     "id": 1015,
@@ -6086,6 +6114,7 @@
                         "Metallic Green"
                     ],
                     "subType": "Swappable",
+                    "swapSkill": "Climb",
                     "existence": "Physical"
                 },
                 {
@@ -6097,7 +6126,8 @@
                     "variants": [
                         "Dark"
                     ],
-                    "subType": "Swappable"
+                    "subType": "Swappable",
+                    "swapSkill": "Climb"
                 },
                 {
                     "id": 1999,

@@ -80,7 +80,10 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
             ? number
             : null;
 
-    // " (Top)"/" (Bottom)" marks a SWAP Force half - keep it after the variant tags, not folded in.
+    /// <summary>The end of the name that isn't part of the character's name, which marks a half of a SWAP Force figure.</summary>
+    protected virtual string? NameSuffix => null;
+
+    // The suffix stays at the end of the name, after the variant tags.
     private string BuildFileName()
     {
         if (string.IsNullOrWhiteSpace(BaseName))
@@ -89,18 +92,9 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
         if (Variants.Count == 0)
             return BaseName + SkyFileExtension;
 
-        const string bottom = " (Bottom)";
-        const string top = " (Top)";
-        var structuralSuffix =
-            BaseName!.EndsWith(bottom, StringComparison.Ordinal) ? bottom :
-            BaseName.EndsWith(top, StringComparison.Ordinal) ? top : "";
-
-        var fileBase = structuralSuffix.Length > 0
-            ? BaseName[..^structuralSuffix.Length]
-            : BaseName;
-        var varPart = string.Join(" ", Variants.AsEnumerable().Reverse().Select(v => $"({v})"));
-
-        return fileBase + " " + varPart + structuralSuffix + SkyFileExtension;
+        var name = BaseName![..^(NameSuffix?.Length ?? 0)];
+        var variants = string.Join(" ", Variants.AsEnumerable().Reverse().Select(v => $"({v})"));
+        return $"{name} {variants}{NameSuffix}{SkyFileExtension}";
     }
 
     /// <inheritdoc/>

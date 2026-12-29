@@ -280,8 +280,8 @@ public class CatalogIntegrityTests
     private static string GetArtworkHash(string name) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(GetArtworkPath(name))));
 
     private static string GetFigure(SkyObjectEntry entry)
-        => entry is SkylanderEntry { SubType: SkylanderSubType.Swappable }
-            ? entry.DisplayName!.Replace(" (Top)", "").Replace(" (Bottom)", "")
+        => entry is SkylanderEntry { Half: not null } half
+            ? half.WholeName!
             : GetArtworkName(entry);
 
     private static string GetArtworkName(SkyObjectEntry entry) => $"{entry.Type}/{entry.Id}_{entry.VariantId}.webp";

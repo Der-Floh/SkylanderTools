@@ -1,5 +1,6 @@
 using Avalonia.Platform;
 
+using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Core.Data;
@@ -14,8 +15,26 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
     private const string SymbolsUri = "avares://SkylanderTools.Common.Avalonia/Assets/Icons/Skylanders/";
     private const string PlaceholderPicture = "Placeholder.webp";
     private const string PlaceholderSymbol = SymbolsUri + "Placeholder.svg";
+    private const int TopIdOffset = 1000;
 
     public string GetFigurePicture(SkyObjectEntry? entry) => (entry is null ? null : FindPicture(entry.IconPath)) ?? PlaceholderPicture;
+
+    // From the back to the front: the belt covers the seam between the halves.
+    public string GetSwapForcePicture(SwapForceFigure figure)
+    {
+        var top = figure.Top?.Id ?? figure.Bottom?.Id + TopIdOffset;
+        var bottom = figure.Bottom?.Id ?? figure.Top?.Id - TopIdOffset;
+        string?[] layers =
+        [
+            $"Frame_{GetFrame(figure.Top)}_Top",
+            $"Frame_{GetFrame(figure.Bottom)}_Bottom",
+            figure.Bottom is null ? $"{bottom}_Missing" : $"{bottom}",
+            figure.Top is null ? $"{top}_Missing" : $"{top}",
+            figure.Bottom is null ? null : $"{bottom}_Belt",
+        ];
+        var pictures = layers.OfType<string>().Select(layer => FindPicture($"SwapForce/{layer}.webp")).ToList();
+        return pictures.Contains(null) ? PlaceholderPicture : string.Join(PictureCache.LayerSeparator, pictures);
+    }
 
     public string GetElementSymbol(SkylanderElement element) => $"{SymbolsUri}Elements/{element}.svg";
 
@@ -58,6 +77,8 @@ public sealed class SkyAssetService(IPictureStore pictures) : ISkyAssetService
     public string? GetTrinketPicture(int trinketId) => FindPicture($"Trinkets/{trinketId}.webp");
 
     public string? GetVillainPicture(int villainId) => FindPicture($"Villains/{villainId}.webp");
+
+    private static string GetFrame(SkyObjectEntry? half) => half?.Element?.ToString() ?? "None";
 
     private string? FindPicture(string name) => pictures.Contains(name) ? name : null;
 

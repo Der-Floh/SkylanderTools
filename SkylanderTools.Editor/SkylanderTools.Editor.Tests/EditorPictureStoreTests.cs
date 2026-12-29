@@ -3,8 +3,10 @@ using System.Security.Cryptography;
 using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
 
+using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Editor.Assets;
@@ -20,6 +22,7 @@ namespace SkylanderTools.Editor.Tests;
 public sealed class EditorPictureStoreTests
 {
     private const string PicturesUri = "avares://SkylanderTools.Editor.Assets/Assets/SkyAssets/";
+    private const string SharedPicturesUri = "avares://SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/";
 
     private static readonly string[] UpgradesThatShareAPictureInTheGames = ["Upgrades/1005_4B.webp", "Upgrades/519_5B.webp", "Upgrades/9_WowPow_TrapTeam.webp"];
     private static readonly string[] WeaponsThatShareAPictureInTheGame = ["ImaginatorParts/Weapon_703.webp", "ImaginatorParts/Weapon_706.webp", "ImaginatorParts/Weapon_735.webp"];
@@ -79,23 +82,40 @@ public sealed class EditorPictureStoreTests
         AssertHaveTheirPictures("ImaginatorParts", options[true].Select(option => option.Picture!).Distinct(), WeaponsThatShareAPictureInTheGame);
     }
 
+    [AvaloniaFact]
+    public void EverySwapForceHalf_HasItsPictures()
+    {
+        var assets = new SkyAssetService(_pictures);
+        var halves = _repository.Games.SelectMany(game => game.Skylanders).Where(entry => entry is { Half: not null, Existence: not SkyExistence.Placeholder }).ToLookup(entry => entry.Half);
+        IEnumerable<SwapForceFigure> figures =
+        [
+            .. halves[SwapForceHalf.Top].Select(top => new SwapForceFigure(top, null)),
+            .. halves[SwapForceHalf.Bottom].Select(bottom => new SwapForceFigure(null, bottom)),
+        ];
+
+        var layers = figures.SelectMany(figure => assets.GetSwapForcePicture(figure).Split(PictureCache.LayerSeparator)).Distinct();
+
+        AssertAreThePictures(layers, GetNames("SwapForce", SharedPicturesUri));
+    }
+
     private static IEnumerable<UpgradeInfo> GetUpgrades(UpgradeTree tree)
         => new[] { tree.SoulGem, tree.WowPow, tree.SkyChi }.OfType<UpgradeInfo>().Concat(tree.Base).Concat(tree.PathA.Upgrades).Concat(tree.PathB.Upgrades);
 
     private void AssertHaveTheirPictures(string folder, IEnumerable<string> expectedNames, params string[] sharedPictures)
-    {
-        var names = GetNames(folder);
+        => AssertAreThePictures(expectedNames, GetNames(folder), sharedPictures);
 
+    private void AssertAreThePictures(IEnumerable<string> expectedNames, IReadOnlyList<string> names, params string[] sharedPictures)
+    {
         Assert.Equal(expectedNames.Order(StringComparer.Ordinal), names);
         AssertNoneIsStoredTwice([.. names.Except(sharedPictures)]);
     }
 
     private void AssertNoneIsStoredTwice(IReadOnlyList<string> names) => Assert.Distinct(names.Select(GetHash));
 
-    private static IReadOnlyList<string> GetNames(string folder) =>
+    private static IReadOnlyList<string> GetNames(string folder, string picturesUri = PicturesUri) =>
     [
-        .. AssetLoader.GetAssets(new Uri(PicturesUri + folder), baseUri: null)
-            .Select(uri => uri.AbsoluteUri[PicturesUri.Length..])
+        .. AssetLoader.GetAssets(new Uri(picturesUri + folder), baseUri: null)
+            .Select(uri => uri.AbsoluteUri[picturesUri.Length..])
             .Where(name => name.LastIndexOf('/') == folder.Length)
             .Order(StringComparer.Ordinal),
     ];

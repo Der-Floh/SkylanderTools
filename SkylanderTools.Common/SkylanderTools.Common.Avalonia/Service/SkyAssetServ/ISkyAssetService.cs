@@ -12,6 +12,9 @@ public interface ISkyAssetService
     /// <param name="entry">The figure's catalog entry, or <see langword="null"/> for an unknown figure.</param>
     string GetFigurePicture(SkyObjectEntry? entry);
 
+    /// <summary>The picture of a SWAP Force figure, put together from those of its halves. The one that is missing is a grey shape.</summary>
+    string GetSwapForcePicture(SwapForceFigure figure);
+
     /// <summary>The symbol of an element.</summary>
     string GetElementSymbol(SkylanderElement element);
 
