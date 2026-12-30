@@ -102,7 +102,7 @@ skylandertools-cli Spyro.sky --displayname --nickname --series --json
 | Key | What it lists | Entries |
 | --- | --- | --- |
 | `skylanders`, `items`, `traps`, `vehicles`, `creationCrystals` | All figures with their ids, names, element, kind and variants, also unreleased and digital ones. Vehicles have their mods | 723 |
-| `upgrades`, `wowPows` | All upgrades with their name and what they do: basic ones, both paths, Soul Gem, Sky-Chi and Wow Pow | 2,149 |
+| `upgrades`, `wowPows` | All upgrades with their name and what they do: basic ones, both paths, Soul Gem, Sky-Chi and Wow Pow | 2,171 |
 | `quests`, `heroicChallenges` | Quests with their goal, and the Heroic Challenges | 222 |
 | `hats`, `trinkets`, `vehicleCosmetics` | Everything to put on a Skylander or a vehicle | 490 |
 | `villains` | The villains that a trap can hold | 46 |
@@ -162,7 +162,7 @@ for game in database["games"]:
         print(game["name"], figure["id"], figure["variantId"], figure["displayName"])
 ```
 
-Still missing are the upgrades of Donkey Kong and Bowser and the parts that came with updates of Imaginators. If you know them or find a mistake, please [open an issue](https://github.com/Der-Floh/SkylanderTools/issues/new).
+Still missing are the parts that came with updates of Imaginators. If you know them or find a mistake, please [open an issue](https://github.com/Der-Floh/SkylanderTools/issues/new).
 
 ## Building from source
 

@@ -11309,6 +11309,62 @@
                     "soulGem": { "name": "Storm of the Seas", "description": "Hold down Attack 2 while not using the Jetpack to summon a powerful lightning storm!" }
                 },
                 {
+                    "ids": [3423],
+                    "base": [
+                        { "name": "Bongo Barrel", "description": "Press Attack 3 rapidly to slam your barrel down and use it as a Bongo, use your bongos to damage nearby enemies. When you stop, your Bongo will continue to play for a short time." },
+                        { "name": "Super Donkey Kong", "description": "Hold Attack 1 to enter Super Donkey Kong mode. When in Super Donkey Kong mode press Attack 3 to stomp and Attack 2 to do a barrel roll!" },
+                        { "name": "Barrels of Fun", "description": "Charge up Attack 2 and release to be put into an arrow barrel. While in the barrel you'll be able to aim around the level and shoot yourself causing an explosion where you land." },
+                        { "name": "Old School", "description": "Tap Attack 3 in Super Donkey Kong mode to cause ladders and girders to fall from the sky." }
+                    ],
+                    "pathA": {
+                        "name": "Powder Keg Power",
+                        "description": "Bring in some explosive tactics to help defeat enemies!",
+                        "upgrades": [
+                            { "name": "Boom Barrels", "description": "Tapping Attack 2 will now throw explosive barrels!" },
+                            { "name": "Explosive Landing", "description": "Charge up Attack 2 and release to be shot around in a barrel. At the end of the move you'll now trigger a big explosion." },
+                            { "name": "Bongo Blast!", "description": "Press Attack 3 rapidly to start playing the Bongos. Bongos that are left behind now explode!" }
+                        ]
+                    },
+                    "pathB": {
+                        "name": "Pointy Preperations",
+                        "description": "Upgrade all of your barrels with metal spikes to roll over enemies!",
+                        "upgrades": [
+                            { "name": "Spikey Barrels", "description": "Tapping Attack 2 will now throw spikey barrels! Also, Super Donkey Kong mode will use spiked barrels to attack enemies!" },
+                            { "name": "Barrel Rolled", "description": "Hold Attack 1 to enter Super Donkey Kong mode. Press Attack 2 while in Super Donkey Kong mode to roll over nearby enemies in a huge spiked barrel." },
+                            { "name": "Healthy Kong", "description": "Regenerate Health while in Super Donkey Kong mode." }
+                        ]
+                    },
+                    "soulGem": { "name": "Diddy You Call?", "description": "Tap Attack 3 to build up a power meter, when filled you will call in Diddy Kong to fly around on his jetpack and attack nearby enemies!" }
+                },
+                {
+                    "ids": [3424],
+                    "base": [
+                        { "name": "Molten Bowser", "description": "Press Attack 3 to become a fiery Bowser! Press Attack 1 to swipe at enemies with fiery claws or press Attack 2 to breathe out fire!" },
+                        { "name": "Shell Smash", "description": "Press Attack 1 to hit a nearby spinning koopa, causing them to spin around faster and do more damage." },
+                        { "name": "Red Koopa", "description": "Press Attack 2 to spawn a Red Koopa. Red Koopas home in on enemies while in their shell." },
+                        { "name": "Royal Authority", "description": "Press Attack 2 to spawn a koopa, this will also cause nearby koopas to stop spinning." }
+                    ],
+                    "pathA": {
+                        "name": "Koopa Commander",
+                        "description": "Use masterful battle tactics to cause your Koopas to do devastating damage to enemies!",
+                        "upgrades": [
+                            { "name": "Warp Pipe", "description": "Hold Attack 2 to summon a Warp Pipe which spawns Koopas." },
+                            { "name": "Koopa Paratroopa", "description": "Press Attack 2 to summon a Koopa Paratroopa. Flying AND homing!" },
+                            { "name": "Super Koopa Spin", "description": "Press Attack 1 to make nearby spinning Koopas spin even faster. You can now spin up Koopas even more, doing more damage to enemies!" }
+                        ]
+                    },
+                    "pathB": {
+                        "name": "Molten Monstrosity",
+                        "description": "Power up with new mighty lava attacks to make enemies feel the burn!",
+                        "upgrades": [
+                            { "name": "Molten Hammer", "description": "Press Attack 1 three times to do a massive lava slam attack." },
+                            { "name": "Bowser Bomb", "description": "Press Attack 3 to enter Molten Bowser mode causing an explosion and massive damage to enemies around you." },
+                            { "name": "Infinite Fire", "description": "Hold Attack 2 while in Molten Bowser mode to deliver a continuous stream of fire." }
+                        ]
+                    },
+                    "soulGem": { "name": "Molten Bones", "description": "Press Attack 3 to turn into Molten Bowser. Turning into Molten Bowser transforms all active Koopas into Molten Bones which do more damage to enemies!" }
+                },
+                {
                     "ids": [3425],
                     "base": [
                         { "name": "Put the Eye in Geyser", "description": "Press Attack 3 to unleash a geyser that pushes enemies back. Press Attack 3 again to end the geyser." },

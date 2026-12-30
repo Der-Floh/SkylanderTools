@@ -26,7 +26,7 @@ internal static class TestFigures
     public const ushort MagicCrystal = 680;
     public const ushort PrintedImaginator = 661;
     public const ushort AnvilRain = 200;
-    public const ushort DonkeyKong = 3423;
+    public const ushort Fusion = 4500;
 
     public static ISkylanderRepository Repository { get; } = new SkylanderRepository();
 

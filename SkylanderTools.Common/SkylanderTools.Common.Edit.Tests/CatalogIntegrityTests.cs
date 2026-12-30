@@ -156,15 +156,15 @@ public class CatalogIntegrityTests
     }
 
     [Fact]
-    public void Upgrades_AreKnownForEveryFigureExceptTheGuestStars()
+    public void Upgrades_AreKnownForEveryFigure()
     {
         var repository = SkyFileTestHelper.CreateRepository();
-        var figures = Entries.OfType<SkylanderEntry>().Where(entry => entry.Existence is SkyExistence.Normal).ToLookup(entry => repository.FindUpgrades(entry) is not null);
 
-        Assert.Equal(["Bowser", "Donkey Kong"], figures[false].Select(entry => entry.BaseName!).Distinct().Order());
-        Assert.All(figures[true], entry =>
+        Assert.All(Entries.OfType<SkylanderEntry>().Where(entry => entry.Existence is SkyExistence.Normal), entry =>
         {
-            var upgrades = repository.FindUpgrades(entry)!;
+            var upgrades = repository.FindUpgrades(entry);
+            Assert.NotNull(upgrades);
+
             var (baseCount, pathLength) = entry.SubType is SkylanderSubType.Swappable ? (3, 2) : (4, 3);
             Assert.Equal((baseCount, pathLength, pathLength), (upgrades.Base.Count, upgrades.PathA.Upgrades.Count, upgrades.PathB.Upgrades.Count));
             Assert.Equal(entry.Game is SkylanderGame.Imaginators, upgrades.SkyChi is not null);
