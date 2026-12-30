@@ -105,6 +105,7 @@ public abstract class SkyApplication(Action<IServiceCollection>? configurePlatfo
         {
             container.Loaded -= OnLoaded;
             OnStarted(services, args);
+            services.GetRequiredService<SetupViewModel>().OfferAtStart();
             _ = services.GetRequiredService<UpdateViewModel>().CheckAtStartAsync();
         }
     }

@@ -42,8 +42,8 @@ Both apps have a light and a dark theme, a compact or roomy layout and an adjust
 Nothing to install: [open the Editor in the browser](https://der-floh.github.io/SkylanderTools).
 
 - **Windows**: the files are not signed, so SmartScreen may stop the first start. More info → Run anyway continues.
-- **Linux**: make the AppImage executable before the first start (`chmod +x SkylanderTools.Editor-linux-x64.AppImage`). The apps run on glibc 2.28 and newer, controllers need 2.34 (e.g. Ubuntu 22.04 or Debian 12).
-- **Updates**: at start the apps look for a newer release on GitHub. On Windows, a copy installed with Setup.exe downloads it in the background and installs it when you close the app, or at once with Restart now. Any other copy shows a notice that opens the release's page. Settings → Updates turns both off.
+- **Linux**: make the AppImage executable before the first start (`chmod +x SkylanderTools.Editor-linux-x64.AppImage`). It then offers to install itself, without admin rights: it moves to `~/.local/bin` and gets a place in your app menu. Settings → Installation can do that later as well, and uninstalls the app again. The apps run on glibc 2.28 and newer, controllers need 2.34 (e.g. Ubuntu 22.04 or Debian 12).
+- **Updates**: at start the apps look for a newer release on GitHub. An AppImage, and on Windows a copy installed with Setup.exe, downloads it in the background and installs it when you close the app, or at once with Restart now. A portable copy on Windows shows a notice that opens the release's page instead. Settings → Updates turns both off.
 
 **Command line** (reads figures without the Editor): [Windows x64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-x64.zip) · [Windows ARM64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-arm64.zip) · [Linux x64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-x64.tar.gz) · [Linux ARM64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-arm64.tar.gz)
 

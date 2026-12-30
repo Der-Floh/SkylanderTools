@@ -1,9 +1,9 @@
 namespace SkylanderTools.Common.Avalonia.Service.UpdateServ;
 
-/// <summary>The installed copy of the app and, where its installer supports it, the means to replace itself with a newer release.</summary>
+/// <summary>The running copy of the app and, where that is possible, the means to replace itself with a newer release.</summary>
 public interface IAppInstallation
 {
-    /// <summary>Whether this copy can install newer releases by itself, as a copy installed with the Windows setup can.</summary>
+    /// <summary>Whether this copy can install newer releases by itself, as an AppImage and a copy installed with the Windows setup can.</summary>
     bool CanInstallUpdates { get; }
 
     /// <summary>The name of the release file this copy updates itself from, or <see langword="null"/> when it can't.</summary>
@@ -22,7 +22,7 @@ public interface IAppInstallation
     /// <exception cref="InvalidDataException">The file doesn't hold this app at that version.</exception>
     Task PrepareUpdateAsync(string releaseFilePath, string version, CancellationToken cancellationToken = default);
 
-    /// <summary>Starts the installer of the prepared update, which waits for the app to exit before it replaces it.</summary>
+    /// <summary>Installs the prepared update, at once or as soon as the app has exited.</summary>
     /// <param name="restart">Whether to start the new version once it is installed.</param>
     void InstallPreparedUpdate(bool restart);
 }

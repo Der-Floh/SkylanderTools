@@ -15,8 +15,8 @@ using SkylanderTools.Common.Avalonia.Service.UpdateServ;
 
 namespace SkylanderTools.Common.Avalonia.ViewModels;
 
-/// <summary>Shows the running version and looks for a newer release at start or when asked. A copy installed with the Windows
-/// setup downloads it and installs it when the app closes. Any other copy points it out with a notice that opens its page.</summary>
+/// <summary>Shows the running version and looks for a newer release at start or when asked. A copy that can
+/// update itself downloads it and installs it when the app closes. Any other copy points it out with a notice that opens its page.</summary>
 public sealed partial class UpdateViewModel : ViewModelBase
 {
     private readonly AppInfo _app;
@@ -105,6 +105,9 @@ public sealed partial class UpdateViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(IsUpdateReady))]
     private void Restart() => _updater.RestartToInstall();
 
+    [RelayCommand]
+    private void StopNotices() => CheckAtStart = false;
+
     partial void OnCheckAtStartChanged(bool value)
     {
         if (value != _settings.Current.Update.CheckAtStart)
@@ -175,9 +178,17 @@ public sealed partial class UpdateViewModel : ViewModelBase
     private void PointOut(AppRelease release, bool isReady)
     {
         if (isReady)
-            Notifications.ShowNotice(new UpdateReadyNoticeViewModel($"{_app.Name} {release.Version} installs when you close the app.", _updater.RestartToInstall), NotificationType.Success);
-        else
-            Notifications.ShowNotice(new UpdateNoticeViewModel($"{_app.Name} {release.Version} is out. You have {Version}.", () => OpenReleaseCommand.ExecuteAsync(null), () => CheckAtStart = false), NotificationType.Information);
+        {
+            Notifications.ShowNotice(
+                new NoticeViewModel("Update ready", $"{_app.Name} {release.Version} installs when you close the app.", new("Restart now", RestartCommand, IsMain: true), NoticeAction.Close("Later")),
+                NotificationType.Success);
+            return;
+        }
+
+        Notifications.ShowNotice(
+            new NoticeViewModel("Update available", $"{_app.Name} {release.Version} is out. You have {Version}.",
+                new("Open release", OpenReleaseCommand, IsMain: true), NoticeAction.Close("Dismiss"), new("Don't show again", StopNoticesCommand)),
+            NotificationType.Information);
     }
 
     private string DescribeReady(AppRelease release) => InstallAutomatically

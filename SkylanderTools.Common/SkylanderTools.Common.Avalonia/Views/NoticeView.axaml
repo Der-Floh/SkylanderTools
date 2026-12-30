@@ -4,8 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:SkylanderTools.Common.Avalonia.ViewModels"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="120"
-             x:Class="SkylanderTools.Common.Avalonia.Views.UpdateNoticeView"
-             x:DataType="vm:UpdateNoticeViewModel">
+             x:Class="SkylanderTools.Common.Avalonia.Views.NoticeView"
+             x:DataType="vm:NoticeViewModel">
 
     <!-- The notification area draws text with a template of its own, which would also change the labels of the buttons. -->
     <UserControl.DataTemplates>
@@ -15,13 +15,20 @@
     </UserControl.DataTemplates>
 
     <StackPanel Classes="notice">
-        <TextBlock Classes="title" Text="Update available"/>
+        <TextBlock Classes="title" Text="{Binding Title}"/>
         <TextBlock Text="{Binding Message}"/>
-        <WrapPanel Classes="actions">
-            <Button Content="Open release" Command="{Binding OpenCommand}" NotificationCard.CloseOnClick="True"/>
-            <Button Classes="text" Content="Dismiss" NotificationCard.CloseOnClick="True"/>
-            <Button Classes="text" Content="Don't show again" Command="{Binding DontShowAgainCommand}" NotificationCard.CloseOnClick="True"/>
-        </WrapPanel>
+        <ItemsControl ItemsSource="{Binding Actions}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Classes="actions"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:NoticeAction">
+                    <Button Classes.text="{Binding !IsMain}" Content="{Binding Label}" Command="{Binding Command}" NotificationCard.CloseOnClick="True"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </StackPanel>
 
 </UserControl>

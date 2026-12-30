@@ -190,6 +190,11 @@ jobs:
           runtime: ${{ matrix.runtime }}
           version: ${{ steps.version.outputs.value }}
 
+      - name: Verify AppImage
+        env:
+          APP_IMAGE: ${{ steps.pack.outputs.portable-path }}
+        run: xvfb-run --auto-servernum pwsh .github/scripts/check-start.ps1 "$APP_IMAGE"
+
       - name: Upload to release
         if: github.event_name == 'release'
         uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1

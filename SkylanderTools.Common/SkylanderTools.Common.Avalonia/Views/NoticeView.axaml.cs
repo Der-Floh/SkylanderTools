@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace SkylanderTools.Common.Avalonia.Views;
 
-public sealed partial class UpdateNoticeView : UserControl
+public sealed partial class NoticeView : UserControl
 {
-    public UpdateNoticeView() => InitializeComponent();
+    public NoticeView() => InitializeComponent();
 }

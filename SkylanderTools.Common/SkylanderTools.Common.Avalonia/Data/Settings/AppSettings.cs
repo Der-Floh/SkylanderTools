@@ -8,4 +8,5 @@ public sealed class AppSettings
     public AppearanceSettings Appearance { get; set; } = new();
     public WindowSettings Window { get; set; } = new();
     public UpdateSettings Update { get; set; } = new();
+    public SetupSettings Setup { get; set; } = new();
 }

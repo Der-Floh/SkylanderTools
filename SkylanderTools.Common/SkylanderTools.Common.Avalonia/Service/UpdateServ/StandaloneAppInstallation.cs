@@ -1,6 +1,6 @@
 namespace SkylanderTools.Common.Avalonia.Service.UpdateServ;
 
-/// <summary>A copy that no setup installed, such as a portable copy or an AppImage, which can't update itself.</summary>
+/// <summary>A copy that can't update itself, such as a portable one on Windows.</summary>
 public sealed class StandaloneAppInstallation : IAppInstallation
 {
     private const string NotInstalledMessage = "This copy of the app wasn't installed with its setup, so it can't update itself.";

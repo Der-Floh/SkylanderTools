@@ -21,7 +21,7 @@ public static class ServiceCollectionExtensions
     /// <param name="services">The service collection to add to.</param>
     public static IServiceCollection AddVirtualPortalServices(this IServiceCollection services)
     {
-        services.AddSingleton(new AppInfo { Name = "Virtual Skylander Portal", PackageName = "VirtualSkylanderPortal" });
+        services.AddSingleton(new AppInfo { Name = "Virtual Skylander Portal", PackageName = App.PackageName });
 
         services.AddSingleton<ISkylanderRepository, SkylanderRepository>();
         services.AddSingleton<ISkyFileFactory, SkyFileFactory>();

@@ -8,6 +8,8 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
+using CommunityToolkit.Mvvm.Input;
+
 using Microsoft.Extensions.DependencyInjection;
 
 using SkylanderTools.Common.Avalonia.Controls;
@@ -114,19 +116,24 @@ public sealed class AppContainerTests : IDisposable
         window.Close();
     }
 
-    [AvaloniaFact]
-    public async Task Notice_ShowsItsButtonsAndClosesWithThem()
+    [AvaloniaTheory]
+    [InlineData("Restart now", true)]
+    [InlineData("Later", false)]
+    public async Task Notice_ShowsItsButtonsAndClosesWithThem(string label, bool restarts)
     {
         var window = Show(new Border());
         var isRestarted = false;
 
-        _services.GetRequiredService<INotificationService>().ShowNotice(new UpdateReadyNoticeViewModel("Test App 1.1.0 installs later.", () => isRestarted = true), NotificationType.Success);
+        _services.GetRequiredService<INotificationService>().ShowNotice(
+            new NoticeViewModel("Update ready", "Test App 1.1.0 installs later.", new("Restart now", new RelayCommand(() => isRestarted = true), IsMain: true), NoticeAction.Close("Later")), NotificationType.Success);
         Dispatcher.UIThread.RunJobs();
         var card = window.GetVisualDescendants().OfType<NotificationCard>().Single();
         await WaitUntilItSlidIn(card);
-        Click(window, card.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Restart now")));
+        var button = card.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, label));
+        Assert.True(button.IsEffectivelyEnabled);
+        Click(window, button);
 
-        Assert.True(isRestarted);
+        Assert.Equal(restarts, isRestarted);
         Assert.True(card.IsClosing);
         window.Close();
     }

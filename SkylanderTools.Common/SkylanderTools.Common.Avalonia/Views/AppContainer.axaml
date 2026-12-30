@@ -10,11 +10,8 @@
         <DataTemplate DataType="vm:ConfirmDialogViewModel">
             <views:ConfirmDialogView/>
         </DataTemplate>
-        <DataTemplate DataType="vm:UpdateNoticeViewModel">
-            <views:UpdateNoticeView/>
-        </DataTemplate>
-        <DataTemplate DataType="vm:UpdateReadyNoticeViewModel">
-            <views:UpdateReadyNoticeView/>
+        <DataTemplate DataType="vm:NoticeViewModel">
+            <views:NoticeView/>
         </DataTemplate>
     </UserControl.DataTemplates>
 

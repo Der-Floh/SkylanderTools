@@ -11,6 +11,7 @@ using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.LifetimeServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.SettingsServ;
+using SkylanderTools.Common.Avalonia.Service.SetupServ;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
 using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
@@ -29,7 +30,7 @@ public static class ServiceCollectionExtensions
 #endif
 
     /// <summary>Registers the shared services and view models. The app adds its <see cref="AppInfo"/>, and the platform can
-    /// replace the storage and the update services.</summary>
+    /// replace the storage, the setup and the update services.</summary>
     /// <param name="services">The service collection to add to.</param>
     public static IServiceCollection AddCommonAvaloniaServices(this IServiceCollection services)
     {
@@ -61,8 +62,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IUpdateService, NoUpdateService>();
         services.AddSingleton<IAppInstallation, StandaloneAppInstallation>();
         services.AddSingleton<IAppUpdater, AppUpdater>();
+        services.AddSingleton<IAppSetup, NoAppSetup>();
 
         services.AddSingleton<UpdateViewModel>();
+        services.AddSingleton<SetupViewModel>();
         services.AddSingleton<SettingsViewModel>();
 
         return services;

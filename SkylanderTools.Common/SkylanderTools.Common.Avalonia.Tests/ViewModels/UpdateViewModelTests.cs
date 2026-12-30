@@ -40,8 +40,8 @@ public sealed class UpdateViewModelTests : IDisposable
         var viewModel = Create(new FakeUpdateService { NewerRelease = TestReleases.Newer });
 
         await viewModel.CheckAtStartAsync();
-        var notice = Assert.IsType<UpdateNoticeViewModel>(Assert.Single(Notifications.Notices));
-        await notice.OpenCommand.ExecuteAsync(null);
+        var notice = GetNotice();
+        notice.Actions.Single(action => action.Label == "Open release").Command.Execute(null);
 
         Assert.Equal("Test App 1.1.0 is out. You have 1.0.0.", notice.Message);
         Assert.Equal("Version 1.1.0 is out.", viewModel.StatusText);
@@ -55,7 +55,7 @@ public sealed class UpdateViewModelTests : IDisposable
         var viewModel = Create(updates);
         await viewModel.CheckAtStartAsync();
 
-        Assert.IsType<UpdateNoticeViewModel>(Assert.Single(Notifications.Notices)).DontShowAgainCommand.Execute(null);
+        GetNotice().Actions.Single(action => action.Label == "Don't show again").Command.Execute(null);
         await viewModel.CheckAtStartAsync();
 
         Assert.False(viewModel.CheckAtStart);
@@ -120,12 +120,12 @@ public sealed class UpdateViewModelTests : IDisposable
 
         await viewModel.CheckAtStartAsync();
 
-        var notice = Assert.IsType<UpdateReadyNoticeViewModel>(Assert.Single(Notifications.Notices));
+        var notice = GetNotice();
         Assert.Equal("Test App 1.1.0 installs when you close the app.", notice.Message);
         Assert.Single(updates.Downloads);
         Assert.True(viewModel.IsUpdateReady);
 
-        notice.RestartCommand.Execute(null);
+        notice.Actions.Single(action => action.Label == "Restart now").Command.Execute(null);
         Assert.Equal(1, Lifetime.CloseCount);
     }
 
@@ -138,7 +138,7 @@ public sealed class UpdateViewModelTests : IDisposable
 
         await viewModel.CheckAtStartAsync();
 
-        Assert.IsType<UpdateNoticeViewModel>(Assert.Single(Notifications.Notices));
+        Assert.Equal("Update available", GetNotice().Title);
         Assert.Empty(updates.Downloads);
         Assert.False(Settings.Current.Update.InstallAutomatically);
     }
@@ -150,7 +150,7 @@ public sealed class UpdateViewModelTests : IDisposable
 
         await viewModel.CheckAtStartAsync();
 
-        Assert.IsType<UpdateNoticeViewModel>(Assert.Single(Notifications.Notices));
+        Assert.Equal("Update available", GetNotice().Title);
         Assert.Equal("The download of version 1.1.0 failed: Connection reset.", viewModel.StatusText);
         Assert.True(viewModel.OpenReleaseCommand.CanExecute(null));
         Assert.False(viewModel.RestartCommand.CanExecute(null));
@@ -167,6 +167,8 @@ public sealed class UpdateViewModelTests : IDisposable
         Assert.Equal("Version 1.1.0 is downloaded. “Restart now” installs it.", viewModel.StatusText);
         Assert.True(viewModel.RestartCommand.CanExecute(null));
     }
+
+    private NoticeViewModel GetNotice() => Assert.IsType<NoticeViewModel>(Assert.Single(Notifications.Notices));
 
     private UpdateViewModel Create(FakeUpdateService updates, FakeAppInstallation? installation = null)
     {
