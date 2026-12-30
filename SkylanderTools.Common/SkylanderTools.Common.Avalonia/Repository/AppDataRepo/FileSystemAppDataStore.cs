@@ -14,8 +14,9 @@ public sealed class FileSystemAppDataStore : IAppDataStore
     }
 
     /// <summary>Keeps the documents of an app in the user's application data.</summary>
+    // Without DoNotVerify, a folder that doesn't exist yet comes back as an empty path.
     public static FileSystemAppDataStore CreateFor(string packageName)
-        => new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), packageName));
+        => new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), packageName));
 
     public async Task<byte[]?> ReadAsync(string key, CancellationToken cancellationToken = default)
     {
