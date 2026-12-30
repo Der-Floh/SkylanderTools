@@ -1,53 +1,28 @@
 # SkylanderTools
 
-Two apps for the figures of all six Skylanders games: an **Editor** for their save data, which also works with a real Portal of Power, and a **virtual portal** that puts figures into the RPCS3 emulator. The [database](#the-database) behind them is there for everyone who needs information about figures, upgrades, hats and more.
+Tools for the figures of all six Skylanders games. There are two so far:
+
+| [<img src="SkylanderTools.Editor/SkylanderTools.Editor/Assets/icon-x256.png" width="96" alt=""><br>SkylanderTools Editor](#skylandertools-editor) | [<img src="VirtualSkylanderPortal/VirtualSkylanderPortal/Assets/icon-x256.png" width="96" alt=""><br>Virtual Skylander Portal](#virtual-skylander-portal) |
+| :---: | :---: |
+| Edits the save data of figures, in files or on a real Portal of Power | Puts figures into the RPCS3 emulator, without a real portal |
+| [Windows, Linux](#download), [browser](https://der-floh.github.io/SkylanderTools) | [Windows, Linux](#download) |
+
+They have a light and a dark theme, a compact or roomy layout and an adjustable interface size, and installed copies keep themselves up to date. The [database](#the-database) behind them is there for everyone who needs information about figures, upgrades, hats and more, and a small [command line program](#command-line) reads figures for scripts.
+
+## SkylanderTools Editor
+
+Shows what a figure has stored and lets you change it. [Download it](#download) or [open it in the browser](https://der-floh.github.io/SkylanderTools).
 
 ![The SkylanderTools Editor showing the level, gold, hat and upgrade tree of a Spyro called Sparky](.github/_assets/Screenshot-SkylanderEditor.jpg)
-
-### [Open the Editor in the browser](https://der-floh.github.io/SkylanderTools) · [Download for Windows and Linux](#download) · [Database of all figures](#the-database)
-
-## Features
-
-### SkylanderTools Editor
 
 - **Skylanders**: experience, gold, hat, nickname, upgrades, quests, Heroic Challenges and play history. The upgrades are a tree as in the games, with their pictures and what each of them does.
 - **Limits that fit the figure**: it can reach the highest level of the game it came out with, and wear the hats up to that game. Advanced mode lifts these limits and also edits what a game counts by itself, such as quests and play times.
 - **SWAP Force figures**: both halves on one page, also of mixed ones such as Hoot Ranger.
 - **Traps** with their villains, **vehicles** with their mods, and **Creation Crystals** with the whole look, the voice and the powers of an Imaginator.
-- **Files and figures**: open `.sky` files, or read figures from a real Portal of Power over USB, several at once, and write your changes back to them.
+- **Files and figures**: open `.sky` files, or read figures from a [real Portal of Power](#using-a-real-portal-of-power) over USB, several at once, and write your changes back to them.
 - **In the browser** too, without installing anything. Your files stay on your device. Only a real portal needs the desktop app, because browsers have no access to it.
 
-### Virtual Skylander Portal
-
-- **Put figures on the portal** of RPCS3 with a click, by dragging them or with a controller. You don't need a real portal.
-- **Find figures** by name, element and kind for each game, and choose their variants.
-- **Combine SWAP Force figures** by picking another top or bottom.
-- **Keep the progress**: every figure has a [file of its own](#using-the-virtual-portal-with-rpcs3), which the game saves to and the Editor can open.
-
-![The Virtual Skylander Portal with the figures of Spyro's Adventure, three of which are on the portal](.github/_assets/Screenshot-VirtualPortal.jpg)
-
-Both apps have a light and a dark theme, a compact or roomy layout and an adjustable interface size, and tell you about new versions.
-
-## Download
-
-| | SkylanderTools Editor | Virtual Skylander Portal |
-| --- | --- | --- |
-| **Windows** x64 | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-x64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-x64-Portable.zip) | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-x64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-x64-Portable.zip) |
-| **Windows** ARM64 | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-arm64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-arm64-Portable.zip) | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-arm64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-arm64-Portable.zip) |
-| **Linux** x64 | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-linux-x64.AppImage) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-linux-x64.AppImage) |
-| **Linux** ARM64 | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-linux-arm64.AppImage) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-linux-arm64.AppImage) |
-
-<!-- On Windows, the setups are also on winget: `winget install Der_Floh.SkylanderTools.Editor` and `winget install Der_Floh.VirtualSkylanderPortal`. -->
-
-Nothing to install: [open the Editor in the browser](https://der-floh.github.io/SkylanderTools).
-
-- **Windows**: the files are not signed, so SmartScreen may stop the first start. More info → Run anyway continues.
-- **Linux**: make the AppImage executable before the first start (`chmod +x SkylanderTools.Editor-linux-x64.AppImage`). It then offers to install itself, without admin rights: it moves to `~/.local/bin` and gets a place in your app menu. Settings → Installation can do that later as well, and uninstalls the app again. The apps run on glibc 2.28 and newer, controllers need 2.34 (e.g. Ubuntu 22.04 or Debian 12).
-- **Updates**: at start the apps look for a newer release on GitHub. An AppImage, and on Windows a copy installed with Setup.exe, downloads it in the background and installs it when you close the app, or at once with Restart now. A portable copy on Windows shows a notice that opens the release's page instead. Settings → Updates turns both off.
-
-**Command line** (reads figures without the Editor): [Windows x64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-x64.zip) · [Windows ARM64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-arm64.zip) · [Linux x64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-x64.tar.gz) · [Linux ARM64](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-arm64.tar.gz)
-
-## Using a real Portal of Power
+### Using a real Portal of Power
 
 Put a figure on the portal and turn on **Portal mode** in the Editor. Save writes your changes to the figure. With several figures on the portal, a row at the top switches between them.
 
@@ -63,7 +38,18 @@ SUBSYSTEM=="usb", ATTRS{idVendor}=="1430", TAG+="uaccess"
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1430", TAG+="uaccess"
 ```
 
-## Using the virtual portal with RPCS3
+## Virtual Skylander Portal
+
+Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator. [Download it](#download) and [connect it to RPCS3](#using-it-with-rpcs3).
+
+![The Virtual Skylander Portal with the figures of Spyro's Adventure, three of which are on the portal](.github/_assets/Screenshot-VirtualPortal.jpg)
+
+- **Put figures on the portal** of RPCS3 with a click, by dragging them or with a controller. You don't need a real portal.
+- **Find figures** by name, element and kind for each game, and choose their variants.
+- **Combine SWAP Force figures** by picking another top or bottom.
+- **Keep the progress**: every figure has a [file of its own](#using-it-with-rpcs3), which the game saves to and the Editor can open.
+
+### Using it with RPCS3
 
 You need an RPCS3 build from October 10, 2026 or later, which is when its [portal server](https://github.com/RPCS3/rpcs3/pull/18960) was added.
 
@@ -78,9 +64,25 @@ Every figure is a `.sky` file, which the game saves its progress to and which th
 > [!NOTE]
 > On Linux, use the AppImage of RPCS3. The Flatpak runs in a sandbox that hides the portal server from other programs.
 
-## Using the command line
+## Download
 
-`skylandertools-cli` prints what a `.sky` file holds, for example for scripts and launchers:
+| | Windows x64 | Windows ARM64 | Linux x64 | Linux ARM64 |
+| --- | --- | --- | --- | --- |
+| **SkylanderTools Editor** | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-x64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-x64-Portable.zip) | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-arm64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-win-arm64-Portable.zip) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-linux-x64.AppImage) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/SkylanderTools.Editor-linux-arm64.AppImage) |
+| **Virtual Skylander Portal** | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-x64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-x64-Portable.zip) | [Setup.exe](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-arm64-Setup.exe) · [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-win-arm64-Portable.zip) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-linux-x64.AppImage) | [AppImage](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/VirtualSkylanderPortal-linux-arm64.AppImage) |
+| **Command line** | [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-x64.zip) | [zip](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-win-arm64.zip) | [tar.gz](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-x64.tar.gz) | [tar.gz](https://github.com/Der-Floh/SkylanderTools/releases/latest/download/skylandertools-cli-linux-arm64.tar.gz) |
+
+<!-- On Windows, the setups are also on winget: `winget install Der_Floh.SkylanderTools.Editor` and `winget install Der_Floh.VirtualSkylanderPortal`. -->
+
+The Editor also runs [in the browser](https://der-floh.github.io/SkylanderTools), without installing anything.
+
+- **Windows**: the files are not signed, so SmartScreen may stop the first start. More info → Run anyway continues.
+- **Linux**: make the AppImage executable before the first start (`chmod +x SkylanderTools.Editor-linux-x64.AppImage`). It then offers to install itself, without admin rights: it moves to `~/.local/bin` and gets a place in your app menu. Settings → Installation can do that later as well, and uninstalls the app again. The apps run on glibc 2.28 and newer, controllers need 2.34 (e.g. Ubuntu 22.04 or Debian 12).
+- **Updates**: at start the apps look for a newer release on GitHub. An AppImage, and on Windows a copy installed with Setup.exe, downloads it in the background and installs it when you close the app, or at once with Restart now. A portable copy on Windows shows a notice that opens the release's page instead. Settings → Updates turns both off.
+
+## Command line
+
+`skylandertools-cli` prints what a `.sky` file holds without opening the Editor, for example for scripts and launchers:
 
 ```bash
 skylandertools-cli Spyro.sky --displayname --nickname --series --json
