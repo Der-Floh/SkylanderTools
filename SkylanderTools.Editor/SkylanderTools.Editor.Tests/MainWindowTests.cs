@@ -133,6 +133,37 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task Keys_DoTheSameAsTheButtons() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.HootLoopTop);
+        _files.Files["picked.sky"] = TestFigures.CreateDump(TestFigures.Spyro);
+        _files.PickedPaths = ["picked.sky"];
+        Press(window, PhysicalKey.O);
+        Assert.Equal("Spyro", viewModel.Document.Info?.Name);
+
+        var gold = GetField(window, "Gold");
+        gold.Focus();
+        gold.SelectAll();
+        window.KeyTextInput("4321");
+        Press(window, PhysicalKey.S, RawInputModifiers.Shift);
+        Assert.Equal(4321, ReadGold("copies/picked.sky"));
+        Assert.Equal(0, ReadGold("picked.sky"));
+        Press(window, PhysicalKey.S);
+        Assert.Equal(4321, ReadGold("picked.sky"));
+
+        Press(window, PhysicalKey.P);
+        Assert.True(viewModel.Document.IsPortalMode);
+
+        static void Press(MainWindow window, PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
+        {
+            window.KeyPressQwerty(key, RawInputModifiers.Control | modifiers);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        int ReadGold(string path) => Assert.IsType<SkylanderFile>(TestFigures.Serializer.Deserialize(_files.Files[path])).Gold;
+    });
+
+    [AvaloniaFact]
     public Task AnEmptiedNumberField_ShowsItsValueAgain() => RunAsync(async (window, viewModel, services) =>
     {
         services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;

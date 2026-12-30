@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using Avalonia.Platform.Storage;
 
 using Microsoft.Extensions.Logging.Abstractions;
@@ -15,6 +17,8 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
     private readonly FigureFileService _service;
+    private FilePickerSaveOptions? _saveOptions;
+    private IStorageFile? _pickedFile;
 
     public FigureFileServiceTests() => _service = new FigureFileService(this, NullLogger<FigureFileService>.Instance);
 
@@ -26,7 +30,11 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
 
     Task<IReadOnlyList<IStorageFile>> IStorageService.PickFilesAsync(FilePickerOpenOptions options) => Task.FromResult<IReadOnlyList<IStorageFile>>([]);
 
-    Task<IStorageFile?> IStorageService.PickSaveFileAsync(FilePickerSaveOptions options) => Task.FromResult<IStorageFile?>(null);
+    Task<IStorageFile?> IStorageService.PickSaveFileAsync(FilePickerSaveOptions options)
+    {
+        _saveOptions = options;
+        return Task.FromResult(_pickedFile);
+    }
 
     Task<IStorageFile?> IStorageService.GetFileAsync(string path) => Task.FromResult<IStorageFile?>(null);
 
@@ -61,6 +69,31 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
         Assert.Equal("Déjà_Vu.sky", first?.Name);
         Assert.Equal("Déjà_Vu (2).sky", second?.Name);
         Assert.Equal(Dump, File.ReadAllBytes(first!.LocalPath!));
+    }
+
+    [AvaloniaFact]
+    public async Task Export_WritesToThePickedFileOnly()
+    {
+        Directory.CreateDirectory(_folder);
+        var original = new FigureLocation("spyro.sky", Path.Combine(_folder, "spyro.sky"), File: null);
+        var pickedPath = Path.Combine(_folder, "backup.sky");
+        File.WriteAllText(pickedPath, "an older and longer file");
+        _pickedFile = await new Window().StorageProvider.TryGetFileFromPathAsync(pickedPath);
+
+        var copy = await _service.ExportAsync(Dump, original, "ignored");
+
+        Assert.Equal(("spyro.sky", ".sky"), (_saveOptions?.SuggestedFileName, _saveOptions?.DefaultExtension));
+        Assert.Equal(("backup.sky", pickedPath), (copy?.Name, copy?.LocalPath));
+        Assert.Equal(Dump, File.ReadAllBytes(Assert.Single(Directory.GetFiles(_folder))));
+    }
+
+    [Fact]
+    public async Task Export_OfANewFigure_SuggestsItsName_AndCanBeCancelled()
+    {
+        Assert.Null(await _service.ExportAsync(Dump, location: null, "Déjà/Vu"));
+
+        Assert.Equal("Déjà_Vu.sky", _saveOptions?.SuggestedFileName);
+        Assert.False(Directory.Exists(_folder));
     }
 
     [Fact]

@@ -868,6 +868,16 @@
         <Setter Property="DockPanel.Dock" Value="Bottom"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Panel.app-icon">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow shared|TitleBarPanel">
+        <Setter Property="Spacing" Value="4"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow shared|AppBar Button.text, shared|AdaptivePanel.app.narrow shared|AppBar Button.tonal">
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="MinWidth" Value="40"/>
+    </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow ScrollViewer.body">
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
     </Style>

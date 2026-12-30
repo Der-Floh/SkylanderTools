@@ -36,6 +36,26 @@ public sealed partial class FigureDocumentViewModelTests
         Assert.True(_viewModel.HasBothHalves);
     }
 
+    [AvaloniaFact]
+    public async Task Export_WritesAFileForEveryHalf_EvenIfOneIsTakenOffMeanwhile()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.HootLoopTop);
+        PutOnPortal(TestFigures.FreeRangerBottom);
+        _files.BeforeSaving = () =>
+        {
+            if (_viewModel.HasBothHalves)
+                TakeOffPortal(1);
+            return Task.CompletedTask;
+        };
+
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(TestFigures.CreateDump(TestFigures.HootLoopTop), _files.Files["copies/Hoot Loop (Top).sky"]);
+        Assert.Equal(TestFigures.CreateDump(TestFigures.FreeRangerBottom), _files.Files["copies/Free Ranger (Bottom).sky"]);
+        Assert.Equal(["Exported to: copies/Hoot Loop (Top).sky and copies/Free Ranger (Bottom).sky"], _notifications.Messages);
+    }
+
     [AvaloniaTheory]
     [InlineData(TestFigures.HootLoopTop, "Hoot Loop (Top)", 4)]
     [InlineData(TestFigures.HootLoopBottom, "Hoot Loop (Bottom)", 1)]

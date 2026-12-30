@@ -44,7 +44,7 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     /// <summary>The figure that is shown.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Figure), nameof(HasBothHalves), nameof(Info), nameof(Editor), nameof(HasFigure), nameof(HasChanges), nameof(LocationText), nameof(StatusText))]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ResetCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ResetCommand), nameof(ExportCommand))]
     public partial OpenFigureViewModel? Current { get; set; }
 
     /// <summary>The content of the figure that is shown, or of the first half of a SWAP Force figure.</summary>
@@ -181,6 +181,9 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(HasChanges))]
     private Task Save() => RunGuardedAsync(SaveAsync, browserFireAndForget: true);
 
+    [RelayCommand(CanExecute = nameof(HasFigure))]
+    private Task Export() => RunGuardedAsync(ExportAsync, browserFireAndForget: true);
+
     [RelayCommand]
     private Task CopyWebCode(string webCode) => RunGuardedAsync(async () =>
     {
@@ -272,6 +275,29 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
 
         if (names.Count > 0)
             Notifications.ShowSuccess($"Saved {(newFile is null ? string.Empty : "to ")}{string.Join(" and ", names)}", "Saved", newFile is null ? null : () => _launcher.RevealFileAsync(newFile));
+    }
+
+    private async Task ExportAsync()
+    {
+        // The figure can be taken off the portal while the user picks a place, so its content has to be read before.
+        List<FigureLocation> copies = [];
+        foreach (var (dump, location, name) in Current!.Sessions.Select(CreateExport).ToList())
+        {
+            if (await _fileService.ExportAsync(dump, location, name) is not { } copy)
+                break;
+
+            copy.File?.Dispose();
+            copies.Add(copy);
+        }
+
+        if (copies.Count > 0)
+            Notifications.ShowSuccess(string.Join(" and ", copies.Select(copy => copy.LocalPath ?? copy.Name)), "Exported to", copies[0].LocalPath is { } path ? () => _launcher.RevealFileAsync(path) : null);
+    }
+
+    private (byte[] Dump, FigureLocation? Location, string Name) CreateExport(FigureSession session)
+    {
+        var snapshot = session.CreateSnapshot();
+        return (_serializer.Serialize(snapshot), session.Location, GetFileName(session, snapshot));
     }
 
     private void OnFigureChanged(object? sender, PropertyChangedEventArgs e)
