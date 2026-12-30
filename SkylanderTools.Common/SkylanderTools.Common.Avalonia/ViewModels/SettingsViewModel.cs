@@ -13,10 +13,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ISettingsService _settings;
     private readonly IAppearanceService _appearance;
 
-    public SettingsViewModel(AppInfo app, UpdateViewModel updates, ISettingsService settings, IAppearanceService appearance)
+    public SettingsViewModel(AppInfo app, SetupViewModel setup, UpdateViewModel updates, ISettingsService settings, IAppearanceService appearance)
     {
         _settings = settings;
         _appearance = appearance;
+        Setup = setup;
         Updates = updates;
         HasElementColors = app.HasElementColors;
         HasHats = app.HasHats;
@@ -28,6 +29,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedScale = Find(Scales, settings.Current.Appearance.ScalePercent);
         RemembersWindow = settings.Current.Window.RememberPlacement;
     }
+
+    public SetupViewModel Setup { get; }
 
     public UpdateViewModel Updates { get; }
 

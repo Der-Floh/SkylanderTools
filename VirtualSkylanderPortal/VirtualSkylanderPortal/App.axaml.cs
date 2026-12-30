@@ -16,6 +16,8 @@ namespace VirtualSkylanderPortal;
 /// <param name="configurePlatformServices">Registers the emulators and controllers that the current platform supports.</param>
 public sealed partial class App(Action<IServiceCollection>? configurePlatformServices) : SkyApplication(configurePlatformServices)
 {
+    public const string PackageName = "VirtualSkylanderPortal";
+
     private static readonly TimeSpan PortalCheckInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>Creates the application without platform services, for the designer.</summary>

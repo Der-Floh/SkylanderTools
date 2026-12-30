@@ -15,6 +15,8 @@ namespace SkylanderTools.Editor;
 /// <param name="configurePlatformServices">Registers the services that only the current platform offers.</param>
 public sealed partial class App(Action<IServiceCollection>? configurePlatformServices) : SkyApplication(configurePlatformServices)
 {
+    public const string PackageName = "SkylanderTools.Editor";
+
     /// <summary>Creates the application without platform services, for the designer.</summary>
     public App() : this(null) { }
 

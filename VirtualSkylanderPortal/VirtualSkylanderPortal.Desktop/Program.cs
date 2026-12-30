@@ -25,7 +25,7 @@ internal static class Program
     }
 
     // The designer looks for this method by its name.
-    public static AppBuilder BuildAvaloniaApp() => DesktopApp.Build(() => new App(AddPlatformServices));
+    public static AppBuilder BuildAvaloniaApp() => DesktopApp.Build(() => new App(AddPlatformServices), App.PackageName);
 
     private static void AddPlatformServices(IServiceCollection services)
     {

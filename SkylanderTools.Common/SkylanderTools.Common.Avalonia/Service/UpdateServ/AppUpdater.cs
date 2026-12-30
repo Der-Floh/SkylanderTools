@@ -66,9 +66,9 @@ public sealed class AppUpdater(
         {
             installation.InstallPreparedUpdate(_restartAfterInstall);
             _isInstallStarted = true;
-            logger.LogInformation("Installing update {Version} after exit, restart={Restart}", version, _restartAfterInstall);
+            logger.LogInformation("Installing update {Version}, restart={Restart}", version, _restartAfterInstall);
         }
-        catch (Exception ex) when (ex is IOException or Win32Exception or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
         {
             logger.LogError(ex, "The installer of update {Version} could not be started", version);
         }

@@ -51,6 +51,18 @@
                 </StackPanel>
             </Border>
 
+            <Border Classes="card" DataContext="{Binding Setup}" x:DataType="vm:SetupViewModel" IsVisible="{Binding IsAvailable}">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="section" Text="Installation"/>
+                    <TextBlock Text="{Binding StatusText}"/>
+                    <TextBlock Classes="help" Text="{Binding HelpText}"/>
+                    <WrapPanel Classes="actions">
+                        <Button Content="Install" Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}"/>
+                        <Button Classes="outlined" Content="Uninstall" Command="{Binding UninstallCommand}" IsVisible="{Binding IsInstalled}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <Border Classes="card" DataContext="{Binding Updates}">
                 <StackPanel Classes="form" x:DataType="vm:UpdateViewModel">
                     <TextBlock Classes="section" Text="Updates"/>

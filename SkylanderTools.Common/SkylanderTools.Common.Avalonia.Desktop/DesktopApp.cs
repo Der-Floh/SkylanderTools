@@ -1,9 +1,12 @@
+using System.Runtime.Versioning;
+
 using Avalonia;
 
 using Microsoft.Extensions.DependencyInjection;
 
 using SkylanderTools.Common.Avalonia.Extensions;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
+using SkylanderTools.Common.Avalonia.Service.SetupServ;
 using SkylanderTools.Common.Avalonia.Service.UpdateServ;
 
 using Velopack.Locators;
@@ -15,26 +18,40 @@ public static class DesktopApp
 {
     /// <summary>Sets up an app for Windows and Linux.</summary>
     /// <param name="createApp">Creates the app.</param>
-    public static AppBuilder Build(Func<Application> createApp)
+    /// <param name="packageName">The name by which a Linux desktop finds the app menu entry that a window belongs to.</param>
+    public static AppBuilder Build(Func<Application> createApp, string packageName)
         => AppBuilder.Configure(createApp)
             .UsePlatformDetect()
+            .With(new X11PlatformOptions { WmClass = packageName })
 #if DEBUG
             .WithDeveloperTools()
 #endif
             .UseSkyDefaults();
 
-    /// <summary>Registers the built-in pictures and the updates from GitHub.</summary>
+    /// <summary>Registers the built-in pictures, the updates from GitHub and what the running copy can do to install them and itself.</summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="pictures">The pictures that are built into the app.</param>
     public static IServiceCollection AddDesktopServices(this IServiceCollection services, IPictureStore pictures)
     {
         services.AddSingleton(pictures);
         services.AddSingleton<IUpdateService, GitHubUpdateService>();
-        if (OperatingSystem.IsWindows() && VelopackLocator.IsCurrentSet && VelopackLocator.Current.CurrentlyInstalledVersion is not null)
-        {
-            services.AddSingleton(VelopackLocator.Current);
+        if (!VelopackLocator.IsCurrentSet || VelopackLocator.Current is not { CurrentlyInstalledVersion: not null } locator)
+            return services;
+
+        services.AddSingleton(locator);
+        if (OperatingSystem.IsWindows())
             services.AddSingleton<IAppInstallation, VelopackAppInstallation>();
-        }
+        else if (OperatingSystem.IsLinux())
+            services.AddAppImage(locator);
         return services;
+    }
+
+    [SupportedOSPlatform("linux")]
+    private static void AddAppImage(this IServiceCollection services, IVelopackLocator locator)
+    {
+        services.AddSingleton(new AppImage(locator.RootAppDir!, Path.GetFullPath(Path.Combine(locator.AppContentDir!, "..", ".."))));
+        services.AddSingleton(UserFolders.Current);
+        services.AddSingleton<IAppInstallation, AppImageInstallation>();
+        services.AddSingleton<IAppSetup, AppImageSetup>();
     }
 }

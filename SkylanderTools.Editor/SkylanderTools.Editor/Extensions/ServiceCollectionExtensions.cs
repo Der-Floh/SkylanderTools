@@ -18,7 +18,7 @@ public static class ServiceCollectionExtensions
     /// <param name="services">The service collection to add to.</param>
     public static IServiceCollection AddEditorServices(this IServiceCollection services)
     {
-        services.AddSingleton(new AppInfo { Name = "SkylanderTools Editor", PackageName = "SkylanderTools.Editor", HasElementColors = true, HasHats = true });
+        services.AddSingleton(new AppInfo { Name = "SkylanderTools Editor", PackageName = App.PackageName, OpensFiles = true, HasElementColors = true, HasHats = true });
 
         services.AddSingleton<ISkylanderRepository, SkylanderRepository>();
         services.AddSingleton<ISkyFileSerializer, SkyFileSerializer>();
