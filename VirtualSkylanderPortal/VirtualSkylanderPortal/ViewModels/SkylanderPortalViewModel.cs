@@ -1,3 +1,5 @@
+using Avalonia.Controls.Notifications;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -5,6 +7,8 @@ using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Avalonia.Service.SettingsServ;
+using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
@@ -19,6 +23,8 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 {
     private readonly IVirtualPortalService _portalService;
     private readonly IFigureService _figureService;
+    private readonly ISettingsService _settingsService;
+    private bool _isExplainingBackgroundInput;
 
     /// <summary>Raised when other figures are on the portal than before.</summary>
     public event Action? FiguresChanged;
@@ -68,11 +74,13 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     public SkylanderPortalViewModel(
         IVirtualPortalService portalService,
         IFigureService figureService,
+        ISettingsService settingsService,
         INotificationService notificationService,
         ILogger<SkylanderPortalViewModel> logger) : base(notificationService, logger)
     {
         _portalService = portalService;
         _figureService = figureService;
+        _settingsService = settingsService;
         Places = [.. Enumerable.Range(0, portalService.PlaceCount).Select(index => new PortalPlaceViewModel(index, RemoveAsync, ToggleSwap))];
     }
 
@@ -91,7 +99,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
             var state = await _portalService.GetStateAsync();
             Show(state);
             if (!IsConnected)
-                Notifications.ShowSuccess("Figures that you put on the portal now show up in the game.", $"{state.PortalName} connected");
+                AnnounceConnection(state.PortalName);
             PortalName = state.PortalName;
             IsOffline = false;
         }
@@ -149,6 +157,28 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 
     [RelayCommand(CanExecute = nameof(IsSwapping))]
     private void CancelSwap() => Swap = null;
+
+    private void AnnounceConnection(string portalName)
+    {
+        var title = $"{portalName} connected";
+        if (_isExplainingBackgroundInput || _settingsService.Current.Controller.IsBackgroundInputExplained)
+        {
+            Notifications.ShowSuccess("Figures that you put on the portal now show up in the game.", title);
+            return;
+        }
+
+        _isExplainingBackgroundInput = true;
+        Notifications.ShowNotice(
+            new NoticeViewModel(title,
+                """
+                One more step if you play with a controller: open Configuration → Input/Output in RPCS3 and untick “Enable Background Input”.
+
+                Otherwise the game moves along while you choose a figure here. If the game has a custom configuration, change it there.
+                """,
+                NoticeAction.Close("Got it") with { IsMain = true }),
+            NotificationType.Information,
+            onClosed: () => _settingsService.Change(settings => settings.Controller.IsBackgroundInputExplained = true));
+    }
 
     private void ToggleSwap(PortalPlaceViewModel place, SwapForceHalf half) => Swap = Swap?.Place == place && Swap.Half == half ? null : CreateSwap(place, half);
 

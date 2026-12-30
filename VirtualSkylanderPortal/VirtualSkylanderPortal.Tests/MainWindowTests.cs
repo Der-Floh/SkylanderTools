@@ -294,17 +294,6 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
-    public Task WhatKeepsTheGameStill_IsToldOnce() => RunAsync(window =>
-    {
-        Refresh(window);
-
-        for (var i = 0; i < 4; i++)
-            Perform(ControllerAction.TogglePortalMode);
-
-        Assert.Contains("Enable Background Input", Assert.IsType<NoticeViewModel>(Assert.Single(_notifications.Notices)).Message, StringComparison.Ordinal);
-    });
-
-    [AvaloniaFact]
     public Task TheButtonOfTheSettings_OpensTheApp() => RunAsync(window =>
     {
         var settings = ViewModel(window).Settings;

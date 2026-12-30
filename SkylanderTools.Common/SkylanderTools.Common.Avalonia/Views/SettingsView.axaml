@@ -61,7 +61,7 @@
                         </DockPanel>
                         <TextBlock Classes="help" Text="Brings you from the game to the figures and back. The game sees this press as well."/>
                     </StackPanel>
-                    <TextBlock Classes="help" Text="To keep the game still while you choose a figure, open Settings → I/O in RPCS3 and untick “Enable Background Input”."/>
+                    <TextBlock Classes="help" Text="To keep the game still while you choose a figure, open Configuration → Input/Output in RPCS3 and untick “Enable Background Input”. If the game has a custom configuration, change it there."/>
                 </StackPanel>
             </Border>
 

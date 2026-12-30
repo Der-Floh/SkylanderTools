@@ -128,13 +128,34 @@ public sealed class AppContainerTests : IDisposable
             new NoticeViewModel("Update ready", "Test App 1.1.0 installs later.", new("Restart now", new RelayCommand(() => isRestarted = true), IsMain: true), NoticeAction.Close("Later")), NotificationType.Success);
         Dispatcher.UIThread.RunJobs();
         var card = window.GetVisualDescendants().OfType<NotificationCard>().Single();
-        await WaitUntilItSlidIn(card);
+        await AnimateUntilAsync(() => card.Opacity == 1);
         var button = card.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, label));
         Assert.True(button.IsEffectivelyEnabled);
         Click(window, button);
 
         Assert.Equal(restarts, isRestarted);
         Assert.True(card.IsClosing);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Notice_TellsThatTheUserHasClosedIt(bool withItsOwnButton)
+    {
+        var window = Show(new Border());
+        var isClosed = false;
+        _services.GetRequiredService<INotificationService>().ShowNotice(
+            new NoticeViewModel("RPCS3 connected", "One more step.", NoticeAction.Close("Got it")), NotificationType.Information, () => isClosed = true);
+        Dispatcher.UIThread.RunJobs();
+        var card = window.GetVisualDescendants().OfType<NotificationCard>().Single();
+        await AnimateUntilAsync(() => card.Opacity == 1);
+        Assert.False(isClosed);
+
+        Click(window, card.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "Got it") == withItsOwnButton));
+        await AnimateUntilAsync(() => isClosed);
+
+        Assert.True(isClosed);
         window.Close();
     }
 
@@ -196,15 +217,16 @@ public sealed class AppContainerTests : IDisposable
         return window;
     }
 
-    private static async Task WaitUntilItSlidIn(NotificationCard card)
+    private static async Task AnimateUntilAsync(Func<bool> condition)
     {
+        var ticks = 0;
         do
         {
             await Task.Delay(50, TestContext.Current.CancellationToken);
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             Dispatcher.UIThread.RunJobs();
         }
-        while (card.Opacity < 1);
+        while (!condition() && ++ticks < 100);
     }
 
     private static IEnumerable<string?> GetTexts(Window window) => window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text);

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 
-using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,7 +19,6 @@ namespace VirtualSkylanderPortal.ViewModels;
 /// <summary>The app's main view model: hosts the figures, the portal and the settings, and translates controller input.</summary>
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
-    private readonly INotificationService _notificationService;
     private readonly ISettingsService _settingsService;
     private readonly IWindowFocusService _focus;
     private readonly IReadOnlyList<IControllerService> _controllerServices;
@@ -38,7 +36,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ISettingsService settingsService,
         IWindowFocusService focus)
     {
-        _notificationService = notificationService;
         _settingsService = settingsService;
         _focus = focus;
         _controllerServices = [.. controllerServices];
@@ -61,7 +58,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             controller.InputReceived += OnControllerInput;
             if (controller.UnavailableReason is { } reason)
-                _notificationService.ShowWarning(reason, "Controller support unavailable");
+                notificationService.ShowWarning(reason, "Controller support unavailable");
         }
     }
 
@@ -212,22 +209,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         CloseSettings();
         _focus.Take();
-        ExplainOnce();
     }
 
     private void OnFocusLost(object? sender, EventArgs e) => Figures.Current.StopNavigation();
-
-    private void ExplainOnce()
-    {
-        if (_settingsService.Current.Controller.WasExplained || !Portal.IsConnected)
-            return;
-
-        _settingsService.Change(settings => settings.Controller.WasExplained = true);
-        _notificationService.ShowNotice(
-            new NoticeViewModel("Does the game move along?",
-                "It gets these inputs as well. To keep it still, open Settings → I/O in RPCS3 and untick “Enable Background Input”.", NoticeAction.Close("Got it")),
-            NotificationType.Information);
-    }
 
     private void SelectGame(int offset)
     {

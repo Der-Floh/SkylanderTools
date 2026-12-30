@@ -7,6 +7,8 @@ namespace SkylanderTools.Common.Avalonia.Testing;
 /// <summary>Collects the notifications instead of showing them.</summary>
 public sealed class FakeNotificationService : INotificationService
 {
+    private Action? _onNoticeClosed;
+
     public List<string> Messages { get; } = [];
 
     public List<object> Notices { get; } = [];
@@ -19,5 +21,12 @@ public sealed class FakeNotificationService : INotificationService
 
     public void ShowError(string message, string title = "Error") => Messages.Add($"{title}: {message}");
 
-    public void ShowNotice(object notice, NotificationType type) => Notices.Add(notice);
+    public void ShowNotice(object notice, NotificationType type, Action? onClosed = null)
+    {
+        Notices.Add(notice);
+        _onNoticeClosed = onClosed;
+    }
+
+    /// <summary>Does what happens when the user closes the last notice.</summary>
+    public void CloseNotice() => _onNoticeClosed?.Invoke();
 }

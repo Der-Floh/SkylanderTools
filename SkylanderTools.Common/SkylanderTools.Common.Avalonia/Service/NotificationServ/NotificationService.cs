@@ -35,11 +35,11 @@ public sealed class NotificationService(ILogger<NotificationService> logger) : I
 
     public void ShowError(string message, string title = "Error") => ShowMessage(NotificationType.Error, title, message, onClick: null);
 
-    public void ShowNotice(object notice, NotificationType type)
+    public void ShowNotice(object notice, NotificationType type, Action? onClosed = null)
     {
         ArgumentNullException.ThrowIfNull(notice);
         logger.LogDebug("Notice: {Notice}", notice.GetType().Name);
-        Show(manager => manager.Show(notice, type, UntilClosed));
+        Show(manager => manager.Show(notice, type, UntilClosed, onClick: null, onClosed));
     }
 
     private void ShowMessage(NotificationType type, string title, string message, Action? onClick)

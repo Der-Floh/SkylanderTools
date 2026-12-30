@@ -55,14 +55,13 @@ Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator.
 You need an RPCS3 build from October 10, 2026 or later, which is when its [portal server](https://github.com/RPCS3/rpcs3/pull/18960) was added.
 
 1. In RPCS3, open **Manage → Network Services → Skylanders Portal IPC**, check **Enable Skylanders Portal Server** and restart RPCS3.
-2. Start the Virtual Skylander Portal. It connects to RPCS3 and shows the figures that are already on the emulated portal.
-3. Click a figure to put it on the portal and click it again to take it off, or drag it onto one of the places.
+2. If you play with a controller, open **Configuration → Input/Output** in RPCS3 and uncheck **Enable Background Input**. Otherwise the game moves along while you choose a figure. If the game has a custom configuration, change it there: right-click the game, choose **Change Custom Configuration** and open the tab **I/O**.
+3. Start the Virtual Skylander Portal. It connects to RPCS3 and shows the figures that are already on the emulated portal.
+4. Click a figure to put it on the portal and click it again to take it off, or drag it onto one of the places.
 
 To combine SWAP Force figures, click the top or the bottom of one on the portal and pick another half. You can also drag a second SWAP Force figure onto the half. Ctrl+F leads to the search.
 
 With a controller, press **Start** to come from the game to the figures, and press it again to go back to the game. B goes back as well, which is ○ on PlayStation and A on Nintendo controllers. The bar at the bottom shows what the other buttons do. In the settings, you can choose another button than Start.
-
-To keep the game still while you choose a figure, open **Settings → I/O** in RPCS3 and untick **Enable Background Input**. RPCS3 then ignores every controller while another window is in front of the game.
 
 Every figure is a `.sky` file, which the game saves its progress to and which the Editor can open. The files are in `%AppData%\VirtualSkylanderPortal\Figures` on Windows and in `~/.local/share/VirtualSkylanderPortal/Figures` on Linux.
 
