@@ -13,7 +13,7 @@
         <DockPanel>
             <shared:SvgIcon Source="{StaticResource AdvancedIcon}"/>
             <Button Classes="text" DockPanel.Dock="Right" Content="Turn off" Command="{Binding TurnOffCommand}"/>
-            <TextBlock Text="Advanced mode is on. You can now change values that the game normally counts by itself."/>
+            <TextBlock Text="Advanced mode is on. You can now edit everything, without the limits of the figure's game."/>
         </DockPanel>
     </Border>
 

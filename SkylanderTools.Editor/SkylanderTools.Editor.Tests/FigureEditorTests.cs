@@ -185,7 +185,7 @@ public class FigureEditorTests
     [Fact]
     public void Level_ShowsTheWayToTheNextOne()
     {
-        var editor = CreateSkylanderEditor(TestFigures.Spyro);
+        var editor = CreateSkylanderEditor(TestFigures.Chopscotch);
         editor.Figure.Experience = 1600;
 
         Assert.Equal(new LevelProgress(2, 0.5, "600 more to level 3"), editor.Level);
@@ -194,11 +194,42 @@ public class FigureEditorTests
         Assert.Equal(new LevelProgress(20, 1, "Highest level"), editor.Level);
     }
 
+    [Theory]
+    [InlineData(TestFigures.Spyro, 10, 33000u, "Spyro’s Adventure")]
+    [InlineData(TestFigures.HotHead, 15, 98535u, "Giants")]
+    public void Level_EndsWithTheGameOfTheFigureUnlessAdvancedModeIsOn(ushort characterId, int maxLevel, uint maxExperience, string game)
+    {
+        const uint overallMaxExperience = 199535;
+        var advancedMode = new AdvancedModeViewModel();
+        var editor = CreateSkylanderEditor(characterId, advancedMode);
+        AssertMarks(maxLevel, maxExperience);
+
+        editor.Figure.Experience = maxExperience;
+        Assert.Equal(new LevelProgress(maxLevel, 1, $"Highest level in {game}"), editor.Level);
+
+        advancedMode.IsOn = true;
+        AssertMarks(20, overallMaxExperience);
+        Assert.EndsWith($" more to level {maxLevel + 1}", editor.Level.NextLevelText, StringComparison.Ordinal);
+
+        editor.Figure.Experience = overallMaxExperience;
+        Assert.Equal(new LevelProgress(20, 1, "Highest level"), editor.Level);
+
+        advancedMode.IsOn = false;
+        AssertMarks(maxLevel, maxExperience);
+        Assert.Equal(new LevelProgress(20, 1, $"Above level {maxLevel}, the highest in {game}"), editor.Level);
+        Assert.Equal(overallMaxExperience, editor.Figure.Experience);
+
+        void AssertMarks(int count, uint last) => Assert.Equal((count, last), (editor.ExperienceMarks.Count, editor.ExperienceMarks[^1]));
+    }
+
     [Fact]
     public void Ring_FillsWithEveryPointAndStartsAgainWithEveryLevel()
     {
         var skylander = CreateSkylanderEditor(TestFigures.Spyro);
-        AssertRing(skylander, skylander.LevelStarts, 20, experience => skylander.Figure.Experience = experience);
+        AssertRing(skylander, skylander.LevelStarts, 10, experience => skylander.Figure.Experience = experience);
+
+        var sensei = CreateSkylanderEditor(TestFigures.Chopscotch);
+        AssertRing(sensei, sensei.LevelStarts, 20, experience => sensei.Figure.Experience = experience);
 
         var vehicle = new VehicleEditorViewModel(TestFigures.Create<VehicleFile>(TestFigures.JetStream), TestFigures.Catalog, new AdvancedModeViewModel());
         AssertRing(vehicle, vehicle.LevelStarts, 20, experience => vehicle.Figure.Experience = experience);
@@ -289,8 +320,8 @@ public class FigureEditorTests
     private static CreationCrystalEditorViewModel CreateCrystalEditor(ushort characterId)
         => new(TestFigures.Create<CreationCrystalFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());
 
-    private static SkylanderEditorViewModel CreateSkylanderEditor(ushort characterId)
-        => new(TestFigures.Create<SkylanderFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());
+    private static SkylanderEditorViewModel CreateSkylanderEditor(ushort characterId, AdvancedModeViewModel? advancedMode = null)
+        => new(TestFigures.Create<SkylanderFile>(characterId), TestFigures.Catalog, advancedMode ?? new AdvancedModeViewModel());
 
     private static void AssertRing(FigureEditorViewModel editor, IReadOnlyList<double> levelStarts, int maxLevel, Action<uint> setExperience)
     {

@@ -38,6 +38,7 @@
             <StackPanel Classes="no-matches" IsVisible="{Binding HasNoMatches}">
                 <TextBlock Classes="title" Text="Nothing found"/>
                 <TextBlock Classes="damp" Text="No hat matches your search and filters."/>
+                <TextBlock Classes="damp" Text="There are more in Advanced mode." IsVisible="{Binding IsLimited}"/>
                 <Button Classes="tonal" Content="Show all" Command="{Binding ShowAllCommand}"/>
             </StackPanel>
         </Panel>

@@ -81,7 +81,7 @@ public sealed class UpgradeTreeViewTests
 
     [AvaloniaTheory]
     [InlineData(TestFigures.Spyro, "Long Range Raze", "Flameball attacks travel farther.")]
-    [InlineData(TestFigures.DonkeyKong, "Upgrade 1", null)]
+    [InlineData(TestFigures.Fusion, "Upgrade 1", null)]
     public void AnUpgrade_SaysWhatItDoes(ushort characterId, string name, string? description)
     {
         var upgrade = Show(characterId, 1200).GetVisualDescendants().OfType<Button>().First();

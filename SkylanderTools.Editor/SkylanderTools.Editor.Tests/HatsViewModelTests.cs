@@ -1,5 +1,6 @@
 using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.ViewModels;
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Extensions;
 using SkylanderTools.Editor.Tests.Fakes;
@@ -12,12 +13,14 @@ namespace SkylanderTools.Editor.Tests;
 public sealed class HatsViewModelTests
 {
     private const string CowboyHat = "Cowboy Hat";
+    private const string BeetleHat = "Beetle Hat";
 
     private readonly SkylanderFile _figure = TestFigures.Create<SkylanderFile>(TestFigures.Spyro);
     private readonly FakeAppearanceService _appearance = new();
+    private readonly AdvancedModeViewModel _advancedMode = new() { IsOn = true };
     private readonly SkylanderEditorViewModel _editor;
 
-    public HatsViewModelTests() => _editor = new(_figure, TestFigures.CreateCatalog(_appearance), new AdvancedModeViewModel());
+    public HatsViewModelTests() => _editor = new(_figure, TestFigures.CreateCatalog(_appearance), _advancedMode);
 
     private HatsViewModel Hats => _editor.Hats;
 
@@ -106,6 +109,64 @@ public sealed class HatsViewModelTests
         AssertSelected(CowboyHat);
         Assert.Equal("Original 22", _editor.Hat.Selected?.Picture);
         Assert.Equal("Original 22", Find(CowboyHat).Option.Picture);
+    }
+
+    [Theory]
+    [InlineData(TestFigures.Spyro, "45 hats · more in Advanced mode", "Spyro’s Adventure")]
+    [InlineData(TestFigures.HotHead, "89 hats · more in Advanced mode", "Spyro’s Adventure", "Giants")]
+    [InlineData(TestFigures.BlastZoneTop, "147 hats · more in Advanced mode", "Spyro’s Adventure", "Giants", "SWAP Force")]
+    [InlineData(TestFigures.Chopscotch, "266 hats", "Spyro’s Adventure", "Giants", "SWAP Force", "Trap Team", "SuperChargers")]
+    public void WithoutAdvancedMode_TheHatsEndWithTheGameOfTheFigure(ushort characterId, string summary, params string[] games)
+    {
+        var editor = new SkylanderEditorViewModel(TestFigures.Create<SkylanderFile>(characterId), TestFigures.Catalog, new AdvancedModeViewModel());
+
+        Assert.Equal(summary, editor.Hats.Summary);
+        Assert.Equal(games, editor.Hats.Games.Tags.Select(tag => tag.Name));
+        Assert.Equal(games, editor.Hats.VisibleHats.Skip(1).Select(hat => hat.Option.Game?.Title).Distinct());
+        Assert.Equal(editor.Hats.VisibleHats.Select(hat => hat.Option), editor.Hat.Options);
+    }
+
+    [Fact]
+    public void WithoutAdvancedMode_AHatOfALaterGameStaysOn()
+    {
+        Find(BeetleHat).IsSelected = true;
+
+        _advancedMode.IsOn = false;
+        AssertSelected(BeetleHat);
+        Assert.Equal(["Spyro’s Adventure"], Hats.Games.Tags.Select(tag => tag.Name));
+        Assert.Equal([BeetleHat], Hats.VisibleHats.Skip(1).Where(hat => hat.Option.Game is not SkylanderGame.SpyrosAdventure).Select(hat => hat.Option.Name));
+
+        Find(CowboyHat).IsSelected = true;
+        Find(BeetleHat).IsSelected = true;
+        AssertSelected(BeetleHat);
+
+        _advancedMode.IsOn = true;
+        AssertSelected(BeetleHat);
+        Assert.Equal("266 hats", Hats.Summary);
+    }
+
+    [Fact]
+    public void AdvancedMode_KeepsTheSearchAndTheFilters()
+    {
+        var editor = new SkylanderEditorViewModel(TestFigures.Create<SkylanderFile>(TestFigures.HotHead), TestFigures.Catalog, _advancedMode);
+        foreach (var game in editor.Hats.Games.Tags.Where(tag => tag.Name is "Giants" or "Trap Team"))
+            game.IsSelected = true;
+        editor.Hats.SearchText = "helm";
+
+        _advancedMode.IsOn = false;
+        AssertGames(SkylanderGame.Giants);
+
+        _advancedMode.IsOn = true;
+        AssertGames(SkylanderGame.Giants);
+        editor.Hats.Games.Tags.Single(tag => tag.Name == "Trap Team").IsSelected = true;
+        AssertGames(SkylanderGame.Giants, SkylanderGame.TrapTeam);
+
+        void AssertGames(params SkylanderGame[] games)
+        {
+            Assert.Equal(games, editor.Hats.Games.Tags.Where(tag => tag.IsSelected).Select(tag => tag.Kind).Cast<SkylanderGame>());
+            Assert.Equal(games, editor.Hats.VisibleHats.Select(hat => hat.Option.Game).OfType<SkylanderGame>().Distinct());
+            Assert.All(editor.Hats.VisibleHats, hat => Assert.Contains("helm", hat.Option.Name, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     [Fact]

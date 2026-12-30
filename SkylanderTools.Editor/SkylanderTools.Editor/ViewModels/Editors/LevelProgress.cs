@@ -1,5 +1,8 @@
 using System.Globalization;
 
+using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Extensions;
+
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
 /// <summary>The level of a figure and how far it is on its way to the next one.</summary>
@@ -25,13 +28,21 @@ public sealed record LevelProgress(int Level, double NextLevelShare, string Next
     /// <param name="level">The level.</param>
     /// <param name="experience">The experience total.</param>
     /// <param name="levelStarts">The experience at which every level starts.</param>
-    public static LevelProgress Create(int level, uint experience, IReadOnlyList<double> levelStarts)
+    /// <param name="lastGame">The game that the levels end with, or <see langword="null"/> if no game has more of them.</param>
+    public static LevelProgress Create(int level, uint experience, IReadOnlyList<double> levelStarts, SkylanderGame? lastGame = null)
     {
         if (level >= levelStarts.Count)
-            return new(level, 1, "Highest level");
+            return new(level, 1, DescribeEnd(level, levelStarts.Count, lastGame));
 
         var (start, end) = (levelStarts[level - 1], levelStarts[level]);
         return new(level, (experience - start) / (end - start),
             string.Create(CultureInfo.InvariantCulture, $"{end - experience:N0} more to level {level + 1}"));
     }
+
+    private static string DescribeEnd(int level, int maxLevel, SkylanderGame? lastGame) => lastGame switch
+    {
+        null => "Highest level",
+        { } game when level > maxLevel => $"Above level {maxLevel}, the highest in {game.Title}",
+        { } game => $"Highest level in {game.Title}",
+    };
 }

@@ -8,28 +8,21 @@ using SkylanderTools.Editor.Service.FigureCatalogServ;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
-/// <summary>All hats to choose from, with a search and filters for the games they come from.</summary>
-public sealed partial class HatsViewModel : ObservableObject
+/// <summary>The hats to choose from, with a search and filters for the games they come from.</summary>
+/// <param name="selector">The choice of the figure's hat, which the dropdown shows as well.</param>
+/// <param name="catalog">Provides the symbols of the games.</param>
+public sealed partial class HatsViewModel(OptionSelectorViewModel selector, IFigureCatalogService catalog) : ObservableObject
 {
-    private readonly IReadOnlyList<OptionViewModel> _hats;
-    private readonly int _hatCount;
-
-    /// <param name="hats">The hats, and the choice to wear none.</param>
-    /// <param name="selector">The choice of the figure's hat, which the dropdown shows as well.</param>
-    /// <param name="catalog">Provides the symbols of the games.</param>
-    public HatsViewModel(IReadOnlyList<FigureOption> hats, OptionSelectorViewModel selector, IFigureCatalogService catalog)
-    {
-        _hats = [.. hats.Select(hat => new OptionViewModel(hat, selector))];
-        _hatCount = hats.Count(hat => hat.Game is not null);
-        Games = new([.. hats.Select(hat => hat.Game).OfType<SkylanderGame>().Distinct()
-            .Select(game => new FilterTagViewModel(game, game.Title, catalog.GetGameSymbol(game)))]);
-        VisibleHats = _hats;
-
-        Games.Changed += Refresh;
-    }
+    private readonly Dictionary<int, OptionViewModel> _tiles = [];
+    private IReadOnlyList<OptionViewModel> _hats = [];
 
     /// <summary>The filters by game.</summary>
-    public FilterGroupViewModel Games { get; }
+    [ObservableProperty]
+    public partial FilterGroupViewModel Games { get; private set; } = new([]);
+
+    /// <summary>Whether Advanced mode has more hats.</summary>
+    [ObservableProperty]
+    public partial bool IsLimited { get; private set; }
 
     /// <summary>The text to search for.</summary>
     [ObservableProperty]
@@ -38,7 +31,7 @@ public sealed partial class HatsViewModel : ObservableObject
     /// <summary>The hats that match the filters and the search.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoMatches))]
-    public partial IReadOnlyList<OptionViewModel> VisibleHats { get; private set; }
+    public partial IReadOnlyList<OptionViewModel> VisibleHats { get; private set; } = [];
 
     /// <summary>Whether the filters or the search can hide hats.</summary>
     public bool IsFiltered => Games.HasSelection || SearchText.Trim().Length > 0;
@@ -46,14 +39,26 @@ public sealed partial class HatsViewModel : ObservableObject
     public bool HasNoMatches => VisibleHats.Count == 0;
 
     /// <summary>How many hats are visible, as text.</summary>
-    public string Summary => IsFiltered ? $"{VisibleHats.Count(hat => hat.Option.Game is not null)} of {_hatCount} hats" : $"{_hatCount} hats";
-
-    /// <summary>Shows the hats in another design.</summary>
-    /// <param name="hats">The same hats in the same order.</param>
-    public void Replace(IReadOnlyList<FigureOption> hats)
+    public string Summary => (IsFiltered, IsLimited) switch
     {
-        foreach (var (hat, option) in _hats.Zip(hats))
-            hat.Option = option;
+        (true, _) => $"{CountHats(VisibleHats)} of {CountHats(_hats)} hats",
+        (_, true) => $"{CountHats(_hats)} hats · more in Advanced mode",
+        _ => $"{CountHats(_hats)} hats",
+    };
+
+    /// <summary>Offers other hats, or the same ones in another design.</summary>
+    /// <param name="hats">The hats, and the choice to wear none.</param>
+    /// <param name="lastGame">The game after which the hats are missing, or <see langword="null"/> if none are.</param>
+    public void Replace(IReadOnlyList<FigureOption> hats, SkylanderGame? lastGame)
+    {
+        _hats = [.. hats.Select(GetTile)];
+        IsLimited = lastGame is not null;
+
+        var selectedGames = Games.Tags.Where(tag => tag.IsSelected).Select(tag => tag.Kind).ToList();
+        Games = new([.. hats.Select(hat => hat.Game).OfType<SkylanderGame>().Distinct().Where(game => lastGame is null || game <= lastGame)
+            .Select(game => new FilterTagViewModel(game, game.Title, catalog.GetGameSymbol(game)) { IsSelected = selectedGames.Contains(game) })]);
+        Games.Changed += Refresh;
+        Refresh();
     }
 
     /// <summary>Drops all filters and the search.</summary>
@@ -63,6 +68,17 @@ public sealed partial class HatsViewModel : ObservableObject
         SearchText = string.Empty;
         Games.Clear();
     }
+
+    private OptionViewModel GetTile(FigureOption hat)
+    {
+        if (!_tiles.TryGetValue(hat.Id, out var tile))
+            return _tiles[hat.Id] = new(hat, selector);
+
+        tile.Option = hat;
+        return tile;
+    }
+
+    private static int CountHats(IEnumerable<OptionViewModel> hats) => hats.Count(hat => hat.Option.Game is not null);
 
     // To wear no hat is a choice in every game.
     private void Refresh()

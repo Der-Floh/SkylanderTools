@@ -163,12 +163,46 @@ public sealed class MainWindowTests
         Assert.Equal((1, 0), (figure.Level, ring.SweepAngle));
 
         Click(window, slider);
-        Assert.InRange(figure.Level, 10, 11);
+        Assert.InRange(figure.Level, 5, 6);
         Assert.Equal(viewModel.Document.Editor!.Level!.RingAngle, ring.SweepAngle);
         Assert.True(viewModel.Document.HasChanges);
 
         window.KeyPressQwerty(PhysicalKey.End, RawInputModifiers.None);
-        Assert.Equal((20, 360), (figure.Level, ring.SweepAngle));
+        Assert.Equal((10, 360), (figure.Level, ring.SweepAngle));
+    });
+
+    [AvaloniaFact]
+    public Task AdvancedMode_OpensTheLevelsAndHatsOfLaterGames() => RunAsync(async (window, viewModel, _) =>
+    {
+        await OpenAsync(viewModel, TestFigures.HotHead);
+        var editor = Assert.IsType<SkylanderEditorViewModel>(viewModel.Document.Editor);
+        AssertLimits(lastLevel: 15, "98,535", "89 hats · more in Advanced mode");
+
+        Click(window, GetVisible<SettingSwitch>(window).Single());
+        AssertLimits(lastLevel: 20, "199,535", "266 hats");
+        var laterHat = editor.Hat.Options[^1];
+        editor.Hat.Selected = laterHat;
+
+        Click(window, GetVisible<SettingSwitch>(window).Single());
+        Assert.Equal((20, 199535u), (editor.Figure.Level, editor.Figure.Experience));
+        Assert.Equal(laterHat, GetVisible<ComboBox>(window).Single().SelectedItem);
+        ShowPage(viewModel, EditorPage.Figure);
+        Assert.Contains("Above level 15, the highest in Giants", GetTexts(window));
+        Assert.Contains("98,535", GetTexts(window));
+
+        void AssertLimits(int lastLevel, string maxExperience, string hats)
+        {
+            ShowPage(viewModel, EditorPage.Figure);
+            GetNumberSlider(window, "Experience").GetVisualDescendants().OfType<Slider>().Single().Focus();
+            window.KeyPressQwerty(PhysicalKey.End, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(lastLevel, editor.Figure.Level);
+            Assert.Contains(maxExperience, GetTexts(window));
+
+            ShowPage(viewModel, EditorPage.Hats);
+            Assert.Contains(hats, GetTexts(window));
+            Assert.Same(editor.Hat.Selected, GetVisible<ComboBox>(window).Single().SelectedItem);
+        }
     });
 
     [AvaloniaFact]
@@ -328,9 +362,10 @@ public sealed class MainWindowTests
     [AvaloniaTheory]
     [InlineData(1280)]
     [InlineData(420)]
-    public Task APage_IsAsItWasLeftWhenItIsShownAgain(int windowWidth) => RunAsync(async (window, viewModel, _) =>
+    public Task APage_IsAsItWasLeftWhenItIsShownAgain(int windowWidth) => RunAsync(async (window, viewModel, services) =>
     {
         window.Width = windowWidth;
+        services.GetRequiredService<AdvancedModeViewModel>().IsOn = true;
         await OpenAsync(viewModel, TestFigures.Spyro);
         ShowPage(viewModel, EditorPage.Hats);
         Click(window, GetVisible<FilterChip>(window).Single(chip => Equals(chip.Content, "Trap Team")));
