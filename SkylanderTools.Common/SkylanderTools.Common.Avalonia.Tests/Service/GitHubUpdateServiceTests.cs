@@ -75,6 +75,14 @@ public sealed class GitHubUpdateServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task FindNewerRelease_WhileOnlyPrereleasesAreOut_FindsNone()
+    {
+        using var service = Create(new StubHandler(HttpStatusCode.NotFound, """{"message":"Not Found"}"""));
+
+        Assert.Null(await service.FindNewerReleaseAsync(Token));
+    }
+
+    [Fact]
     public async Task FindNewerRelease_ListsItsFilesWithTheirChecksums()
     {
         const string release = """

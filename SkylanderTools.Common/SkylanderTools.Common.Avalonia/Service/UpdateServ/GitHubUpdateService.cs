@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -44,7 +45,7 @@ public sealed class GitHubUpdateService : IUpdateService, IDisposable
         if (!CanCheck)
             throw new InvalidOperationException("A development build has no version to compare with the releases.");
 
-        AppRelease newest;
+        AppRelease? newest;
         try
         {
             newest = await ReadNewestReleaseAsync(cancellationToken);
@@ -54,8 +55,8 @@ public sealed class GitHubUpdateService : IUpdateService, IDisposable
             throw new UpdateException(ex.Message, ex);
         }
 
-        _logger.LogInformation("Newest release: {Version}", newest.Version);
-        return IsNewer(newest.Version, CurrentVersion) ? newest : null;
+        _logger.LogInformation("Newest release: {Version}", newest?.Version);
+        return newest is not null && IsNewer(newest.Version, CurrentVersion) ? newest : null;
     }
 
     public async Task DownloadAsync(ReleaseAsset asset, string destinationPath, CancellationToken cancellationToken = default)
@@ -97,14 +98,17 @@ public sealed class GitHubUpdateService : IUpdateService, IDisposable
             throw new InvalidDataException($"The download of {asset.Name} doesn't match the checksum GitHub lists for it.");
     }
 
-    private async Task<AppRelease> ReadNewestReleaseAsync(CancellationToken cancellationToken)
+    private async Task<AppRelease?> ReadNewestReleaseAsync(CancellationToken cancellationToken)
     {
         using var timeout = CreateTimeout(ReleaseTimeout, cancellationToken);
         using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseUrl);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(GitHubJsonMediaType));
         using var response = await _http.SendAsync(request, timeout.Token);
-        response.EnsureSuccessStatusCode();
+        // GitHub's answer as long as only prereleases are out.
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
 
+        response.EnsureSuccessStatusCode();
         await using var content = await response.Content.ReadAsStreamAsync(timeout.Token);
         using var release = await JsonDocument.ParseAsync(content, cancellationToken: timeout.Token);
         return ReadRelease(release.RootElement);
