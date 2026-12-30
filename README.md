@@ -60,7 +60,7 @@ You need an RPCS3 build from October 10, 2026 or later, which is when its [porta
 
 To combine SWAP Force figures, click the top or the bottom of one on the portal and pick another half. You can also drag a second SWAP Force figure onto the half. Ctrl+F leads to the search.
 
-With a controller, press **Start** to come from the game to the figures, and Start or B (○ on PlayStation controllers) to go back to the game. The bar at the bottom shows what the other buttons do. In the settings, you can choose another button than Start.
+With a controller, press **Start** to come from the game to the figures, and press it again to go back to the game. B goes back as well, which is ○ on PlayStation and A on Nintendo controllers. The bar at the bottom shows what the other buttons do. In the settings, you can choose another button than Start.
 
 To keep the game still while you choose a figure, open **Settings → I/O** in RPCS3 and untick **Enable Background Input**. RPCS3 then ignores every controller while another window is in front of the game.
 
