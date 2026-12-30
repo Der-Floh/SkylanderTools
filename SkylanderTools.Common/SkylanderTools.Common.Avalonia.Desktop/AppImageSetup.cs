@@ -83,7 +83,20 @@ internal sealed class AppImageSetup : IAppSetup
     {
         var folder = Path.GetDirectoryName(_entryPath)!;
         return Directory.Exists(folder)
-            && Directory.EnumerateFiles(folder, $"*{DesktopEntry.Extension}").Where(path => path != _entryPath).Any(path => DesktopEntry.Starts(File.ReadLines(path), _appImage.Path));
+            && Directory.EnumerateFiles(folder, $"*{DesktopEntry.Extension}").Where(path => path != _entryPath).Any(StartsAppImage);
+    }
+
+    private bool StartsAppImage(string entryPath)
+    {
+        try
+        {
+            return DesktopEntry.Starts(File.ReadLines(entryPath), _appImage.Path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogDebug(ex, "The app menu entry {Entry} can't be read", entryPath);
+            return false;
+        }
     }
 
     private string GetContentPath(string extension) => Path.Combine(_appImage.ContentFolder, _app.PackageName + extension);

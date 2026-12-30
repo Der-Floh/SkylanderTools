@@ -61,6 +61,18 @@ public sealed class AppImageInstallationTests : IDisposable
     }
 
     [Fact]
+    public async Task ARestart_WorksAfterAnotherWindowHasInstalledTheUpdate()
+    {
+        await PrepareAsync("new");
+        File.Move(_appImage.GetHiddenSibling(".update"), _appImage.Path, overwrite: true);
+
+        _installation.InstallPreparedUpdate(restart: true);
+
+        Assert.Equal("new", ReadAppImage());
+        Assert.Single(_locator.Starts);
+    }
+
+    [Fact]
     public async Task AnUpdate_FollowsAnAppImageThatMovedMeanwhile()
     {
         await PrepareAsync("new");

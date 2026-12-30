@@ -52,14 +52,22 @@ internal sealed class AppImageInstallation(AppImage appImage, IVelopackLocator l
             return;
         }
 
-        // Only within a folder the file changes in one step, and the app can have moved since the download.
+        if (File.Exists(preparedPath))
+            ReplaceAppImage(preparedPath);
+        else
+            logger.LogInformation("Another window has already installed the update of {AppImage}", appImage.Path);
+
+        if (restart)
+            StartAfterExit();
+    }
+
+    // Only within a folder the file changes in one step, and the app can have moved since the download.
+    private void ReplaceAppImage(string preparedPath)
+    {
         var siblingPath = appImage.GetHiddenSibling(PreparedSuffix);
         if (siblingPath != preparedPath)
             File.Move(preparedPath, siblingPath, overwrite: true);
         File.Move(siblingPath, appImage.Path, overwrite: true);
-
-        if (restart)
-            StartAfterExit();
     }
 
     private void StartAfterExit()

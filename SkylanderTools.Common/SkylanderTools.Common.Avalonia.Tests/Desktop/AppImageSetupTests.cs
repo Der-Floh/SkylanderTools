@@ -108,6 +108,16 @@ public sealed class AppImageSetupTests : IDisposable
     }
 
     [Fact]
+    public void ABrokenEntryOfAnotherApp_IsIgnored()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Windows only lets admins create links.");
+        var folder = Directory.CreateDirectory(Path.GetDirectoryName(_entryPath)!).FullName;
+        File.CreateSymbolicLink(Path.Combine(folder, "uninstalled.desktop"), _folder.Combine("gone.desktop"));
+
+        Assert.True(_setup.CanInstall);
+    }
+
+    [Fact]
     public void TheEntry_EscapesUnusualPaths()
     {
         var entry = DesktopEntry.Create(["[Desktop Entry]", "Exec=app"], "/home/a \"b\"/50 % $x/`c`\\d.AppImage", "/icons/a b\\c.png", opensFiles: false);
