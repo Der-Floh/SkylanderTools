@@ -4,6 +4,7 @@ using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Service.AppearanceServ;
 using SkylanderTools.Common.Avalonia.Service.SettingsServ;
+using SkylanderTools.Common.Controller;
 
 namespace SkylanderTools.Common.Avalonia.ViewModels;
 
@@ -21,6 +22,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Updates = updates;
         HasElementColors = app.HasElementColors;
         HasHats = app.HasHats;
+        HasController = app.HasController;
 
         SelectedTheme = Find(Themes, settings.Current.Appearance.Theme);
         SelectedColors = Find(Colors, settings.Current.Appearance.Colors);
@@ -28,6 +30,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedDensity = Find(Densities, settings.Current.Appearance.Density);
         SelectedScale = Find(Scales, settings.Current.Appearance.ScalePercent);
         RemembersWindow = settings.Current.Window.RememberPlacement;
+        SelectedOpenButton = Find(OpenButtons, settings.Current.Controller.OpenButton);
     }
 
     public SetupViewModel Setup { get; }
@@ -37,6 +40,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     public bool HasElementColors { get; }
 
     public bool HasHats { get; }
+
+    public bool HasController { get; }
 
     public bool HasWindow { get; } = !OperatingSystem.IsBrowser();
 
@@ -50,6 +55,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public IReadOnlyList<Choice<int>> Scales { get; } =
         [.. new[] { 80, 90, AppearanceSettings.DefaultScalePercent, 110, 125, 150, 175, 200 }.Select(percent => new Choice<int>($"{percent} %", percent))];
+
+    public IReadOnlyList<Choice<ControllerButton>> OpenButtons { get; } =
+        [new("Start", ControllerButton.Start), new("Select", ControllerButton.Select), new("Left stick", ControllerButton.LeftStick), new("Right stick", ControllerButton.RightStick)];
 
     [ObservableProperty]
     public partial Choice<AppTheme>? SelectedTheme { get; set; }
@@ -68,6 +76,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool RemembersWindow { get; set; }
+
+    /// <summary>The button of a controller that switches between the game and the app.</summary>
+    [ObservableProperty]
+    public partial Choice<ControllerButton>? SelectedOpenButton { get; set; }
 
     partial void OnSelectedThemeChanged(Choice<AppTheme>? value)
         => Apply(value, appearance => appearance.Theme, (appearance, theme) => appearance.Theme = theme);
@@ -88,6 +100,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         if (value != _settings.Current.Window.RememberPlacement)
             _settings.Change(settings => settings.Window.RememberPlacement = value);
+    }
+
+    partial void OnSelectedOpenButtonChanged(Choice<ControllerButton>? value)
+    {
+        if (value is not null && value.Value != _settings.Current.Controller.OpenButton)
+            _settings.Change(settings => settings.Controller.OpenButton = value.Value);
     }
 
     private void Apply<T>(Choice<T>? choice, Func<AppearanceSettings, T> read, Action<AppearanceSettings, T> write)

@@ -13,6 +13,9 @@ internal sealed class FakeFigureFileService : IFigureFileService
 
     public Func<Task> BeforeSaving { get; set; } = () => Task.CompletedTask;
 
+    /// <summary>The folder that the user picks for a copy, or <see langword="null"/> to cancel.</summary>
+    public string? ExportFolder { get; set; } = "copies";
+
     public bool IsFigureFile(string fileName) => fileName.EndsWith(".sky", StringComparison.Ordinal);
 
     public async Task<IReadOnlyList<FigureFile>> PickAsync(bool allowMultiple) => await Task.WhenAll(PickedPaths.Select(ReadAsync));
@@ -29,5 +32,17 @@ internal sealed class FakeFigureFileService : IFigureFileService
         var path = location?.LocalPath ?? $"{suggestedName}.sky";
         Files[path] = dump;
         return new FigureLocation(path, path, File: null);
+    }
+
+    public async Task<FigureLocation?> ExportAsync(byte[] dump, FigureLocation? location, string suggestedName)
+    {
+        await BeforeSaving();
+        if (ExportFolder is null)
+            return null;
+
+        var name = location?.Name ?? $"{suggestedName}.sky";
+        var path = $"{ExportFolder}/{name}";
+        Files[path] = dump;
+        return new FigureLocation(name, path, File: null);
     }
 }

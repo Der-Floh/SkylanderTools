@@ -3,10 +3,11 @@ namespace SkylanderTools.Common.Controller;
 /// <summary>What the user asked for with a controller.</summary>
 public enum ControllerAction
 {
-    /// <summary>Start or end the use of the app with the controller.</summary>
+    /// <summary>Start or end the use of the app with the controller. Comes when the button is let go, so that the app that gets the focus
+    /// then doesn't see the rest of the press.</summary>
     TogglePortalMode,
 
-    /// <summary>End the use of the app with the controller.</summary>
+    /// <summary>End the use of the app with the controller. Comes when the button is let go as well.</summary>
     ExitPortalMode,
 
     /// <summary>Move the selection up one row.</summary>

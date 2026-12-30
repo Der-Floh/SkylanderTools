@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 
 using SkylanderTools.Common.Avalonia.Testing;
+using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
@@ -17,15 +18,15 @@ namespace VirtualSkylanderPortal.Tests;
 public class SkylanderPortalViewModelTests
 {
     private readonly FakeVirtualPortal _portal = new();
+    private readonly FakeSettingsService _settings = new();
     private readonly FakeNotificationService _notifications = new();
     private readonly SkylanderPortalViewModel _viewModel;
 
     public SkylanderPortalViewModelTests()
-        => _viewModel = new SkylanderPortalViewModel(
-            _portal.CreateService(),
-            TestCatalog.Figures,
-            _notifications,
-            NullLogger<SkylanderPortalViewModel>.Instance);
+    {
+        _settings.Current.Controller.IsBackgroundInputExplained = true;
+        _viewModel = CreateViewModel();
+    }
 
     private IEnumerable<string?> ShownNames => _viewModel.Places.Select(place => place.Figure?.Name);
 
@@ -57,6 +58,39 @@ public class SkylanderPortalViewModelTests
         await _viewModel.RefreshAsync();
         Assert.False(_viewModel.IsOffline);
         Assert.Single(_notifications.Messages);
+    }
+
+    [Fact]
+    public async Task TheFirstConnection_TellsHowToKeepTheGameStill()
+    {
+        _settings.Current.Controller.IsBackgroundInputExplained = false;
+
+        await _viewModel.RefreshAsync();
+
+        var notice = Assert.IsType<NoticeViewModel>(Assert.Single(_notifications.Notices));
+        Assert.Equal("Fake connected", notice.Title);
+        Assert.Contains("untick “Enable Background Input”", notice.Message, StringComparison.Ordinal);
+        Assert.Empty(_notifications.Messages);
+
+        await ReconnectAsync();
+        Assert.Single(_notifications.Notices);
+        Assert.Single(_notifications.Messages);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task HowToKeepTheGameStill_IsToldUntilTheUserHasReadIt(bool isConfirmed)
+    {
+        _settings.Current.Controller.IsBackgroundInputExplained = false;
+        await _viewModel.RefreshAsync();
+        if (isConfirmed)
+            _notifications.CloseNotice();
+        _notifications.Notices.Clear();
+
+        await CreateViewModel().RefreshAsync();
+
+        Assert.Equal(isConfirmed, _notifications.Notices.Count == 0);
     }
 
     [Fact]
@@ -277,6 +311,17 @@ public class SkylanderPortalViewModelTests
             titles.Add(_viewModel.Swap?.Title);
         }
         Assert.Equal(["Pick a new top half for Hoot Loop", "Pick a new bottom half for Hoot Loop", "Pick a new top half for Free Ranger", "Pick a new bottom half for Free Ranger", null], titles);
+    }
+
+    private SkylanderPortalViewModel CreateViewModel()
+        => new(_portal.CreateService(), TestCatalog.Figures, _settings, _notifications, NullLogger<SkylanderPortalViewModel>.Instance);
+
+    private async Task ReconnectAsync()
+    {
+        _portal.IsOnline = false;
+        await _viewModel.RefreshAsync();
+        _portal.IsOnline = true;
+        await _viewModel.RefreshAsync();
     }
 
     private Task ToggleHootLoopAsync() => _viewModel.ToggleAsync(TestCatalog.Describe(TestCatalog.HootLoopTop, TestCatalog.HootLoopBottom));

@@ -18,8 +18,10 @@ using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.DependencyInjection;
 using SkylanderTools.Common.Avalonia.Repository.AppDataRepo;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
+using SkylanderTools.Common.Avalonia.Service.FocusServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Testing;
+using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Avalonia.Views;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
@@ -39,6 +41,8 @@ public sealed class MainWindowTests
 {
     private readonly FakeVirtualPortal _portal = new();
     private readonly FakeControllerService _controller = new();
+    private readonly FakeWindowFocusService _focus = new();
+    private readonly FakeNotificationService _notifications = new();
 
     [AvaloniaFact]
     public Task DraggingACardOntoAPlace_PutsTheFigureThere() => RunAsync(window =>
@@ -238,6 +242,80 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task AController_LeadsFromTheGameToTheApp_AndBack() => RunAsync(window =>
+    {
+        Refresh(window);
+        _focus.Leave();
+
+        Perform(ControllerAction.TogglePortalMode);
+        Assert.True(_focus.HasFocus);
+        Assert.Single(GetCards(window), IsHighlighted);
+
+        Perform(ControllerAction.ExitPortalMode);
+        Assert.False(_focus.HasFocus);
+        Assert.DoesNotContain(GetCards(window), IsHighlighted);
+    });
+
+    [AvaloniaFact]
+    public Task GoingBackToTheGameWithTheMouse_EndsTheUseOfTheController() => RunAsync(window =>
+    {
+        Perform(ControllerAction.TogglePortalMode);
+        _focus.Leave();
+
+        Perform(ControllerAction.Confirm);
+
+        Assert.Empty(_portal.Content);
+        Assert.DoesNotContain(GetCards(window), IsHighlighted);
+    });
+
+    [AvaloniaFact]
+    public Task WithoutAnEmulator_AControllerDoesNotOpenTheApp() => RunAsync(window =>
+    {
+        Refresh(window);
+        _portal.IsOnline = false;
+        Refresh(window);
+        _focus.Leave();
+
+        Perform(ControllerAction.TogglePortalMode);
+
+        Assert.False(_focus.HasFocus);
+        Assert.DoesNotContain(GetCards(window), IsHighlighted);
+    });
+
+    [AvaloniaFact]
+    public Task ASearchWithoutMatches_DoesNotStopAController() => RunAsync(window =>
+    {
+        ViewModel(window).Figures.Search.Text = "nobody";
+
+        Perform(ControllerAction.TogglePortalMode);
+
+        Assert.Empty(ViewModel(window).Figures.Search.Text);
+        Assert.Single(GetCards(window), IsHighlighted);
+    });
+
+    [AvaloniaFact]
+    public Task TheButtonOfTheSettings_OpensTheApp() => RunAsync(window =>
+    {
+        var settings = ViewModel(window).Settings;
+        Assert.Equal((true, ControllerButton.Start), (settings.HasController, _controller.OpenButton));
+
+        settings.SelectedOpenButton = settings.OpenButtons.Single(choice => choice.Value == ControllerButton.RightStick);
+
+        Assert.Equal(ControllerButton.RightStick, _controller.OpenButton);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(ControllerLayout.Xbox, "A X LB RB B")]
+    [InlineData(ControllerLayout.PlayStation, "× □ L1 R1 ○")]
+    [InlineData(ControllerLayout.Nintendo, "B Y L R A")]
+    public Task TheBar_NamesTheButtonsOfTheController(ControllerLayout layout, string expected) => RunAsync(window =>
+    {
+        Perform(ControllerAction.TogglePortalMode, layout);
+
+        Assert.Equal(expected, string.Join(' ', GetKeyHints(window)));
+    });
+
+    [AvaloniaFact]
     public Task AController_CanSwapAHalf() => RunAsync(window =>
     {
         PutOnPortal(window, "Boom Jet");
@@ -325,6 +403,22 @@ public sealed class MainWindowTests
 
         Click(window, Center(window, GetElementFilter(window, "Fire")));
         Assert.Equal(default, GetScroller(window).Offset);
+    });
+
+    [AvaloniaFact]
+    public Task CtrlF_LeadsToTheSearch_AndEscapeClearsIt() => RunAsync(window =>
+    {
+        var search = ViewModel(window).Figures.Search;
+
+        window.KeyPressQwerty(PhysicalKey.F, RawInputModifiers.Control);
+        window.KeyTextInput("bash");
+        Assert.Equal("bash", search.Text);
+        window.KeyPressQwerty(PhysicalKey.F, RawInputModifiers.Control);
+        window.KeyTextInput("camo");
+        Assert.Equal("camo", search.Text);
+
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Assert.Empty(search.Text);
     });
 
     [AvaloniaFact]
@@ -451,8 +545,9 @@ public sealed class MainWindowTests
             .AddSingleton<IAppDataStore, MemoryAppDataStore>()
             .AddSingleton<IPictureStore, EmptyPictureStore>()
             .AddSingleton<IVirtualPortalService>(_portal.CreateService())
-            .AddSingleton<INotificationService, FakeNotificationService>()
+            .AddSingleton<INotificationService>(_notifications)
             .AddSingleton<IControllerService>(_controller)
+            .AddSingleton<IWindowFocusService>(_focus)
             .BuildServiceProvider();
 
         var window = ActivatorUtilities.CreateInstance<MainWindow>(services);
@@ -463,6 +558,13 @@ public sealed class MainWindowTests
         test(window);
         window.Close();
         return Task.CompletedTask;
+    }
+
+    /// <summary>Looks for the emulator, as the app does all the time.</summary>
+    private static void Refresh(MainWindow window)
+    {
+        _ = ViewModel(window).Portal.RefreshAsync();
+        Dispatcher.UIThread.RunJobs();
     }
 
     private static void SelectGame(MainWindow window, SkylanderGame game)
@@ -497,9 +599,9 @@ public sealed class MainWindowTests
     private static IEnumerable<string?> GetKeyHints(MainWindow window)
         => window.GetVisualDescendants().OfType<TextBlock>().Where(text => text is { DataContext: KeyHint, Parent: Border, IsEffectivelyVisible: true }).Select(text => text.Text);
 
-    private void Perform(ControllerAction action)
+    private void Perform(ControllerAction action, ControllerLayout layout = ControllerLayout.Xbox)
     {
-        _controller.Perform(action);
+        _controller.Perform(action, layout);
         Dispatcher.UIThread.RunJobs();
     }
 

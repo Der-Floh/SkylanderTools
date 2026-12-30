@@ -16,14 +16,14 @@
                 <shared:AssetImage Name="FigurePicture" Picture="{Binding Document.Info?.Picture}"/>
             </Panel>
             <TextBlock Classes="app-name" Text="{Binding AppName}"/>
-            <Button Classes="tonal" Command="{Binding Document.PickFileCommand}" ToolTip.Tip="Open a figure file" AutomationProperties.Name="Open">
+            <Button Classes="tonal" Command="{Binding Document.PickFileCommand}" HotKey="Ctrl+O" ToolTip.Tip="Open a figure file (Ctrl+O)" AutomationProperties.Name="Open">
                 <StackPanel Classes="icon-label">
                     <shared:SvgIcon Source="{StaticResource OpenIcon}"/>
                     <TextBlock Classes="wide-only" Text="Open"/>
                 </StackPanel>
             </Button>
             <m3c:FilterChip Content="Portal mode" IsChecked="{Binding Document.IsPortalMode, Mode=OneWay}" Command="{Binding Document.TogglePortalModeCommand}"
-                            IsVisible="{Binding Document.IsPortalSupported}" ToolTip.Tip="Edit the figure on a USB portal">
+                            IsVisible="{Binding Document.IsPortalSupported}" HotKey="Ctrl+P" ToolTip.Tip="Edit the figure on a USB portal (Ctrl+P)">
                 <m3c:FilterChip.Icon>
                     <shared:SvgIcon Source="{StaticResource PortalIcon}"/>
                 </m3c:FilterChip.Icon>
@@ -35,7 +35,14 @@
                     <TextBlock Classes="wide-only" Text="Reset"/>
                 </StackPanel>
             </Button>
-            <Button shared:TitleBarPanel.Part="Trailing" Command="{Binding Document.SaveCommand}">
+            <Button shared:TitleBarPanel.Part="Trailing" Classes="text" Command="{Binding Document.ExportCommand}" HotKey="Ctrl+Shift+S"
+                    ToolTip.Tip="Save a copy wherever you like (Ctrl+Shift+S)" AutomationProperties.Name="Export">
+                <StackPanel Classes="icon-label">
+                    <shared:SvgIcon Source="{StaticResource ExportIcon}"/>
+                    <TextBlock Classes="wide-only" Text="Export"/>
+                </StackPanel>
+            </Button>
+            <Button shared:TitleBarPanel.Part="Trailing" Command="{Binding Document.SaveCommand}" HotKey="Ctrl+S" ToolTip.Tip="Save your changes (Ctrl+S)">
                 <StackPanel Classes="icon-label">
                     <shared:SvgIcon Source="{StaticResource SaveIcon}"/>
                     <TextBlock Text="Save"/>

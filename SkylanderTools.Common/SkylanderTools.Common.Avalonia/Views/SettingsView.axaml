@@ -51,6 +51,20 @@
                 </StackPanel>
             </Border>
 
+            <Border Classes="card" IsVisible="{Binding HasController}">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="section" Text="Controller"/>
+                    <StackPanel Spacing="4">
+                        <DockPanel Classes="choice">
+                            <TextBlock Text="Switch with"/>
+                            <ListBox Classes="segmented" ItemsSource="{Binding OpenButtons}" SelectedItem="{Binding SelectedOpenButton}"/>
+                        </DockPanel>
+                        <TextBlock Classes="help" Text="Brings you from the game to the figures and back. The game sees this press as well."/>
+                    </StackPanel>
+                    <TextBlock Classes="help" Text="To keep the game still while you choose a figure, open Configuration → Input/Output in RPCS3 and untick “Enable Background Input”. If the game has a custom configuration, change it there."/>
+                </StackPanel>
+            </Border>
+
             <Border Classes="card" DataContext="{Binding Setup}" x:DataType="vm:SetupViewModel" IsVisible="{Binding IsAvailable}">
                 <StackPanel Classes="form">
                     <TextBlock Classes="section" Text="Installation"/>

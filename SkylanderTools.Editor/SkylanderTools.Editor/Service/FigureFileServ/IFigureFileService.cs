@@ -29,4 +29,11 @@ public interface IFigureFileService
     /// <param name="suggestedName">The name of a new file, without its extension.</param>
     /// <returns>Where the figure was saved, or <see langword="null"/> if the user cancelled.</returns>
     Task<FigureLocation?> SaveAsync(byte[] dump, FigureLocation? location, string suggestedName);
+
+    /// <summary>Writes a copy of a figure to a place the user picks.</summary>
+    /// <param name="dump">The bytes to write.</param>
+    /// <param name="location">Where the figure came from, if from a file, whose name is suggested for the copy.</param>
+    /// <param name="suggestedName">The suggested name of the copy otherwise, without its extension.</param>
+    /// <returns>Where the copy is, or <see langword="null"/> if the user cancelled.</returns>
+    Task<FigureLocation?> ExportAsync(byte[] dump, FigureLocation? location, string suggestedName);
 }

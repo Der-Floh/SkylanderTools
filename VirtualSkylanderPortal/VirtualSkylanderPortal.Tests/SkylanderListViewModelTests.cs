@@ -24,7 +24,7 @@ public class SkylanderListViewModelTests
     public SkylanderListViewModelTests()
     {
         var service = _portal.CreateService();
-        _portalPanel = new SkylanderPortalViewModel(service, TestCatalog.Figures, new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
+        _portalPanel = new SkylanderPortalViewModel(service, TestCatalog.Figures, new FakeSettingsService(), new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
         _lists = new SkylanderListsViewModel(TestCatalog.Figures, new FakeAssetService(), _portalPanel);
         List.ColumnCount = 4;
     }

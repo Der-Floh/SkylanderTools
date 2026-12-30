@@ -25,6 +25,7 @@
     <controls:SvgIconSource x:Key="ElementIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/air.svg"/>
     <controls:SvgIconSource x:Key="EnemyIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/skull.svg"/>
     <controls:SvgIconSource x:Key="ExpandIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/keyboard_arrow_down.svg"/>
+    <controls:SvgIconSource x:Key="ExportIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/file_export.svg"/>
     <controls:SvgIconSource x:Key="ExtinguisherIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/fire_extinguisher.svg"/>
     <controls:SvgIconSource x:Key="EyeIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/visibility.svg"/>
     <controls:SvgIconSource x:Key="FallIcon" Outlined="avares://SkylanderTools.Common.Avalonia/Assets/Icons/Material/falling.svg"/>

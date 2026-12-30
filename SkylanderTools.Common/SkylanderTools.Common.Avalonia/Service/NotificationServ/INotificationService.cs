@@ -22,6 +22,9 @@ public interface INotificationService
     /// <param name="title">The title of the message.</param>
     void ShowError(string message, string title = "Error");
 
-    /// <summary>Shows a view model with buttons of its own, which stays until one of them closes it.</summary>
-    void ShowNotice(object notice, NotificationType type);
+    /// <summary>Shows a view model with buttons of its own, which stays until the user closes it.</summary>
+    /// <param name="notice">The view model.</param>
+    /// <param name="type">What kind of notice it is.</param>
+    /// <param name="onClosed">Runs when the user has closed the notice.</param>
+    void ShowNotice(object notice, NotificationType type, Action? onClosed = null);
 }

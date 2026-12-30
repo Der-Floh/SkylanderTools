@@ -14,15 +14,4 @@ public sealed class TopLevelProvider : ITopLevelProvider
     public TopLevel GetTopLevel()
         => _topLevel ?? throw new InvalidOperationException(
             "TopLevel has not been initialized. Ensure SetTopLevel is called after the root view is attached.");
-
-    /// <inheritdoc/>
-    public void ActivateMainWindow()
-    {
-        if (_topLevel is not Window window)
-            return;
-
-        if (window.WindowState == WindowState.Minimized)
-            window.WindowState = WindowState.Normal;
-        window.Activate();
-    }
 }

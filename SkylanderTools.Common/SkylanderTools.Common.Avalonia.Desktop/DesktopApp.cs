@@ -4,8 +4,10 @@ using Avalonia;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using SkylanderTools.Common.Avalonia.Desktop.Focus;
 using SkylanderTools.Common.Avalonia.Extensions;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
+using SkylanderTools.Common.Avalonia.Service.FocusServ;
 using SkylanderTools.Common.Avalonia.Service.SetupServ;
 using SkylanderTools.Common.Avalonia.Service.UpdateServ;
 
@@ -28,12 +30,19 @@ public static class DesktopApp
 #endif
             .UseSkyDefaults();
 
-    /// <summary>Registers the built-in pictures, the updates from GitHub and what the running copy can do to install them and itself.</summary>
+    /// <summary>Registers the built-in pictures, the focus of windows, the updates from GitHub and what the running copy can do to install them
+    /// and itself.</summary>
     /// <param name="services">The service collection to add to.</param>
     /// <param name="pictures">The pictures that are built into the app.</param>
     public static IServiceCollection AddDesktopServices(this IServiceCollection services, IPictureStore pictures)
     {
         services.AddSingleton(pictures);
+        services.AddSingleton<IWindowFocusService, WindowFocusService>();
+        if (OperatingSystem.IsWindows())
+            services.AddSingleton<IDesktopWindows, Win32DesktopWindows>();
+        else if (OperatingSystem.IsLinux())
+            services.AddSingleton<IDesktopWindows, X11DesktopWindows>();
+
         services.AddSingleton<IUpdateService, GitHubUpdateService>();
         if (!VelopackLocator.IsCurrentSet || VelopackLocator.Current is not { CurrentlyInstalledVersion: not null } locator)
             return services;

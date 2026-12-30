@@ -76,6 +76,35 @@ public sealed partial class FigureDocumentViewModelTests
         Assert.Equal("spyro.sky", _viewModel.LocationText);
     }
 
+    [AvaloniaFact]
+    public async Task Export_CopiesWhatIsShown_WhileTheFigureStaysUnsaved()
+    {
+        Assert.False(_viewModel.ExportCommand.CanExecute(null));
+        await _viewModel.OpenAsync("spyro.sky");
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+        Assert.Equal(_files.Files["spyro.sky"], _files.Files["copies/spyro.sky"]);
+
+        Skylander.Gold = 1234;
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(1234, Read("copies/spyro.sky").Gold);
+        Assert.Equal(0, Read("spyro.sky").Gold);
+        Assert.Equal("spyro.sky · not saved yet", _viewModel.LocationText);
+        Assert.Equal(["Exported to: copies/spyro.sky", "Exported to: copies/spyro.sky"], _notifications.Messages);
+    }
+
+    [AvaloniaFact]
+    public async Task Export_ThatIsCancelled_WritesNothing()
+    {
+        await _viewModel.OpenAsync("spyro.sky");
+        _files.ExportFolder = null;
+
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal(["spyro.sky", "trap.sky"], _files.Files.Keys);
+        Assert.Empty(_notifications.Messages);
+    }
+
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
@@ -317,6 +346,19 @@ public sealed partial class FigureDocumentViewModelTests
         Assert.Equal(99, ReadWritten(0).Gold);
         Assert.False(_viewModel.HasChanges);
         Assert.Equal(0, Read("spyro.sky").Gold);
+    }
+
+    [AvaloniaFact]
+    public async Task PortalMode_ExportsWithoutWritingToTheFigure()
+    {
+        ConnectPortal();
+        PutOnPortal(TestFigures.Spyro);
+        Skylander.Nickname = "Sparky";
+
+        await _viewModel.ExportCommand.ExecuteAsync(null);
+
+        Assert.Equal("Sparky", Read("copies/Sparky.sky").Nickname);
+        Assert.Empty(_portal.Written);
     }
 
     [AvaloniaFact]

@@ -18,4 +18,7 @@ public sealed record AppInfo
 
     /// <summary>Whether the app shows hats.</summary>
     public bool HasHats { get; init; }
+
+    /// <summary>Whether the app can be used with a controller.</summary>
+    public bool HasController { get; init; }
 }

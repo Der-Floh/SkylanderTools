@@ -66,18 +66,23 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
         if (location?.File is { } file && await TryWriteAsync(file, dump))
             return location;
 
-        var fileName = location?.Name ?? Sanitize(suggestedName) + DefaultExtension;
+        var fileName = GetFileName(location, suggestedName);
         return OperatingSystem.IsBrowser()
-            ? await SaveToPickedFileAsync(dump, fileName)
+            ? await SaveToPickedFileAsync(dump, "Save Skylander File", fileName)
             : await SaveToDownloadsAsync(dump, fileName);
     }
 
-    private async Task<FigureLocation?> SaveToPickedFileAsync(byte[] dump, string fileName)
+    /// <inheritdoc/>
+    public Task<FigureLocation?> ExportAsync(byte[] dump, FigureLocation? location, string suggestedName)
+        => SaveToPickedFileAsync(dump, "Export Skylander File", GetFileName(location, suggestedName));
+
+    private async Task<FigureLocation?> SaveToPickedFileAsync(byte[] dump, string title, string fileName)
     {
         var file = await storageService.PickSaveFileAsync(new FilePickerSaveOptions
         {
-            Title = "Save Skylander File",
+            Title = title,
             SuggestedFileName = fileName,
+            DefaultExtension = DefaultExtension,
             FileTypeChoices = [FigureFileType],
         });
         if (file is null)
@@ -136,6 +141,8 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
             path = Path.Combine(folder, $"{name} ({suffix}){extension}");
         return path;
     }
+
+    private static string GetFileName(FigureLocation? location, string suggestedName) => location?.Name ?? Sanitize(suggestedName) + DefaultExtension;
 
     private static string Sanitize(string name)
         => string.Join("_", name.Split(Path.GetInvalidFileNameChars()));

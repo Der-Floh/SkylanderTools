@@ -15,4 +15,13 @@ addEventListener('beforeunload', event => {
         event.preventDefault();
 });
 
+// Without a figure or changes, the browser would save or open a page instead.
+addEventListener('keydown', event => {
+    if (event.ctrlKey && ['s', 'o'].includes(event.key.toLowerCase()))
+        event.preventDefault();
+});
+
 await runMain(mainAssemblyName, [location.href]);
+
+// Lets the keys work before the first click.
+document.getElementById('out').focus();
