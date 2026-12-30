@@ -13,7 +13,11 @@
         <shared:TitleBarPanel>
             <Image Classes="app-icon" Source="/Assets/icon-x256.png"/>
             <TextBlock Classes="app-name" Text="{Binding AppName}"/>
-            <TextBox Classes="search" Text="{Binding Figures.Search.Text}" PlaceholderText="Search Skylanders"/>
+            <TextBox Name="SearchBox" Classes="search" Text="{Binding Figures.Search.Text}" PlaceholderText="Search Skylanders" ToolTip.Tip="Search by name (Ctrl+F)">
+                <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Escape" Command="{Binding Figures.Search.ClearCommand}"/>
+                </TextBox.KeyBindings>
+            </TextBox>
             <Border shared:TitleBarPanel.Part="Trailing" Classes="connection" Classes.offline="{Binding Portal.IsOffline}" ToolTip.Tip="{Binding Portal.ConnectionText}">
                 <StackPanel Classes="icon-label">
                     <shared:SvgIcon Source="{StaticResource ConnectedIcon}" IsVisible="{Binding Portal.IsConnected}"/>

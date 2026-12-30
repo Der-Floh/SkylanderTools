@@ -27,6 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SkylanderTools.Common.Controller\SkylanderTools.Common.Controller.csproj" />
     <ProjectReference Include="..\SkylanderTools.Common.Core\SkylanderTools.Common.Core.csproj" />
   </ItemGroup>
 </Project>

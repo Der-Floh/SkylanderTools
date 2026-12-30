@@ -9,4 +9,5 @@ public sealed class AppSettings
     public WindowSettings Window { get; set; } = new();
     public UpdateSettings Update { get; set; } = new();
     public SetupSettings Setup { get; set; } = new();
+    public ControllerSettings Controller { get; set; } = new();
 }

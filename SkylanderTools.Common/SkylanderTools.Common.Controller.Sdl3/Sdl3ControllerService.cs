@@ -15,40 +15,43 @@ public sealed class Sdl3ControllerService : IControllerService
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(16);
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan RepeatDelay = TimeSpan.FromMilliseconds(400);
+    private static readonly TimeSpan RepeatInterval = TimeSpan.FromMilliseconds(100);
 
     // Wireless gamepads connect when a button is pressed, which isn't meant for the app.
     private static readonly TimeSpan IgnoredTimeAfterConnecting = TimeSpan.FromMilliseconds(500);
 
-    private static readonly IReadOnlyDictionary<SDL_GamepadButton, ControllerAction> ButtonActions = new Dictionary<SDL_GamepadButton, ControllerAction>
+    private static readonly IReadOnlyDictionary<ControllerButton, Input> OpenInputs = new Dictionary<ControllerButton, Input>
     {
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_START] = ControllerAction.TogglePortalMode,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_BACK] = ControllerAction.TogglePortalMode,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_STICK] = ControllerAction.TogglePortalMode,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_STICK] = ControllerAction.TogglePortalMode,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST] = ControllerAction.ExitPortalMode,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH] = ControllerAction.Confirm,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST] = ControllerAction.NextVariant,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH] = ControllerAction.SwapHalf,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER] = ControllerAction.PreviousGame,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER] = ControllerAction.NextGame,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP] = ControllerAction.MoveUp,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN] = ControllerAction.MoveDown,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_LEFT] = ControllerAction.MoveLeft,
-        [SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_RIGHT] = ControllerAction.MoveRight,
+        [ControllerButton.Start] = new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_START),
+        [ControllerButton.Select] = new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_BACK),
+        [ControllerButton.LeftStick] = new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_STICK),
+        [ControllerButton.RightStick] = new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_STICK),
     };
 
-    private static readonly IReadOnlyDictionary<(SDL_GamepadAxis Axis, bool IsPositive), ControllerAction> AxisActions = new Dictionary<(SDL_GamepadAxis, bool), ControllerAction>
+    private static readonly IReadOnlyDictionary<Input, ControllerAction> Actions = new Dictionary<Input, ControllerAction>(
+        OpenInputs.Values.Select(input => KeyValuePair.Create(input, ControllerAction.TogglePortalMode)))
     {
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX, false)] = ControllerAction.MoveLeft,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX, true)] = ControllerAction.MoveRight,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY, false)] = ControllerAction.MoveUp,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY, true)] = ControllerAction.MoveDown,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX, false)] = ControllerAction.MoveLeft,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX, true)] = ControllerAction.MoveRight,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, false)] = ControllerAction.MoveUp,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, true)] = ControllerAction.MoveDown,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true)] = ControllerAction.PreviousGame,
-        [(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, true)] = ControllerAction.NextGame,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST)] = ControllerAction.ExitPortalMode,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH)] = ControllerAction.Confirm,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST)] = ControllerAction.NextVariant,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH)] = ControllerAction.SwapHalf,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)] = ControllerAction.PreviousGame,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)] = ControllerAction.NextGame,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP)] = ControllerAction.MoveUp,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN)] = ControllerAction.MoveDown,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_LEFT)] = ControllerAction.MoveLeft,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_RIGHT)] = ControllerAction.MoveRight,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX, IsPositive: false)] = ControllerAction.MoveLeft,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX, IsPositive: true)] = ControllerAction.MoveRight,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY, IsPositive: false)] = ControllerAction.MoveUp,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY, IsPositive: true)] = ControllerAction.MoveDown,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX, IsPositive: false)] = ControllerAction.MoveLeft,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX, IsPositive: true)] = ControllerAction.MoveRight,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, IsPositive: false)] = ControllerAction.MoveUp,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, IsPositive: true)] = ControllerAction.MoveDown,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, IsPositive: true)] = ControllerAction.PreviousGame,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, IsPositive: true)] = ControllerAction.NextGame,
     };
 
     private readonly ILogger<Sdl3ControllerService> _logger;
@@ -57,7 +60,10 @@ public sealed class Sdl3ControllerService : IControllerService
     private readonly Task _pollTask = Task.CompletedTask;
 
     /// <inheritdoc/>
-    public event EventHandler<ControllerAction>? ActionPerformed;
+    public event EventHandler<ControllerInput>? InputReceived;
+
+    /// <inheritdoc/>
+    public ControllerButton OpenButton { get; set; }
 
     /// <inheritdoc/>
     public string? UnavailableReason { get; }
@@ -71,6 +77,7 @@ public sealed class Sdl3ControllerService : IControllerService
 
         try
         {
+            SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
             if (!SDL_Init(SDL_InitFlags.SDL_INIT_GAMEPAD))
             {
                 UnavailableReason = $"SDL failed to start: {SDL_GetError()}";
@@ -151,8 +158,9 @@ public sealed class Sdl3ControllerService : IControllerService
         if (handle is null)
             return;
 
-        _gamepads[id] = new Gamepad(handle);
-        _logger.LogInformation("Gamepad connected: {Id}", id);
+        var gamepad = new Gamepad(handle);
+        _gamepads[id] = gamepad;
+        _logger.LogInformation("Gamepad connected: {Id}, layout={Layout}", id, gamepad.Layout);
     }
 
     private void Disconnect(SDL_JoystickID id)
@@ -166,52 +174,69 @@ public sealed class Sdl3ControllerService : IControllerService
 
     private void Poll(Gamepad gamepad)
     {
-        var actions = ReadPressed(gamepad);
-        if (gamepad.TimeSinceConnecting.Elapsed < IgnoredTimeAfterConnecting)
-            return;
-
-        foreach (var action in actions)
-            ActionPerformed?.Invoke(this, action);
-    }
-
-    // Returns the actions of what wasn't pressed before, so that holding a button counts only once.
-    private static IReadOnlyList<ControllerAction> ReadPressed(Gamepad gamepad)
-    {
-        var actions = new List<ControllerAction>();
-        foreach (var (button, action) in ButtonActions)
+        foreach (var (input, action) in Actions)
         {
-            if (Changes(gamepad.PressedButtons, button, gamepad.IsPressed(button)))
-                actions.Add(action);
+            if (IsPerformed(gamepad, input, action) && (action != ControllerAction.TogglePortalMode || input == OpenInputs[OpenButton]))
+                InputReceived?.Invoke(this, new ControllerInput(action, gamepad.Layout));
         }
-        foreach (var (direction, action) in AxisActions)
-        {
-            var value = gamepad.GetPosition(direction.Axis);
-            if (Changes(gamepad.PressedDirections, direction, direction.IsPositive ? value > PressThreshold : value < -PressThreshold))
-                actions.Add(action);
-        }
-        return actions;
     }
 
-    private static bool Changes<T>(HashSet<T> pressed, T input, bool isPressed)
+    private static bool IsPerformed(Gamepad gamepad, Input input, ControllerAction action)
     {
-        if (isPressed)
-            return pressed.Add(input);
+        var now = gamepad.TimeSinceConnecting;
+        var actsOnRelease = action is ControllerAction.TogglePortalMode or ControllerAction.ExitPortalMode;
+        if (!gamepad.IsPressed(input))
+            return gamepad.Presses.Remove(input, out var last) && !last.IsIgnored && actsOnRelease;
 
-        pressed.Remove(input);
-        return false;
+        if (!gamepad.Presses.TryGetValue(input, out var press))
+        {
+            press = new Press(now < IgnoredTimeAfterConnecting, NextRepeat: now + RepeatDelay);
+            gamepad.Presses[input] = press;
+            return !press.IsIgnored && !actsOnRelease;
+        }
+
+        if (press.IsIgnored || now < press.NextRepeat
+            || action is not (ControllerAction.MoveUp or ControllerAction.MoveDown or ControllerAction.MoveLeft or ControllerAction.MoveRight))
+            return false;
+
+        gamepad.Presses[input] = press with { NextRepeat = now + RepeatInterval };
+        return true;
     }
+
+    /// <summary>A button, or a direction of a stick or trigger.</summary>
+    private readonly record struct Input(SDL_GamepadButton Button, SDL_GamepadAxis Axis, bool IsPositive)
+    {
+        public Input(SDL_GamepadButton button) : this(button, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_INVALID, IsPositive: false) { }
+
+        public Input(SDL_GamepadAxis axis, bool IsPositive) : this(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_INVALID, axis, IsPositive) { }
+    }
+
+    private readonly record struct Press(bool IsIgnored, TimeSpan NextRepeat);
 
     private sealed unsafe class Gamepad(SDL_Gamepad* handle) : IDisposable
     {
-        public Stopwatch TimeSinceConnecting { get; } = Stopwatch.StartNew();
+        private readonly Stopwatch _connected = Stopwatch.StartNew();
 
-        public HashSet<SDL_GamepadButton> PressedButtons { get; } = [];
+        public TimeSpan TimeSinceConnecting => _connected.Elapsed;
 
-        public HashSet<(SDL_GamepadAxis Axis, bool IsPositive)> PressedDirections { get; } = [];
+        /// <summary>What is held down right now.</summary>
+        public Dictionary<Input, Press> Presses { get; } = [];
 
-        public bool IsPressed(SDL_GamepadButton button) => SDL_GetGamepadButton(handle, button);
+        public ControllerLayout Layout { get; } = SDL_GetGamepadButtonLabel(handle, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH) switch
+        {
+            SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_CROSS => ControllerLayout.PlayStation,
+            SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_B => ControllerLayout.Nintendo,
+            _ => ControllerLayout.Xbox,
+        };
 
-        public short GetPosition(SDL_GamepadAxis axis) => SDL_GetGamepadAxis(handle, axis);
+        public bool IsPressed(Input input)
+        {
+            if (input.Axis == SDL_GamepadAxis.SDL_GAMEPAD_AXIS_INVALID)
+                return SDL_GetGamepadButton(handle, input.Button);
+
+            var position = SDL_GetGamepadAxis(handle, input.Axis);
+            return input.IsPositive ? position > PressThreshold : position < -PressThreshold;
+        }
 
         public void Dispose() => SDL_CloseGamepad(handle);
     }

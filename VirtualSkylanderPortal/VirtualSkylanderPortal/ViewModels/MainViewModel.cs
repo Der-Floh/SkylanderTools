@@ -1,13 +1,15 @@
 using System.ComponentModel;
 
+using Avalonia.Controls.Notifications;
 using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using SkylanderTools.Common.Avalonia.Data;
+using SkylanderTools.Common.Avalonia.Service.FocusServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
-using SkylanderTools.Common.Avalonia.Service.TopLevelServ;
+using SkylanderTools.Common.Avalonia.Service.SettingsServ;
 using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Controller;
 
@@ -19,7 +21,8 @@ namespace VirtualSkylanderPortal.ViewModels;
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly INotificationService _notificationService;
-    private readonly ITopLevelProvider _topLevelProvider;
+    private readonly ISettingsService _settingsService;
+    private readonly IWindowFocusService _focus;
     private readonly IReadOnlyList<IControllerService> _controllerServices;
     private readonly NavigationItemViewModel _settingsItem = new("Settings", "SettingsIcon");
 
@@ -32,10 +35,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SettingsViewModel settings,
         IEnumerable<IControllerService> controllerServices,
         INotificationService notificationService,
-        ITopLevelProvider topLevelProvider)
+        ISettingsService settingsService,
+        IWindowFocusService focus)
     {
         _notificationService = notificationService;
-        _topLevelProvider = topLevelProvider;
+        _settingsService = settingsService;
+        _focus = focus;
         _controllerServices = [.. controllerServices];
         AppName = app.Name;
         Figures = figures;
@@ -48,10 +53,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         // The search box is always there, but the settings would hide what it finds.
         Figures.Search.PropertyChanged += (_, _) => CloseSettings();
         Portal.PropertyChanged += OnPortalChanged;
+        Settings.PropertyChanged += OnSettingsChanged;
+        _focus.Lost += OnFocusLost;
 
+        ApplyOpenButton();
         foreach (var controller in _controllerServices)
         {
-            controller.ActionPerformed += OnControllerAction;
+            controller.InputReceived += OnControllerInput;
             if (controller.UnavailableReason is { } reason)
                 _notificationService.ShowWarning(reason, "Controller support unavailable");
         }
@@ -84,24 +92,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsSettingsOpen => SelectedItem == _settingsItem;
 
-    /// <summary>What the buttons of a controller do right now.</summary>
+    /// <summary>What the buttons of the controller in use do right now.</summary>
     public IReadOnlyList<KeyHint> ControllerHints => Portal.IsSwapping
-        ? [new("A", "Take this half"), new("X", "Next variant"), new("Y", "Next half"), new("B", "Cancel")]
+        ? [new(Keys.Confirm, "Take this half"), new(Keys.NextVariant, "Next variant"), new(Keys.SwapHalf, "Next half"), new(Keys.Exit, "Cancel")]
         :
         [
-            new("A", "Put on / take off"),
-            new("X", "Next variant"),
-            .. Portal.HasSwapForceFigure ? [new KeyHint("Y", "Swap a half")] : Array.Empty<KeyHint>(),
-            new("LB", "Previous game"),
-            new("RB", "Next game"),
-            new("B", "Done"),
+            new(Keys.Confirm, "Put on / take off"),
+            new(Keys.NextVariant, "Next variant"),
+            .. Portal.HasSwapForceFigure ? [new KeyHint(Keys.SwapHalf, "Swap a half")] : Array.Empty<KeyHint>(),
+            new(Keys.PreviousGame, "Previous game"),
+            new(Keys.NextGame, "Next game"),
+            new(Keys.Exit, "Done"),
         ];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ControllerHints))]
+    private partial ControllerKeys Keys { get; set; } = ControllerKeys.For(ControllerLayout.Xbox);
 
     /// <inheritdoc/>
     public void Dispose()
     {
+        _focus.Lost -= OnFocusLost;
         foreach (var controller in _controllerServices)
-            controller.ActionPerformed -= OnControllerAction;
+            controller.InputReceived -= OnControllerInput;
     }
 
     [RelayCommand]
@@ -132,19 +145,30 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(ControllerHints));
     }
 
-    private void OnControllerAction(object? sender, ControllerAction action)
-        => Dispatcher.UIThread.Post(() => Handle(action));
-
-    private void Handle(ControllerAction action)
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
-        var figures = Figures.Current;
+        if (e.PropertyName == nameof(SettingsViewModel.SelectedOpenButton))
+            ApplyOpenButton();
+    }
+
+    private void ApplyOpenButton()
+    {
+        foreach (var controller in _controllerServices)
+            controller.OpenButton = _settingsService.Current.Controller.OpenButton;
+    }
+
+    private void OnControllerInput(object? sender, ControllerInput input)
+        => Dispatcher.UIThread.Post(() => Handle(input));
+
+    private void Handle(ControllerInput input)
+    {
+        Keys = ControllerKeys.For(input.Layout);
+        var (action, figures) = (input.Action, Figures.Current);
         if (figures.HighlightedItem is not { } item)
         {
-            if (action == ControllerAction.TogglePortalMode && figures.StartNavigation())
-            {
-                CloseSettings();
-                _topLevelProvider.ActivateMainWindow();
-            }
+            // Without an emulator, the button is meant for some other game.
+            if (action == ControllerAction.TogglePortalMode && (_focus.HasFocus || Portal.IsConnected))
+                StartNavigation(figures);
             return;
         }
 
@@ -155,6 +179,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 break;
             case ControllerAction.TogglePortalMode or ControllerAction.ExitPortalMode:
                 figures.StopNavigation();
+                _focus.Return();
                 break;
             case ControllerAction.Confirm:
                 _ = figures.ToggleHighlightedAsync();
@@ -175,6 +200,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 figures.MoveHighlight(action);
                 break;
         }
+    }
+
+    private void StartNavigation(SkylanderListViewModel figures)
+    {
+        // Filters that are left without any figure would leave nothing to select.
+        if (!figures.StartNavigation())
+        {
+            figures.ShowAllCommand.Execute(null);
+            figures.StartNavigation();
+        }
+        CloseSettings();
+        _focus.Take();
+        ExplainOnce();
+    }
+
+    private void OnFocusLost(object? sender, EventArgs e) => Figures.Current.StopNavigation();
+
+    private void ExplainOnce()
+    {
+        if (_settingsService.Current.Controller.WasExplained || !Portal.IsConnected)
+            return;
+
+        _settingsService.Change(settings => settings.Controller.WasExplained = true);
+        _notificationService.ShowNotice(
+            new NoticeViewModel("Does the game move along?",
+                "It gets these inputs as well. To keep it still, open Settings → I/O in RPCS3 and untick “Enable Background Input”.", NoticeAction.Close("Got it")),
+            NotificationType.Information);
     }
 
     private void SelectGame(int offset)

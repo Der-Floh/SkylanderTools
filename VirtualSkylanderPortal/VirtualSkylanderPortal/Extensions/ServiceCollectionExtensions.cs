@@ -17,11 +17,11 @@ namespace VirtualSkylanderPortal.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>Registers everything that works on every platform. The heads add the pictures, the emulators
-    /// (<see cref="IVirtualPortal"/>), controllers and updates.</summary>
+    /// (<see cref="IVirtualPortal"/>), controllers, the focus of windows and updates.</summary>
     /// <param name="services">The service collection to add to.</param>
     public static IServiceCollection AddVirtualPortalServices(this IServiceCollection services)
     {
-        services.AddSingleton(new AppInfo { Name = "Virtual Skylander Portal", PackageName = App.PackageName });
+        services.AddSingleton(new AppInfo { Name = "Virtual Skylander Portal", PackageName = App.PackageName, HasController = true });
 
         services.AddSingleton<ISkylanderRepository, SkylanderRepository>();
         services.AddSingleton<ISkyFileFactory, SkyFileFactory>();
