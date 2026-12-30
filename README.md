@@ -11,6 +11,7 @@ Two apps for the figures of all six Skylanders games: an **Editor** for their sa
 ### SkylanderTools Editor
 
 - **Skylanders**: experience, gold, hat, nickname, upgrades, quests, Heroic Challenges and play history. The upgrades are a tree as in the games, with their pictures and what each of them does.
+- **Limits that fit the figure**: it can reach the highest level of the game it came out with, and wear the hats up to that game. Advanced mode lifts these limits and also edits what a game counts by itself, such as quests and play times.
 - **SWAP Force figures**: both halves on one page, also of mixed ones such as Hoot Ranger.
 - **Traps** with their villains, **vehicles** with their mods, and **Creation Crystals** with the whole look, the voice and the powers of an Imaginator.
 - **Files and figures**: open `.sky` files, or read figures from a real Portal of Power over USB, several at once, and write your changes back to them.

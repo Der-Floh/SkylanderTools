@@ -95,8 +95,7 @@ public sealed class FigureSession : IDisposable
     /// <summary>Goes back to the last saved state, with a new editor.</summary>
     public void Reset()
     {
-        if (Editor is not null)
-            Editor.Changed -= Update;
+        CloseEditor();
         Figure = _savedFigure.Clone();
         Info = _catalog.GetInfo(Figure);
         Editor = CreateEditor();
@@ -104,7 +103,11 @@ public sealed class FigureSession : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose() => Location = null;
+    public void Dispose()
+    {
+        CloseEditor();
+        Location = null;
+    }
 
     private SkyFileEditorViewModel? CreateEditor()
     {
@@ -112,6 +115,15 @@ public sealed class FigureSession : IDisposable
         if (editor is not null)
             editor.Changed += Update;
         return editor;
+    }
+
+    private void CloseEditor()
+    {
+        if (Editor is null)
+            return;
+
+        Editor.Changed -= Update;
+        (Editor as IDisposable)?.Dispose();
     }
 
     private void Update()

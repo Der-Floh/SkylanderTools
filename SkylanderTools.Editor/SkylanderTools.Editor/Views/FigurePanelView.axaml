@@ -112,7 +112,7 @@
         </StackPanel>
 
         <Border Grid.Row="5" Grid.ColumnSpan="2" Classes="panel-end" IsVisible="{Binding Editor?.HasAdvancedMode, TargetNullValue=False}">
-            <shared:SettingSwitch Content="Advanced mode" IsChecked="{Binding Editor?.AdvancedMode.IsOn, TargetNullValue=False}" Description="Also edit what the game normally counts by itself"/>
+            <shared:SettingSwitch Content="Advanced mode" IsChecked="{Binding Editor?.AdvancedMode.IsOn, TargetNullValue=False}" Description="Edit everything, without the limits of the figure's game"/>
         </Border>
     </Grid>
 

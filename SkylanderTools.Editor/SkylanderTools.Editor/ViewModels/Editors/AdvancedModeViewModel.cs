@@ -3,7 +3,8 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace SkylanderTools.Editor.ViewModels.Editors;
 
-/// <summary>Whether the values that the game normally counts by itself can be edited, on all pages.</summary>
+/// <summary>Whether everything can be edited, on all pages: also the values that the game normally counts by itself, and without the limits of
+/// the game that a figure came out with.</summary>
 public sealed partial class AdvancedModeViewModel : ObservableObject
 {
     [ObservableProperty]

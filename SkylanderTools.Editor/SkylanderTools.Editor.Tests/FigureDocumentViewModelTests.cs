@@ -21,6 +21,7 @@ public sealed partial class FigureDocumentViewModelTests
     private readonly FakeNotificationService _notifications = new();
     private readonly FakeDialogService _dialogs = new();
     private readonly FakeClipboardService _clipboard = new();
+    private readonly AdvancedModeViewModel _advancedMode = new();
     private readonly FigureDocumentViewModel _viewModel;
 
     public FigureDocumentViewModelTests()
@@ -28,7 +29,7 @@ public sealed partial class FigureDocumentViewModelTests
         _files.Files["spyro.sky"] = TestFigures.CreateDump(TestFigures.Spyro);
         _files.Files["trap.sky"] = TestFigures.CreateDump(TestFigures.BitersBane);
         _viewModel = new FigureDocumentViewModel(
-            TestFigures.Serializer, _files, TestFigures.Catalog, new FigureEditorFactory(TestFigures.Catalog, new AdvancedModeViewModel()),
+            TestFigures.Serializer, _files, TestFigures.Catalog, new FigureEditorFactory(TestFigures.Catalog, _advancedMode),
             new FakeLauncherService(), _clipboard, _dialogs, _portal, _notifications, NullLogger<FigureDocumentViewModel>.Instance);
     }
 
@@ -99,6 +100,22 @@ public sealed partial class FigureDocumentViewModelTests
 
         Assert.Empty(_dialogs.Questions);
         Assert.IsType<TrapFile>(_viewModel.Figure);
+    }
+
+    [AvaloniaFact]
+    public async Task AClosedFigure_NoLongerFollowsAdvancedMode()
+    {
+        await _viewModel.OpenAsync("spyro.sky");
+        var beforeReset = Assert.IsType<SkylanderEditorViewModel>(_viewModel.Editor);
+        Skylander.Gold = 5;
+        _viewModel.ResetCommand.Execute(null);
+        var beforeOpening = Assert.IsType<SkylanderEditorViewModel>(_viewModel.Editor);
+        await _viewModel.OpenAsync("spyro.sky");
+
+        _advancedMode.IsOn = true;
+
+        Assert.Equal(20, Assert.IsType<SkylanderEditorViewModel>(_viewModel.Editor).LevelStarts.Count);
+        Assert.Equal([10, 10], new[] { beforeReset, beforeOpening }.Select(editor => editor.LevelStarts.Count));
     }
 
     [AvaloniaFact]

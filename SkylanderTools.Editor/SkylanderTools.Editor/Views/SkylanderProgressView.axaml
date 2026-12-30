@@ -12,7 +12,7 @@
         <StackPanel Classes="form">
             <TextBlock Classes="card-title" Text="Progress"/>
             <StackPanel>
-                <shared:NumberSlider Label="Experience" Marks="{Binding LevelStarts}" Value="{Binding Figure.Experience}"/>
+                <shared:NumberSlider Label="Experience" Marks="{Binding ExperienceMarks}" Value="{Binding Figure.Experience}"/>
                 <TextBlock Classes="help" Text="{Binding Level.NextLevelText}"/>
             </StackPanel>
             <shared:TilePanel Classes="columns-2">

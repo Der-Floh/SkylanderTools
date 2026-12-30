@@ -1,3 +1,4 @@
+using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Figures;
 
 using Xunit;
@@ -53,6 +54,20 @@ public class SkylanderLevelsTests
             Assert.Equal(level, SkylanderLevels.GetLevel(experience, cap));
             Assert.Equal(level - 1, SkylanderLevels.GetLevel(experience - 1, cap));
         }
+    }
+
+    [Theory]
+    [InlineData(SkylanderGame.SpyrosAdventure, 10, 33000u, 33000u)]
+    [InlineData(SkylanderGame.Giants, 15, 96500u, 98535u)]
+    [InlineData(SkylanderGame.SwapForce, 20, 197500u, 199535u)]
+    [InlineData(SkylanderGame.Imaginators, 20, 197500u, 199535u)]
+    public void EveryGame_EndsWithItsHighestLevel(SkylanderGame game, int expectedLevel, uint expectedExperience, uint expectedEarlyFigureExperience)
+    {
+        Assert.Equal(expectedLevel, SkylanderLevels.GetMaxLevel(game));
+        Assert.Equal(expectedExperience, SkylanderLevels.GetMaxExperience(game));
+        Assert.Equal(expectedEarlyFigureExperience, SkylanderLevels.GetMaxExperience(game, SkylanderLevels.EarlyFigureGiantsExperienceCap));
+        Assert.Equal(expectedLevel, SkylanderLevels.GetLevel(expectedExperience));
+        Assert.Equal(expectedLevel, SkylanderLevels.GetLevel(expectedEarlyFigureExperience, SkylanderLevels.EarlyFigureGiantsExperienceCap));
     }
 
     [Fact]

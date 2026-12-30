@@ -32,6 +32,20 @@ public static class SkylanderLevels
     public static uint GetGiantsExperienceCap(ushort variant)
         => variant >> YearCodeShift < SwapForceYearCode ? EarlyFigureGiantsExperienceCap : GiantsExperienceCap;
 
+    /// <summary>The highest level that a Skylander reaches in a game.</summary>
+    public static int GetMaxLevel(SkylanderGame game) => game switch
+    {
+        SkylanderGame.SpyrosAdventure => 10,
+        SkylanderGame.Giants => 15,
+        _ => MaxLevel,
+    };
+
+    /// <summary>The most experience that a game stores on a figure. Giants goes on counting for a while after its highest level.</summary>
+    /// <param name="game">The game.</param>
+    /// <param name="giantsExperienceCap">The figure's cap for the Giants share of its experience.</param>
+    public static uint GetMaxExperience(SkylanderGame game, uint giantsExperienceCap = GiantsExperienceCap)
+        => game is SkylanderGame.Giants ? SpyrosAdventureExperienceCap + giantsExperienceCap : GetExperience(GetMaxLevel(game), giantsExperienceCap);
+
     /// <summary>Computes the level corresponding to an experience total.</summary>
     /// <param name="experience">The current experience total.</param>
     /// <param name="giantsExperienceCap">The figure's cap for the Giants share of its experience. A higher cap
