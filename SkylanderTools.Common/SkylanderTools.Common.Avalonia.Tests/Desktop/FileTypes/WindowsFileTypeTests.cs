@@ -28,13 +28,15 @@ public sealed class WindowsFileTypeTests : IDisposable
     private readonly FakeWindowsShell _shell = new();
     private readonly string _registryName = Guid.NewGuid().ToString("N");
     private readonly RegistryKey _registry;
+    private readonly RegistryKey _machineRegistry;
     private readonly string _programPath;
     private readonly string _explorerFolder;
 
     public WindowsFileTypeTests()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has a registry.");
-        _registry = Registry.CurrentUser.CreateSubKey($@"{TestKey}\{_registryName}");
+        _registry = Registry.CurrentUser.CreateSubKey($@"{TestKey}\{_registryName}\User");
+        _machineRegistry = Registry.CurrentUser.CreateSubKey($@"{TestKey}\{_registryName}\Machine");
         _programPath = CreateFile("Program Files", "Test.App.exe");
         _explorerFolder = _folder.Combine("Explorer");
     }
@@ -44,6 +46,7 @@ public sealed class WindowsFileTypeTests : IDisposable
         if (OperatingSystem.IsWindows())
         {
             _registry.Dispose();
+            _machineRegistry.Dispose();
             using var tests = Registry.CurrentUser.OpenSubKey(TestKey, writable: true)!;
             tests.DeleteSubKeyTree(_registryName);
         }
@@ -114,8 +117,25 @@ public sealed class WindowsFileTypeTests : IDisposable
         fileType.Unregister();
 
         Assert.False(fileType.IsRegistered);
-        Assert.Equal([@"Software\Classes\CLSID", @"Software\RegisteredApplications"], ListEmptyKeys());
+        Assert.Equal([@"Software\Classes\CLSID", @"Software\RegisteredApplications"], ListEmptyKeys(_registry));
         Assert.False(Directory.Exists(_explorerFolder));
+    }
+
+    [Fact]
+    public async Task WithoutUserAccountControl_TheLibraryIsRegisteredForAllUsers()
+    {
+        CreateLibrary();
+        _shell.IgnoresLibrariesOfUser = true;
+        using var fileType = Create();
+
+        await RegisterAsync(fileType);
+        using (var library = _machineRegistry.OpenSubKey($@"Software\Classes\CLSID\{FigureThumbnailsId}"))
+            Assert.Equal(_programPath, library?.GetValue("Editor"));
+        Assert.Null(Read($@"Software\Classes\CLSID\{FigureThumbnailsId}", "Editor"));
+        Assert.Equal(FigureThumbnailsId, Read(@"Software\Classes\SystemFileAssociations\.sky\shellex\{E357FCCD-A995-4576-B01F-234630154E96}"));
+
+        fileType.Unregister();
+        Assert.Equal([@"Software\Classes\CLSID"], ListEmptyKeys(_machineRegistry));
     }
 
     [Fact]
@@ -211,7 +231,7 @@ public sealed class WindowsFileTypeTests : IDisposable
     {
         var app = new AppInfo { Name = "Test App", PackageName = "Test.App" };
         var setup = new ExplorerSetup(programPath ?? _programPath, _folder.Combine("Program Files", LibraryName), Path.Combine(_explorerFolder, version), isInstalled);
-        return new WindowsFileType(app, setup, new ExplorerFolder(setup, NullLogger<ExplorerFolder>.Instance), new FigureFileRegistration(app, _shell, _registry),
+        return new WindowsFileType(app, setup, new ExplorerFolder(setup, NullLogger<ExplorerFolder>.Instance), new FigureFileRegistration(app, _shell, _registry, _machineRegistry),
             Icons, _shell, NullLogger<WindowsFileType>.Instance);
     }
 
@@ -247,9 +267,9 @@ public sealed class WindowsFileTypeTests : IDisposable
 
     private string[] ListFiles(string version) => [.. Directory.GetFiles(Path.Combine(_explorerFolder, version)).Select(path => Path.GetFileName(path)).Order()];
 
-    private string[] ListEmptyKeys()
+    private static string[] ListEmptyKeys(RegistryKey root)
     {
-        return [.. List(_registry, string.Empty).Order()];
+        return [.. List(root, string.Empty).Order()];
 
         static IEnumerable<string> List(RegistryKey key, string path)
         {

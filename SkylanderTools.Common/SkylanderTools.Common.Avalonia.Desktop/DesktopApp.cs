@@ -76,10 +76,10 @@ public static class DesktopApp
     {
         var isInstalled = VelopackLocator.IsCurrentSet && VelopackLocator.Current is { CurrentlyInstalledVersion: not null, IsPortable: false };
         services.AddSingleton(provider => ExplorerSetup.Create(provider.GetRequiredService<AppInfo>(), isInstalled));
-        services.AddSingleton(Registry.CurrentUser);
         services.AddSingleton<IWindowsShell, WindowsShell>();
         services.AddSingleton<ExplorerFolder>();
-        services.AddSingleton<FigureFileRegistration>();
+        services.AddSingleton(provider => new FigureFileRegistration(
+            provider.GetRequiredService<AppInfo>(), provider.GetRequiredService<IWindowsShell>(), Registry.CurrentUser, Registry.LocalMachine));
         services.AddSingleton<FigureIcons>();
         services.AddSingleton<IFileTypeService, WindowsFileType>();
     }

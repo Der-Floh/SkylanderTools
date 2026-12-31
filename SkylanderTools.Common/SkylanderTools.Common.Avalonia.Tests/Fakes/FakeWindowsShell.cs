@@ -7,6 +7,8 @@ internal sealed class FakeWindowsShell : IWindowsShell
 {
     public string? FileType { get; set; }
 
+    public bool IgnoresLibrariesOfUser { get; set; }
+
     /// <summary>How often Explorer had to load everything anew.</summary>
     public int ReloadCount { get; private set; }
 
