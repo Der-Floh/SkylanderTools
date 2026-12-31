@@ -31,7 +31,8 @@ internal sealed class TestFolder : IDisposable
     public IEnumerable<string> GetFiles(string folder = "")
         => Directory.Exists(GetPath(folder)) ? Directory.GetFiles(GetPath(folder), "*", SearchOption.AllDirectories).Select(file => System.IO.Path.GetRelativePath(GetPath(folder), file)).Order(StringComparer.Ordinal) : [];
 
-    public string GetPath(string name) => System.IO.Path.Combine(Path, name);
+    /// <summary>The full path of a file. Its name can have slashes on every system.</summary>
+    public string GetPath(string name) => System.IO.Path.GetFullPath(name, Path);
 
     /// <summary>Creates a store with its files in a subfolder.</summary>
     public VirtualFigureStore CreateStore(string folder, FakeSettingsService? settings = null, FakeFileIconService? icons = null)
