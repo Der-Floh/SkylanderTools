@@ -6,28 +6,82 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# A pipeline has raised rights, with which Windows ignores libraries that are only registered for one user. A task runs with normal rights.
+# The account of a pipeline always has raised rights, with which Windows ignores libraries that are only registered for one user. So this script starts
+# itself again with the rights of a normal user, and Explorer from there.
 if ([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class NormalUser
+{
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct StartupInfo
+    {
+        public int Size;
+        public string Reserved, Desktop, Title;
+        public int X, Y, Width, Height, Columns, Rows, Fill, Flags;
+        public short Show, ReservedLength;
+        public IntPtr Reserved2, Input, Output, Error;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct ProcessInfo { public IntPtr Process, Thread; public int ProcessId, ThreadId; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct IntegrityLevel { public IntPtr Id; public int Attributes; }
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    static extern bool SaferCreateLevel(int scope, int level, int flags, out IntPtr handle, IntPtr reserved);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    static extern bool SaferComputeTokenFromLevel(IntPtr level, IntPtr token, out IntPtr newToken, int flags, IntPtr reserved);
+    [DllImport("advapi32.dll", EntryPoint = "ConvertStringSidToSidW", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern bool ConvertStringSidToSid(string text, out IntPtr id);
+    [DllImport("advapi32.dll")]
+    static extern int GetLengthSid(IntPtr id);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    static extern bool SetTokenInformation(IntPtr token, int kind, ref IntegrityLevel level, int length);
+    [DllImport("advapi32.dll", EntryPoint = "CreateProcessAsUserW", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern bool CreateProcessAsUser(IntPtr token, string program, StringBuilder command, IntPtr processSecurity, IntPtr threadSecurity, bool inherits,
+        int flags, IntPtr environment, string folder, ref StartupInfo startup, out ProcessInfo process);
+
+    public static int Start(string command, string folder)
+    {
+        IntPtr level, token, id;
+        Check(SaferCreateLevel(2, 0x20000, 1, out level, IntPtr.Zero));
+        Check(SaferComputeTokenFromLevel(level, IntPtr.Zero, out token, 0, IntPtr.Zero));
+        Check(ConvertStringSidToSid("S-1-16-8192", out id));
+        var medium = new IntegrityLevel { Id = id, Attributes = 0x20 };
+        Check(SetTokenInformation(token, 25, ref medium, Marshal.SizeOf(medium) + GetLengthSid(id)));
+        var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>() };
+        ProcessInfo process;
+        Check(CreateProcessAsUser(token, null, new StringBuilder(command), IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, folder, ref startup, out process));
+        return process.ProcessId;
+    }
+
+    static void Check(bool isDone) { if (!isDone) throw new Win32Exception(); }
+}
+'@
     $folder = Join-Path $env:PUBLIC 'figure-files'
     New-Item -ItemType Directory -Force $folder, $PictureFolder | Out-Null
     Copy-Item $SetupPath, $PSCommandPath $folder
+
+    # The first page that a new Windows 11 shows covers everything else, and Windows would start Explorer again with the rights of the pipeline.
+    Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "Closing $($_.ProcessName)"; Stop-Process $_ -Force }
+    Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' AutoRestartShell 0
+    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+
     $script = Join-Path $folder (Split-Path -Leaf $PSCommandPath)
     $setup = Join-Path $folder (Split-Path -Leaf $SetupPath)
     $command = "try { & '$script' '$setup' '$folder\pictures' *> '$folder\log.txt'; exit 0 } catch { `$_ | Out-String >> '$folder\log.txt'; exit 1 }"
-    $action = New-ScheduledTaskAction -Execute (Get-Process -Id $PID).Path -Argument "-NoProfile -WindowStyle Hidden -Command `"$command`""
-    $user = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 8) -AllowStartIfOnBatteries -Priority 4
-    Register-ScheduledTask 'Check figure files' -Action $action -Principal $user -Settings $settings -Force | Out-Null
-
-    # The first page that a new Windows 11 shows covers everything else.
-    Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "Closing $($_.ProcessName)"; Stop-Process $_ -Force }
-
-    Start-ScheduledTask 'Check figure files'
-    do { Start-Sleep -Seconds 2 } while ((Get-ScheduledTask 'Check figure files').State -eq 'Running')
-    $result = (Get-ScheduledTaskInfo 'Check figure files').LastTaskResult
+    $check = [Diagnostics.Process]::GetProcessById([NormalUser]::Start("`"$((Get-Process -Id $PID).Path)`" -NoProfile -Command `"$command`"", $folder))
+    $null = $check.Handle
+    if (-not $check.WaitForExit(480000)) { $check.Kill($true); Write-Host 'The check took too long.' }
     Get-Content "$folder\log.txt" -ErrorAction SilentlyContinue | Write-Host
     Copy-Item "$folder\pictures\*" $PictureFolder -ErrorAction SilentlyContinue
-    if ($result -ne 0) { throw "The check ended with $result." }
+    if ($check.ExitCode -ne 0) { throw "The check ended with $($check.ExitCode)." }
     exit
 }
 
@@ -225,6 +279,10 @@ Write-Host "Screen: $([Windows.Forms.Screen]::PrimaryScreen.Bounds), new resolut
 New-Item -ItemType Directory -Force (Join-Path $env:APPDATA $package) | Out-Null
 Set-Content (Join-Path $env:APPDATA "$package\settings.json") '{ "schemaVersion": 1, "update": { "checkAtStart": false, "installAutomatically": false } }'
 
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' IconsOnly 0
+Start-Process explorer
+Start-Sleep -Seconds 5
+
 Invoke-Program $SetupPath '--silent'
 Show-Answer 'Installed, never started'
 $program = (Get-ChildItem "$installFolder\current\*.exe" | Where-Object Name -Like "$package*").FullName
@@ -279,10 +337,6 @@ Write-Host "Windows of the Editor by now: $((Get-Process $package* -ErrorAction 
 Rename-Item (Join-Path (Split-Path $program) 'away.dll') (Split-Path -Leaf $library)
 Get-ChildItem $figureFolder -Filter 'Answer*' | Remove-Item
 
-Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' IconsOnly 0
-Stop-Process -Name explorer -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 5
-if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep -Seconds 5 }
 $explorer = (Get-Process explorer | Select-Object -First 1).Id
 $shell = New-Object -ComObject Shell.Application
 $views = @(@('details', 4, 16), @('list', 3, 16), @('small', 2, 16), @('tiles', 6, 48), @('content', 8, 32), @('medium', 1, 48), @('large', 1, 96), @('extra-large', 1, 256))
