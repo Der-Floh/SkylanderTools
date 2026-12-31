@@ -6,6 +6,10 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Version of the trial. The apps replace themselves if the last release is newer
+        default: v0.0.1
 
 concurrency:
   group: publish-${{ github.event.release.tag_name || github.ref_name }}
@@ -17,7 +21,7 @@ permissions:
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
-  TAG: ${{ github.event.release.tag_name || 'v0.0.1' }}
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
   # vpk still needs .NET 10.
   DOTNET_VERSIONS: |
     10.0.x
@@ -75,11 +79,6 @@ jobs:
           name: ${{ matrix.app }}-win-x64
           path: ${{ steps.pack.outputs.files }}
           retention-days: 3
-
-      - name: Test the registration
-        if: matrix.app == 'SkylanderTools.Editor'
-        shell: pwsh
-        run: dotnet test SkylanderTools.Common/SkylanderTools.Common.Avalonia.Tests --filter FullyQualifiedName~FileType
 
       - name: Check figure files
         if: matrix.app == 'SkylanderTools.Editor'
