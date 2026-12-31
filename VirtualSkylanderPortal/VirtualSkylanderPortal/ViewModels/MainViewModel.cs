@@ -30,6 +30,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IFigureService figureService,
         SkylanderListsViewModel figures,
         SkylanderPortalViewModel portal,
+        FigureEditingViewModel editing,
         SettingsViewModel settings,
         IEnumerable<IControllerService> controllerServices,
         INotificationService notificationService,
@@ -42,6 +43,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         AppName = app.Name;
         Figures = figures;
         Portal = portal;
+        Editing = editing;
         Settings = settings;
         Games = [.. figureService.Games.Select(game => new GameItemViewModel(game))];
         NavigationItems = [.. Games, _settingsItem];
@@ -50,6 +52,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         // The search box is always there, but the settings would hide what it finds.
         Figures.Search.PropertyChanged += (_, _) => CloseSettings();
         Portal.PropertyChanged += OnPortalChanged;
+        Editing.PropertyChanged += OnEditingChanged;
         Settings.PropertyChanged += OnSettingsChanged;
         _focus.Lost += OnFocusLost;
 
@@ -69,6 +72,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>The portal the figures are placed on.</summary>
     public SkylanderPortalViewModel Portal { get; }
+
+    public FigureEditingViewModel Editing { get; }
+
+    /// <summary>The editor while a figure is open in it, which takes the place of everything else, or <see langword="null"/>.</summary>
+    public FigureEditingViewModel? OpenEditor => Editing.IsOpen ? Editing : null;
 
     public SettingsViewModel Settings { get; }
 
@@ -140,6 +148,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName is nameof(SkylanderPortalViewModel.IsSwapping) or nameof(SkylanderPortalViewModel.HasSwapForceFigure))
             OnPropertyChanged(nameof(ControllerHints));
+    }
+
+    private void OnEditingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FigureEditingViewModel.IsOpen))
+            OnPropertyChanged(nameof(OpenEditor));
     }
 
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)

@@ -42,6 +42,8 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
 
     public string ToggleLabel => _target.GetToggleLabel(IsPlaced);
 
+    public bool CanEdit => _target.CanEditFigures;
+
     FigureItem? IFigureSource.Figure => _target.CanDragFigures ? Figure : null;
 
     /// <summary>Whether the card is selected with a controller.</summary>
@@ -115,4 +117,7 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     // The portal works through its requests one after another, so a quick second click only has to wait its turn.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task Toggle() => _target.ToggleAsync(Figure);
+
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private void Edit() => _target.Edit(Figure);
 }

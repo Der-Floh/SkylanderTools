@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Input;
+
 using Microsoft.Extensions.Logging.Abstractions;
 
 using SkylanderTools.Common.Avalonia.Testing;
@@ -360,5 +362,7 @@ public class SkylanderPortalViewModelTests
     private sealed record FigureSource(FigureItem? Figure) : IFigureSource
     {
         public FigureSource(params IReadOnlyList<SkyObjectEntry> chips) : this(TestCatalog.Describe(chips)) { }
+
+        public IRelayCommand EditCommand { get; } = new RelayCommand(() => { });
     }
 }

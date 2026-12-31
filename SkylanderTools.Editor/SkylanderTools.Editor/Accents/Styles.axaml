@@ -75,6 +75,10 @@
         <Setter Property="DockPanel.Dock" Value="Left"/>
         <Setter Property="Width" Value="304"/>
     </Style>
+    <Style Selector="Border.notice-area">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
+        <Setter Property="Padding" Value="24,20,24,0"/>
+    </Style>
     <Style Selector="ContentControl.page-host">
         <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -888,6 +892,9 @@
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow ScrollViewer.body">
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.notice-area">
+        <Setter Property="Padding" Value="16,16,16,0"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow Border.side-panel">
         <Setter Property="DockPanel.Dock" Value="Top"/>

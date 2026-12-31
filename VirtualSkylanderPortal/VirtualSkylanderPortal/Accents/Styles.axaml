@@ -52,7 +52,7 @@
     <Style Selector="Border.page-area">
         <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
     </Style>
-    <Style Selector="Border.side-panel">
+    <Style Selector="Border.portal-side">
         <Setter Property="DockPanel.Dock" Value="Right"/>
         <Setter Property="Width" Value="392"/>
         <Setter Property="CornerRadius" Value="16,0,0,0"/>
@@ -169,7 +169,7 @@
         <Setter Property="Height" Value="46"/>
         <Setter Property="Margin" Value="-8,0,0,14"/>
     </Style>
-    <Style Selector="Border.badge">
+    <Style Selector="Panel.figure-marks > Border.badge">
         <Setter Property="Width" Value="28"/>
         <Setter Property="Height" Value="28"/>
         <Setter Property="CornerRadius" Value="14"/>
@@ -365,7 +365,7 @@
         <Setter Property="(shared:TitleBarPanel.Part)" Value="Fill"/>
         <Setter Property="Width" Value="NaN"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Border.side-panel">
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.portal-side">
         <Setter Property="DockPanel.Dock" Value="Bottom"/>
         <Setter Property="Width" Value="NaN"/>
         <Setter Property="CornerRadius" Value="28,28,0,0"/>

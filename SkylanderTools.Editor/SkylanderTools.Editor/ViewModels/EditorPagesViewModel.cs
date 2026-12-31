@@ -10,7 +10,7 @@ using SkylanderTools.Editor.ViewModels.Pages;
 namespace SkylanderTools.Editor.ViewModels;
 
 /// <summary>The pages of the open figure, of which the user chooses one.</summary>
-public sealed class EditorPagesViewModel : ObservableObject
+public sealed partial class EditorPagesViewModel : ObservableObject
 {
     private readonly IAppearanceService _appearance;
     private readonly StartPageViewModel _startPage;
@@ -52,6 +52,10 @@ public sealed class EditorPagesViewModel : ObservableObject
             return Document.Editor?.GetPage(Navigation.Page) ?? (object)_readOnlyPage;
         }
     }
+
+    /// <summary>What the app has to say about the open figure, which is shown on all of its pages, or <see langword="null"/>.</summary>
+    [ObservableProperty]
+    public partial string? Notice { get; set; }
 
     /// <summary>Whether the panel that describes the open figure is shown.</summary>
     public bool IsFigurePanelVisible => Document.HasFigure && Navigation.Page != EditorPage.Settings;

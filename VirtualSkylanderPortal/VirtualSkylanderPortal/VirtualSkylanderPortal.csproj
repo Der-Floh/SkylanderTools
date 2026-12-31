@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Avalonia\SkylanderTools.Common.Avalonia.csproj" />
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Controller\SkylanderTools.Common.Controller.csproj" />
     <ProjectReference Include="..\..\SkylanderTools.Common\SkylanderTools.Common.Edit\SkylanderTools.Common.Edit.csproj" />
+    <ProjectReference Include="..\..\SkylanderTools.Editor\SkylanderTools.Editor\SkylanderTools.Editor.csproj" />
     <ProjectReference Include="..\VirtualSkylanderPortal.Core\VirtualSkylanderPortal.Core.csproj" />
   </ItemGroup>
 </Project>

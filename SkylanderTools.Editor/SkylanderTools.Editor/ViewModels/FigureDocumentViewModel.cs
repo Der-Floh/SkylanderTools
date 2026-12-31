@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using Microsoft.Extensions.Logging;
 
+using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Avalonia.Mvvm;
 using SkylanderTools.Common.Avalonia.Service.ClipboardServ;
 using SkylanderTools.Common.Avalonia.Service.DialogServ;
@@ -34,6 +35,7 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
     private readonly IClipboardService _clipboard;
     private readonly IDialogService _dialogs;
     private readonly IPortalConnectionService _portalService;
+    private readonly bool _canPickFiles;
 
     /// <summary>Raised when a figure was opened while there was none, or in place of the others.</summary>
     public event Action? Opened;
@@ -95,10 +97,11 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
         }
     }
 
-    private bool CanPickFile => !IsPortalMode;
+    private bool CanPickFile => _canPickFiles && !IsPortalMode;
 
     /// <summary>Creates the view model.</summary>
     public FigureDocumentViewModel(
+        AppInfo app,
         ISkyFileSerializer serializer,
         IFigureFileService fileService,
         IFigureCatalogService catalog,
@@ -118,6 +121,7 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
         _clipboard = clipboard;
         _dialogs = dialogs;
         _portalService = portalService;
+        _canPickFiles = app.OpensFiles;
 
         Figures.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasSeveralFigures));
         _portalService.FiguresChanged += OnPortalFiguresChanged;
@@ -139,6 +143,9 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
 
     /// <summary>Whether a file with this name can be opened.</summary>
     public bool CanOpen(string fileName) => _fileService.IsFigureFile(fileName);
+
+    /// <summary>Closes the open figures, whose unsaved changes are lost.</summary>
+    public void Close() => CloseAll();
 
     /// <summary>Asks whether unsaved changes can be dropped, if there are any.</summary>
     /// <returns>Whether nothing stands in the way of closing the figures.</returns>
@@ -348,9 +355,12 @@ public sealed partial class FigureDocumentViewModel : ViewModelBase
         (_, true, true) => new("Reading the other figure on the portal…"),
         (SwapForceHalf.Top, true, _) => new("Only the bottom half is on the portal. Level, gold, hat and quests are stored in the top half: put it on as well to see them."),
         (_, true, _) => new("Only the top half is on the portal. Put the bottom half on as well to see its upgrades."),
-        (SwapForceHalf.Top, _, _) => new("This is only the bottom half. Level, gold, hat and quests are stored in the top half.", "Open the top half", PickMissingHalfCommand),
-        _ => new("This is only the top half. The bottom half has upgrades of its own.", "Open the bottom half", PickMissingHalfCommand),
+        (SwapForceHalf.Top, _, _) => CreatePickableHalf("This is only the bottom half. Level, gold, hat and quests are stored in the top half.", "Open the top half"),
+        _ => CreatePickableHalf("This is only the top half. The bottom half has upgrades of its own.", "Open the bottom half"),
     };
+
+    private MissingHalfViewModel CreatePickableHalf(string text, string pickLabel)
+        => _canPickFiles ? new(text, pickLabel, PickMissingHalfCommand) : new(text);
 
     private static string GetFileName(FigureSession session, SkyFile snapshot)
     {

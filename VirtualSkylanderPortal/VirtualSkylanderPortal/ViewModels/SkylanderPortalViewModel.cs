@@ -27,9 +27,13 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     private readonly IFigureContentService _contentService;
     private readonly ISettingsService _settingsService;
     private bool _isExplainingBackgroundInput;
+    private IReadOnlyList<(int Place, IReadOnlyList<SkyObjectEntry> Chips)> _suspendedFigures = [];
 
     /// <summary>Raised when other figures are on the portal than before.</summary>
     public event Action? FiguresChanged;
+
+    /// <summary>Raised when the user wants to edit a figure.</summary>
+    public event Action<FigureItem>? EditRequested;
 
     /// <summary>The places on the portal.</summary>
     public IReadOnlyList<PortalPlaceViewModel> Places { get; }
@@ -72,6 +76,9 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     /// <inheritdoc/>
     public bool CanDragFigures => true;
 
+    /// <inheritdoc/>
+    public bool CanEditFigures => true;
+
     /// <summary>Creates the panel.</summary>
     public SkylanderPortalViewModel(
         IVirtualPortalService portalService,
@@ -85,7 +92,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
         _figureService = figureService;
         _contentService = contentService;
         _settingsService = settingsService;
-        Places = [.. Enumerable.Range(0, portalService.PlaceCount).Select(index => new PortalPlaceViewModel(index, RemoveAsync, ToggleSwap))];
+        Places = [.. Enumerable.Range(0, portalService.PlaceCount).Select(index => new PortalPlaceViewModel(index, RemoveAsync, ToggleSwap, Edit))];
     }
 
     /// <summary>Whether any part of a figure is on the portal.</summary>
@@ -117,6 +124,41 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 
     /// <summary>Takes a figure off the portal, or adds it if no part of it is there.</summary>
     public Task ToggleAsync(FigureItem figure) => RunAsync(() => _portalService.ToggleAsync(figure.Chips));
+
+    /// <inheritdoc/>
+    public void Edit(FigureItem figure)
+    {
+        if (figure.Entry is ItemEntry)
+            Notifications.ShowWarning($"{figure.Name} stores nothing that can be changed.");
+        else
+            EditRequested?.Invoke(figure);
+    }
+
+    /// <summary>Takes a figure off the portal for a while, and every other one that has a part of it.</summary>
+    /// <returns>Whether there was any.</returns>
+    /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
+    public async Task<bool> SuspendAsync(FigureItem figure)
+    {
+        _suspendedFigures = [.. Places
+            .Where(place => place.IsFromApp && place.Figure?.Chips.Intersect(figure.Chips).Any() == true)
+            .Select(place => (place.Index, place.Figure!.Chips))];
+        foreach (var (place, _) in _suspendedFigures)
+            Show(await _portalService.RemoveAsync(place));
+        return _suspendedFigures.Count > 0;
+    }
+
+    /// <summary>Puts the figures back on the portal that were taken off for a while, unless the emulator is gone.</summary>
+    /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
+    public async Task ResumeAsync()
+    {
+        var figures = _suspendedFigures;
+        _suspendedFigures = [];
+        if (!IsConnected)
+            return;
+
+        foreach (var (place, chips) in figures)
+            Show(await (Places[place].IsOccupied ? _portalService.AddAsync(chips) : _portalService.PlaceAsync(place, chips)));
+    }
 
     /// <summary>Ends the dragging of a figure: puts it on the place it was dropped on, or takes it off the portal if it was dragged from a place to
     /// somewhere else.</summary>
@@ -189,6 +231,14 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     private HalfSwapViewModel CreateSwap(PortalPlaceViewModel place, SwapForceHalf half)
         => new(place, half, newHalf => RunAsync(() => _portalService.SwapAsync(place.Index, newHalf)), CancelSwap);
 
+    private void Edit(PortalPlaceViewModel place)
+    {
+        if (place.IsFromApp)
+            Edit(place.Figure!);
+        else
+            Notifications.ShowWarning($"{place.Name} was loaded from another file, so it can't be edited here.");
+    }
+
     private Task RemoveAsync(PortalPlaceViewModel place) => RunAsync(() => _portalService.RemoveAsync(place.Index));
 
     private Task RunAsync(Func<Task<PortalState>> request) => RunGuardedAsync(async () => Show(await request()));
@@ -198,12 +248,18 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
         // Also for figures that are no longer there, which the game may have changed right before.
         _contentService.Refresh(Places.SelectMany(place => place.Figure?.Chips ?? []));
         foreach (var place in Places)
-            place.Figure = state?.Figures.FirstOrDefault(figure => figure.Place == place.Index) is { } figure ? _figureService.Describe(figure.Chips, figure.IsFromApp) : null;
+            Show(place, state?.Figures.FirstOrDefault(figure => figure.Place == place.Index));
         if (Swap is not null && Swap.Place.Figure != Swap.Figure)
             Swap = null;
         OnPropertyChanged(nameof(Summary));
         HasSwapForceFigure = Places.Any(place => place.HasHalves);
         FiguresChanged?.Invoke();
+    }
+
+    private void Show(PortalPlaceViewModel place, PlacedFigure? figure)
+    {
+        place.IsFromApp = figure?.IsFromApp == true;
+        place.Figure = figure is null ? null : _figureService.Describe(figure.Chips, figure.IsFromApp);
     }
 
     partial void OnSwapChanged(HalfSwapViewModel? oldValue, HalfSwapViewModel? newValue)

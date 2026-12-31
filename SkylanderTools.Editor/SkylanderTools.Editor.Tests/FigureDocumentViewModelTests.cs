@@ -3,6 +3,7 @@ using Avalonia.Threading;
 
 using Microsoft.Extensions.Logging.Abstractions;
 
+using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Portal;
@@ -29,7 +30,7 @@ public sealed partial class FigureDocumentViewModelTests
         _files.Files["spyro.sky"] = TestFigures.CreateDump(TestFigures.Spyro);
         _files.Files["trap.sky"] = TestFigures.CreateDump(TestFigures.BitersBane);
         _viewModel = new FigureDocumentViewModel(
-            TestFigures.Serializer, _files, TestFigures.Catalog, new FigureEditorFactory(TestFigures.Catalog, _advancedMode),
+            new AppInfo { Name = "Test App", PackageName = "Test.App", OpensFiles = true }, TestFigures.Serializer, _files, TestFigures.Catalog, new FigureEditorFactory(TestFigures.Catalog, _advancedMode),
             new FakeLauncherService(), _clipboard, _dialogs, _portal, _notifications, NullLogger<FigureDocumentViewModel>.Instance);
     }
 

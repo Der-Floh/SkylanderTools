@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editor="using:SkylanderTools.Editor.Views"
+             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="VirtualSkylanderPortal.Views.FigureEditingView"
+             x:DataType="vm:FigureEditingViewModel"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://SkylanderTools.Editor/Accents/Styles.axaml"/>
+    </UserControl.Styles>
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
+    </UserControl.KeyBindings>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <shared:AppBar>
+            <shared:TitleBarPanel>
+                <Button Classes="tonal" Command="{Binding CloseCommand}" ToolTip.Tip="Back to the figures (Esc)" AutomationProperties.Name="Back to the figures">
+                    <StackPanel Classes="icon-label">
+                        <shared:SvgIcon Source="{StaticResource BackIcon}"/>
+                        <TextBlock Classes="wide-only" Text="Back to the figures"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock shared:TitleBarPanel.Part="Fill" Classes="location" Text="{Binding Document.Info.Name, StringFormat='Edit {0}'}"/>
+                <editor:FigureActionsView shared:TitleBarPanel.Part="Trailing" DataContext="{Binding Document}"/>
+                <Border shared:TitleBarPanel.Part="Trailing" Classes="caption-space"/>
+            </shared:TitleBarPanel>
+        </shared:AppBar>
+
+        <editor:EditorPagesView Grid.Row="1" DataContext="{Binding Pages}"/>
+
+        <Border Grid.Row="2" Classes="status-bar">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Pages.Settings.Updates.Version}"/>
+                <TextBlock Text="{Binding Document.StatusText}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+
+</UserControl>

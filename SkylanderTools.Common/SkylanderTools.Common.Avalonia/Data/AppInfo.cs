@@ -10,7 +10,7 @@ public sealed record AppInfo
     /// <summary>Names the app's release files, its install folder and its data folder.</summary>
     public required string PackageName { get; init; }
 
-    /// <summary>Whether the app opens the files that it is started with.</summary>
+    /// <summary>Whether the app opens files wherever they are: those that it is started with and those that the user picks.</summary>
     public bool OpensFiles { get; init; }
 
     /// <summary>Whether the app can take the colours of the open figure's element.</summary>

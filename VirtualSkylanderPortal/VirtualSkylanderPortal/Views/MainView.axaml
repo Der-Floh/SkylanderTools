@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editor="using:SkylanderTools.Editor.Views"
              xmlns:figures="using:VirtualSkylanderPortal.Service.FigureServ"
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
@@ -17,7 +18,7 @@
     </UserControl.KeyBindings>
 
     <Panel>
-        <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Name="FiguresArea" RowDefinitions="Auto,*,Auto" IsVisible="{Binding !Editing.IsOpen}" PropertyChanged="OnFiguresAreaPropertyChanged">
             <views:AppBarView/>
 
             <DockPanel Grid.Row="1">
@@ -26,7 +27,7 @@
                 </Border>
                 <Panel>
                     <DockPanel IsVisible="{Binding !IsSettingsOpen}">
-                        <Border Classes="side-panel">
+                        <Border Classes="side-panel portal-side">
                             <views:SkylanderPortalView DataContext="{Binding Portal}"/>
                         </Border>
                         <Border Classes="page-area">
@@ -91,6 +92,14 @@
                 </DockPanel>
             </Border>
         </Grid>
+
+        <ContentControl Content="{Binding OpenEditor}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ContentControl.DataTemplates>
+                <editor:PageTemplate DataType="vm:FigureEditingViewModel">
+                    <views:FigureEditingView/>
+                </editor:PageTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
 
         <Canvas IsHitTestVisible="False">
             <shared:AssetImage Name="DragPreview" Classes="drag-preview" x:DataType="figures:FigureItem" Picture="{Binding Picture}" IsVisible="False"/>

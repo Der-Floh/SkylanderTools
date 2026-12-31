@@ -30,6 +30,9 @@ public sealed partial class HalfSwapViewModel(PortalPlaceViewModel place, SwapFo
     public bool CanDragFigures => false;
 
     /// <inheritdoc/>
+    public bool CanEditFigures => false;
+
+    /// <inheritdoc/>
     /// <remarks>The swap ends before that could happen.</remarks>
     event Action? IFigureTarget.FiguresChanged { add { } remove { } }
 
@@ -48,6 +51,9 @@ public sealed partial class HalfSwapViewModel(PortalPlaceViewModel place, SwapFo
         cancel();
         return Task.CompletedTask;
     }
+
+    /// <inheritdoc/>
+    public void Edit(FigureItem figure) => throw new NotSupportedException("The cards only show halves to pick from.");
 
     [RelayCommand]
     private void Cancel() => cancel();

@@ -11,8 +11,12 @@ namespace VirtualSkylanderPortal.ViewModels;
 /// <param name="index">The zero-based position of the place.</param>
 /// <param name="remove">Takes the figure off a place.</param>
 /// <param name="swap">Lets the user pick another half for the figure on a place.</param>
-public sealed partial class PortalPlaceViewModel(int index, Func<PortalPlaceViewModel, Task> remove, Action<PortalPlaceViewModel, SwapForceHalf> swap)
-    : ObservableObject, IFigureSource
+/// <param name="edit">Lets the user edit the figure on a place.</param>
+public sealed partial class PortalPlaceViewModel(
+    int index,
+    Func<PortalPlaceViewModel, Task> remove,
+    Action<PortalPlaceViewModel, SwapForceHalf> swap,
+    Action<PortalPlaceViewModel> edit) : ObservableObject, IFigureSource
 {
     /// <summary>The zero-based position of the place.</summary>
     public int Index => index;
@@ -23,8 +27,11 @@ public sealed partial class PortalPlaceViewModel(int index, Func<PortalPlaceView
     /// <summary>The figure on the place, or <see langword="null"/> if it is empty.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Name), nameof(IsOccupied), nameof(HasHalves), nameof(RemoveLabel), nameof(SwapTopLabel), nameof(SwapBottomLabel))]
-    [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(SwapCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(SwapCommand), nameof(EditCommand))]
     public partial FigureItem? Figure { get; set; }
+
+    /// <summary>Whether the figure was loaded from the files of the app.</summary>
+    public bool IsFromApp { get; set; }
 
     /// <summary>The name of whoever is inside the figure, or else that of the figure.</summary>
     public string? Name => Figure?.Content?.Name ?? Figure?.Name;
@@ -65,6 +72,9 @@ public sealed partial class PortalPlaceViewModel(int index, Func<PortalPlaceView
 
     [RelayCommand(CanExecute = nameof(HasHalves))]
     private void Swap(SwapForceHalf half) => swap(this, half);
+
+    [RelayCommand(CanExecute = nameof(IsOccupied))]
+    private void Edit() => edit(this);
 
     private static string GetSwapLabel(string half, SkylanderEntry? current)
         => current is null ? $"Pick a {half} half" : $"Swap the {half} half of {current.WholeName}";

@@ -28,7 +28,7 @@ public sealed partial class AppBarView : UserControl
 
     private void OnKeyDownAnywhere(object? sender, KeyEventArgs e)
     {
-        if (!SearchGesture.Matches(e))
+        if (!IsEffectivelyVisible || !SearchGesture.Matches(e))
             return;
 
         SearchBox.Focus();
