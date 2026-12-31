@@ -15,6 +15,8 @@ DEFINE_GUID(IID_IconSource, 0x000214fa, 0, 0, 0xc0, 0, 0, 0, 0, 0, 0, 0x46);
 DEFINE_GUID(IID_FigureReader, 0xb824b49d, 0x22ac, 0x4161, 0xac, 0x8a, 0x99, 0x16, 0xe8, 0xfa, 0x3f, 0x7f);
 DEFINE_GUID(IID_ThumbnailSource, 0xe357fccd, 0xa995, 0x4576, 0xb0, 0x1f, 0x23, 0x46, 0x30, 0x15, 0x4e, 0x96);
 
+#define EDITOR_KEY L"CLSID\\{0EAC1DC1-255E-4B2A-9A35-9EDFBF082A80}"
+
 #define FIGURE_FILE_SIZE 1024
 #define CHARACTER_OFFSET 0x10
 #define VARIANT_OFFSET 0x1C
@@ -99,6 +101,17 @@ static ULONG ReleaseHandler(void *handler, LONG *references)
 static BOOL FileExists(PCWSTR path)
 {
     return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+}
+
+static PWSTR FindFileName(PWSTR path)
+{
+    PWSTR name = path;
+    for (; *path; path++)
+    {
+        if (*path == L'\\')
+            name = path + 1;
+    }
+    return name;
 }
 
 /* Icons: Explorer names a file and asks where its icon is. */
@@ -231,6 +244,7 @@ static HRESULT WINAPI Icon_GetIconLocation(IconSource *self, UINT request, PWSTR
 {
     IconHandler *handler = HandlerOfIcon(self);
     DWORD length;
+    PWSTR name;
 
     if (!path || !index || !flags)
         return E_POINTER;
@@ -240,13 +254,12 @@ static HRESULT WINAPI Icon_GetIconLocation(IconSource *self, UINT request, PWSTR
     length = GetModuleFileNameW(library, path, capacity);
     if (length == 0 || length >= capacity)
         return E_FAIL;
-    while (length > 0 && path[length - 1] != L'\\')
-        length--;
-    if (capacity - length < LONGEST_ICON_NAME)
+    name = FindFileName(path);
+    if (capacity - (name - path) < LONGEST_ICON_NAME)
         return E_FAIL;
 
-    if (!handler->isFigure || (request & GIL_DEFAULTICON) || !FindIcon(handler, path, path + length))
-        lstrcpyW(path + length, L"figure-file.ico");
+    if (!handler->isFigure || (request & GIL_DEFAULTICON) || !FindIcon(handler, path, name))
+        lstrcpyW(name, L"figure-file.ico");
     return S_OK;
 }
 
@@ -458,19 +471,34 @@ static ULONG WINAPI Thumbnail_Release(IThumbnailProvider *self)
     return Stream_Release(&HandlerOfThumbnail(self)->stream);
 }
 
+// An Editor from before this library doesn't know how to draw thumbnails and would open its window. A newer one has the library beside it.
+static BOOL FindEditor(PWSTR program, DWORD capacity)
+{
+    WCHAR ownPath[MAX_PATH], libraryPath[MAX_PATH];
+    DWORD size = capacity * sizeof(WCHAR), length = GetModuleFileNameW(library, ownPath, MAX_PATH);
+    PWSTR name;
+
+    if (length == 0 || length >= MAX_PATH
+        || RegGetValueW(HKEY_CLASSES_ROOT, EDITOR_KEY, L"Editor", RRF_RT_REG_SZ, NULL, program, &size) != ERROR_SUCCESS)
+        return FALSE;
+
+    lstrcpynW(libraryPath, program, MAX_PATH);
+    name = FindFileName(libraryPath);
+    lstrcpynW(name, FindFileName(ownPath), (int)(MAX_PATH - (name - libraryPath)));
+    return FileExists(libraryPath);
+}
+
 static HRESULT WINAPI Thumbnail_GetThumbnail(IThumbnailProvider *self, UINT size, HBITMAP *picture, WTS_ALPHATYPE *transparency)
 {
     ThumbnailHandler *handler = HandlerOfThumbnail(self);
     WCHAR program[MAX_PATH], command[LONGEST_COMMAND];
-    DWORD programSize = sizeof(program);
 
     if (!picture || !transparency)
         return E_POINTER;
     *picture = NULL;
     *transparency = WTSAT_ARGB;
 
-    if (!handler->isFigure || size == 0
-        || RegGetValueW(HKEY_CLASSES_ROOT, L"CLSID\\{0EAC1DC1-255E-4B2A-9A35-9EDFBF082A80}", L"Editor", RRF_RT_REG_SZ, NULL, program, &programSize) != ERROR_SUCCESS)
+    if (!handler->isFigure || size == 0 || !FindEditor(program, MAX_PATH))
         return E_FAIL;
 
     size = min(size, LARGEST_PICTURE);
