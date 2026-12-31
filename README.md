@@ -50,6 +50,7 @@ Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator.
 - **Find figures** by name, element and kind for each game, and choose their variants.
 - **See who is inside**: traps show their villain, and Creation Crystals the name, the head and the level of their Imaginator. The search finds them as well.
 - **Combine SWAP Force figures** by picking another top or bottom.
+- **Edit figures** right there: every page of the [Editor](#skylandertools-editor) is built in.
 - **Keep the progress**: every figure has a [file of its own](#using-it-with-rpcs3), which the game saves to and the Editor can open.
 
 ### Using it with RPCS3
@@ -63,7 +64,9 @@ You need an RPCS3 build from October 10, 2026 or later, which is when its [porta
 
 To combine SWAP Force figures, click the top or the bottom of one on the portal and pick another half. You can also drag a second SWAP Force figure onto the half. Ctrl+F leads to the search.
 
-With a controller, press **Start** to come from the game to the figures, and press it again to go back to the game. B goes back as well, which is ○ on PlayStation and A on Nintendo controllers. The bar at the bottom shows what the other buttons do. In the settings, you can choose another button than Start.
+To edit a figure, right-click it and choose **Edit**, or press Ctrl+E while the pointer is on it. The figure is off the portal while you edit it, so that the game can't overwrite your changes, and comes back when you are done.
+
+With a controller, press **Start** to come from the game to the figures, and press it again to go back to the game. B goes back as well, which is ○ on PlayStation and A on Nintendo controllers. The bar at the bottom shows what the other buttons do, also while you edit a figure. Only typing, for example a nickname, needs a keyboard. In the settings, you can choose another button than Start.
 
 Every figure is a `.sky` file, which the game saves its progress to and which the Editor can open. The files are in `%AppData%\VirtualSkylanderPortal\Figures` on Windows and in `~/.local/share/VirtualSkylanderPortal/Figures` on Linux.
 
