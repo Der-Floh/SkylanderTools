@@ -148,7 +148,7 @@ function Save-Screen([string] $Name) {
     $picture.Save((Join-Path $PictureFolder "$Name.png"))
 }
 
-function Save-ExplorerPictures {
+function Open-Explorer {
     # Windows Server only shows icons unless it is told otherwise, which Explorer reads when it starts.
     Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' IconsOnly 0
     Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
@@ -158,14 +158,15 @@ function Save-ExplorerPictures {
     $shell = New-Object -ComObject Shell.Application
     $shell.Open($figureFolder)
     Wait-Until 'Explorer opens the folder' 30 { $script:window = $shell.Windows() | Where-Object { $_.Document.Folder.Self.Path -eq $figureFolder } | Select-Object -First 1; $script:window }
+    Save-View 'Details before installing' 4
+}
+
+function Save-View([string] $Name, [int] $Mode, [int] $IconSize = 16) {
+    if ($window.Document.CurrentViewMode -ne $Mode) { $window.Document.CurrentViewMode = $Mode }
+    if ($window.Document.IconSize -ne $IconSize) { $window.Document.IconSize = $IconSize }
     [WindowsShell]::SetForegroundWindow([IntPtr] $window.HWND) | Out-Null
-    foreach ($view in @(@('Details', 4, 16), @('List', 3, 16), @('Tiles', 6, 48), @('Medium icons', 1, 48), @('Large icons', 1, 96), @('Extra large icons', 1, 256))) {
-        $window.Document.CurrentViewMode = $view[1]
-        if ($view[1] -eq 1) { $window.Document.IconSize = $view[2] }
-        Start-Sleep -Seconds 5
-        Save-Screen $view[0]
-    }
-    $window.Quit()
+    Start-Sleep -Seconds 4
+    Save-Screen $Name
 }
 
 function Test-Editor {
@@ -175,9 +176,16 @@ function Test-Editor {
     $settingsFolder = Join-Path ([Environment]::GetFolderPath('ApplicationData')) $package
     New-Item -ItemType Directory -Force $settingsFolder, $figureFolder | Out-Null
     Set-Content (Join-Path $settingsFolder 'settings.json') '{ "schemaVersion": 1, "update": { "checkAtStart": false, "installAutomatically": false } }'
+    $spyro = New-FigureFile 'Spyro' 16 0
+    $noFigure = Join-Path $figureFolder 'No figure.sky'
+    Set-Content $noFigure 'Just some text.'
+    foreach ($figure in @(@('Whirlwind', 0, 0), @('Eruptor', 9, 0), @('Boom Jet (Top)', 2000, 0x2000), @('Boom Jet (Bottom)', 1000, 0x2000), @('Jet Stream', 3220, 0x4402))) {
+        New-FigureFile $figure[0] $figure[1] $figure[2] | Out-Null
+    }
+    if ($PictureFolder) { Open-Explorer }
+
     Invoke-Program $SetupPath '--silent'
     Assert-Equal 'Type of the files' "$package.sky" ([WindowsShell]::GetFileType('.sky'))
-    $spyro = New-FigureFile 'Spyro' 16 0
     Assert-Equal 'Icon before the first start' 'figure-file.ico' ([IO.Path]::GetFileName([WindowsShell]::GetIcon($spyro)))
     Assert-Equal 'Thumbnail before the first start' $true ([WindowsShell]::HasThumbnail($spyro))
 
@@ -186,6 +194,13 @@ function Test-Editor {
     Wait-Until 'All icons are there' 60 { (Get-ChildItem $explorerFolder -Recurse -Filter *.ico -ErrorAction SilentlyContinue).Count -gt 700 }
     Start-Sleep -Seconds 2
     Get-Process $package* | Stop-Process
+    if ($PictureFolder) {
+        Save-View 'Details' 4
+        Save-View 'List' 3
+        Save-View 'Tiles' 6 48
+        Save-View 'Large icons' 1 96
+        Save-View 'Extra large icons' 1 256
+    }
 
     $icons = @(Get-ChildItem $explorerFolder -Recurse -Filter *.ico | Where-Object BaseName -Match '^\d')
     $wrongIcons = @($icons | Where-Object {
@@ -193,11 +208,8 @@ function Test-Editor {
         [WindowsShell]::GetIcon((New-FigureFile $_.BaseName $character ([Convert]::ToInt32("0$variant", 16)))) -ne $_.FullName
     })
     Assert-Equal "Wrong icons of $($icons.Count) figures" 0 $wrongIcons.Count
-    $noFigure = Join-Path $figureFolder 'No figure.sky'
-    Set-Content $noFigure 'Just some text.'
     Assert-Equal 'Icon of another file' 'figure-file.ico' ([IO.Path]::GetFileName([WindowsShell]::GetIcon($noFigure)))
     Assert-Equal 'Thumbnail of another file' $false ([WindowsShell]::HasThumbnail($noFigure))
-    if ($PictureFolder) { Save-ExplorerPictures }
 
     $library = "$installFolder\current\$package.Explorer.dll"
     Rename-Item $library 'away.dll'
@@ -213,6 +225,7 @@ function Test-Editor {
     $left = @(Get-ChildItem (Split-Path $installFolder) -Filter "$package*") +
         @(Get-ChildItem $keys -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like "$package*" -or $_.GetValue('') -eq 'Skylanders figure' })
     Assert-Equal 'Left behind' '' ($left.PSPath -join ', ')
+    if ($PictureFolder) { Save-View 'Details after uninstalling' 4 }
 }
 
 $isAdministrator = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
