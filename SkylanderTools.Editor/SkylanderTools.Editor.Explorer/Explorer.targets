@@ -1,0 +1,27 @@
+<Project>
+  <!-- Compiles the library that lets Windows Explorer show the figures of .sky files, and puts it beside the Editor. Without the C++ tools the
+       files only get a general icon, which is fine for a build on a developer's machine, but not for a release. -->
+  <Target Name="LocateExplorerLibrary" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PropertyGroup>
+      <ExplorerRuntime>$(RuntimeIdentifier)</ExplorerRuntime>
+      <ExplorerRuntime Condition="'$(ExplorerRuntime)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</ExplorerRuntime>
+      <ExplorerLibrary Condition="$(ExplorerRuntime.StartsWith('win-'))">$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'SkylanderTools.Editor.Explorer.dll'))</ExplorerLibrary>
+    </PropertyGroup>
+    <ItemGroup>
+      <ExplorerSource Include="$(MSBuildThisFileDirectory)*" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CompileExplorerLibrary" DependsOnTargets="LocateExplorerLibrary" Inputs="@(ExplorerSource)" Outputs="$(ExplorerLibrary)">
+    <Exec Condition="'$(ExplorerLibrary)' != ''" Command="&quot;$(MSBuildThisFileDirectory)build.cmd&quot; $(ExplorerRuntime.Substring(4)) &quot;$(ExplorerLibrary)&quot; $(Version)" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="ExplorerResult" />
+    </Exec>
+    <Error Condition="'$(ExplorerResult)' == '1' or ('$(ExplorerResult)' == '2' and '$(PublishAot)' == 'true')" Text="The library for Windows Explorer could not be compiled." />
+  </Target>
+
+  <Target Name="IncludeExplorerLibrary" BeforeTargets="AssignTargetPaths" DependsOnTargets="CompileExplorerLibrary">
+    <ItemGroup Condition="Exists('$(ExplorerLibrary)')">
+      <None Include="$(ExplorerLibrary)" Link="SkylanderTools.Editor.Explorer.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

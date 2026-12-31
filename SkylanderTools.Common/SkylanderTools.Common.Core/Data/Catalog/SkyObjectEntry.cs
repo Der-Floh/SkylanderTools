@@ -37,6 +37,10 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
     [ObservableProperty]
     public partial ObservableCollection<string> OtherVariantIds { get; set; } = [];
 
+    /// <summary>All numbers that a figure of this entry can have as its variant.</summary>
+    [JsonIgnore]
+    public IEnumerable<ushort> VariantNumbers => OtherVariantIds.Prepend(VariantId).Select(ParseNumber).OfType<ushort>();
+
     /// <summary>The stable name identifying this character across every game it appears in, regardless of variant.</summary>
     [ObservableProperty]
     public partial string? BaseName { get; set; }

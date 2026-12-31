@@ -3,9 +3,11 @@ using System.Runtime.Versioning;
 using Avalonia;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 
 using SkylanderTools.Common.Avalonia.Desktop.FileTypes;
 using SkylanderTools.Common.Avalonia.Desktop.Focus;
+using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Avalonia.Extensions;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Avalonia.Service.FileTypeServ;
@@ -62,9 +64,24 @@ public static class DesktopApp
     /// <param name="services">The service collection to add to.</param>
     public static IServiceCollection AddFigureFileType(this IServiceCollection services)
     {
-        if (services.Any(service => service.ServiceType == typeof(AppImage)))
+        if (OperatingSystem.IsWindows())
+            services.AddWindowsFileType();
+        else if (services.Any(service => service.ServiceType == typeof(AppImage)))
             services.AddSingleton<IFileTypeService, LinuxFileType>();
         return services;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void AddWindowsFileType(this IServiceCollection services)
+    {
+        var isInstalled = VelopackLocator.IsCurrentSet && VelopackLocator.Current is { CurrentlyInstalledVersion: not null, IsPortable: false };
+        services.AddSingleton(provider => ExplorerSetup.Create(provider.GetRequiredService<AppInfo>(), isInstalled));
+        services.AddSingleton(Registry.CurrentUser);
+        services.AddSingleton<IWindowsShell, WindowsShell>();
+        services.AddSingleton<ExplorerFolder>();
+        services.AddSingleton<FigureFileRegistration>();
+        services.AddSingleton<FigureIcons>();
+        services.AddSingleton<IFileTypeService, WindowsFileType>();
     }
 
     [SupportedOSPlatform("linux")]

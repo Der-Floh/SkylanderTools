@@ -1,0 +1,154 @@
+using System.Runtime.Versioning;
+
+using Microsoft.Win32;
+
+using SkylanderTools.Common.Avalonia.Data;
+using SkylanderTools.Common.Core.Data.Figures;
+
+namespace SkylanderTools.Common.Avalonia.Desktop.FileTypes;
+
+/// <summary>The entries about .sky files in a user's part of the registry, as Microsoft describes them for apps that open files.</summary>
+[SupportedOSPlatform("windows")]
+internal sealed class FigureFileRegistration
+{
+    // The library for Explorer has the first two ids inside. The third one is what Windows calls a handler for thumbnails.
+    private const string FigureIconsId = "{1449EC28-A393-4CA0-A432-1849FB651A8D}";
+    private const string FigureThumbnailsId = "{0EAC1DC1-255E-4B2A-9A35-9EDFBF082A80}";
+    private const string ThumbnailHandler = "{E357FCCD-A995-4576-B01F-234630154E96}";
+    private const string IconHandler = "IconHandler";
+
+    private const string Classes = @"Software\Classes";
+    private const string SharedAssociations = $@"{Classes}\SystemFileAssociations";
+    private const string AppList = @"Software\RegisteredApplications";
+    private const string IconFromHandler = "%1";
+    private const string TypeOfChosenProgram = @"Applications\";
+    private const string TypeDescription = "Skylanders figure";
+
+    private readonly AppInfo _app;
+    private readonly IWindowsShell _shell;
+    private readonly RegistryKey _user;
+    private readonly string _typeKey;
+    private readonly string _extensionKey;
+    private readonly string _handlersKey;
+    private readonly string _appKey;
+
+    public FigureFileRegistration(AppInfo app, IWindowsShell shell, RegistryKey user)
+    {
+        _app = app;
+        _shell = shell;
+        _user = user;
+        TypeName = app.PackageName + SkyFile.FileExtension;
+        _typeKey = $@"{Classes}\{TypeName}";
+        _extensionKey = $@"{Classes}\{SkyFile.FileExtension}";
+        _handlersKey = $@"{SharedAssociations}\{SkyFile.FileExtension}\shellex";
+        _appKey = $@"Software\{app.PackageName}";
+    }
+
+    /// <summary>What the registry calls the type of the files.</summary>
+    public string TypeName { get; }
+
+    /// <summary>The program that opens the files. It may be gone by now.</summary>
+    public string? ProgramPath => Read(CommandKey)?.Split('"') is [_, var path, ..] ? path : null;
+
+    /// <summary>The library that Explorer asks for the icon of a file.</summary>
+    public string? LibraryPath => Read(LibraryKey(FigureIconsId));
+
+    private string CommandKey => $@"{_typeKey}\shell\open\command";
+
+    private string OpenWithKey => $@"{_extensionKey}\OpenWithProgids";
+
+    private string CapabilitiesKey => $@"{_appKey}\Capabilities";
+
+    /// <summary>Writes all entries that are missing or outdated.</summary>
+    /// <param name="programPath">The program that opens the files.</param>
+    /// <param name="iconPath">The icon for files without a library.</param>
+    /// <param name="libraryPath">The library for Explorer, if there is one.</param>
+    /// <param name="replacesOtherApp">Whether to take the place of another app that has registered itself for the files.</param>
+    /// <returns>Whether there were any.</returns>
+    public bool Write(string programPath, string iconPath, string? libraryPath, bool replacesOtherApp)
+    {
+        var hasChanged = false;
+        Set(_typeKey, null, TypeDescription);
+        Set($@"{_typeKey}\DefaultIcon", null, libraryPath is null ? iconPath : IconFromHandler);
+        Set(CommandKey, null, $"\"{programPath}\" \"%1\"");
+        Set(OpenWithKey, TypeName, string.Empty);
+        Set(CapabilitiesKey, "ApplicationName", _app.Name);
+        Set(CapabilitiesKey, "ApplicationDescription", $"Opens {SkyFile.FileExtension} files.");
+        Set($@"{CapabilitiesKey}\FileAssociations", SkyFile.FileExtension, TypeName);
+        Set(AppList, _app.PackageName, CapabilitiesKey);
+        if (replacesOtherApp || !IsTakenByOtherApp)
+            Set(_extensionKey, null, TypeName);
+        if (libraryPath is not null)
+            WriteHandlers(libraryPath);
+        return hasChanged;
+
+        // The handlers belong to the extension instead of the type, so files that the user opens in another app show their figures as well.
+        void WriteHandlers(string path)
+        {
+            foreach (var (handler, id, name) in new[] { (IconHandler, FigureIconsId, "icons"), (ThumbnailHandler, FigureThumbnailsId, "thumbnails") })
+            {
+                Set(HandlerKey(id), null, $"{TypeDescription} {name}");
+                Set(LibraryKey(id), null, path);
+                Set(LibraryKey(id), "ThreadingModel", "Apartment");
+                Set($@"{_handlersKey}\{handler}", null, id);
+            }
+            Set(HandlerKey(FigureThumbnailsId), "Editor", programPath);
+
+            // Figures have a round frame of their own, so they need neither one from Windows nor the icon of the app in a corner.
+            Set(_typeKey, "TypeOverlay", string.Empty);
+            Set(_typeKey, "Treatment", 0);
+        }
+
+        void Set(string key, string? name, object value)
+        {
+            using var entry = _user.CreateSubKey(key);
+            if (value.Equals(entry.GetValue(name)))
+                return;
+
+            entry.SetValue(name, value);
+            hasChanged = true;
+        }
+    }
+
+    public void Remove()
+    {
+        if (Read(_extensionKey) == TypeName)
+            DeleteValue(_extensionKey, string.Empty);
+        DeleteValue(OpenWithKey, TypeName);
+        DeleteValue(AppList, _app.PackageName);
+        foreach (var key in new[] { _typeKey, _appKey, HandlerKey(FigureIconsId), HandlerKey(FigureThumbnailsId), $@"{_handlersKey}\{IconHandler}", $@"{_handlersKey}\{ThumbnailHandler}" })
+            _user.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
+        foreach (var key in new[] { OpenWithKey, _extensionKey, _handlersKey, $@"{SharedAssociations}\{SkyFile.FileExtension}", SharedAssociations })
+            DeleteIfEmpty(key);
+    }
+
+    // A program that the user has picked for the files is none that has registered itself for them, and Windows prefers it either way.
+    private bool IsTakenByOtherApp
+        => _shell.FindFileType(SkyFile.FileExtension) is { } type && type != TypeName && !type.StartsWith(TypeOfChosenProgram, StringComparison.OrdinalIgnoreCase);
+
+    private static string HandlerKey(string id) => $@"{Classes}\CLSID\{id}";
+
+    private static string LibraryKey(string id) => $@"{HandlerKey(id)}\InprocServer32";
+
+    private string? Read(string key)
+    {
+        using var entry = _user.OpenSubKey(key);
+        return entry?.GetValue(null) as string;
+    }
+
+    private void DeleteValue(string key, string name)
+    {
+        using var entry = _user.OpenSubKey(key, writable: true);
+        entry?.DeleteValue(name, throwOnMissingValue: false);
+    }
+
+    private void DeleteIfEmpty(string key)
+    {
+        using (var entry = _user.OpenSubKey(key))
+        {
+            if (entry is null or { SubKeyCount: > 0 } or { ValueCount: > 0 })
+                return;
+        }
+        _user.DeleteSubKey(key, throwOnMissingSubKey: false);
+    }
+}
