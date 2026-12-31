@@ -1,32 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:accents="using:SkylanderTools.Common.Avalonia.Accents"
-             xmlns:catalog="using:SkylanderTools.Editor.Service.FigureCatalogServ"
-             xmlns:converters="using:SkylanderTools.Editor.Converters"
-             xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
-             xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
-             xmlns:views="using:SkylanderTools.Editor.Views"
              x:Class="SkylanderTools.Editor.App">
-
-    <Application.Resources>
-        <converters:DurationConverter x:Key="DurationConverter"/>
-        <converters:NumericToDecimalConverter x:Key="NumericToDecimalConverter"/>
-    </Application.Resources>
-
-    <Application.DataTemplates>
-        <views:FreshDataTemplate DataType="editors:OptionSelectorViewModel">
-            <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate DataType="catalog:FigureOption">
-                        <DockPanel Classes="option">
-                            <shared:AssetImage Classes.none="{Binding Picture, Converter={x:Static ObjectConverters.IsNull}}" Picture="{Binding Picture}"/>
-                            <TextBlock Text="{Binding Name}"/>
-                        </DockPanel>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-        </views:FreshDataTemplate>
-    </Application.DataTemplates>
 
     <Application.Styles>
         <accents:SkyTheme/>

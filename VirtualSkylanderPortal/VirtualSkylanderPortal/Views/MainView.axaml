@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:editor="using:SkylanderTools.Editor.Views"
              xmlns:figures="using:VirtualSkylanderPortal.Service.FigureServ"
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
@@ -17,7 +18,7 @@
     </UserControl.KeyBindings>
 
     <Panel>
-        <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Name="FiguresArea" RowDefinitions="Auto,*,Auto" IsVisible="{Binding !Editing.IsOpen}" PropertyChanged="OnFiguresAreaPropertyChanged">
             <views:AppBarView/>
 
             <DockPanel Grid.Row="1">
@@ -26,7 +27,7 @@
                 </Border>
                 <Panel>
                     <DockPanel IsVisible="{Binding !IsSettingsOpen}">
-                        <Border Classes="side-panel">
+                        <Border Classes="side-panel portal-side">
                             <views:SkylanderPortalView DataContext="{Binding Portal}"/>
                         </Border>
                         <Border Classes="page-area">
@@ -65,32 +66,17 @@
                 </Panel>
             </DockPanel>
 
-            <Border Grid.Row="2" Classes="status-bar" Classes.controller="{Binding Figures.Current.IsNavigating}">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.Updates.Version}"/>
-                    <Panel>
-                        <TextBlock Text="{Binding Portal.StatusText}" IsVisible="{Binding !Figures.Current.IsNavigating}"/>
-                        <ItemsControl ItemsSource="{Binding ControllerHints}" IsVisible="{Binding Figures.Current.IsNavigating}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="20"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="vm:KeyHint">
-                                    <StackPanel Classes="key-hint">
-                                        <Border>
-                                            <TextBlock Text="{Binding Key}"/>
-                                        </Border>
-                                        <TextBlock Text="{Binding Text}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Panel>
-                </DockPanel>
-            </Border>
+            <views:StatusBarView Grid.Row="2" Text="{Binding Portal.StatusText}" Version="{Binding Settings.Updates.Version}"
+                                 Hints="{Binding ControllerHints}" IsControllerInUse="{Binding Figures.Current.IsNavigating}"/>
         </Grid>
+
+        <ContentControl Content="{Binding OpenEditor}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ContentControl.DataTemplates>
+                <editor:PageTemplate DataType="vm:FigureEditingViewModel">
+                    <views:FigureEditingView/>
+                </editor:PageTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
 
         <Canvas IsHitTestVisible="False">
             <shared:AssetImage Name="DragPreview" Classes="drag-preview" x:DataType="figures:FigureItem" Picture="{Binding Picture}" IsVisible="False"/>

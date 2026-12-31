@@ -308,9 +308,9 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaTheory]
-    [InlineData(ControllerLayout.Xbox, "A X LB RB B")]
-    [InlineData(ControllerLayout.PlayStation, "× □ L1 R1 ○")]
-    [InlineData(ControllerLayout.Nintendo, "B Y L R A")]
+    [InlineData(ControllerLayout.Xbox, "A X Y LB RB B")]
+    [InlineData(ControllerLayout.PlayStation, "× □ △ L1 R1 ○")]
+    [InlineData(ControllerLayout.Nintendo, "B Y X L R A")]
     public Task TheBar_NamesTheButtonsOfTheController(ControllerLayout layout, string expected) => RunAsync(window =>
     {
         Perform(ControllerAction.TogglePortalMode, layout);
@@ -323,22 +323,27 @@ public sealed class MainWindowTests
     {
         PutOnPortal(window, "Boom Jet");
         Perform(ControllerAction.TogglePortalMode);
-        Assert.Contains("Y", GetKeyHints(window));
+        Assert.Equal(["A", "X", "Y", "LT RT", "LB RB", "B"], GetKeyHints(window));
 
-        Perform(ControllerAction.SwapHalf);
+        Perform(ControllerAction.SwapTop);
         Perform(ControllerAction.MoveRight);
         Assert.Equal("Free Jet", ((SkylanderItemViewModel)Assert.Single(GetCards(window), IsHighlighted).DataContext!).Figure.Name);
-        Assert.Equal(["A", "X", "Y", "B"], GetKeyHints(window));
+        Assert.Equal(["A", "X", "LT RT", "B"], GetKeyHints(window));
 
         Perform(ControllerAction.ExitPortalMode);
         Assert.Equal("0:2000/8192 4:1000/8192", _portal.Content);
         Assert.Single(GetCards(window), IsHighlighted);
 
-        Perform(ControllerAction.SwapHalf);
+        Perform(ControllerAction.SwapTop);
         Perform(ControllerAction.MoveRight);
         Perform(ControllerAction.Confirm);
         Assert.Equal("0:2001/8192 4:1000/8192", _portal.Content);
         Assert.Single(GetCards(window), IsHighlighted);
+
+        Perform(ControllerAction.SwapBottom);
+        Perform(ControllerAction.MoveRight);
+        Perform(ControllerAction.Confirm);
+        Assert.Equal("0:2001/8192 4:1001/8192", _portal.Content);
     });
 
     [AvaloniaTheory]
@@ -527,7 +532,7 @@ public sealed class MainWindowTests
         ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
 
         Perform(ControllerAction.TogglePortalMode);
-        Perform(ControllerAction.PreviousGame);
+        Perform(ControllerAction.Previous);
 
         Assert.Equal(SkylanderGame.Imaginators, ViewModel(window).SelectedGame.Info.Game);
         Assert.Equal("3:1/0", _portal.Content);

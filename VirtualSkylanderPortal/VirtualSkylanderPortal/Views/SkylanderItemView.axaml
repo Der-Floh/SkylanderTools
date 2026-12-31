@@ -15,6 +15,7 @@
             <Button.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="{Binding ToggleLabel}" Command="{Binding ToggleCommand}"/>
+                    <MenuItem Header="Edit" InputGesture="Ctrl+E" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}"/>
                 </ContextMenu>
             </Button.ContextMenu>
             <StackPanel>

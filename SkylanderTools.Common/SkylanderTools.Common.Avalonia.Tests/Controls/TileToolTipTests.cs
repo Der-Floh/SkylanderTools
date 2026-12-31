@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 
 using SkylanderTools.Common.Avalonia.Controls;
@@ -67,6 +68,20 @@ public sealed class TileToolTipTests
 
         window.TouchEnd(finger, Center - new Vector(0, 60));
         Assert.Equal(0, _clicks);
+    }
+
+    [AvaloniaFact]
+    public void TheToolTip_FollowsTheFocusOfTheKeysOnly()
+    {
+        var (upper, lower) = (CreateTile("Fire Shield"), CreateTile("Stun Charge"));
+        Show(new StackPanel { Children = { upper, lower } });
+
+        upper.Focus(NavigationMethod.Tab);
+        Assert.Equal((true, false), (ToolTip.GetIsOpen(upper), ToolTip.GetIsOpen(lower)));
+        lower.Focus(NavigationMethod.Directional);
+        Assert.Equal((false, true), (ToolTip.GetIsOpen(upper), ToolTip.GetIsOpen(lower)));
+        upper.Focus(NavigationMethod.Pointer);
+        Assert.Equal((false, false), (ToolTip.GetIsOpen(upper), ToolTip.GetIsOpen(lower)));
     }
 
     private Button CreateTile(string name)

@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="using:SkylanderTools.Editor.Controls"
+             xmlns:converters="using:SkylanderTools.Editor.Converters"
              xmlns:editors="using:SkylanderTools.Editor.ViewModels.Editors"
              xmlns:figures="using:SkylanderTools.Common.Core.Data.Figures"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
@@ -61,10 +62,10 @@
                     </ItemsControl>
                     <shared:TilePanel Classes="columns-2" IsVisible="{Binding AdvancedMode.IsOn}">
                         <shared:LabeledField Label="Upgrade flags (raw)">
-                            <NumericUpDown Value="{Binding Figure.VehicleFlags, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="16777215"/>
+                            <NumericUpDown Value="{Binding Figure.VehicleFlags, Converter={x:Static converters:NumericToDecimalConverter.Instance}}" Minimum="0" Maximum="16777215"/>
                         </shared:LabeledField>
                         <shared:LabeledField Label="Mod flags (raw)">
-                            <NumericUpDown Value="{Binding Figure.ModFlags, Converter={StaticResource NumericToDecimalConverter}}" Minimum="0" Maximum="65535"/>
+                            <NumericUpDown Value="{Binding Figure.ModFlags, Converter={x:Static converters:NumericToDecimalConverter.Instance}}" Minimum="0" Maximum="65535"/>
                         </shared:LabeledField>
                     </shared:TilePanel>
                 </StackPanel>

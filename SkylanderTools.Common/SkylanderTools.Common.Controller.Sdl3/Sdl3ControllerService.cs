@@ -35,9 +35,9 @@ public sealed class Sdl3ControllerService : IControllerService
         [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_EAST)] = ControllerAction.ExitPortalMode,
         [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH)] = ControllerAction.Confirm,
         [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST)] = ControllerAction.NextVariant,
-        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH)] = ControllerAction.SwapHalf,
-        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)] = ControllerAction.PreviousGame,
-        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)] = ControllerAction.NextGame,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH)] = ControllerAction.Edit,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)] = ControllerAction.Previous,
+        [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)] = ControllerAction.Next,
         [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_UP)] = ControllerAction.MoveUp,
         [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN)] = ControllerAction.MoveDown,
         [new(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_LEFT)] = ControllerAction.MoveLeft,
@@ -48,10 +48,10 @@ public sealed class Sdl3ControllerService : IControllerService
         [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTY, IsPositive: true)] = ControllerAction.MoveDown,
         [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX, IsPositive: false)] = ControllerAction.MoveLeft,
         [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTX, IsPositive: true)] = ControllerAction.MoveRight,
-        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, IsPositive: false)] = ControllerAction.MoveUp,
-        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, IsPositive: true)] = ControllerAction.MoveDown,
-        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, IsPositive: true)] = ControllerAction.PreviousGame,
-        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, IsPositive: true)] = ControllerAction.NextGame,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, IsPositive: false)] = ControllerAction.ScrollUp,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, IsPositive: true)] = ControllerAction.ScrollDown,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, IsPositive: true)] = ControllerAction.SwapTop,
+        [new(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, IsPositive: true)] = ControllerAction.SwapBottom,
     };
 
     private readonly ILogger<Sdl3ControllerService> _logger;
@@ -196,7 +196,8 @@ public sealed class Sdl3ControllerService : IControllerService
         }
 
         if (press.IsIgnored || now < press.NextRepeat
-            || action is not (ControllerAction.MoveUp or ControllerAction.MoveDown or ControllerAction.MoveLeft or ControllerAction.MoveRight))
+            || action is not (ControllerAction.MoveUp or ControllerAction.MoveDown or ControllerAction.MoveLeft or ControllerAction.MoveRight
+                or ControllerAction.ScrollUp or ControllerAction.ScrollDown))
             return false;
 
         gamepad.Presses[input] = press with { NextRepeat = now + RepeatInterval };

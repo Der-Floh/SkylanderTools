@@ -1,7 +1,9 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.JavaScript;
 
 using Avalonia;
 using Avalonia.Browser;
+using Avalonia.Controls;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,9 +20,14 @@ internal static partial class Program
 
     /// <param name="args">The address of the page, which main.js passes on.</param>
     private static Task Main(string[] args)
-        => AppBuilder.Configure(() => _app = new App(services => AddPlatformServices(services, new Uri(args[0]))))
+    {
+        // Compiled for the web, this class isn't ready before its first entry was created, which then never looks selected.
+        RuntimeHelpers.RunClassConstructor(typeof(ListBoxItem).TypeHandle);
+
+        return AppBuilder.Configure(() => _app = new App(services => AddPlatformServices(services, new Uri(args[0]))))
             .UseSkyDefaults()
             .StartBrowserAppAsync("out");
+    }
 
     [JSExport]
     internal static bool HasUnsavedChanges() => _app?.HasUnsavedChanges == true;

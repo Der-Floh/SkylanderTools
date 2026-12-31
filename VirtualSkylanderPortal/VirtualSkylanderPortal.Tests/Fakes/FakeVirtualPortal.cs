@@ -1,15 +1,23 @@
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
 using VirtualSkylanderPortal.Service.PortalServ;
 
 namespace VirtualSkylanderPortal.Tests.Fakes;
 
 /// <summary>A portal in memory that follows the rules of RPCS3: a figure can only be placed on a free slot
-/// and only be removed from an occupied one.</summary>
-internal sealed class FakeVirtualPortal : IVirtualPortal
+/// and only be removed from an occupied one. Files that really exist are locked as long as they are loaded.</summary>
+internal sealed class FakeVirtualPortal : IVirtualPortal, IDisposable
 {
     public const int SlotCount = 8;
 
+    private const int CharacterIdOffset = 0x10;
+    private const int VariantOffset = 0x1C;
+
+    // RPCS3 lets others read on Windows, and takes the only lock there is on Linux.
+    private static readonly FileShare Sharing = OperatingSystem.IsWindows() ? FileShare.Read | FileShare.Delete : FileShare.None;
+
     private readonly SortedDictionary<int, LoadedFigure> _figures = [];
+    private readonly Dictionary<int, FileStream> _lockedFiles = [];
 
     public FakeVirtualPortal() => Store = new FakeFigureStore(this);
 
@@ -30,9 +38,18 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
 
     public string Content => string.Join(" ", _figures.Values.Select(figure => $"{figure.Slot}:{figure.CharacterId}/{figure.Variant}"));
 
+    public static FileStream Lock(string path) => new(path, FileMode.Open, FileAccess.ReadWrite, Sharing);
+
     /// <summary>Creates a service that only knows this portal. It doesn't wait for a game to put halves together.</summary>
-    public VirtualPortalService CreateService()
-        => new(new VirtualPortalSelector([this]), Store, TestCatalog.Repository) { PairingTime = TimeSpan.Zero };
+    /// <param name="store">The files that the app puts on the portal, or <see langword="null"/> for those in <see cref="Store"/>.</param>
+    public VirtualPortalService CreateService(IVirtualFigureStore? store = null)
+        => new(new VirtualPortalSelector([this]), store ?? Store, TestCatalog.Repository) { PairingTime = TimeSpan.Zero };
+
+    public void Dispose()
+    {
+        foreach (var file in _lockedFiles.Values)
+            file.Dispose();
+    }
 
     /// <summary>Loads a figure like somebody does it in the emulator, from a file the app doesn't know.</summary>
     public void Load(int slot, ushort characterId, ushort variant)
@@ -56,7 +73,7 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
         if (_figures.ContainsKey(slot))
             throw new VirtualPortalException("no free slot");
 
-        var (characterId, variant) = FakeFigureStore.Parse(skyFilePath);
+        var (characterId, variant) = File.Exists(skyFilePath) ? LoadFile(skyFilePath, slot) : FakeFigureStore.Parse(skyFilePath);
         Load(slot, characterId, variant);
         OpenFiles.Add(slot, skyFilePath);
     }
@@ -67,7 +84,18 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
         if (!_figures.Remove(slot, out var removed))
             throw new VirtualPortalException("slot empty");
         OpenFiles.Remove(slot);
+        if (_lockedFiles.Remove(slot, out var file))
+            await file.DisposeAsync();
         Game.Remove(slot, removed.CharacterId);
+    }
+
+    private (ushort CharacterId, ushort Variant) LoadFile(string path, int slot)
+    {
+        var file = Lock(path);
+        _lockedFiles.Add(slot, file);
+        var content = new byte[file.Length];
+        file.ReadExactly(content);
+        return (BitConverter.ToUInt16(content, CharacterIdOffset), BitConverter.ToUInt16(content, VariantOffset));
     }
 
     private async Task AnswerAsync(bool canFail = true)

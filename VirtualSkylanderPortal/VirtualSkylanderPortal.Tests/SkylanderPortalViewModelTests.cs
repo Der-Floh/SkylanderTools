@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.Input;
+
 using Microsoft.Extensions.Logging.Abstractions;
 
 using SkylanderTools.Common.Avalonia.Testing;
@@ -296,22 +298,27 @@ public class SkylanderPortalViewModelTests
     }
 
     [Fact]
-    public async Task SwapNextHalf_GoesThroughEveryHalfOnThePortal()
+    public async Task SwapNext_GoesThroughTheFiguresWithTheSameHalf()
     {
-        _viewModel.SwapNextHalf();
+        _viewModel.SwapNext(SwapForceHalf.Top);
         Assert.Equal(["Warning: Put a SWAP Force figure on the portal to swap its halves."], _notifications.Messages);
 
         await _viewModel.ToggleAsync(TestCatalog.Describe(TestCatalog.Bash));
         await ToggleHootLoopAsync();
         await _viewModel.ToggleAsync(TestCatalog.Describe(TestCatalog.FreeRangerTop, TestCatalog.FreeRangerBottom));
 
-        List<string?> titles = [];
-        for (var step = 0; step < 5; step++)
+        Assert.Equal(
+        [
+            "Pick a new top half for Hoot Loop",
+            "Pick a new bottom half for Hoot Loop",
+            "Pick a new bottom half for Free Ranger",
+            "Pick a new top half for Free Ranger",
+            null,
+        ], new[] { SwapForceHalf.Top, SwapForceHalf.Bottom, SwapForceHalf.Bottom, SwapForceHalf.Top, SwapForceHalf.Top }.Select(half =>
         {
-            _viewModel.SwapNextHalf();
-            titles.Add(_viewModel.Swap?.Title);
-        }
-        Assert.Equal(["Pick a new top half for Hoot Loop", "Pick a new bottom half for Hoot Loop", "Pick a new top half for Free Ranger", "Pick a new bottom half for Free Ranger", null], titles);
+            _viewModel.SwapNext(half);
+            return _viewModel.Swap?.Title;
+        }));
     }
 
     [Fact]
@@ -360,5 +367,7 @@ public class SkylanderPortalViewModelTests
     private sealed record FigureSource(FigureItem? Figure) : IFigureSource
     {
         public FigureSource(params IReadOnlyList<SkyObjectEntry> chips) : this(TestCatalog.Describe(chips)) { }
+
+        public IRelayCommand EditCommand { get; } = new RelayCommand(() => { });
     }
 }

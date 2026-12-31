@@ -13,8 +13,8 @@ using VirtualSkylanderPortal.ViewModels;
 
 namespace VirtualSkylanderPortal.Views;
 
-/// <summary>The app's content: the figures and the portal. Figures can be dragged from both of them, while a
-/// picture of the figure follows the pointer.</summary>
+/// <summary>The app's content: the figures and the portal, or the editor of a figure. Figures can be dragged from both of the former, while a
+/// picture of the figure follows the pointer, and Ctrl+E edits them.</summary>
 public sealed partial class MainView : UserControl
 {
     private const double DragThreshold = 5;
@@ -24,7 +24,12 @@ public sealed partial class MainView : UserControl
     private const string TopDropTargetClass = "drop-top";
     private const string BottomDropTargetClass = "drop-bottom";
     private const string OverHalfClass = "over-half";
+    private const string FocusVisibleClass = ":focus-visible";
 
+    private static readonly KeyGesture EditGesture = new(Key.E, KeyModifiers.Control);
+
+    private TopLevel? _topLevel;
+    private InputElement? _focusedBeforeEditing;
     private IPointer? _pointer;
     private Point _pressPosition;
     private IFigureSource? _source;
@@ -42,11 +47,50 @@ public sealed partial class MainView : UserControl
         AddHandler(PointerReleasedEvent, OnReleased, RoutingStrategies.Tunnel);
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+        _topLevel?.AddHandler(KeyDownEvent, OnKeyDownAnywhere);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _topLevel?.RemoveHandler(KeyDownEvent, OnKeyDownAnywhere);
+        base.OnDetachedFromVisualTree(e);
+    }
+
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
         if (e.Pointer == _pointer)
             EndDrag();
+    }
+
+    private void OnKeyDownAnywhere(object? sender, KeyEventArgs e)
+    {
+        if (!FiguresArea.IsVisible || !EditGesture.Matches(e))
+            return;
+
+        // The mouse can rest anywhere while somebody goes through the figures with the keyboard.
+        var focused = _topLevel?.FocusManager?.GetFocusedElement() as InputElement;
+        var hovered = this.GetVisualDescendants().OfType<ContentPresenter>().FirstOrDefault(container => container is { IsPointerOver: true, Content: IFigureSource });
+        var container = focused?.Classes.Contains(FocusVisibleClass) == true ? FindContainer<IFigureSource>(focused) ?? hovered : hovered ?? FindContainer<IFigureSource>(focused);
+        if (container?.Content is not IFigureSource source || !source.EditCommand.CanExecute(null))
+            return;
+
+        _focusedBeforeEditing = focused;
+        source.EditCommand.Execute(null);
+        e.Handled = true;
+    }
+
+    private void OnFiguresAreaPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != IsVisibleProperty || !FiguresArea.IsVisible)
+            return;
+
+        _focusedBeforeEditing?.Focus(NavigationMethod.Directional);
+        _focusedBeforeEditing = null;
     }
 
     private void OnPressed(object? sender, PointerPressedEventArgs e)

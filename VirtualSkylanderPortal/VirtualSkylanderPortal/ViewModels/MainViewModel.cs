@@ -11,6 +11,7 @@ using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.SettingsServ;
 using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Controller;
+using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Service.FigureServ;
 
@@ -30,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         IFigureService figureService,
         SkylanderListsViewModel figures,
         SkylanderPortalViewModel portal,
+        FigureEditingViewModel editing,
         SettingsViewModel settings,
         IEnumerable<IControllerService> controllerServices,
         INotificationService notificationService,
@@ -42,6 +44,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         AppName = app.Name;
         Figures = figures;
         Portal = portal;
+        Editing = editing;
         Settings = settings;
         Games = [.. figureService.Games.Select(game => new GameItemViewModel(game))];
         NavigationItems = [.. Games, _settingsItem];
@@ -50,6 +53,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         // The search box is always there, but the settings would hide what it finds.
         Figures.Search.PropertyChanged += (_, _) => CloseSettings();
         Portal.PropertyChanged += OnPortalChanged;
+        Editing.PropertyChanged += OnEditingChanged;
         Settings.PropertyChanged += OnSettingsChanged;
         _focus.Lost += OnFocusLost;
 
@@ -69,6 +73,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>The portal the figures are placed on.</summary>
     public SkylanderPortalViewModel Portal { get; }
+
+    public FigureEditingViewModel Editing { get; }
+
+    /// <summary>The editor while a figure is open in it, which takes the place of everything else, or <see langword="null"/>.</summary>
+    public FigureEditingViewModel? OpenEditor => Editing.IsOpen ? Editing : null;
 
     public SettingsViewModel Settings { get; }
 
@@ -91,16 +100,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>What the buttons of the controller in use do right now.</summary>
     public IReadOnlyList<KeyHint> ControllerHints => Portal.IsSwapping
-        ? [new(Keys.Confirm, "Take this half"), new(Keys.NextVariant, "Next variant"), new(Keys.SwapHalf, "Next half"), new(Keys.Exit, "Cancel")]
+        ? [new(Keys.Confirm, "Take this half"), new(Keys.NextVariant, "Next variant"), SwapHint, new(Keys.Exit, "Cancel")]
         :
         [
             new(Keys.Confirm, "Put on / take off"),
             new(Keys.NextVariant, "Next variant"),
-            .. Portal.HasSwapForceFigure ? [new KeyHint(Keys.SwapHalf, "Swap a half")] : Array.Empty<KeyHint>(),
-            new(Keys.PreviousGame, "Previous game"),
-            new(Keys.NextGame, "Next game"),
+            new(Keys.Edit, "Edit"),
+            .. Portal.HasSwapForceFigure ? [SwapHint] : Array.Empty<KeyHint>(),
+            new($"{Keys.Previous} {Keys.Next}", "Game"),
             new(Keys.Exit, "Done"),
         ];
+
+    private KeyHint SwapHint => new($"{Keys.SwapTop} {Keys.SwapBottom}", "Swap top / bottom");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ControllerHints))]
@@ -142,6 +153,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(ControllerHints));
     }
 
+    private void OnEditingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(FigureEditingViewModel.IsOpen))
+            return;
+
+        // A controller goes along to the editor and back.
+        if (Editing.IsOpen)
+            Editing.IsNavigating = Figures.Current.IsNavigating;
+        else if (Editing.IsNavigating && !Figures.Current.IsNavigating)
+            StartNavigation(Figures.Current);
+        OnPropertyChanged(nameof(OpenEditor));
+    }
+
     private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SettingsViewModel.SelectedOpenButton))
@@ -159,12 +183,43 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void Handle(ControllerInput input)
     {
-        Keys = ControllerKeys.For(input.Layout);
-        var (action, figures) = (input.Action, Figures.Current);
+        Editing.Keys = Keys = ControllerKeys.For(input.Layout);
+        if (Editing.IsOpen)
+            HandleWhileEditing(input.Action);
+        else
+            HandleInList(input.Action, Figures.Current);
+    }
+
+    // Without an emulator, the button is meant for some other game.
+    private bool IsStart(ControllerAction action) => action == ControllerAction.TogglePortalMode && (_focus.HasFocus || Portal.IsConnected);
+
+    private void HandleWhileEditing(ControllerAction action)
+    {
+        if (Editing.IsNavigating && action == ControllerAction.TogglePortalMode)
+            _ = ReturnToGameAsync();
+        else if (Editing.IsNavigating)
+            Editing.Handle(action);
+        else if (IsStart(action))
+        {
+            Editing.IsNavigating = true;
+            _focus.Take();
+        }
+    }
+
+    private async Task ReturnToGameAsync()
+    {
+        if (!await Editing.CloseAsync())
+            return;
+
+        Figures.Current.StopNavigation();
+        _focus.Return();
+    }
+
+    private void HandleInList(ControllerAction action, SkylanderListViewModel figures)
+    {
         if (figures.HighlightedItem is not { } item)
         {
-            // Without an emulator, the button is meant for some other game.
-            if (action == ControllerAction.TogglePortalMode && (_focus.HasFocus || Portal.IsConnected))
+            if (IsStart(action))
                 StartNavigation(figures);
             return;
         }
@@ -184,13 +239,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             case ControllerAction.NextVariant:
                 item.ChooseNextVariant();
                 break;
-            case ControllerAction.SwapHalf:
-                Portal.SwapNextHalf();
+            case ControllerAction.Edit when item.CanEdit:
+                item.EditCommand.Execute(null);
                 break;
-            case ControllerAction.PreviousGame:
+            case ControllerAction.SwapTop:
+                Portal.SwapNext(SwapForceHalf.Top);
+                break;
+            case ControllerAction.SwapBottom:
+                Portal.SwapNext(SwapForceHalf.Bottom);
+                break;
+            case ControllerAction.Previous:
                 SelectGame(offset: -1);
                 break;
-            case ControllerAction.NextGame:
+            case ControllerAction.Next:
                 SelectGame(offset: 1);
                 break;
             default:
@@ -211,7 +272,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _focus.Take();
     }
 
-    private void OnFocusLost(object? sender, EventArgs e) => Figures.Current.StopNavigation();
+    private void OnFocusLost(object? sender, EventArgs e)
+    {
+        Figures.Current.StopNavigation();
+        Editing.IsNavigating = false;
+    }
 
     private void SelectGame(int offset)
     {

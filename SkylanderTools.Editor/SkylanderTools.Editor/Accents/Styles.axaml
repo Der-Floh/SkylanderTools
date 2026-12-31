@@ -62,6 +62,11 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
+    <Style Selector="StackPanel.figure-actions">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="8"/>
+    </Style>
+
     <Style Selector="ScrollViewer.body">
         <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
         <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
@@ -69,6 +74,10 @@
     <Style Selector="Border.side-panel">
         <Setter Property="DockPanel.Dock" Value="Left"/>
         <Setter Property="Width" Value="304"/>
+    </Style>
+    <Style Selector="Border.notice-area">
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
+        <Setter Property="Padding" Value="24,20,24,0"/>
     </Style>
     <Style Selector="ContentControl.page-host">
         <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
@@ -874,12 +883,18 @@
     <Style Selector="shared|AdaptivePanel.app.narrow shared|TitleBarPanel">
         <Setter Property="Spacing" Value="4"/>
     </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.figure-actions">
+        <Setter Property="Spacing" Value="4"/>
+    </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow shared|AppBar Button.text, shared|AdaptivePanel.app.narrow shared|AppBar Button.tonal">
         <Setter Property="Padding" Value="8,0"/>
         <Setter Property="MinWidth" Value="40"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow ScrollViewer.body">
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow Border.notice-area">
+        <Setter Property="Padding" Value="16,16,16,0"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow Border.side-panel">
         <Setter Property="DockPanel.Dock" Value="Top"/>

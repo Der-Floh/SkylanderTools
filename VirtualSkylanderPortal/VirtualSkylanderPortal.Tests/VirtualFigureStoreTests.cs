@@ -7,6 +7,7 @@ using SkylanderTools.Common.Edit.Service.SkyFileFactory;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 using VirtualSkylanderPortal.Service.FigureStoreServ;
+using VirtualSkylanderPortal.Tests.Fakes;
 
 using Xunit;
 
@@ -94,8 +95,7 @@ public sealed class VirtualFigureStoreTests : IDisposable
         var path = _store.GetOrCreateFile(TestCatalog.Bash);
         var figure = Assert.IsType<SkylanderFile>(_store.Read(TestCatalog.Bash));
 
-        // RPCS3 lets others read on Windows, and takes the only lock there is on Linux.
-        using var emulator = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, OperatingSystem.IsWindows() ? FileShare.Read | FileShare.Delete : FileShare.None);
+        using var emulator = FakeVirtualPortal.Lock(path);
         figure.Gold = 1234;
         emulator.Write(_serializer.Serialize(figure));
         emulator.Flush();

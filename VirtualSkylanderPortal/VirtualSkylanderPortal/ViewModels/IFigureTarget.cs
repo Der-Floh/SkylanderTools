@@ -11,6 +11,9 @@ public interface IFigureTarget
     /// <summary>Whether figures can be dragged from the cards.</summary>
     bool CanDragFigures { get; }
 
+    /// <summary>Whether the figures on the cards can be edited.</summary>
+    bool CanEditFigures { get; }
+
     /// <summary>Whether a figure is in use.</summary>
     bool Contains(FigureItem figure);
 
@@ -20,4 +23,7 @@ public interface IFigureTarget
 
     /// <summary>Reacts to a click on the card of a figure.</summary>
     Task ToggleAsync(FigureItem figure);
+
+    /// <summary>Lets the user edit a figure.</summary>
+    void Edit(FigureItem figure);
 }

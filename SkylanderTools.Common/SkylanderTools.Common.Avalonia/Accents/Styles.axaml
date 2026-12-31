@@ -526,6 +526,10 @@
     <Style Selector="controls|AppBar :is(Button)">
         <Setter Property="(WindowDecorationProperties.ElementRole)" Value="User"/>
     </Style>
+    <!-- These have a ring of their own while they have the focus. -->
+    <Style Selector="controls|AppBar Button, Button.text, Button.tonal, m3c|NavigationRailItem, m3c|NavigationBarItem">
+        <Setter Property="FocusAdorner" Value="{x:Null}"/>
+    </Style>
     <Style Selector=":is(Control).app-icon">
         <Setter Property="Width" Value="24"/>
         <Setter Property="Height" Value="24"/>

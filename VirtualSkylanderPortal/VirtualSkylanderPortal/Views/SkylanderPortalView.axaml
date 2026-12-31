@@ -37,6 +37,7 @@
                                         <ContextMenu>
                                             <MenuItem Header="{Binding SwapTopLabel}" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Top}" IsVisible="{Binding HasHalves}"/>
                                             <MenuItem Header="{Binding SwapBottomLabel}" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Bottom}" IsVisible="{Binding HasHalves}"/>
+                                            <MenuItem Header="Edit" InputGesture="Ctrl+E" Command="{Binding EditCommand}"/>
                                             <MenuItem Header="Take off the portal" Command="{Binding RemoveCommand}"/>
                                         </ContextMenu>
                                     </Panel.ContextMenu>

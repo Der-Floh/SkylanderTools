@@ -7,6 +7,8 @@ namespace SkylanderTools.Editor.Converters;
 /// <summary>Shows a number of seconds as hours, minutes and seconds.</summary>
 public sealed class DurationConverter : IValueConverter
 {
+    public static DurationConverter Instance { get; } = new();
+
     private const uint SecondsPerMinute = 60;
     private const uint SecondsPerHour = 3600;
 

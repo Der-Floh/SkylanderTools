@@ -149,8 +149,8 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
         {
             ControllerAction.MoveLeft => -1,
             ControllerAction.MoveRight => 1,
-            ControllerAction.MoveUp => -ColumnCount,
-            ControllerAction.MoveDown => ColumnCount,
+            ControllerAction.MoveUp or ControllerAction.ScrollUp => -ColumnCount,
+            ControllerAction.MoveDown or ControllerAction.ScrollDown => ColumnCount,
             _ => 0,
         };
         var index = VisibleItems.ToList().IndexOf(HighlightedItem) + offset;

@@ -179,6 +179,35 @@ public sealed class AppContainerTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Dialog_KeepsTheFocusUntilItIsAnswered()
+    {
+        var (first, second) = (new Button { Content = "First" }, new Button { Content = "Second" });
+        var window = Show(new StackPanel { Children = { first, second } });
+        second.Focus(NavigationMethod.Tab);
+
+        var result = _services.GetRequiredService<IDialogService>().ConfirmAsync("Discard your changes?", "They aren't saved yet.", "Discard");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(("Cancel", true), GetFocus(window));
+        Assert.Equal(["Discard", "Cancel", "Discard", "Cancel"], new[] { PhysicalKey.ArrowRight, PhysicalKey.ArrowDown, PhysicalKey.ArrowLeft, PhysicalKey.ArrowUp }.Select(key =>
+        {
+            window.KeyPressQwerty(key, RawInputModifiers.None);
+            return GetFocus(window).Content;
+        }));
+
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.False(await result);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(("Second", true), GetFocus(window));
+        window.Close();
+
+        static (object? Content, bool IsVisible) GetFocus(Window window)
+        {
+            var button = (Button)window.FocusManager!.GetFocusedElement()!;
+            return (button.Content, button.Classes.Contains(":focus-visible"));
+        }
+    }
+
+    [AvaloniaFact]
     public async Task Dialog_IsCancelledByAnotherOne()
     {
         var dialogs = _services.GetRequiredService<IDialogService>();
