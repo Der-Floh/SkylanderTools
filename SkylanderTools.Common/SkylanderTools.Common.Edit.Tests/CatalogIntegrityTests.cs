@@ -13,9 +13,34 @@ public class CatalogIntegrityTests
 {
     private static readonly HashSet<string> FiguresWithoutArtwork =
     [
-        "Skylander/3527_0x4100.webp",
+        "Skylander/3011_0x2404.webp",
+        "Skylander/9_0x3804.webp",
+        "Skylander/32_0x3809.webp",
+        "Skylander/32_0x3810.webp",
+        "Skylander/103_0x3801.webp",
+        "Skylander/462_0x3004.webp",
         "Item/308_0x3000.webp",
+        "Trap/211_0x3004.webp",
+        "Trap/217_0x3002.webp",
+        "Skylander/3415_0x450f.webp",
+        "Skylander/3425_0x450f.webp",
+        "Skylander/3527_0x4100.webp",
         "Vehicle/3224_0x401f.webp",
+        "Vehicle/3228_0x440f.webp",
+        "Vehicle/3231_0x440f.webp",
+        "Vehicle/3474_0x4000.webp",
+        "Vehicle/3475_0x4000.webp",
+        "Vehicle/3476_0x4000.webp",
+        "Vehicle/3484_0x4000.webp",
+        "Vehicle/3485_0x4000.webp",
+        "Vehicle/3486_0x4000.webp",
+        "Vehicle/3494_0x4000.webp",
+        "Vehicle/3495_0x4000.webp",
+        "Vehicle/3496_0x4000.webp",
+        "Skylander/4500_0x5000.webp",
+        "Skylander/4501_0x5000.webp",
+        "Skylander/4502_0x5000.webp",
+        "Skylander/4503_0x5000.webp",
         "CreationCrystal/660_0x5001.webp",
         "CreationCrystal/660_0x5002.webp",
         "CreationCrystal/660_0x5003.webp",
@@ -70,15 +95,15 @@ public class CatalogIntegrityTests
     }
 
     [Fact]
-    public void NormalFigures_HaveArtwork()
+    public void FiguresOfTheGames_HaveArtwork()
     {
         var missing = Entries
-            .Where(e => e.Existence is SkyExistence.Normal)
+            .Where(entry => entry.Existence is not (SkyExistence.Physical or SkyExistence.Placeholder))
             .Select(entry => entry.IconPath)
             .Where(name => !File.Exists(GetArtworkPath(name)))
-            .Except(FiguresWithoutArtwork);
+            .ToHashSet();
 
-        Assert.Empty(missing);
+        Assert.Equal(FiguresWithoutArtwork, missing);
     }
 
     [Fact]
