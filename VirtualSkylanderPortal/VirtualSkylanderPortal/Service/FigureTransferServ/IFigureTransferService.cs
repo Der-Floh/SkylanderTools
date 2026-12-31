@@ -12,6 +12,11 @@ public interface IFigureTransferService
     /// ever replaced: a figure that is there in another state gets a file next to it.</summary>
     /// <param name="folder">Where to look for files.</param>
     Task<ImportSummary> ImportAsync(string folder);
+
+    /// <summary>Copies all figure files from the folder that the app has used before. They keep their names and subfolders.</summary>
+    /// <param name="folder">The old folder.</param>
+    /// <returns>How many files were copied.</returns>
+    Task<int> CopyAsync(string folder);
 }
 
 /// <summary>What was exported.</summary>

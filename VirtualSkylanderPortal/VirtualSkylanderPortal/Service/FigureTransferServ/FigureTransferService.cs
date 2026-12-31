@@ -27,6 +27,9 @@ public sealed class FigureTransferService(IVirtualFigureStore store, ILogger<Fig
     /// <inheritdoc/>
     public Task<ImportSummary> ImportAsync(string folder) => Task.Run(() => Import(folder));
 
+    /// <inheritdoc/>
+    public Task<int> CopyAsync(string folder) => Task.Run(() => Copy(folder));
+
     private ExportSummary? Export(string folder)
     {
         var files = FileSearch.Find(store.Folder, SkyFile.FileExtension).OrderBy(file => file.FullName, StringComparer.Ordinal).ToList();
@@ -85,6 +88,22 @@ public sealed class FigureTransferService(IVirtualFigureStore store, ILogger<Fig
         using var zip = ZipFile.OpenRead(path);
         return [.. zip.Entries.Where(entry => entry.Name.EndsWith(SkyFile.FileExtension, StringComparison.OrdinalIgnoreCase))
             .Select(entry => (entry.Name, TryRead(path, () => ReadDump(entry.Length, () => entry.Open()))))];
+    }
+
+    private int Copy(string folder)
+    {
+        store.PrepareFolder();
+        var files = FileSearch.Find(folder, SkyFile.FileExtension).ToList();
+        foreach (var file in files)
+        {
+            var path = Path.Combine(store.Folder, Path.GetRelativePath(folder, file.FullName));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+            using var source = LockedFile.OpenRead(file.FullName);
+            using var target = new FileStream(path, FileMode.CreateNew);
+            source.CopyTo(target);
+        }
+        return files.Count;
     }
 
     private static byte[]? ReadDump(long length, Func<Stream> open)

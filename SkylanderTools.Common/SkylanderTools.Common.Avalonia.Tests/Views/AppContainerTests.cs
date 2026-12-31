@@ -161,13 +161,13 @@ public sealed class AppContainerTests : IDisposable
 
     [AvaloniaTheory]
     [InlineData("Discard", true)]
-    [InlineData("Cancel", false)]
+    [InlineData("Keep them", false)]
     public async Task Dialog_CoversTheAppUntilItIsAnswered(string answer, bool expected)
     {
         var below = new Button { Content = "Below", HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left };
         var window = Show(below);
 
-        var result = _services.GetRequiredService<IDialogService>().ConfirmAsync("Discard your changes?", "They aren't saved yet.", "Discard");
+        var result = _services.GetRequiredService<IDialogService>().ConfirmAsync("Discard your changes?", "They aren't saved yet.", "Discard", "Keep them");
         window.MouseMove(default);
         Assert.NotSame(below, GetHit(window, below));
         Click(window, window.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, answer)));

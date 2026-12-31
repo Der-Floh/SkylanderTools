@@ -12,7 +12,7 @@ public sealed class FakeDialogService : IDialogService
 
     public ConfirmDialogViewModel? Current => null;
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmLabel)
+    public Task<bool> ConfirmAsync(string title, string message, string confirmLabel, string cancelLabel = "Cancel")
     {
         Questions.Add(message);
         return Task.FromResult(Answer);

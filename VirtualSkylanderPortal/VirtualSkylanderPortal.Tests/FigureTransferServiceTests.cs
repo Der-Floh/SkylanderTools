@@ -147,6 +147,21 @@ public sealed class FigureTransferServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Copy_TakesTheFiguresAlongAsTheyAre()
+    {
+        using var emulator = FakeVirtualPortal.Lock(_store.Prepare(_store.GetChips(Bash)[0]));
+        _folder.Put("App/Anna/TH right.sky", Find(19), gold: 7);
+        await _transfer.ExportAsync(_folder.GetPath("App"));
+        var other = new FigureTransferService(_folder.CreateStore("Other"), NullLogger<FigureTransferService>.Instance);
+
+        Assert.Equal(2, await other.CopyAsync(_folder.GetPath("App")));
+
+        Assert.Equal(new[] { Bash.SkyFilePath, Path.Combine("Anna", "TH right.sky") }.Order(StringComparer.Ordinal), _folder.GetFiles("Other"));
+        Assert.Equal(_folder.CreateDump(Find(19), gold: 7), File.ReadAllBytes(_folder.GetPath("Other/Anna/TH right.sky")));
+        Assert.Equal(3, _folder.GetFiles("App").Count());
+    }
+
+    [Fact]
     public async Task Import_OfTheOwnFolder_ChangesNothing()
     {
         _store.Add(Bash);

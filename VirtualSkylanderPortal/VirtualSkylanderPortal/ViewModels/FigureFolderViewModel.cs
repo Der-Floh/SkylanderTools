@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
+using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Service.LauncherServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.SettingsServ;
@@ -20,6 +21,7 @@ namespace VirtualSkylanderPortal.ViewModels;
 /// <param name="store">Keeps the figures in the folder.</param>
 /// <param name="contentService">Tells the lists about new figures.</param>
 /// <param name="transferService">Exports and imports figures.</param>
+/// <param name="dialogs">Asks whether to bring the figures along to another folder.</param>
 /// <param name="settingsService">Remembers the folder.</param>
 /// <param name="storageService">Lets the user pick folders.</param>
 /// <param name="launcher">Shows files and folders in the file manager.</param>
@@ -30,6 +32,7 @@ public sealed partial class FigureFolderViewModel(
     IVirtualFigureStore store,
     IFigureContentService contentService,
     IFigureTransferService transferService,
+    IDialogService dialogs,
     ISettingsService settingsService,
     IStorageService storageService,
     ILauncherService launcher,
@@ -65,14 +68,7 @@ public sealed partial class FigureFolderViewModel(
             return;
 
         await contentService.RefreshAsync();
-        try
-        {
-            Report(await transferService.ImportAsync(folder));
-        }
-        finally
-        {
-            await contentService.RefreshAsync();
-        }
+        await TransferAsync(async () => Report(await transferService.ImportAsync(folder)));
     });
 
     [RelayCommand]
@@ -95,8 +91,27 @@ public sealed partial class FigureFolderViewModel(
         OnPropertyChanged(nameof(IsChosen));
 
         await contentService.RefreshAsync();
-        if (store.IsEmpty && hadFigures)
-            Notifications.ShowWarning($"There are no figures in this folder yet. To bring yours along, import them from {oldFolder}.", "Empty folder");
+        if (hadFigures && store.IsEmpty && await dialogs.ConfirmAsync(
+            "Copy your figures to this folder?",
+            "There are none in it yet, so every figure would start from scratch. The old files stay where they are.",
+            "Copy",
+            "Don't copy"))
+        {
+            await TransferAsync(async () => ReportAdded("Copied", await transferService.CopyAsync(oldFolder)));
+        }
+    }
+
+    // Even if it fails, some files can be there already.
+    private async Task TransferAsync(Func<Task> transfer)
+    {
+        try
+        {
+            await transfer();
+        }
+        finally
+        {
+            await contentService.RefreshAsync();
+        }
     }
 
     private void Report(ImportSummary import)
@@ -112,12 +127,14 @@ public sealed partial class FigureFolderViewModel(
             import.KnownCount > 0 ? $"{CountFiles(import.KnownCount)} {(import.KnownCount == 1 ? "was" : "were")} already there." : null,
             import.UnknownCount > 0 ? $"{CountFiles(import.UnknownCount)} {(import.UnknownCount == 1 ? "holds" : "hold")} no known figure." : null,
         }.OfType<string>());
-        var title = $"Added {CountFiles(import.AddedCount)}";
         if (import.AddedCount > 0)
-            Notifications.ShowSuccess(message.Length > 0 ? message : "All of them are in the lists now.", title);
+            ReportAdded("Added", import.AddedCount, message);
         else
-            Notifications.ShowWarning(message, title);
+            Notifications.ShowWarning(message, "Nothing new");
     }
+
+    private void ReportAdded(string verb, int count, string message = "")
+        => Notifications.ShowSuccess(message.Length > 0 ? message : count == 1 ? "It is in the list now." : "All of them are in the lists now.", $"{verb} {CountFiles(count)}");
 
     private static string CountFiles(int count) => count == 1 ? "1 file" : $"{count} files";
 }

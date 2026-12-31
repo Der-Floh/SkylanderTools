@@ -19,6 +19,7 @@ public sealed class FigureFolderViewModelTests : IDisposable
     private readonly FakeStorageService _storage = new();
     private readonly FakeLauncherService _launcher = new();
     private readonly FakeNotificationService _notifications = new();
+    private readonly FakeDialogService _dialogs = new();
     private readonly VirtualFigureStore _store;
     private readonly FigureFolderViewModel _viewModel;
     private int _changes;
@@ -33,6 +34,7 @@ public sealed class FigureFolderViewModelTests : IDisposable
             _store,
             contents,
             new FigureTransferService(_store, NullLogger<FigureTransferService>.Instance),
+            _dialogs,
             _settings,
             _storage,
             _launcher,
@@ -77,9 +79,44 @@ public sealed class FigureFolderViewModelTests : IDisposable
         Assert.Equal((true, 1), (_store.HasFile(Bash), _changes));
         Assert.Empty(_notifications.Messages);
 
+        _dialogs.Answer = false;
         await _viewModel.ResetCommand.ExecuteAsync(null);
         Assert.Equal((_folder.GetPath("App"), false, false), (_viewModel.Folder, _viewModel.IsChosen, _store.HasFile(Bash)));
-        Assert.Equal($"Empty folder: There are no figures in this folder yet. To bring yours along, import them from {_storage.PickedFolder}.", Assert.Single(_notifications.Messages));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Choose_OffersToCopyTheFiguresToAnEmptyFolder(bool copies)
+    {
+        _folder.Put("App/Anna/TH right.sky", Find(19));
+        _store.Refresh();
+        _storage.PickedFolder = Directory.CreateDirectory(_folder.GetPath("Drive")).FullName;
+        _dialogs.Answer = copies;
+
+        await _viewModel.ChooseCommand.ExecuteAsync(null);
+
+        Assert.Single(_dialogs.Questions);
+        Assert.Equal((_storage.PickedFolder, copies), (_viewModel.Folder, _store.HasFile(Find(19))));
+        Assert.Equal(copies ? [Path.Combine("Anna", "TH right.sky")] : [], _folder.GetFiles("Drive"));
+        Assert.Equal(copies ? ["Copied 1 file: It is in the list now."] : [], _notifications.Messages);
+        Assert.Single(_folder.GetFiles("App"));
+    }
+
+    [Theory]
+    [InlineData("App/Bash.sky", "Collection/Bash.sky")]
+    [InlineData("Elsewhere/Bash.sky", "Elsewhere/Warnado.sky")]
+    public async Task Choose_AsksNothing_IfThereIsNothingToCopyOrTheFolderHasFigures(string first, string second)
+    {
+        _folder.Put(first, Bash);
+        _folder.Put(second, Warnado);
+        _store.Refresh();
+        _storage.PickedFolder = Directory.CreateDirectory(_folder.GetPath("Collection")).FullName;
+
+        await _viewModel.ChooseCommand.ExecuteAsync(null);
+
+        Assert.Empty(_dialogs.Questions);
+        Assert.Empty(_notifications.Messages);
     }
 
     [Fact]
@@ -122,9 +159,9 @@ public sealed class FigureFolderViewModelTests : IDisposable
         Assert.Equal(
         [
             "Nothing to import: There are no .sky files in this folder.",
-            "Added 1 file: All of them are in the lists now.",
+            "Added 1 file: It is in the list now.",
             "Added 2 files: 1 file was already there. 1 file holds no known figure.",
-            "Added 0 files: 3 files were already there. 1 file holds no known figure.",
+            "Nothing new: 3 files were already there. 1 file holds no known figure.",
         ], _notifications.Messages);
     }
 
@@ -137,7 +174,7 @@ public sealed class FigureFolderViewModelTests : IDisposable
 
         await _viewModel.ImportCommand.ExecuteAsync(null);
 
-        Assert.Equal(["Added 0 files: 1 file was already there."], _notifications.Messages);
+        Assert.Equal(["Nothing new: 1 file was already there."], _notifications.Messages);
     }
 
     [Fact]
