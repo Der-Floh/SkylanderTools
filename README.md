@@ -48,6 +48,7 @@ Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator.
 
 - **Put figures on the portal** of RPCS3 with a click, by dragging them or with a controller. You don't need a real portal.
 - **Find figures** by name, element and kind for each game, and choose their variants.
+- **See your progress**: figures that you have used show their level, and every game counts them.
 - **See who is inside**: traps show their villain, and Creation Crystals the name, the head and the level of their Imaginator. The search finds them as well.
 - **Combine SWAP Force figures** by picking another top or bottom.
 - **Edit figures** right there: every page of the [Editor](#skylandertools-editor) is built in.

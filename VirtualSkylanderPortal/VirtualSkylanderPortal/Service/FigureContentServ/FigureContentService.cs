@@ -21,51 +21,52 @@ public sealed class FigureContentService(
     ISkyAssetService assetService,
     ILogger<FigureContentService> logger) : IFigureContentService
 {
-    private readonly Dictionary<SkyObjectEntry, FigureContent?> _contents = [];
+    private readonly Dictionary<SkyObjectEntry, FigureProgress?> _progress = [];
 
     /// <inheritdoc/>
     public event Action? Changed;
 
     /// <inheritdoc/>
-    public FigureContent? Get(SkyObjectEntry entry)
+    public FigureProgress? Get(SkyObjectEntry entry)
     {
-        if (CanHoldSomebody(entry) && !_contents.ContainsKey(entry))
-            _contents[entry] = Read(entry);
-        return _contents.GetValueOrDefault(entry);
+        if (!_progress.TryGetValue(entry, out var progress))
+            _progress[entry] = progress = Read(entry);
+        return progress;
     }
 
     /// <inheritdoc/>
     public void Refresh(IEnumerable<SkyObjectEntry> entries)
     {
         var hasChanged = false;
-        foreach (var entry in entries.Where(_contents.ContainsKey).ToList())
+        foreach (var entry in entries.Where(_progress.ContainsKey).ToList())
         {
-            var content = Read(entry);
-            hasChanged |= content != _contents[entry];
-            _contents[entry] = content;
+            var progress = Read(entry);
+            hasChanged |= progress != _progress[entry];
+            _progress[entry] = progress;
         }
 
         if (hasChanged)
             Changed?.Invoke();
     }
 
-    private static bool CanHoldSomebody(SkyObjectEntry entry) => entry is TrapEntry or CreationCrystalEntry;
-
-    private FigureContent? Read(SkyObjectEntry entry)
+    private FigureProgress? Read(SkyObjectEntry entry)
     {
         try
         {
             return store.Read(entry) switch
             {
-                TrapFile { ActiveVillain: { IsEmpty: false } villain } => Describe(villain),
-                CreationCrystalFile { HasImaginator: true } crystal => Describe(crystal),
-                _ => null,
+                null => null,
+                TrapFile { ActiveVillain: { IsEmpty: false } villain } => new FigureProgress(Describe(villain)),
+                CreationCrystalFile { HasImaginator: true } crystal => new FigureProgress(Describe(crystal)),
+                SkylanderFile skylander when entry is not SkylanderEntry { Half: SwapForceHalf.Bottom } => new FigureProgress(Level: skylander.Level),
+                VehicleFile vehicle => new FigureProgress(Level: vehicle.Level),
+                _ => new FigureProgress(),
             };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             logger.LogWarning(ex, "Could not look into {Name}", entry.DisplayName);
-            return _contents.GetValueOrDefault(entry);
+            return _progress.GetValueOrDefault(entry);
         }
     }
 

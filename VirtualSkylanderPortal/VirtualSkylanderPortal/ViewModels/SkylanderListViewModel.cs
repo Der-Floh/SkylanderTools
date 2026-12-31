@@ -67,8 +67,8 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
 
     public bool HasNoMatches => VisibleItems.Count == 0;
 
-    /// <summary>How many cards are visible, as text.</summary>
-    public string Summary => IsFiltered ? $"{VisibleItems.Count} of {_items.Count} {ItemName}" : $"{_items.Count} {ItemName}";
+    /// <summary>How many cards are visible, or how many there are and how many of them were used before, as text.</summary>
+    public string Summary => IsFiltered ? $"{VisibleItems.Count} of {_items.Count} {ItemName}" : $"{_items.Count} {ItemName}{UsedSummary}";
 
     /// <summary>The card that is selected with a controller, or <see langword="null"/> while none is in use.</summary>
     [ObservableProperty]
@@ -82,6 +82,8 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     public int ColumnCount { get; set; } = 1;
 
     private string SearchText => _search.Text.Trim();
+
+    private string? UsedSummary => Swap is null && _items.Count(item => item.IsUsed) is > 0 and var count ? $" · {count} used" : null;
 
     private string ItemName => Swap?.Half switch
     {

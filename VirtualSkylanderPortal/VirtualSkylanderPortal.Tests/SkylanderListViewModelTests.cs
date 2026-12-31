@@ -147,7 +147,44 @@ public class SkylanderListViewModelTests
 
         Assert.Same(other.Figure, card.Figure);
         Assert.Single(card.Variants, variant => variant.IsShown);
-        Assert.Contains(other.Label, card.VariantHint);
+        Assert.Contains(other.Name, card.VariantHint);
+    }
+
+    [Fact]
+    public async Task AFigureThatIsUsedForTheFirstTime_ShowsItsLevel()
+    {
+        var card = FindCard("Whirlwind");
+        var total = List.VisibleItems.Count;
+        Assert.Equal((null, "Whirlwind"), (card.Figure.Subtitle, card.FullName));
+
+        await card.ToggleCommand.ExecuteAsync(null);
+
+        Assert.Equal(("Level 1", "Whirlwind, Level 1"), (card.Figure.Subtitle, card.FullName));
+        Assert.Equal($"{total} figures · 1 used", List.Summary);
+        Find(List.Elements, "Air").IsSelected = true;
+        Assert.Equal($"{List.VisibleItems.Count} of {total} figures", List.Summary);
+    }
+
+    [Fact]
+    public void EveryVariant_HasItsOwnLevel()
+    {
+        _portal.Store.Save<SkylanderFile>(TestCatalog.WhirlwindSeries2, whirlwind => whirlwind.Experience = SkylanderLevels.GetExperience(6));
+        _lists.Show(SkylanderGame.Giants);
+
+        var card = FindCard("Whirlwind");
+
+        Assert.Equal(["Series 2 · Level 6", "Polar"], card.Variants.Select(variant => variant.Label));
+        Assert.Equal(("Series 2 · Level 6", "Variant: Series 2 (2 to choose from)"), (card.Figure.Subtitle, card.VariantHint));
+    }
+
+    [Fact]
+    public async Task Search_IgnoresLevels()
+    {
+        await FindCard("Whirlwind").ToggleCommand.ExecuteAsync(null);
+
+        _lists.Search.Text = "level";
+
+        Assert.True(List.HasNoMatches);
     }
 
     [Theory]
@@ -353,7 +390,7 @@ public class SkylanderListViewModelTests
         Assert.Equal((true, true, false), (card.IsPlaced, card.IsHighlighted, card.HasVariants));
         Assert.Same(cards, List.VisibleItems);
         Assert.Equal((count + 1, index), (List.VisibleItems.Count, List.VisibleItems.IndexOf(card)));
-        Assert.Equal($"{count + 1} figures", List.Summary);
+        Assert.Equal($"{count + 1} figures · 1 used", List.Summary);
         var others = List.VisibleItems[index + 1];
         Assert.Equal(("Air Creation Crystal", false), (others.Figure.Name, others.IsPlaced));
         Assert.DoesNotContain(others.Variants, variant => variant.Figure.Entry == TestCatalog.AirCrystalLantern);

@@ -21,6 +21,8 @@ internal static class TestCatalog
 
     public static SkyObjectEntry Whirlwind { get; } = Find(0);
 
+    public static SkyObjectEntry WhirlwindSeries2 { get; } = Find(0, variant: 0x1801);
+
     public static SkyObjectEntry SonicBoom { get; } = Find(1);
 
     public static SkyObjectEntry Warnado { get; } = Find(2);
@@ -29,7 +31,11 @@ internal static class TestCatalog
 
     public static SkyObjectEntry Bash { get; } = Find(4);
 
+    public static SkyObjectEntry AnvilRain { get; } = Find(200);
+
     public static SkyObjectEntry DraftyDecanter { get; } = Find(212, variant: 0x3006);
+
+    public static SkyObjectEntry HotStreak { get; } = Find(3224, variant: 0x4000);
 
     public static SkyObjectEntry AirCrystalAngel { get; } = Find(682, variant: 0x5202);
 

@@ -21,8 +21,8 @@
             <StackPanel>
                 <shared:AssetImage Picture="{Binding Figure.Picture}"/>
                 <StackPanel>
-                    <shared:FittingTextBlock Classes.one-line="{Binding Figure.Details, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Figure.Name}"/>
-                    <TextBlock Classes="damp" Text="{Binding Figure.Details}" IsVisible="{Binding Figure.Details, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <shared:FittingTextBlock Classes.one-line="{Binding Figure.Subtitle, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Figure.Name}"/>
+                    <TextBlock Classes="damp" Text="{Binding Figure.Subtitle}" IsVisible="{Binding Figure.Subtitle, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
             </StackPanel>
         </Button>

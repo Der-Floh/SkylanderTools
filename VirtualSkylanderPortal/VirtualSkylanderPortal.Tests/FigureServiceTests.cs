@@ -48,6 +48,41 @@ public class FigureServiceTests
         });
 
     [Theory]
+    [InlineData(SkylanderGame.SpyrosAdventure, "Legendary Trigger Happy", null)]
+    [InlineData(SkylanderGame.Giants, "Bash", "Series 2")]
+    [InlineData(SkylanderGame.SwapForce, "Pop Fizz", "Super Gulp")]
+    [InlineData(SkylanderGame.SwapForce, "Hoot Loop", null)]
+    [InlineData(SkylanderGame.TrapTeam, "Drafty Decanter", "Empty")]
+    public void Subtitle_TellsTheVersionThatTheNameLeavesOut(SkylanderGame game, string name, string? expected)
+    {
+        var group = Assert.Single(TestCatalog.Figures.GetFigures(game), group => group.DefaultVariant.Name == name);
+
+        Assert.Equal(expected, group.DefaultVariant.Subtitle);
+    }
+
+    [Fact]
+    public void EveryFigure_TellsItsVersionExactlyOnce()
+        => Assert.All(TestCatalog.Figures.Games.SelectMany(game => TestCatalog.Figures.GetFigures(game.Game)).SelectMany(group => group.Variants), figure =>
+            Assert.All(figure.Entry!.Variants, tag => Assert.Single(new[] { figure.Name, figure.Version }, text => text?.Contains(tag, StringComparison.Ordinal) == true)));
+
+    [Fact]
+    public void SwapForceFigures_HaveTheLevelOfTheirTop()
+    {
+        var store = new FakeVirtualPortal().Store;
+        store.Save<SkylanderFile>(TestCatalog.HootLoopTop, top => top.Experience = SkylanderLevels.GetExperience(12));
+        store.Save<SkylanderFile>(TestCatalog.FreeRangerBottom, bottom => bottom.Experience = SkylanderLevels.GetExperience(5));
+        var figures = TestCatalog.CreateFigures(TestCatalog.CreateContents(store));
+
+        var whole = figures.GetFigures(SkylanderGame.SwapForce).Select(group => group.DefaultVariant).ToDictionary(figure => figure.Name);
+        Assert.Equal(("Level 12", null), (whole["Hoot Loop"].Subtitle, whole["Free Ranger"].Progress));
+
+        var hootRanger = figures.Describe(TestCatalog.Load(TestCatalog.HootLoopTop, TestCatalog.FreeRangerBottom), isFromApp: true);
+        Assert.Null(hootRanger.Progress);
+        Assert.Equal("Level 12", figures.GetHalves(SwapForceHalf.Top, hootRanger.SwapForce!).Single(group => group.DefaultVariant.Name == "Hoot Ranger").DefaultVariant.Subtitle);
+        Assert.Equal("Spin", figures.GetHalves(SwapForceHalf.Bottom, hootRanger.SwapForce!).Single(group => group.DefaultVariant.Name == "Hoot Ranger").DefaultVariant.Subtitle);
+    }
+
+    [Theory]
     [InlineData(SkylanderGame.Superchargers, "Nightfall", 3427, 0x4100, new[] { 3427, 3527 })]
     [InlineData(SkylanderGame.Imaginators, "Create Your Own Skylander", 660, 0x5001, new[] { 660, 661 })]
     public void GetFigures_PutsTheIdsOfACharacterTogether(SkylanderGame game, string name, int defaultId, int defaultVariant, int[] ids)
