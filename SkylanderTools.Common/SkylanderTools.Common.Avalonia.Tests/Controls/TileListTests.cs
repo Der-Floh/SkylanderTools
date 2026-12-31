@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -78,6 +80,30 @@ public sealed class TileListTests
         Dispatcher.UIThread.RunJobs();
         Assert.Empty(GetShownNumbers(window));
         Assert.Equal(0, list.DesiredSize.Height);
+    }
+
+    [AvaloniaFact]
+    public void AListThatChanges_StaysWhereItIs()
+    {
+        var items = new ObservableCollection<Item>(Items);
+        var (window, list, scroller) = Show(items);
+        scroller.Offset = new Vector(0, 300);
+        Dispatcher.UIThread.RunJobs();
+        var tile = GetButton(window, 30);
+
+        items.Insert(25, new Item(1000));
+        items.RemoveAt(40);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(300, scroller.Offset.Y);
+        Assert.Contains(1000, GetShownNumbers(window));
+        Assert.Same(tile, GetButton(window, 30));
+        AssertTilesAreInPlace(window, list);
+
+        list.ItemsSource = Items;
+        items.Clear();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(0, GetShownNumbers(window));
     }
 
     [AvaloniaFact]

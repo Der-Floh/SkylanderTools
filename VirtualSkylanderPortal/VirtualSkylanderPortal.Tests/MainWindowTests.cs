@@ -25,9 +25,11 @@ using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Avalonia.Views;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
+using SkylanderTools.Common.Core.Data.Figures;
 
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Extensions;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
 using VirtualSkylanderPortal.Service.PortalServ;
 using VirtualSkylanderPortal.Tests.Fakes;
 using VirtualSkylanderPortal.ViewModels;
@@ -43,6 +45,7 @@ public sealed class MainWindowTests
     private readonly FakeControllerService _controller = new();
     private readonly FakeWindowFocusService _focus = new();
     private readonly FakeNotificationService _notifications = new();
+    private IPictureStore _pictures = new EmptyPictureStore();
 
     [AvaloniaFact]
     public Task DraggingACardOntoAPlace_PutsTheFigureThere() => RunAsync(window =>
@@ -406,6 +409,51 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task ANewImaginator_GetsItsCardWithoutMovingTheList() => RunAsync(window =>
+    {
+        SelectGame(window, SkylanderGame.Imaginators);
+        var figures = ViewModel(window).Figures.Current.VisibleItems;
+        var crystal = figures.Last(figure => figure.HasVariants);
+        crystal.ToggleCommand.Execute(null);
+        GetScroller(window).ScrollToEnd();
+        Dispatcher.UIThread.RunJobs();
+        var offset = GetScroller(window).Offset;
+        Assert.True(offset.Y > 0);
+
+        _portal.Store.Save<CreationCrystalFile>(crystal.Entry, file => file.Nickname = "Stormfeather");
+        Refresh(window);
+
+        Assert.Equal(offset, GetScroller(window).Offset);
+        Assert.Contains("Stormfeather", GetCards(window).SelectMany(card => card.GetVisualDescendants().OfType<TextBlock>()).Select(text => text.Text));
+        Assert.Contains(figures[figures.IndexOf(crystal) + 1], GetCards(window).Select(card => card.DataContext));
+    });
+
+    [AvaloniaTheory]
+    [InlineData(1190)]
+    [InlineData(420)]
+    public Task ATrap_ShowsItsVillain(int windowWidth)
+    {
+        const string Gulper = "Villains/9.webp";
+        _pictures = new NamedPictureStore(Gulper);
+        return RunAsync(window =>
+        {
+            window.Width = windowWidth;
+            _portal.Store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+            SelectGame(window, SkylanderGame.TrapTeam);
+            ViewModel(window).Figures.Search.Text = "gulper";
+            Dispatcher.UIThread.RunJobs();
+            var card = Assert.Single(GetCards(window));
+            Assert.Equal(["Drafty Decanter", "The Gulper"], card.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+
+            Click(window, Center(window, GetContentPicture(card)));
+
+            var place = GetPlaces(window)[0];
+            Assert.Contains("The Gulper", place.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text));
+            Assert.All([GetContentPicture(card), GetContentPicture(place)], picture => Assert.Equal(Gulper, picture.Picture));
+        });
+    }
+
+    [AvaloniaFact]
     public Task CtrlF_LeadsToTheSearch_AndEscapeClearsIt() => RunAsync(window =>
     {
         var search = ViewModel(window).Figures.Search;
@@ -543,7 +591,8 @@ public sealed class MainWindowTests
             .AddCommonAvaloniaServices()
             .AddVirtualPortalServices()
             .AddSingleton<IAppDataStore, MemoryAppDataStore>()
-            .AddSingleton<IPictureStore, EmptyPictureStore>()
+            .AddSingleton(_pictures)
+            .AddSingleton<IVirtualFigureStore>(_portal.Store)
             .AddSingleton<IVirtualPortalService>(_portal.CreateService())
             .AddSingleton<INotificationService>(_notifications)
             .AddSingleton<IControllerService>(_controller)
@@ -612,6 +661,8 @@ public sealed class MainWindowTests
         Dispatcher.UIThread.RunJobs();
     }
 
+    private static AssetImage GetContentPicture(Visual figure) => figure.GetVisualDescendants().OfType<AssetImage>().Single(image => image.Classes.Contains("content"));
+
     private static AssetImage GetDragPreview(MainWindow window)
         => window.GetVisualDescendants().OfType<AssetImage>().Single(image => image.Name == "DragPreview");
 
@@ -651,4 +702,12 @@ public sealed class MainWindowTests
 
     private static Point Center(MainWindow window, Visual visual)
         => visual.TranslatePoint(new Rect(visual.Bounds.Size).Center, window)!.Value;
+
+    /// <summary>Only knows the name of one picture, which it can't load.</summary>
+    private sealed class NamedPictureStore(string picture) : IPictureStore
+    {
+        public bool Contains(string name) => name == picture;
+
+        public ValueTask<Stream> OpenAsync(string name, CancellationToken cancellationToken = default) => throw new FileNotFoundException($"There is no picture '{name}'.", name);
+    }
 }

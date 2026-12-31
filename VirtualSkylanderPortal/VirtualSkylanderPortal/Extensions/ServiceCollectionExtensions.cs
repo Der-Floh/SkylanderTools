@@ -6,6 +6,7 @@ using SkylanderTools.Common.Edit.Service.SkyFileFactory;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
 using VirtualSkylanderPortal.Service.FigureStoreServ;
 using VirtualSkylanderPortal.Service.PortalServ;
@@ -30,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IVirtualFigureStore, VirtualFigureStore>();
         services.AddSingleton<IVirtualPortalSelector, VirtualPortalSelector>();
         services.AddSingleton<IVirtualPortalService, VirtualPortalService>();
+        services.AddSingleton<IFigureContentService, FigureContentService>();
         services.AddSingleton<IFigureService, FigureService>();
 
         services.AddSingleton<MainViewModel>();

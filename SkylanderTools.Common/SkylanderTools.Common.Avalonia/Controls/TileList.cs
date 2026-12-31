@@ -1,3 +1,5 @@
+using System.Collections.Specialized;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -40,7 +42,7 @@ public sealed class TileList : Panel
 
     public TileList() => EffectiveViewportChanged += OnViewportChanged;
 
-    /// <summary>The items, each of which may only be there once. A new list starts at its top.</summary>
+    /// <summary>The items, each of which may only be there once. A new list starts at its top, while one that only changes stays where it is.</summary>
     public IReadOnlyList<object>? ItemsSource
     {
         get => GetValue(ItemsSourceProperty);
@@ -119,7 +121,10 @@ public sealed class TileList : Panel
     {
         base.OnPropertyChanged(change);
         if (change.Property == ItemsSourceProperty)
+        {
+            Follow(change.OldValue as INotifyCollectionChanged, change.NewValue as INotifyCollectionChanged);
             ScrollToTop();
+        }
         else if (change.Property == ItemTemplateProperty)
             Children.Clear();
         else if (change.Property == CurrentItemProperty && CurrentItem is not null)
@@ -148,6 +153,16 @@ public sealed class TileList : Panel
         next.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(element => element.Focusable)?.Focus(NavigationMethod.Directional);
         e.Handled = true;
     }
+
+    private void Follow(INotifyCollectionChanged? oldItems, INotifyCollectionChanged? newItems)
+    {
+        if (oldItems is not null)
+            oldItems.CollectionChanged -= OnItemsChanged;
+        if (newItems is not null)
+            newItems.CollectionChanged += OnItemsChanged;
+    }
+
+    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e) => InvalidateMeasure();
 
     private void OnViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
     {

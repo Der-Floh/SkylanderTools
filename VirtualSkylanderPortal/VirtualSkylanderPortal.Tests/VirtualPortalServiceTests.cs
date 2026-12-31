@@ -28,6 +28,18 @@ public class VirtualPortalServiceTests
     }
 
     [Fact]
+    public async Task State_TellsWhichFiguresAreFromTheApp()
+    {
+        _portal.Load(0, 4, 0);
+        await _service.PlaceAsync(1, TestCatalog.HootLoopTop);
+        _portal.Load(5, 1008, 0x2000);
+        await _service.AddAsync(TestCatalog.SonicBoom);
+        var state = await _service.AddAsync(TestCatalog.FreeRangerTop, TestCatalog.FreeRangerBottom);
+
+        Assert.Equal([(0, false), (1, false), (2, true), (3, true)], state.Figures.Select(figure => (figure.Place, figure.IsFromApp)));
+    }
+
+    [Fact]
     public async Task Add_IgnoresAFigureThatIsAlreadyOnThePortal()
     {
         await _service.PlaceAsync(2, TestCatalog.SonicBoom);

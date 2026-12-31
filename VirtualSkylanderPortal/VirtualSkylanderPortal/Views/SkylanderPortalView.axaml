@@ -41,6 +41,7 @@
                                         </ContextMenu>
                                     </Panel.ContextMenu>
                                     <shared:AssetImage Picture="{Binding Figure.Picture}"/>
+                                    <shared:AssetImage Classes="content" Picture="{Binding Figure.Content?.Picture}"/>
                                     <UniformGrid Rows="2" IsVisible="{Binding HasHalves}">
                                         <Button Name="TopHalf" Classes="half" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Top}"
                                                 ToolTip.Tip="{Binding SwapTopLabel}" AutomationProperties.Name="{Binding SwapTopLabel}"/>
@@ -50,7 +51,7 @@
                                     <TemplatedControl Classes="target-ring top" Classes.hovered="{Binding #TopHalf.IsPointerOver}" Classes.swapped="{Binding IsTopSwapped}"/>
                                     <TemplatedControl Classes="target-ring bottom" Classes.hovered="{Binding #BottomHalf.IsPointerOver}" Classes.swapped="{Binding IsBottomSwapped}"/>
                                     <Border Classes="tag">
-                                        <TextBlock Text="{Binding Figure.Name}"/>
+                                        <TextBlock Text="{Binding Name}"/>
                                     </Border>
                                     <m3c:IconButton Classes="remove" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveLabel}">
                                         <shared:SvgIcon Source="{StaticResource CloseIcon}"/>

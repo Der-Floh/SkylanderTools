@@ -46,6 +46,9 @@ public sealed partial class CreationCrystalFile : SkyFile
     /// <summary>The level corresponding to <see cref="Experience"/>.</summary>
     public int Level => ImaginatorLevels.GetLevel(Experience);
 
+    /// <summary>Whether there is an Imaginator inside. On a new Creation Crystal, not a single part is chosen.</summary>
+    public bool HasImaginator => !string.IsNullOrWhiteSpace(Nickname) || Appearance.Values.Any(value => value != 0);
+
     internal CreationCrystalFile(byte[] rawData) : base(rawData) { }
 
     /// <inheritdoc/>

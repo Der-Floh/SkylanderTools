@@ -43,6 +43,20 @@ public sealed class FittingTextBlockTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData("Nimbus", 14, false)]
+    [InlineData("SIR HOODINGTON", 11, false)]
+    [InlineData("Fernando the Magnificent One", 10, true)]
+    public void TextWithASingleLine_GetsSmallerAsAWhole_ButOnlySoFar(string text, double expectedSize, bool isCut)
+    {
+        var block = new FittingTextBlock { Text = text, MaxFontSize = 14, MinFontSize = 10, TextTrimming = TextTrimming.CharacterEllipsis };
+
+        new Window { Width = 100, Height = 100, FontFamily = BundledFont, Content = block }.Show();
+
+        Assert.Equal(expectedSize, block.FontSize, tolerance: 0.5);
+        Assert.Equal(isCut, Assert.Single(block.TextLayout.TextLines).HasCollapsed);
+    }
+
     [AvaloniaFact]
     public void Text_GrowsBackWhenThereIsRoomAgain()
     {

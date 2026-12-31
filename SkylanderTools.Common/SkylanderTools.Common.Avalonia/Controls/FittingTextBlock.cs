@@ -5,18 +5,20 @@ using Avalonia.Media.TextFormatting;
 
 namespace SkylanderTools.Common.Avalonia.Controls;
 
-/// <summary>A text block that makes its text smaller if a word is wider than the line. Any other text block cuts such a word in two.</summary>
+/// <summary>A text block that makes its text smaller if a word is wider than the line, or the whole text if it has only one. Any other text block
+/// cuts such a word in two.</summary>
 public sealed class FittingTextBlock : TextBlock
 {
     public static readonly StyledProperty<double> MaxFontSizeProperty = AvaloniaProperty.Register<FittingTextBlock, double>(nameof(MaxFontSize), defaultValue: 12);
 
-    private const double MinFontSize = 6;
+    public static readonly StyledProperty<double> MinFontSizeProperty = AvaloniaProperty.Register<FittingTextBlock, double>(nameof(MinFontSize), defaultValue: 6);
+
     private const double FontSizeStep = 0.5;
     private const double LayoutRounding = 1;
 
     private string? _lines;
 
-    static FittingTextBlock() => AffectsMeasure<FittingTextBlock>(MaxFontSizeProperty);
+    static FittingTextBlock() => AffectsMeasure<FittingTextBlock>(MaxFontSizeProperty, MinFontSizeProperty);
 
     /// <summary>The size of the text if all its words fit.</summary>
     public double MaxFontSize
@@ -25,10 +27,17 @@ public sealed class FittingTextBlock : TextBlock
         set => SetValue(MaxFontSizeProperty, value);
     }
 
+    /// <summary>The size of the text that it never gets smaller than, even if it doesn't fit.</summary>
+    public double MinFontSize
+    {
+        get => GetValue(MinFontSizeProperty);
+        set => SetValue(MinFontSizeProperty, value);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var fontSize = MaxFontSize;
-        while (fontSize > MinFontSize && MeasureWidestWord(fontSize) > availableSize.Width - LayoutRounding)
+        while (fontSize > MinFontSize && MeasureWidestPart(fontSize) > availableSize.Width - LayoutRounding)
             fontSize -= FontSizeStep;
         FontSize = fontSize;
         _lines = TextAlignment is TextAlignment.Right && TextWrapping is not TextWrapping.NoWrap ? BreakIntoLines(availableSize.Width) : Text;
@@ -46,10 +55,11 @@ public sealed class FittingTextBlock : TextBlock
         return string.Join('\n', starts.Zip(starts.Skip(1), (start, end) => text[start..end].TrimEnd()));
     }
 
-    private double MeasureWidestWord(double fontSize)
+    private double MeasureWidestPart(double fontSize)
     {
-        var words = (Text ?? string.Empty).Replace("-", "- ", StringComparison.Ordinal).Split(' ');
-        return words.Max(word => new TextLayout(word, GetTypeface(), fontSize, foreground: null).Width);
+        var text = Text ?? string.Empty;
+        string[] parts = TextWrapping is TextWrapping.NoWrap ? [text] : text.Replace("-", "- ", StringComparison.Ordinal).Split(' ');
+        return parts.Max(part => new TextLayout(part, GetTypeface(), fontSize, foreground: null).Width);
     }
 
     private Typeface GetTypeface() => new(FontFamily, FontStyle, FontWeight, FontStretch);

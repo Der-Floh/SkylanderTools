@@ -22,9 +22,12 @@ public sealed partial class PortalPlaceViewModel(int index, Func<PortalPlaceView
 
     /// <summary>The figure on the place, or <see langword="null"/> if it is empty.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsOccupied), nameof(HasHalves), nameof(RemoveLabel), nameof(SwapTopLabel), nameof(SwapBottomLabel))]
+    [NotifyPropertyChangedFor(nameof(Name), nameof(IsOccupied), nameof(HasHalves), nameof(RemoveLabel), nameof(SwapTopLabel), nameof(SwapBottomLabel))]
     [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(SwapCommand))]
     public partial FigureItem? Figure { get; set; }
+
+    /// <summary>The name of whoever is inside the figure, or else that of the figure.</summary>
+    public string? Name => Figure?.Content?.Name ?? Figure?.Name;
 
     /// <summary>The half that the user is picking another one for, or <see langword="null"/> if there is none.</summary>
     [ObservableProperty]
@@ -41,7 +44,7 @@ public sealed partial class PortalPlaceViewModel(int index, Func<PortalPlaceView
 
     public bool IsBottomSwapped => SwappedHalf is SwapForceHalf.Bottom;
 
-    public string? RemoveLabel => Figure is null ? null : $"Take {Figure.Name} off the portal";
+    public string? RemoveLabel => Figure is null ? null : $"Take {Name} off the portal";
 
     public string SwapTopLabel => GetSwapLabel("top", Figure?.SwapForce?.Top);
 

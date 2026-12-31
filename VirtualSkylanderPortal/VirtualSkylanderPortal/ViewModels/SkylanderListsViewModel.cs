@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
 
+using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
 
 namespace VirtualSkylanderPortal.ViewModels;
@@ -15,6 +16,7 @@ namespace VirtualSkylanderPortal.ViewModels;
 public sealed partial class SkylanderListsViewModel : ObservableObject
 {
     private readonly IFigureService _figureService;
+    private readonly IFigureContentService _contentService;
     private readonly ISkyAssetService _assetService;
     private readonly SkylanderPortalViewModel _portal;
     private readonly Dictionary<SkylanderGame, SkylanderListViewModel> _games = [];
@@ -22,16 +24,19 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     private string _searchBeforeSwap = string.Empty;
 
     /// <param name="figureService">Provides the figures.</param>
+    /// <param name="contentService">Tells when somebody else is inside a figure.</param>
     /// <param name="assetService">Provides the symbols of the filters.</param>
     /// <param name="portal">The portal that figures are put on.</param>
-    public SkylanderListsViewModel(IFigureService figureService, ISkyAssetService assetService, SkylanderPortalViewModel portal)
+    public SkylanderListsViewModel(IFigureService figureService, IFigureContentService contentService, ISkyAssetService assetService, SkylanderPortalViewModel portal)
     {
         _figureService = figureService;
+        _contentService = contentService;
         _assetService = assetService;
         _portal = portal;
         _currentGame = Open(figureService.Games[0].Game);
         Current = _currentGame;
         portal.PropertyChanged += OnPortalChanged;
+        contentService.Changed += OnContentsChanged;
     }
 
     public FigureSearchViewModel Search { get; } = new();
@@ -48,6 +53,9 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     {
         _portal.CancelSwapCommand.Execute(null);
         _currentGame = _games.GetValueOrDefault(game) ?? Open(game);
+
+        // Other programs, such as the Editor, can change the files as well.
+        _contentService.Refresh(_currentGame.Entries);
         Show(_currentGame, Search.Text);
     }
 
@@ -82,6 +90,12 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
             Show(Add(_figureService.GetHalves(swap.Half, swap.Figure.SwapForce!), swap), search: string.Empty);
         else
             Show(_currentGame, _searchBeforeSwap);
+    }
+
+    private void OnContentsChanged()
+    {
+        foreach (var (game, list) in _games)
+            list.Update(_figureService.GetFigures(game));
     }
 
     private SkylanderListViewModel Open(SkylanderGame game) => _games[game] = Add(_figureService.GetFigures(game), _portal);

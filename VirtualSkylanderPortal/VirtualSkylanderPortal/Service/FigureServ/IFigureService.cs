@@ -11,7 +11,8 @@ public interface IFigureService
     /// <summary>The games to choose from, in the order of their release.</summary>
     IReadOnlyList<GameInfo> Games { get; }
 
-    /// <summary>Gets the figures of a game that can be placed on a portal, one group per character. SWAP Force figures have their own halves.</summary>
+    /// <summary>Gets the figures of a game that can be placed on a portal, one group per character. SWAP Force figures have their own halves, and
+    /// every self-made Imaginator is a character of its own.</summary>
     /// <param name="game">The game to list.</param>
     IReadOnlyList<FigureGroup> GetFigures(SkylanderGame game);
 
@@ -22,5 +23,6 @@ public interface IFigureService
 
     /// <summary>Finds what to show for a figure that a portal reports.</summary>
     /// <param name="chips">What the figure consists of: one chip, or halves of a SWAP Force figure.</param>
-    FigureItem Describe(IReadOnlyList<LoadedFigure> chips);
+    /// <param name="isFromApp">Whether it was loaded from the files of the app. Only then it is known who is inside.</param>
+    FigureItem Describe(IReadOnlyList<LoadedFigure> chips, bool isFromApp);
 }
