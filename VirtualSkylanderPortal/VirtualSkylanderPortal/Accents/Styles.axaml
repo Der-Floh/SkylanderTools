@@ -132,7 +132,7 @@
         <Setter Property="Width" Value="112"/>
         <Setter Property="Height" Value="112"/>
     </Style>
-    <Style Selector="Button.figure :is(TextBlock)">
+    <Style Selector="Button.figure > StackPanel > StackPanel > :is(TextBlock)">
         <Setter Property="LineHeight" Value="18"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="TextAlignment" Value="Center"/>
