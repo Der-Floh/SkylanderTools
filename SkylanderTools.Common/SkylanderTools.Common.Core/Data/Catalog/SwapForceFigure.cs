@@ -17,8 +17,8 @@ public sealed record SwapForceFigure(SkylanderEntry? Top, SkylanderEntry? Bottom
     /// <summary>The element of the top and that of the bottom, if they differ.</summary>
     public IReadOnlyList<SkylanderElement> Elements => [.. Halves.Select(half => half.Element).OfType<SkylanderElement>().Distinct()];
 
-    /// <summary>The figure of which there is only one half.</summary>
-    public static SwapForceFigure From(SkylanderEntry half) => new SwapForceFigure(null, null).With(half);
+    /// <summary>The figure that some halves make up, or one of them alone.</summary>
+    public static SwapForceFigure From(params IEnumerable<SkylanderEntry> halves) => halves.Aggregate(new SwapForceFigure(null, null), (figure, half) => figure.With(half));
 
     /// <summary>The figure with another half.</summary>
     public SwapForceFigure With(SkylanderEntry half) => half.Half is SwapForceHalf.Top ? this with { Top = half } : this with { Bottom = half };

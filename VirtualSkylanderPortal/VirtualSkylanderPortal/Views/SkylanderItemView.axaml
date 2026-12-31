@@ -16,6 +16,8 @@
                 <ContextMenu>
                     <MenuItem Header="{Binding ToggleLabel}" Command="{Binding ToggleCommand}"/>
                     <MenuItem Header="Edit" InputGesture="Ctrl+E" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}"/>
+                    <MenuItem Header="Add another" Command="{Binding AddAnotherCommand}" IsVisible="{Binding CanAdd}"/>
+                    <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}"/>
                 </ContextMenu>
             </Button.ContextMenu>
             <StackPanel>

@@ -15,6 +15,7 @@ using SkylanderTools.Common.Core.Data.Catalog;
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
 using VirtualSkylanderPortal.Service.PortalServ;
 
 namespace VirtualSkylanderPortal.ViewModels;
@@ -27,7 +28,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     private readonly IFigureContentService _contentService;
     private readonly ISettingsService _settingsService;
     private bool _isExplainingBackgroundInput;
-    private IReadOnlyList<(int Place, IReadOnlyList<SkyObjectEntry> Chips)> _suspendedFigures = [];
+    private IReadOnlyList<(int Place, IReadOnlyList<FigureChip> Chips)> _suspendedFigures = [];
 
     /// <summary>Raised when other figures are on the portal than before.</summary>
     public event Action? FiguresChanged;
@@ -96,7 +97,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     }
 
     /// <summary>Whether any part of a figure is on the portal.</summary>
-    public bool Contains(FigureItem figure) => Places.Any(place => place.Figure?.Chips.Intersect(figure.Chips).Any() == true);
+    public bool Contains(FigureItem figure) => Places.Any(place => HasAny(place, figure.Chips));
 
     /// <inheritdoc/>
     public string GetToggleLabel(bool isInUse) => isInUse ? "Take off the portal" : "Put on the portal";
@@ -122,7 +123,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
         }
     }
 
-    /// <summary>Takes a figure off the portal, or adds it if no part of it is there.</summary>
+    /// <summary>Takes a figure off the portal, or adds it if no part of it is there. It takes the place of another one of its kind.</summary>
     public Task ToggleAsync(FigureItem figure) => RunAsync(() => _portalService.ToggleAsync(figure.Chips));
 
     /// <inheritdoc/>
@@ -134,16 +135,21 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
             EditRequested?.Invoke(figure);
     }
 
+    /// <summary>Takes every figure of the app off the portal that some chips are a part of.</summary>
+    /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
+    public async Task TakeOffAsync(IReadOnlyList<FigureChip> chips)
+    {
+        foreach (var place in Places.Where(place => place.IsFromApp && HasAny(place, chips)).ToList())
+            Show(await _portalService.RemoveAsync(place.Index));
+    }
+
     /// <summary>Takes a figure off the portal for a while, and every other one that has a part of it.</summary>
     /// <returns>Whether there was any.</returns>
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
     public async Task<bool> SuspendAsync(FigureItem figure)
     {
-        _suspendedFigures = [.. Places
-            .Where(place => place.IsFromApp && place.Figure?.Chips.Intersect(figure.Chips).Any() == true)
-            .Select(place => (place.Index, place.Figure!.Chips))];
-        foreach (var (place, _) in _suspendedFigures)
-            Show(await _portalService.RemoveAsync(place));
+        _suspendedFigures = [.. Places.Where(place => place.IsFromApp && HasAny(place, figure.Chips)).Select(place => (place.Index, place.Figure!.Chips))];
+        await TakeOffAsync(figure.Chips);
         return _suspendedFigures.Count > 0;
     }
 
@@ -168,7 +174,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     public Task DropAsync(IFigureSource source, PortalPlaceViewModel? target, SwapForceHalf? half = null) => (source, target) switch
     {
         (PortalPlaceViewModel place, null) => RemoveAsync(place),
-        ({ Figure.SwapForce: { } swapForce }, { } place) when half is not null => swapForce.Halves.FirstOrDefault(entry => entry.Half == half) is { } newHalf
+        ({ Figure: { } figure }, { } place) when half is not null => figure.Chips.FirstOrDefault(chip => chip.Entry is SkylanderEntry entry && entry.Half == half) is { } newHalf
             ? RunAsync(() => _portalService.SwapAsync(place.Index, newHalf))
             : Task.CompletedTask,
         ({ Figure: { Chips.Count: > 0 } figure }, { } place) when place != source => RunAsync(() => _portalService.PlaceAsync(place.Index, figure.Chips)),
@@ -241,6 +247,8 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
             Notifications.ShowWarning($"{place.Name} was loaded from another file, so it can't be edited here.");
     }
 
+    private static bool HasAny(PortalPlaceViewModel place, IReadOnlyList<FigureChip> chips) => place.Figure?.Chips.Any(chip => chips.Any(chip.Matches)) == true;
+
     private Task RemoveAsync(PortalPlaceViewModel place) => RunAsync(() => _portalService.RemoveAsync(place.Index));
 
     private Task RunAsync(Func<Task<PortalState>> request) => RunGuardedAsync(async () => Show(await request()));
@@ -248,8 +256,8 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     private void Show(PortalState? state)
     {
         // The files of new figures were just created, and those of figures that are no longer there may have been changed right before.
-        var newFigures = state?.Figures.Select(figure => _figureService.Describe(figure.Chips, isFromApp: false)) ?? [];
-        _contentService.Refresh([.. Places.Select(place => place.Figure).OfType<FigureItem>().Concat(newFigures).SelectMany(figure => figure.Chips).Distinct()]);
+        var newChips = state?.Figures.SelectMany(figure => figure.Chips).Select(chip => chip.Chip).OfType<FigureChip>() ?? [];
+        _contentService.Refresh([.. Places.SelectMany(place => place.Figure?.Chips ?? []).Union(newChips)]);
         foreach (var place in Places)
             Show(place, state?.Figures.FirstOrDefault(figure => figure.Place == place.Index));
         if (Swap is not null && Swap.Place.Figure != Swap.Figure)
@@ -262,7 +270,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     private void Show(PortalPlaceViewModel place, PlacedFigure? figure)
     {
         place.IsFromApp = figure?.IsFromApp == true;
-        place.Figure = figure is null ? null : _figureService.Describe(figure.Chips, figure.IsFromApp);
+        place.Figure = figure is null ? null : _figureService.Describe(figure);
     }
 
     partial void OnSwapChanged(HalfSwapViewModel? oldValue, HalfSwapViewModel? newValue)

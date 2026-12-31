@@ -9,7 +9,6 @@ using SkylanderTools.Common.Avalonia.Mvvm;
 using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Controller;
-using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Editor.ViewModels;
 
 using VirtualSkylanderPortal.Core;
@@ -31,7 +30,7 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
     private readonly IFigureContentService _contentService;
     private readonly IDialogService _dialogs;
     private readonly IKeyPressService _keyPresses;
-    private IReadOnlyList<SkyObjectEntry> _chips = [];
+    private IReadOnlyList<FigureChip> _chips = [];
     private Task _transfer = Task.CompletedTask;
 
     /// <param name="pages">Shows the open figure.</param>
@@ -129,7 +128,7 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
                 throw new VirtualPortalException($"{figure.Name} is loaded in {_portal.PortalName ?? "another program"}, so it can’t be edited. Take it off there first.");
 
             _chips = figure.Chips;
-            await Document.OpenAsync([.. _chips.Select(_figureStore.GetOrCreateFile)]);
+            await Document.OpenAsync([.. _chips.Select(_figureStore.Prepare)]);
         }
         finally
         {

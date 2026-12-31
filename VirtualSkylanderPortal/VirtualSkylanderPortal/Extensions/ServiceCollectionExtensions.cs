@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IKeyPressService, KeyPressService>();
 
         services.AddSingleton<MainViewModel>();
+        services.AddSingleton<FigureCopiesViewModel>();
         services.AddSingleton<SkylanderListsViewModel>();
         services.AddSingleton<SkylanderPortalViewModel>();
         services.AddSingleton<FigureEditingViewModel>();

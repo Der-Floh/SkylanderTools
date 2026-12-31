@@ -23,7 +23,7 @@ public class VirtualPortalServiceTests
         var state = await _service.AddAsync(TestCatalog.SonicBoom);
 
         Assert.Equal("0:100/0 1:1/0", _portal.Content);
-        Assert.Equal([new LoadedFigure(0, 100, 0), new LoadedFigure(1, 1, 0)], state.Figures.SelectMany(figure => figure.Chips));
+        Assert.Equal([new LoadedFigure(0, 100, 0), new LoadedFigure(1, 1, 0)], state.Figures.SelectMany(figure => figure.Chips).Select(chip => chip.Loaded));
         Assert.Equal("Fake", state.PortalName);
     }
 
@@ -111,6 +111,39 @@ public class VirtualPortalServiceTests
 
         await _service.ToggleAsync(TestCatalog.SonicBoom);
         Assert.Empty(_portal.Content);
+    }
+
+    [Fact]
+    public async Task Toggle_ReplacesAnotherFigureOfTheSameKind()
+    {
+        var first = FakeFigureStore.GetChip(TestCatalog.SonicBoom);
+        var second = Assert.Single(_portal.Store.Add(TestCatalog.SonicBoom));
+        await _service.AddAsync(TestCatalog.Bash);
+        await _service.ToggleAsync(first);
+        Assert.Equal(first.File, _portal.OpenFiles[1]);
+
+        var state = await _service.ToggleAsync(second);
+        Assert.Equal("0:4/0 1:1/0", _portal.Content);
+        Assert.Equal(second.File, _portal.OpenFiles[1]);
+        Assert.Equal((second, true), (state.Figures[1].Chips[0].Chip, state.Figures[1].IsFromApp));
+
+        await _service.AddAsync(first);
+        Assert.Equal(second.File, _portal.OpenFiles[1]);
+
+        await _service.ToggleAsync(second);
+        Assert.Equal("0:4/0", _portal.Content);
+    }
+
+    [Fact]
+    public async Task Place_MovesToWhereAnotherFigureOfTheSameKindWasReplaced()
+    {
+        var second = Assert.Single(_portal.Store.Add(TestCatalog.SonicBoom));
+        await _service.PlaceAsync(0, TestCatalog.SonicBoom);
+
+        await _service.PlaceAsync(3, second);
+
+        Assert.Equal("3:1/0", _portal.Content);
+        Assert.Equal(second.File, _portal.OpenFiles[3]);
     }
 
     [Fact]

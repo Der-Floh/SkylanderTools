@@ -21,52 +21,77 @@ public sealed class FigureContentService(
     ISkyAssetService assetService,
     ILogger<FigureContentService> logger) : IFigureContentService
 {
-    private readonly Dictionary<SkyObjectEntry, FigureProgress?> _progress = [];
+    private readonly Dictionary<FigureChip, FigureProgress?> _progress = [];
+    private Task _search = Task.CompletedTask;
 
     /// <inheritdoc/>
     public event Action? Changed;
 
     /// <inheritdoc/>
-    public FigureProgress? Get(SkyObjectEntry entry)
+    public FigureProgress? Get(FigureChip chip)
     {
-        if (!_progress.TryGetValue(entry, out var progress))
-            _progress[entry] = progress = Read(entry);
+        if (!_progress.TryGetValue(chip, out var progress))
+            _progress[chip] = progress = Read(chip);
         return progress;
     }
 
     /// <inheritdoc/>
-    public void Refresh(IEnumerable<SkyObjectEntry> entries)
+    public void Refresh(IEnumerable<FigureChip> chips)
     {
         var hasChanged = false;
-        foreach (var entry in entries.Where(_progress.ContainsKey).ToList())
+        foreach (var chip in chips.Where(_progress.ContainsKey).ToList())
         {
-            var progress = Read(entry);
-            hasChanged |= progress != _progress[entry];
-            _progress[entry] = progress;
+            var progress = Read(chip);
+            hasChanged |= progress != _progress[chip];
+            _progress[chip] = progress;
         }
 
         if (hasChanged)
             Changed?.Invoke();
     }
 
-    private FigureProgress? Read(SkyObjectEntry entry)
+    /// <inheritdoc/>
+    public Task RefreshAsync() => _search = SearchAfterAsync(_search);
+
+    // The files can be anywhere, for example on a slow drive.
+    private async Task SearchAfterAsync(Task previous)
+    {
+        // Whoever started the previous search deals with its failure.
+        await Task.WhenAny(previous);
+        try
+        {
+            var files = await Task.Run(store.Refresh);
+            if (files.Count == 0)
+                return;
+
+            foreach (var chip in _progress.Keys.Where(chip => files.Contains(chip.File!)).ToList())
+                _progress.Remove(chip);
+            Changed?.Invoke();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "Could not look for figures in {Folder}", store.Folder);
+        }
+    }
+
+    private FigureProgress? Read(FigureChip chip)
     {
         try
         {
-            return store.Read(entry) switch
+            return store.Read(chip) switch
             {
                 null => null,
                 TrapFile { ActiveVillain: { IsEmpty: false } villain } => new FigureProgress(Describe(villain)),
                 CreationCrystalFile { HasImaginator: true } crystal => new FigureProgress(Describe(crystal)),
-                SkylanderFile skylander when entry is not SkylanderEntry { Half: SwapForceHalf.Bottom } => new FigureProgress(Level: skylander.Level),
+                SkylanderFile skylander when chip.Entry is not SkylanderEntry { Half: SwapForceHalf.Bottom } => new FigureProgress(Level: skylander.Level, Nickname: GetText(skylander.Nickname)),
                 VehicleFile vehicle => new FigureProgress(Level: vehicle.Level),
                 _ => new FigureProgress(),
             };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            logger.LogWarning(ex, "Could not look into {Name}", entry.DisplayName);
-            return _progress.GetValueOrDefault(entry);
+            logger.LogWarning(ex, "Could not look into {Path}", chip.File);
+            return _progress.GetValueOrDefault(chip);
         }
     }
 
@@ -75,9 +100,11 @@ public sealed class FigureContentService(
             assetService.GetVillainPicture(villain.VillainId));
 
     private FigureContent Describe(CreationCrystalFile crystal)
-        => new(string.IsNullOrWhiteSpace(crystal.Nickname) ? GetBattleClass(crystal.Appearance.BattleClass) : crystal.Nickname,
+        => new(GetText(crystal.Nickname) ?? GetBattleClass(crystal.Appearance.BattleClass),
             assetService.GetImaginatorPartPicture(CyosField.Head, crystal.Appearance[CyosField.Head]),
             string.Join(" · ", new[] { crystal.EffectiveElement?.ToString(), $"Level {crystal.Level}" }.OfType<string>()));
+
+    private static string? GetText(string? nickname) => string.IsNullOrWhiteSpace(nickname) ? null : nickname.Trim();
 
     private string GetBattleClass(int id)
         => repository.GetBattleClasses().FirstOrDefault(entry => entry.Id == id && id != 0)?.DisplayName ?? "Imaginator";

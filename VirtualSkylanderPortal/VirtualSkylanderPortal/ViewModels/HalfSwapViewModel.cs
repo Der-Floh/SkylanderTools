@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Service.FigureServ;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
 
 namespace VirtualSkylanderPortal.ViewModels;
 
@@ -13,7 +14,7 @@ namespace VirtualSkylanderPortal.ViewModels;
 /// <param name="half">The half to swap.</param>
 /// <param name="pick">Swaps the half for the one that was picked.</param>
 /// <param name="cancel">Leaves the figure as it is.</param>
-public sealed partial class HalfSwapViewModel(PortalPlaceViewModel place, SwapForceHalf half, Func<SkylanderEntry, Task> pick, Action cancel) : ObservableObject, IFigureTarget
+public sealed partial class HalfSwapViewModel(PortalPlaceViewModel place, SwapForceHalf half, Func<FigureChip, Task> pick, Action cancel) : ObservableObject, IFigureTarget
 {
     /// <summary>The place of the figure.</summary>
     public PortalPlaceViewModel Place => place;
@@ -37,7 +38,7 @@ public sealed partial class HalfSwapViewModel(PortalPlaceViewModel place, SwapFo
     event Action? IFigureTarget.FiguresChanged { add { } remove { } }
 
     /// <inheritdoc/>
-    public bool Contains(FigureItem figure) => Figure.Chips.Contains(figure.Entry!);
+    public bool Contains(FigureItem figure) => Figure.Chips.Any(figure.Chip!.Matches);
 
     /// <inheritdoc/>
     public string GetToggleLabel(bool isInUse) => isInUse ? "Keep this half" : "Take this half";
@@ -46,7 +47,7 @@ public sealed partial class HalfSwapViewModel(PortalPlaceViewModel place, SwapFo
     public Task ToggleAsync(FigureItem figure)
     {
         if (!Contains(figure))
-            return pick((SkylanderEntry)figure.Entry!);
+            return pick(figure.Chip!);
 
         cancel();
         return Task.CompletedTask;

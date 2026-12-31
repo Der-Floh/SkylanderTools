@@ -37,6 +37,9 @@ public sealed class SkylanderRepository : ISkylanderRepository
     }
 
     /// <inheritdoc/>
+    public SkyObjectEntry? Identify(ushort characterId, ushort variant) => FindEntry(characterId, variant) ?? FindEntry(characterId);
+
+    /// <inheritdoc/>
     public IReadOnlyList<SkyHatEntry> GetHats(SkylanderGame? upToGame = null)
         => [.. Games.SelectMany(game => game.Hats).Where(hat => upToGame is null || hat.Game <= upToGame)];
 

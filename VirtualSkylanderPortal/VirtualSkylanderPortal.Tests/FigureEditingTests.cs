@@ -6,6 +6,8 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
+using Material3.Avalonia.Controls;
+
 using Microsoft.Extensions.DependencyInjection;
 
 using SkylanderTools.Common.Avalonia.DependencyInjection;
@@ -25,6 +27,7 @@ using SkylanderTools.Editor.ViewModels.Editors;
 using SkylanderTools.Editor.Views;
 
 using VirtualSkylanderPortal.Extensions;
+using VirtualSkylanderPortal.Service.FigureServ;
 using VirtualSkylanderPortal.Service.FigureStoreServ;
 using VirtualSkylanderPortal.Service.PortalServ;
 using VirtualSkylanderPortal.Tests.Fakes;
@@ -71,7 +74,7 @@ public sealed partial class FigureEditingTests : IDisposable
 
         ((CreationCrystalFile)Editing(window).Document.Figure!).Nickname = "Stormfeather";
         await Editing(window).Document.SaveCommand.ExecuteAsync(null);
-        Assert.Equal("Stormfeather", ((CreationCrystalFile)store.Read(TestCatalog.AirCrystalAngel)!).Nickname);
+        Assert.Equal("Stormfeather", ((CreationCrystalFile)store.Read(store.GetChips(TestCatalog.AirCrystalAngel)[0])!).Nickname);
 
         await Editing(window).CloseCommand.ExecuteAsync(null);
         Assert.Equal("0:682/20994", _portal.Content);
@@ -110,18 +113,18 @@ public sealed partial class FigureEditingTests : IDisposable
         _dialogs.Answer = true;
         Assert.True(await Editing(window).CloseAsync());
         Assert.Equal("0:212/12294", _portal.Content);
-        Assert.True(((TrapFile)store.Read(TestCatalog.DraftyDecanter)!).ActiveVillain.IsEmpty);
+        Assert.True(((TrapFile)store.Read(store.GetChips(TestCatalog.DraftyDecanter)[0])!).ActiveVillain.IsEmpty);
         Assert.Equal(2, _dialogs.Questions.Count);
     });
 
     [AvaloniaFact]
-    public Task FiguresThatShareAHalf_AreAllOffWhileItIsEdited() => RunAsync(async (window, _) =>
+    public Task FiguresThatShareAHalf_AreAllOffWhileItIsEdited() => RunAsync(async (window, store) =>
     {
         ShowCards(window, SkylanderGame.SwapForce);
         var portal = ViewModel(window).Portal;
-        await portal.ToggleAsync(TestCatalog.Describe(TestCatalog.HootLoopTop, TestCatalog.FreeRangerBottom));
-        await portal.ToggleAsync(TestCatalog.Describe(TestCatalog.Bash));
-        await portal.ToggleAsync(TestCatalog.Describe(TestCatalog.FreeRangerTop, TestCatalog.HootLoopBottom));
+        await portal.ToggleAsync(Describe(store, TestCatalog.HootLoopTop, TestCatalog.FreeRangerBottom));
+        await portal.ToggleAsync(Describe(store, TestCatalog.Bash));
+        await portal.ToggleAsync(Describe(store, TestCatalog.FreeRangerTop, TestCatalog.HootLoopBottom));
         var content = _portal.Content;
 
         await EditAsync(window, SkylanderGame.SwapForce, TestCatalog.HootLoopTop);
@@ -136,7 +139,7 @@ public sealed partial class FigureEditingTests : IDisposable
     [AvaloniaFact]
     public Task ASingleHalfOnThePortal_IsEditedWithoutAskingForAFile() => RunAsync(async (window, store) =>
     {
-        await _portal.PlaceAsync(store.GetOrCreateFile(TestCatalog.HootLoopTop), 0, TestContext.Current.CancellationToken);
+        await _portal.PlaceAsync(store.Prepare(store.GetChips(TestCatalog.HootLoopTop)[0]), 0, TestContext.Current.CancellationToken);
         await ViewModel(window).Portal.RefreshAsync();
 
         ViewModel(window).Portal.Places[0].EditCommand.Execute(null);
@@ -154,12 +157,12 @@ public sealed partial class FigureEditingTests : IDisposable
 
         ShowCards(window, SkylanderGame.SpyrosAdventure).First(card => card.Entry is ItemEntry).EditCommand.Execute(null);
 
-        using (FakeVirtualPortal.Lock(store.GetOrCreateFile(TestCatalog.SonicBoom)))
-            await Editing(window).OpenAsync(TestCatalog.Describe(TestCatalog.SonicBoom));
+        using (FakeVirtualPortal.Lock(store.Prepare(store.GetChips(TestCatalog.SonicBoom)[0])))
+            await Editing(window).OpenAsync(Describe(store, TestCatalog.SonicBoom));
 
-        await ViewModel(window).Portal.ToggleAsync(TestCatalog.Describe(TestCatalog.Warnado));
+        await ViewModel(window).Portal.ToggleAsync(Describe(store, TestCatalog.Warnado));
         _portal.NextFailure = "slot is stuck";
-        await Editing(window).OpenAsync(TestCatalog.Describe(TestCatalog.Warnado));
+        await Editing(window).OpenAsync(Describe(store, TestCatalog.Warnado));
 
         Assert.Equal(
         [
@@ -251,11 +254,76 @@ public sealed partial class FigureEditingTests : IDisposable
     public Task TheMenuOfACard_OffersToEditTheFigureButNotToEditHalvesToPickFrom() => RunAsync(async (window, _) =>
     {
         await ShowCard(window, SkylanderGame.SwapForce, TestCatalog.HootLoopTop).ToggleCommand.ExecuteAsync(null);
-        Assert.Equal(["Put on the portal", "Edit"], OpenFirstMenu(window));
+        Assert.Equal(["Put on the portal", "Edit", "Add another"], OpenFirstMenu(window));
 
         ViewModel(window).Portal.Places[0].SwapCommand.Execute(SwapForceHalf.Bottom);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(["Take this half"], OpenFirstMenu(window));
+    });
+
+    [AvaloniaFact]
+    public Task FurtherFiguresOfTheSameKind_CanBeEditedAndDeleted() => RunAsync(async (window, store) =>
+    {
+        var card = ShowCard(window, SkylanderGame.SpyrosAdventure, TestCatalog.Whirlwind);
+        await card.AddAnotherCommand.ExecuteAsync(null);
+        await card.ToggleCommand.ExecuteAsync(null);
+        var second = store.GetChips(TestCatalog.Whirlwind)[1];
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["Take off the portal", "Edit", "Add another", "Delete"], OpenFirstMenu(window));
+
+        await Editing(window).OpenAsync(card.Figure);
+        Assert.Empty(_portal.Content);
+        ((SkylanderFile)Editing(window).Document.Figure!).Nickname = "Breeze";
+        await Editing(window).Document.SaveCommand.ExecuteAsync(null);
+        await Editing(window).CloseAsync();
+        Assert.Equal((second.File, "(Breeze) · Level 1"), (_portal.OpenFiles[0], card.Figure.Subtitle));
+
+        await card.DeleteCommand.ExecuteAsync(null);
+        Assert.Empty(_portal.Content);
+        Assert.Equal((false, "Level 1"), (File.Exists(second.File), card.Figure.Subtitle));
+    });
+
+    [AvaloniaFact]
+    public Task TheVariantMenu_KnowsFiguresThatWereAddedAfterItWasOpened() => RunAsync(async (window, _) =>
+    {
+        ShowCards(window, SkylanderGame.TrapTeam);
+        var view = window.GetVisualDescendants().OfType<SkylanderItemView>().First(view => view.IsEffectivelyVisible && ((SkylanderItemViewModel)view.DataContext!).HasVariants);
+        var card = (SkylanderItemViewModel)view.DataContext!;
+        var flyout = view.GetVisualDescendants().OfType<IconButton>().Single().Flyout!;
+        Assert.Equal(card.Variants, OpenMenu());
+
+        await card.AddAnotherCommand.ExecuteAsync(null);
+        Assert.Equal(card.Variants, OpenMenu());
+
+        IReadOnlyList<object?> OpenMenu()
+        {
+            flyout.ShowAt(view);
+            Dispatcher.UIThread.RunJobs();
+            var variants = window.GetVisualDescendants().OfType<MenuItem>().Select(item => item.DataContext).ToList();
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+            return variants;
+        }
+    });
+
+    [AvaloniaFact]
+    public Task FilesThatTheUserPutsIntoTheFolder_ShowUpWhenTheWindowIsUsedAgain() => RunAsync(async (window, store) =>
+    {
+        var card = ShowCard(window, SkylanderGame.SpyrosAdventure, TestCatalog.Whirlwind);
+        store.Prepare(card.Figure.Chip!);
+        Directory.CreateDirectory(Path.Combine(_folder, "Mine"));
+        File.Copy(card.Figure.Chip!.File!, Path.Combine(_folder, "Mine", "Whirlwind (L).sky"));
+
+        var other = new Window();
+        other.Show();
+        other.Activate();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(card.HasVariants);
+
+        window.Activate();
+        await WaitUntil(() => card.HasVariants);
+        Assert.Equal(["Base · Level 1", "Base (L) · Level 1"], card.Variants.Select(variant => variant.Label));
+        other.Close();
     });
 
     private async Task RunAsync(Func<MainWindow, IVirtualFigureStore, Task> test, IDialogService? dialogs = null)
@@ -288,6 +356,8 @@ public sealed partial class FigureEditingTests : IDisposable
         window.Close();
     }
 
+    private static FigureItem Describe(IVirtualFigureStore store, params IReadOnlyList<SkyObjectEntry> entries) => TestCatalog.Describe(entries.Select(entry => store.GetChips(entry)[0]));
+
     private static MainViewModel ViewModel(MainWindow window) => (MainViewModel)window.DataContext!;
 
     private static FigureEditingViewModel Editing(MainWindow window) => ViewModel(window).Editing;
@@ -301,8 +371,8 @@ public sealed partial class FigureEditingTests : IDisposable
 
     private static SkylanderItemViewModel ShowCard(MainWindow window, SkylanderGame game, SkyObjectEntry entry)
     {
-        var card = ShowCards(window, game).Single(card => card.Variants.Any(variant => variant.Figure.Chips.Contains(entry)));
-        card.Variants.Single(variant => variant.Figure.Chips.Contains(entry)).ChooseCommand.Execute(null);
+        var card = ShowCards(window, game).Single(card => card.Variants.Any(variant => variant.Figure.Chips.Any(chip => chip.Entry == entry)));
+        card.Variants.Single(variant => variant.Figure.Chips.Any(chip => chip.Entry == entry)).ChooseCommand.Execute(null);
         return card;
     }
 

@@ -38,7 +38,10 @@ public sealed partial class App(Action<IServiceCollection>? configurePlatformSer
 
     /// <inheritdoc/>
     protected override void OnStarted(IServiceProvider services, IReadOnlyList<string> args)
-        => _ = FollowPortalAsync(services.GetRequiredService<SkylanderPortalViewModel>());
+    {
+        _ = services.GetRequiredService<SkylanderListsViewModel>().RefreshAsync();
+        _ = FollowPortalAsync(services.GetRequiredService<SkylanderPortalViewModel>());
+    }
 
     // The emulator can be started, closed or used to change figures at any time.
     private static async Task FollowPortalAsync(SkylanderPortalViewModel portal)

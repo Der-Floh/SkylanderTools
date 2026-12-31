@@ -8,5 +8,6 @@ public interface ISkyFileFactory
     /// <summary>Creates a figure that no game has used yet. The catalog decides what kind of figure it is.</summary>
     /// <param name="characterId">The physical NFC character id.</param>
     /// <param name="variant">The variant id.</param>
-    SkyFile Create(ushort characterId, ushort variant);
+    /// <param name="serialNumber">What tells the figure apart from others of its kind, or <see langword="null"/> for the number that the first one gets.</param>
+    SkyFile Create(ushort characterId, ushort variant, ushort? serialNumber = null);
 }
