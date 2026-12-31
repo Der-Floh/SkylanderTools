@@ -1,7 +1,15 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:accents="using:SkylanderTools.Common.Avalonia.Accents"
+             xmlns:views="using:VirtualSkylanderPortal.Views"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
              x:Class="VirtualSkylanderPortal.App">
+
+    <Application.DataTemplates>
+        <DataTemplate DataType="vm:FigureFolderViewModel">
+            <views:FigureFolderView/>
+        </DataTemplate>
+    </Application.DataTemplates>
 
     <Application.Resources>
         <ResourceDictionary>

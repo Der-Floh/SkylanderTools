@@ -25,6 +25,10 @@ public sealed class LauncherService(ITopLevelProvider topLevelProvider) : ILaunc
         }
 
         // There is no common way to select a file on Linux, so only its folder is opened.
-        return topLevelProvider.GetTopLevel().Launcher.LaunchDirectoryInfoAsync(new FileInfo(path).Directory!);
+        return OpenFolderAsync(Path.GetDirectoryName(path)!);
     }
+
+    /// <inheritdoc/>
+    public Task OpenFolderAsync(string path)
+        => topLevelProvider.GetTopLevel().Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
 }

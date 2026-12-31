@@ -326,6 +326,18 @@ public sealed partial class FigureEditingTests : IDisposable
         other.Close();
     });
 
+    [AvaloniaFact]
+    public Task TheSettings_ShowTheFolderWithTheFigures() => RunAsync((window, store) =>
+    {
+        ViewModel(window).OpenSettingsCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        var card = window.GetVisualDescendants().OfType<FigureFolderView>().Single();
+        Assert.Contains(_folder, card.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+        Assert.Equal(["Open folder", "Choose another folder", "Import", "Export"], card.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible).Select(button => button.Content));
+        return Task.CompletedTask;
+    });
+
     private async Task RunAsync(Func<MainWindow, IVirtualFigureStore, Task> test, IDialogService? dialogs = null)
     {
         using var services = new ServiceCollection()

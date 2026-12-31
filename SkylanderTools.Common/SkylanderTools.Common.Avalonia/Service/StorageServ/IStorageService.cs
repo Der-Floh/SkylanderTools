@@ -15,6 +15,12 @@ public interface IStorageService
     /// <returns>The chosen file, or <see langword="null"/> if the user cancelled.</returns>
     Task<IStorageFile?> PickSaveFileAsync(FilePickerSaveOptions options);
 
+    /// <summary>Shows a folder picker.</summary>
+    /// <param name="title">The title of the picker.</param>
+    /// <returns>The absolute path of the chosen folder, or <see langword="null"/> if the user cancelled.</returns>
+    /// <exception cref="NotSupportedException">The folder isn't on this computer.</exception>
+    Task<string?> PickFolderAsync(string title);
+
     /// <summary>Resolves a file from its path.</summary>
     /// <param name="path">The absolute or relative path.</param>
     /// <returns>The file, or <see langword="null"/> if it doesn't exist.</returns>
