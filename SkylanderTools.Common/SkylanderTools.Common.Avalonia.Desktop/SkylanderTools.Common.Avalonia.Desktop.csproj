@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Assets\*" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="SkylanderTools.Common.Avalonia.Tests" />
   </ItemGroup>
 
@@ -19,5 +23,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SkylanderTools.Common.Avalonia\SkylanderTools.Common.Avalonia.csproj" />
+    <ProjectReference Include="..\SkylanderTools.Common.Edit\SkylanderTools.Common.Edit.csproj" />
   </ItemGroup>
 </Project>

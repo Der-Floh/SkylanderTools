@@ -3,10 +3,14 @@ using System.Runtime.Versioning;
 using Avalonia;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 
+using SkylanderTools.Common.Avalonia.Desktop.FileTypes;
 using SkylanderTools.Common.Avalonia.Desktop.Focus;
+using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Avalonia.Extensions;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
+using SkylanderTools.Common.Avalonia.Service.FileTypeServ;
 using SkylanderTools.Common.Avalonia.Service.FocusServ;
 using SkylanderTools.Common.Avalonia.Service.SetupServ;
 using SkylanderTools.Common.Avalonia.Service.UpdateServ;
@@ -38,10 +42,11 @@ public static class DesktopApp
     {
         services.AddSingleton(pictures);
         services.AddSingleton<IWindowFocusService, WindowFocusService>();
+        services.AddSingleton<FigurePictures>();
         if (OperatingSystem.IsWindows())
             services.AddSingleton<IDesktopWindows, Win32DesktopWindows>();
         else if (OperatingSystem.IsLinux())
-            services.AddSingleton<IDesktopWindows, X11DesktopWindows>();
+            services.AddLinuxDesktop();
 
         services.AddSingleton<IUpdateService, GitHubUpdateService>();
         if (!VelopackLocator.IsCurrentSet || VelopackLocator.Current is not { CurrentlyInstalledVersion: not null } locator)
@@ -55,11 +60,44 @@ public static class DesktopApp
         return services;
     }
 
+    /// <summary>Lets the app register itself for .sky files. Comes after <see cref="AddDesktopServices"/>.</summary>
+    /// <param name="services">The service collection to add to.</param>
+    public static IServiceCollection AddFigureFileType(this IServiceCollection services)
+    {
+        if (OperatingSystem.IsWindows())
+            services.AddWindowsFileType();
+        else if (services.Any(service => service.ServiceType == typeof(AppImage)))
+            services.AddSingleton<IFileTypeService, LinuxFileType>();
+        return services;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void AddWindowsFileType(this IServiceCollection services)
+    {
+        var isInstalled = VelopackLocator.IsCurrentSet && VelopackLocator.Current is { CurrentlyInstalledVersion: not null, IsPortable: false };
+        services.AddSingleton(provider => ExplorerSetup.Create(provider.GetRequiredService<AppInfo>(), isInstalled));
+        services.AddSingleton<IWindowsShell, WindowsShell>();
+        services.AddSingleton<ExplorerFolder>();
+        services.AddSingleton(provider => new FigureFileRegistration(
+            provider.GetRequiredService<AppInfo>(), provider.GetRequiredService<IWindowsShell>(), Registry.CurrentUser, Registry.LocalMachine));
+        services.AddSingleton<FigureIcons>();
+        services.AddSingleton<IFileTypeService, WindowsFileType>();
+    }
+
+    [SupportedOSPlatform("linux")]
+    private static void AddLinuxDesktop(this IServiceCollection services)
+    {
+        services.AddSingleton<IDesktopWindows, X11DesktopWindows>();
+        services.AddSingleton<ISystemTools, SystemTools>();
+        services.AddSingleton(UserFolders.Current);
+        if (CustomFileIcons.AreNeeded)
+            services.AddSingleton<IFileIconService, CustomFileIcons>();
+    }
+
     [SupportedOSPlatform("linux")]
     private static void AddAppImage(this IServiceCollection services, IVelopackLocator locator)
     {
         services.AddSingleton(new AppImage(locator.RootAppDir!, Path.GetFullPath(Path.Combine(locator.AppContentDir!, "..", ".."))));
-        services.AddSingleton(UserFolders.Current);
         services.AddSingleton<IAppInstallation, AppImageInstallation>();
         services.AddSingleton<IAppSetup, AppImageSetup>();
     }

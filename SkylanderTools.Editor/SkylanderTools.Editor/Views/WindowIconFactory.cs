@@ -3,17 +3,14 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 
+using SkylanderTools.Common.Avalonia.Data;
+
 namespace SkylanderTools.Editor.Views;
 
 /// <summary>Turns pictures into window icons.</summary>
 internal static class WindowIconFactory
 {
     private const int LinuxSize = 128;
-    private const int HeaderLength = 6;
-    private const int EntryLength = 16;
-    private const ushort IconType = 1;
-    private const ushort ColourPlanes = 1;
-    private const ushort BitsPerPixel = 32;
 
     private static readonly int[] TitleBarAndTaskbarSizes = [16, 24];
 
@@ -29,28 +26,8 @@ internal static class WindowIconFactory
     /// <param name="scale">The scale of the display.</param>
     internal static MemoryStream CreateFile(Bitmap picture, double scale)
     {
-        var images = TitleBarAndTaskbarSizes.Select(size => (int)Math.Ceiling(size * scale)).Select(size => (Size: (byte)size, Content: Save(picture, size))).ToList();
         var file = new MemoryStream();
-        var writer = new BinaryWriter(file);
-        writer.Write((ushort)0);
-        writer.Write(IconType);
-        writer.Write((ushort)images.Count);
-
-        var offset = HeaderLength + EntryLength * images.Count;
-        foreach (var (size, content) in images)
-        {
-            writer.Write(size);
-            writer.Write(size);
-            writer.Write((ushort)0);
-            writer.Write(ColourPlanes);
-            writer.Write(BitsPerPixel);
-            writer.Write(content.Length);
-            writer.Write(offset);
-            offset += content.Length;
-        }
-        foreach (var (_, content) in images)
-            writer.Write(content);
-
+        IconFile.Write(file, [.. TitleBarAndTaskbarSizes.Select(size => (int)Math.Ceiling(size * scale)).Select(size => (size, Save(picture, size)))]);
         file.Position = 0;
         return file;
     }

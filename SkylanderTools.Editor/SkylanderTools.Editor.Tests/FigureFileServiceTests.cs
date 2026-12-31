@@ -5,6 +5,7 @@ using Avalonia.Platform.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Editor.Service.FigureFileServ;
 
 using Xunit;
@@ -16,11 +17,12 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
     private static readonly byte[] Dump = [1, 2, 3];
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+    private readonly FakeFileIconService _icons = new();
     private readonly FigureFileService _service;
     private FilePickerSaveOptions? _saveOptions;
     private IStorageFile? _pickedFile;
 
-    public FigureFileServiceTests() => _service = new FigureFileService(this, NullLogger<FigureFileService>.Instance);
+    public FigureFileServiceTests() => _service = new FigureFileService(this, _icons, NullLogger<FigureFileService>.Instance);
 
     public void Dispose()
     {
@@ -69,6 +71,18 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
         Assert.Equal("Déjà_Vu.sky", first?.Name);
         Assert.Equal("Déjà_Vu (2).sky", second?.Name);
         Assert.Equal(Dump, File.ReadAllBytes(first!.LocalPath!));
+    }
+
+    [AvaloniaFact]
+    public async Task EveryFigureFileOnDisk_ShowsItsFigure()
+    {
+        var location = await _service.SaveAsync(Dump, location: null, "spyro");
+        await _service.SaveAsync(Dump, location, "ignored");
+        _pickedFile = await new Window().StorageProvider.TryGetFileFromPathAsync(location!.LocalPath!);
+        await _service.ReadAsync(_pickedFile!);
+        await _service.ExportAsync(Dump, location, "ignored");
+
+        Assert.Equal(Enumerable.Repeat(location.LocalPath!, 4), _icons.Files);
     }
 
     [AvaloniaFact]

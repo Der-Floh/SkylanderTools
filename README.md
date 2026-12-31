@@ -20,6 +20,7 @@ Shows what a figure has stored and lets you change it. [Download it](#download) 
 - **SWAP Force figures**: both halves on one page, also of mixed ones such as Hoot Ranger.
 - **Traps** with their villains, **vehicles** with their mods, and **Creation Crystals** with the whole look, the voice and the powers of an Imaginator.
 - **Files and figures**: open `.sky` files, or read figures from a [real Portal of Power](#using-a-real-portal-of-power) over USB, several at once, and write your changes back to them. **Export** saves a copy of the figure as a file wherever you like, for example as a backup before you change a real one.
+- **In your file manager**: a double-click on a `.sky` file opens it in the Editor, and each file shows its figure, also in the small views of Windows Explorer. An [installed copy](#download) sets that up by itself. In GNOME and newer versions of Cinnamon, a folder gets its pictures once you open one of its files.
 - **Keys**: Ctrl+O opens a file, Ctrl+S saves, Ctrl+Shift+S exports, and Ctrl+P turns Portal mode on and off.
 - **In the browser** too, without installing anything. Your files stay on your device. Only a real portal needs the desktop app, because browsers have no access to it.
 
@@ -80,8 +81,8 @@ Every figure is a `.sky` file, which the game saves its progress to and which th
 
 The Editor also runs [in the browser](https://der-floh.github.io/SkylanderTools), without installing anything.
 
-- **Windows**: the files are not signed, so SmartScreen may stop the first start. More info → Run anyway continues.
-- **Linux**: make the AppImage executable before the first start (`chmod +x SkylanderTools.Editor-linux-x64.AppImage`). It then offers to install itself, without admin rights: it moves to `~/.local/bin` and gets a place in your app menu. Settings → Installation can do that later as well, and uninstalls the app again. The apps run on glibc 2.28 and newer, controllers need 2.34 (e.g. Ubuntu 22.04 or Debian 12).
+- **Windows**: the files are not signed, so SmartScreen may stop the first start. More info → Run anyway continues. A portable copy of the Editor only opens `.sky` files with a double-click after you turn that on in Settings → Figure files.
+- **Linux**: make the AppImage executable before the first start (`chmod +x SkylanderTools.Editor-linux-x64.AppImage`). It then offers to install itself, without admin rights: it moves to `~/.local/bin` and gets a place in your app menu, and the Editor opens your `.sky` files from then on. Settings → Installation can do that later as well, and uninstalls the app again. The apps run on glibc 2.28 and newer, controllers need 2.34 (e.g. Ubuntu 22.04 or Debian 12).
 - **Updates**: at start the apps look for a newer release on GitHub. An AppImage, and on Windows a copy installed with Setup.exe, downloads it in the background and installs it when you close the app, or at once with Restart now. A portable copy on Windows shows a notice that opens the release's page instead. Settings → Updates turns both off.
 
 ## Command line
@@ -197,7 +198,7 @@ dotnet run --project SkylanderTools.Editor/SkylanderTools.Editor.Browser
 dotnet test SkylanderTools.slnx
 ```
 
-The releases are native executables compiled ahead of time (Native AOT) with the `release` publish profile, which needs the platform's own linker: the Visual Studio C++ build tools on Windows and clang on Linux. Linux releases are published inside the `manylinux_2_28` container by [`publish-manylinux.sh`](.github/scripts/publish-manylinux.sh), so that they run on older distributions as well:
+The releases are native executables compiled ahead of time (Native AOT) with the `release` publish profile, which needs the platform's own linker: the Visual Studio C++ build tools on Windows and clang on Linux. The C++ build tools also compile the small [library](SkylanderTools.Editor/SkylanderTools.Editor.Explorer) that shows the figures in Windows Explorer, which other builds do without if the tools are missing. Linux releases are published inside the `manylinux_2_28` container by [`publish-manylinux.sh`](.github/scripts/publish-manylinux.sh), so that they run on older distributions as well:
 
 ```bash
 dotnet publish SkylanderTools.Editor/SkylanderTools.Editor.Desktop -p:PublishProfile=release -r win-x64

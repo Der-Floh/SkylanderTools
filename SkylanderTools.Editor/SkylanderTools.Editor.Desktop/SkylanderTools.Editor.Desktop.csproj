@@ -20,4 +20,5 @@
   </ItemGroup>
 
   <Import Project="..\..\SkylanderTools.Common\SkylanderTools.Common.Portal.LibUsb\LibUsb.targets" />
+  <Import Project="..\SkylanderTools.Editor.Explorer\Explorer.targets" />
 </Project>

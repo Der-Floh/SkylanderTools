@@ -2,18 +2,20 @@ using Avalonia.Platform.Storage;
 
 using Microsoft.Extensions.Logging;
 
+using SkylanderTools.Common.Avalonia.Service.FileTypeServ;
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
+using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Editor.Service.FigureFileServ;
 
 /// <inheritdoc cref="IFigureFileService"/>
 /// <summary>Creates the service on top of the platform's storage.</summary>
 /// <param name="storageService">Opens pickers and resolves paths.</param>
+/// <param name="fileIconService">Lets the files show their figures.</param>
 /// <param name="logger">Records why a file couldn't be written.</param>
-public sealed class FigureFileService(IStorageService storageService, ILogger<FigureFileService> logger) : IFigureFileService
+public sealed class FigureFileService(IStorageService storageService, IFileIconService fileIconService, ILogger<FigureFileService> logger) : IFigureFileService
 {
-    private const string DefaultExtension = ".sky";
-    private static readonly string[] Extensions = [DefaultExtension, ".ske", ".skd", ".dmp"];
+    private static readonly string[] Extensions = [SkyFile.FileExtension, ".ske", ".skd", ".dmp"];
 
     private static readonly FilePickerFileType FigureFileType = new("Skylander Files")
     {
@@ -51,7 +53,7 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
         using var stream = await file.OpenReadAsync();
         using var buffer = new MemoryStream();
         await stream.CopyToAsync(buffer);
-        return new FigureFile(buffer.ToArray(), new FigureLocation(file.Name, file.TryGetLocalPath(), file));
+        return new FigureFile(buffer.ToArray(), ShowFigure(new FigureLocation(file.Name, file.TryGetLocalPath(), file)));
     }
 
     /// <inheritdoc/>
@@ -60,7 +62,7 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
         if (location?.LocalPath is { } path)
         {
             await File.WriteAllBytesAsync(path, dump);
-            return location;
+            return ShowFigure(location);
         }
 
         if (location?.File is { } file && await TryWriteAsync(file, dump))
@@ -82,14 +84,14 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
         {
             Title = title,
             SuggestedFileName = fileName,
-            DefaultExtension = DefaultExtension,
+            DefaultExtension = SkyFile.FileExtension,
             FileTypeChoices = [FigureFileType],
         });
         if (file is null)
             return null;
 
         await WriteAsync(file, dump);
-        return new FigureLocation(file.Name, file.TryGetLocalPath(), file);
+        return ShowFigure(new FigureLocation(file.Name, file.TryGetLocalPath(), file));
     }
 
     private async Task<FigureLocation?> SaveToDownloadsAsync(byte[] dump, string fileName)
@@ -99,7 +101,14 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
 
         var path = FindFreePath(folder, fileName);
         await File.WriteAllBytesAsync(path, dump);
-        return new FigureLocation(Path.GetFileName(path), path, File: null);
+        return ShowFigure(new FigureLocation(Path.GetFileName(path), path, File: null));
+    }
+
+    private FigureLocation ShowFigure(FigureLocation location)
+    {
+        if (location.LocalPath is { } path)
+            _ = fileIconService.ShowAsync(path);
+        return location;
     }
 
     // The browser may refuse to write to a file that the user only allowed to be read.
@@ -142,7 +151,7 @@ public sealed class FigureFileService(IStorageService storageService, ILogger<Fi
         return path;
     }
 
-    private static string GetFileName(FigureLocation? location, string suggestedName) => location?.Name ?? Sanitize(suggestedName) + DefaultExtension;
+    private static string GetFileName(FigureLocation? location, string suggestedName) => location?.Name ?? Sanitize(suggestedName) + SkyFile.FileExtension;
 
     private static string Sanitize(string name)
         => string.Join("_", name.Split(Path.GetInvalidFileNameChars()));

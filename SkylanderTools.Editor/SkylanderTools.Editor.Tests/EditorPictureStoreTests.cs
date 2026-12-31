@@ -1,8 +1,9 @@
+using System.Reflection;
 using System.Security.Cryptography;
 
 using Avalonia.Headless.XUnit;
-using Avalonia.Platform;
 
+using SkylanderTools.Common.Avalonia.Assets;
 using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
@@ -21,9 +22,6 @@ namespace SkylanderTools.Editor.Tests;
 /// <summary>The pictures fit the catalog: none is missing, left over or stored twice.</summary>
 public sealed class EditorPictureStoreTests
 {
-    private const string PicturesUri = "avares://SkylanderTools.Editor.Assets/Assets/SkyAssets/";
-    private const string SharedPicturesUri = "avares://SkylanderTools.Common.Avalonia.Assets/Assets/SkyAssets/";
-
     private static readonly string[] UpgradesThatShareAPictureInTheGames = ["Upgrades/1005_4B.webp", "Upgrades/519_5B.webp", "Upgrades/9_WowPow_TrapTeam.webp"];
     private static readonly string[] WeaponsThatShareAPictureInTheGame = ["ImaginatorParts/Weapon_703.webp", "ImaginatorParts/Weapon_706.webp", "ImaginatorParts/Weapon_735.webp"];
 
@@ -95,7 +93,7 @@ public sealed class EditorPictureStoreTests
 
         var layers = figures.SelectMany(figure => assets.GetSwapForcePicture(figure).Split(PictureCache.LayerSeparator)).Distinct();
 
-        AssertAreThePictures(layers, GetNames("SwapForce", SharedPicturesUri));
+        AssertAreThePictures(layers, GetNames("SwapForce", typeof(EmbeddedPictureStore).Assembly));
     }
 
     private static IEnumerable<UpgradeInfo> GetUpgrades(UpgradeTree tree)
@@ -112,11 +110,10 @@ public sealed class EditorPictureStoreTests
 
     private void AssertNoneIsStoredTwice(IReadOnlyList<string> names) => Assert.Distinct(names.Select(GetHash));
 
-    private static IReadOnlyList<string> GetNames(string folder, string picturesUri = PicturesUri) =>
+    private static IReadOnlyList<string> GetNames(string folder, Assembly? library = null) =>
     [
-        .. AssetLoader.GetAssets(new Uri(picturesUri + folder), baseUri: null)
-            .Select(uri => uri.AbsoluteUri[picturesUri.Length..])
-            .Where(name => name.LastIndexOf('/') == folder.Length)
+        .. (library ?? typeof(EditorPictureStore).Assembly).GetManifestResourceNames()
+            .Where(name => name.LastIndexOf('/') == folder.Length && name.StartsWith(folder, StringComparison.Ordinal))
             .Order(StringComparer.Ordinal),
     ];
 

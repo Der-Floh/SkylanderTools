@@ -14,10 +14,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ISettingsService _settings;
     private readonly IAppearanceService _appearance;
 
-    public SettingsViewModel(AppInfo app, SetupViewModel setup, UpdateViewModel updates, ISettingsService settings, IAppearanceService appearance)
+    public SettingsViewModel(AppInfo app, FileTypeViewModel fileType, SetupViewModel setup, UpdateViewModel updates, ISettingsService settings, IAppearanceService appearance)
     {
         _settings = settings;
         _appearance = appearance;
+        FileType = fileType;
         Setup = setup;
         Updates = updates;
         HasElementColors = app.HasElementColors;
@@ -32,6 +33,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         RemembersWindow = settings.Current.Window.RememberPlacement;
         SelectedOpenButton = Find(OpenButtons, settings.Current.Controller.OpenButton);
     }
+
+    public FileTypeViewModel FileType { get; }
 
     public SetupViewModel Setup { get; }
 

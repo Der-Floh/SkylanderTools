@@ -1,11 +1,15 @@
 name: Publish Release
 
 # Every target uploads its own files, so that one without a runner does not hold up the others. Started by hand, this is a
-# trial that builds and checks every target without uploading anything.
+# trial that builds and checks every target without releasing anything. The run then offers the files for Windows.
 on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Version of the trial. The apps replace themselves if the last release is newer
+        default: v0.0.1
 
 concurrency:
   group: publish-${{ github.event.release.tag_name || github.ref_name }}
@@ -17,7 +21,7 @@ permissions:
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
-  TAG: ${{ github.event.release.tag_name || 'v0.0.1' }}
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
   # vpk still needs .NET 10.
   DOTNET_VERSIONS: |
     10.0.x
@@ -67,6 +71,29 @@ jobs:
           setup-path: ${{ steps.pack.outputs.setup-path }}
           package-name: ${{ matrix.app }}
           version: ${{ steps.version.outputs.value }}
+
+      - name: Offer the files of a trial
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.app }}-win-x64
+          path: ${{ steps.pack.outputs.files }}
+          retention-days: 3
+
+      - name: Check figure files
+        if: matrix.app == 'SkylanderTools.Editor'
+        shell: pwsh
+        env:
+          SETUP_PATH: ${{ steps.pack.outputs.setup-path }}
+        run: .github/scripts/check-figure-files.ps1 $env:SETUP_PATH explorer
+
+      - name: Offer the pictures of Explorer
+        if: always() && matrix.app == 'SkylanderTools.Editor'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Explorer
+          path: explorer
+          retention-days: 3
 
       - name: Upload to release
         if: github.event_name == 'release'
@@ -133,6 +160,9 @@ jobs:
       attestations: write
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Download packages
         uses: actions/download-artifact@v8
         with:
@@ -145,6 +175,11 @@ jobs:
           setup-path: artifacts/${{ matrix.app }}-win-arm64-Setup.exe
           package-name: ${{ matrix.app }}
           version: ${{ needs.pack-win-arm64.outputs.version }}
+
+      - name: Check figure files
+        if: matrix.app == 'SkylanderTools.Editor'
+        shell: pwsh
+        run: .github/scripts/check-figure-files.ps1 artifacts/SkylanderTools.Editor-win-arm64-Setup.exe
 
       - name: Upload to release
         if: github.event_name == 'release'

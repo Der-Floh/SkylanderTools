@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 
+using SkylanderTools.Common.Avalonia.Service.FileTypeServ;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Edit.Service.SkyFileFactory;
@@ -27,26 +28,22 @@ public sealed record VirtualFigureStoreOptions(string Folder)
 /// <param name="options">Where the files are kept.</param>
 /// <param name="factory">Creates brand-new figures.</param>
 /// <param name="serializer">Turns figures into the bytes of a file.</param>
+/// <param name="fileIcons">Lets the files show their figures.</param>
 /// <param name="logger">Records every new file.</param>
 public sealed class VirtualFigureStore(
     VirtualFigureStoreOptions options,
     ISkyFileFactory factory,
     ISkyFileSerializer serializer,
+    IFileIconService fileIcons,
     ILogger<VirtualFigureStore> logger) : IVirtualFigureStore
 {
     /// <inheritdoc/>
     public string GetOrCreateFile(SkyObjectEntry entry)
     {
         var path = GetPath(entry);
-        if (IsComplete(path))
-            return path;
-
-        if (entry.Id is not { } id || entry.VariantNumber is not { } variant)
-            throw new InvalidOperationException($"The catalog has no id for '{entry.DisplayName}', so no figure can be created.");
-
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        WriteAtOnce(path, serializer.Serialize(factory.Create((ushort)id, variant)));
-        logger.LogDebug("Created the figure file of {Name} at {Path}", entry.DisplayName, path);
+        if (!IsComplete(path))
+            CreateFile(path, entry);
+        _ = fileIcons.ShowAsync(path);
         return path;
     }
 
@@ -67,6 +64,16 @@ public sealed class VirtualFigureStore(
         {
             return true;
         }
+    }
+
+    private void CreateFile(string path, SkyObjectEntry entry)
+    {
+        if (entry.Id is not { } id || entry.VariantNumber is not { } variant)
+            throw new InvalidOperationException($"The catalog has no id for '{entry.DisplayName}', so no figure can be created.");
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        WriteAtOnce(path, serializer.Serialize(factory.Create((ushort)id, variant)));
+        logger.LogDebug("Created the figure file of {Name} at {Path}", entry.DisplayName, path);
     }
 
     private string GetPath(SkyObjectEntry entry) => Path.Combine(options.Folder, entry.SkyFilePath);

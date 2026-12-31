@@ -65,6 +65,20 @@
                 </StackPanel>
             </Border>
 
+            <Border Classes="card" DataContext="{Binding FileType}" x:DataType="vm:FileTypeViewModel" IsVisible="{Binding IsAvailable}">
+                <StackPanel Classes="form">
+                    <TextBlock Classes="section" Text="Figure files"/>
+                    <controls:SettingSwitch Content="Open .sky files with this app" IsChecked="{Binding OpensFiles}" IsEnabled="{Binding !ChangeCommand.IsRunning}"
+                                            Description="A double-click opens the figure, and your file manager shows its picture."/>
+                    <StackPanel Classes="form" IsVisible="{Binding NeedsSystemSettings}">
+                        <TextBlock Classes="help" Text="At the moment they open in another app. Only you can change that, in the settings of Windows."/>
+                        <WrapPanel Classes="actions">
+                            <Button Classes="outlined" Content="Open Windows settings" Command="{Binding OpenSystemSettingsCommand}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <Border Classes="card" DataContext="{Binding Setup}" x:DataType="vm:SetupViewModel" IsVisible="{Binding IsAvailable}">
                 <StackPanel Classes="form">
                     <TextBlock Classes="section" Text="Installation"/>

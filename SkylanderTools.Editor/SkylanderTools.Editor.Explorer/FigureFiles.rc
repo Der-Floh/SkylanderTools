@@ -1,0 +1,30 @@
+#include <winver.h>
+
+#define TEXT_OF(value) #value
+#define AS_TEXT(value) TEXT_OF(value)
+
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Der_Floh"
+            VALUE "FileDescription", "Shows the figures of .sky files in Windows Explorer"
+            VALUE "FileVersion", AS_TEXT(VERSION)
+            VALUE "InternalName", "SkylanderTools.Editor.Explorer"
+            VALUE "LegalCopyright", L"Copyright \x00A9 2026 Der_Floh"
+            VALUE "OriginalFilename", "SkylanderTools.Editor.Explorer.dll"
+            VALUE "ProductName", "SkylanderTools Editor"
+            VALUE "ProductVersion", AS_TEXT(VERSION)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

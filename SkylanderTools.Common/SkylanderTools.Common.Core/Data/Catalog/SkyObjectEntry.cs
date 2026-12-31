@@ -4,12 +4,13 @@ using System.Text.Json.Serialization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using SkylanderTools.Common.Core.Data.Figures;
+
 namespace SkylanderTools.Common.Core.Data.Catalog;
 
 /// <summary>Base catalog entry for any physical object (Skylander, item, vehicle, or trap) that can be placed on the portal.</summary>
 public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntry
 {
-    private const string SkyFileExtension = ".sky";
     private const string HexPrefix = "0x";
 
     /// <summary>The entry's elemental affinity, if it has one.</summary>
@@ -35,6 +36,10 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
     /// <summary>Further variant ids that the same toy was made with.</summary>
     [ObservableProperty]
     public partial ObservableCollection<string> OtherVariantIds { get; set; } = [];
+
+    /// <summary>All numbers that a figure of this entry can have as its variant.</summary>
+    [JsonIgnore]
+    public IEnumerable<ushort> VariantNumbers => OtherVariantIds.Prepend(VariantId).Select(ParseNumber).OfType<ushort>();
 
     /// <summary>The stable name identifying this character across every game it appears in, regardless of variant.</summary>
     [ObservableProperty]
@@ -92,11 +97,11 @@ public abstract partial class SkyObjectEntry : ObservableObject, ISkyCatalogEntr
             throw new InvalidOperationException("BaseName cannot be empty.");
 
         if (Variants.Count == 0)
-            return BaseName + SkyFileExtension;
+            return BaseName + SkyFile.FileExtension;
 
         var name = BaseName![..^(NameSuffix?.Length ?? 0)];
         var variants = string.Join(" ", Variants.AsEnumerable().Reverse().Select(v => $"({v})"));
-        return $"{name} {variants}{NameSuffix}{SkyFileExtension}";
+        return $"{name} {variants}{NameSuffix}{SkyFile.FileExtension}";
     }
 
     /// <inheritdoc/>
