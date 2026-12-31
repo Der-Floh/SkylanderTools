@@ -32,6 +32,7 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
     private readonly IDialogService _dialogs;
     private readonly IKeyPressService _keyPresses;
     private IReadOnlyList<SkyObjectEntry> _chips = [];
+    private Task _transfer = Task.CompletedTask;
 
     /// <param name="pages">Shows the open figure.</param>
     /// <param name="portal">Tells which figure the user wants to edit, and lets go of it meanwhile.</param>
@@ -90,12 +91,37 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
         new(Keys.Exit, "Back"),
     ];
 
-    /// <summary>Opens a figure and takes it off the portal, if it is there.</summary>
-    public Task OpenAsync(FigureItem figure) => RunGuardedAsync(async () =>
-    {
-        if (IsOpen)
-            return;
+    /// <summary>Opens a figure and takes it off the portal, if it is there. Does nothing while one is open, or on its way from or to the portal.</summary>
+    public Task OpenAsync(FigureItem figure)
+        => IsOpen || !_transfer.IsCompleted ? Task.CompletedTask : _transfer = RunGuardedAsync(() => TakeAsync(figure));
 
+    /// <summary>Goes back to the figures and puts the one that was edited back on the portal. Asks first if there are unsaved changes.</summary>
+    /// <returns>Whether nothing stood in the way.</returns>
+    public async Task<bool> CloseAsync()
+    {
+        if (!IsOpen)
+            return true;
+        if (!await Document.ConfirmCloseAsync())
+            return false;
+
+        IsOpen = false;
+        Document.Close();
+        _contentService.Refresh(_chips);
+        await (_transfer = RunGuardedAsync(_portal.ResumeAsync));
+        return true;
+    }
+
+    /// <summary>Does what a button of a controller is for. The focus shows what is selected, as it does for the keyboard.</summary>
+    public void Handle(ControllerAction action)
+    {
+        if (GetKey(action) is { } key)
+            _keyPresses.Press(key);
+        else if (_dialogs.Current is null)
+            Run(action);
+    }
+
+    private async Task TakeAsync(FigureItem figure)
+    {
         try
         {
             Pages.Notice = await _portal.SuspendAsync(figure) ? TakenOffNotice : null;
@@ -111,31 +137,6 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
             if (!IsOpen)
                 await _portal.ResumeAsync();
         }
-    });
-
-    /// <summary>Goes back to the figures and puts the one that was edited back on the portal. Asks first if there are unsaved changes.</summary>
-    /// <returns>Whether nothing stood in the way.</returns>
-    public async Task<bool> CloseAsync()
-    {
-        if (!IsOpen)
-            return true;
-        if (!await Document.ConfirmCloseAsync())
-            return false;
-
-        IsOpen = false;
-        Document.Close();
-        _contentService.Refresh(_chips);
-        await RunGuardedAsync(_portal.ResumeAsync);
-        return true;
-    }
-
-    /// <summary>Does what a button of a controller is for. The focus shows what is selected, as it does for the keyboard.</summary>
-    public void Handle(ControllerAction action)
-    {
-        if (GetKey(action) is { } key)
-            _keyPresses.Press(key);
-        else if (_dialogs.Current is null)
-            Run(action);
     }
 
     private void Run(ControllerAction action)

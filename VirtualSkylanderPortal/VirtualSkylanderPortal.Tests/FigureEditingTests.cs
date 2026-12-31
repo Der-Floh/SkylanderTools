@@ -190,6 +190,25 @@ public sealed partial class FigureEditingTests : IDisposable
     });
 
     [AvaloniaFact]
+    public Task WhileAFigureIsOnItsWay_NoneCanBeOpened() => RunAsync(async (window, _) =>
+    {
+        var card = ShowCard(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter);
+        await card.ToggleCommand.ExecuteAsync(null);
+        _portal.Delay = TimeSpan.FromMilliseconds(20);
+
+        card.EditCommand.Execute(null);
+        card.EditCommand.Execute(null);
+        await WaitUntil(() => Editing(window).IsOpen);
+        Assert.NotNull(Editing(window).Pages.Notice);
+
+        var closing = Editing(window).CloseAsync();
+        card.EditCommand.Execute(null);
+        await closing;
+        Assert.Equal((false, "0:212/12294"), (Editing(window).IsOpen, _portal.Content));
+        Assert.Empty(_notifications.Messages);
+    });
+
+    [AvaloniaFact]
     public Task CtrlE_EditsTheFigureUnderThePointerOrWithTheFocus() => RunAsync(async (window, _) =>
     {
         ShowCards(window, SkylanderGame.TrapTeam);
