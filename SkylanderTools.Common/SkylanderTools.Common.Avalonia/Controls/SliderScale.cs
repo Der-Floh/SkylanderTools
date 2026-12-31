@@ -8,12 +8,17 @@ internal sealed class SliderScale(IReadOnlyList<double> marks)
     // More than a slider has pixels, so that no step can be seen.
     private const double StepCount = 1000;
 
+    // Few enough to get from one end to the other by holding a button for some seconds.
+    private const double StopCount = 50;
+
     public double Minimum => marks[0];
 
     public double Maximum => marks[^1];
 
     /// <summary>The way from the first mark to the last one, where the way between two marks is 1.</summary>
     public int Length => marks.Count - 1;
+
+    private double StopDistance => GetStep((Maximum - Minimum) / StopCount);
 
     /// <summary>Finds the place of a value. Values outside of the scale are at its ends.</summary>
     public double GetPosition(double value)
@@ -41,6 +46,18 @@ internal sealed class SliderScale(IReadOnlyList<double> marks)
         var distance = Math.Round((position - mark) * span / step) * step;
         return marks[mark] + Math.Clamp(distance, 0, span);
     }
+
+    /// <summary>Finds the next value above another one to stop at: a mark, or a round number if there are only marks at the ends.</summary>
+    public double GetStopAbove(double value)
+        => Length > 1
+            ? marks.FirstOrDefault(mark => mark > value, Maximum)
+            : Math.Min(Maximum, Minimum + ((Math.Floor((value - Minimum) / StopDistance) + 1) * StopDistance));
+
+    /// <summary>Finds the next value below another one to stop at.</summary>
+    public double GetStopBelow(double value)
+        => Length > 1
+            ? marks.LastOrDefault(mark => mark < value, Minimum)
+            : Math.Max(Minimum, Minimum + ((Math.Ceiling((value - Minimum) / StopDistance) - 1) * StopDistance));
 
     // The largest of 1, 2, 5, 10, 20, 50 and so on that isn't above the limit.
     private static double GetStep(double limit)

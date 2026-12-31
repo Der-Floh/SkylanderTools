@@ -27,9 +27,9 @@ public sealed class Sdl3ControllerServiceTests : IDisposable
     [Theory]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH, ControllerAction.Confirm)]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_WEST, ControllerAction.NextVariant)]
-    [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH, ControllerAction.SwapHalf)]
-    [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, ControllerAction.PreviousGame)]
-    [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, ControllerAction.NextGame)]
+    [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_NORTH, ControllerAction.Edit)]
+    [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, ControllerAction.Previous)]
+    [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, ControllerAction.Next)]
     [InlineData(SDL_GamepadButton.SDL_GAMEPAD_BUTTON_DPAD_DOWN, ControllerAction.MoveDown)]
     public void Button_PerformsItsAction(SDL_GamepadButton button, ControllerAction expected)
     {
@@ -77,9 +77,10 @@ public sealed class Sdl3ControllerServiceTests : IDisposable
     [Theory]
     [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX, short.MinValue, ControllerAction.MoveLeft)]
     [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFTX, short.MaxValue, ControllerAction.MoveRight)]
-    [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, short.MinValue, ControllerAction.MoveUp)]
-    [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, short.MaxValue, ControllerAction.MoveDown)]
-    [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, short.MaxValue, ControllerAction.NextGame)]
+    [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, short.MinValue, ControllerAction.ScrollUp)]
+    [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHTY, short.MaxValue, ControllerAction.ScrollDown)]
+    [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, short.MaxValue, ControllerAction.SwapTop)]
+    [InlineData(SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, short.MaxValue, ControllerAction.SwapBottom)]
     public void Stick_PerformsItsAction(SDL_GamepadAxis axis, short position, ControllerAction expected)
     {
         using var gamepad = Connect();

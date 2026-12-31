@@ -4,14 +4,23 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:editor="using:SkylanderTools.Editor.Views"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
+             xmlns:views="using:VirtualSkylanderPortal.Views"
              xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
              x:Class="VirtualSkylanderPortal.Views.FigureEditingView"
              x:DataType="vm:FigureEditingViewModel"
-             Focusable="True">
+             Focusable="True" Classes.controller="{Binding IsNavigating}">
 
     <UserControl.Styles>
         <StyleInclude Source="avares://SkylanderTools.Editor/Accents/Styles.axaml"/>
+        <!-- Nobody can type with a controller, which changes numbers in steps. -->
+        <Style Selector="views|FigureEditingView.controller shared|NumberSlider /template/ TextBox, views|FigureEditingView.controller NumericUpDown /template/ TextBox">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="SelectionBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="views|FigureEditingView.controller NumericUpDown /template/ ButtonSpinner">
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
     </UserControl.Styles>
     <UserControl.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
@@ -32,14 +41,10 @@
             </shared:TitleBarPanel>
         </shared:AppBar>
 
-        <editor:EditorPagesView Grid.Row="1" DataContext="{Binding Pages}"/>
+        <editor:EditorPagesView Name="PagesView" Grid.Row="1" DataContext="{Binding Pages}"/>
 
-        <Border Grid.Row="2" Classes="status-bar">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Pages.Settings.Updates.Version}"/>
-                <TextBlock Text="{Binding Document.StatusText}"/>
-            </DockPanel>
-        </Border>
+        <views:StatusBarView Grid.Row="2" Text="{Binding Document.StatusText}" Version="{Binding Pages.Settings.Updates.Version}"
+                             Hints="{Binding ControllerHints}" IsControllerInUse="{Binding IsNavigating}"/>
     </Grid>
 
 </UserControl>

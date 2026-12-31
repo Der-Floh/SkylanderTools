@@ -2,7 +2,9 @@ using System.Runtime.CompilerServices;
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace SkylanderTools.Editor.Views;
@@ -19,6 +21,22 @@ public sealed partial class EditorPagesView : UserControl
         AddHandler(NumericUpDown.ValueChangedEvent, OnNumberChanged);
         AddHandler(LostFocusEvent, OnFieldLeft, handledEventsToo: true);
     }
+
+    /// <summary>Moves the focus to the first control of the page that isn't a text field. If the page has none, the panel of the figure takes it.</summary>
+    public void FocusPage()
+        => Dispatcher.UIThread.Post(() => (FindFirstControl(PageHost) ?? FindFirstControl(FigurePanel))?.Focus(NavigationMethod.Directional), DispatcherPriority.Loaded);
+
+    /// <summary>Scrolls the page, wherever the focus is.</summary>
+    /// <param name="distance">How far to scroll down, or up if it is negative.</param>
+    public void ScrollPage(double distance)
+    {
+        var scroller = PageHost.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(scroller => scroller.Extent.Height > scroller.Viewport.Height) ?? Body;
+        scroller.Offset += new Vector(0, distance);
+    }
+
+    private static InputElement? FindFirstControl(Visual area)
+        => area.GetVisualDescendants().OfType<InputElement>()
+            .FirstOrDefault(control => control is { Focusable: true, IsEffectivelyVisible: true, IsEffectivelyEnabled: true } and not TextBox && KeyboardNavigation.GetIsTabStop(control));
 
     // In the narrow layout, one scroll viewer is around all pages. Each page has its own place in it and starts at the top.
     private void OnPageHostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)

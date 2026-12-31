@@ -66,31 +66,8 @@
                 </Panel>
             </DockPanel>
 
-            <Border Grid.Row="2" Classes="status-bar" Classes.controller="{Binding Figures.Current.IsNavigating}">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Settings.Updates.Version}"/>
-                    <Panel>
-                        <TextBlock Text="{Binding Portal.StatusText}" IsVisible="{Binding !Figures.Current.IsNavigating}"/>
-                        <ItemsControl ItemsSource="{Binding ControllerHints}" IsVisible="{Binding Figures.Current.IsNavigating}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="20"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="vm:KeyHint">
-                                    <StackPanel Classes="key-hint">
-                                        <Border>
-                                            <TextBlock Text="{Binding Key}"/>
-                                        </Border>
-                                        <TextBlock Text="{Binding Text}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Panel>
-                </DockPanel>
-            </Border>
+            <views:StatusBarView Grid.Row="2" Text="{Binding Portal.StatusText}" Version="{Binding Settings.Updates.Version}"
+                                 Hints="{Binding ControllerHints}" IsControllerInUse="{Binding Figures.Current.IsNavigating}"/>
         </Grid>
 
         <ContentControl Content="{Binding OpenEditor}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">

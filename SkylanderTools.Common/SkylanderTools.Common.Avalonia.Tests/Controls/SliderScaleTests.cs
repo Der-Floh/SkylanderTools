@@ -57,11 +57,42 @@ public sealed class SliderScaleTests
     }
 
     [Fact]
+    public void TheStops_AreTheMarks()
+    {
+        var scale = new SliderScale(Marks);
+
+        Assert.Equal([0, 1000, 2200, 3800, 3800], new[] { -5.0, 0, 1000, 2201, 3800 }.Select(scale.GetStopAbove));
+        Assert.Equal([0, 0, 1000, 2200, 3800], new[] { 0.0, 1000, 1001, 3800, 9999 }.Select(scale.GetStopBelow));
+    }
+
+    [Theory]
+    [InlineData(5, 1)]
+    [InlineData(999, 10)]
+    [InlineData(33000, 500)]
+    [InlineData(65535, 1000)]
+    public void WithoutMarksInBetween_TheStopsAreRoundNumbersAndTheEnds(double maximum, double distance)
+    {
+        var scale = new SliderScale([0, maximum]);
+        IReadOnlyList<double> expected = [.. Enumerable.Range(0, (int)Math.Ceiling(maximum / distance)).Select(index => index * distance), maximum];
+
+        Assert.Equal(expected.Skip(1), Walk(0, scale.GetStopAbove));
+        Assert.Equal(expected.Reverse().Skip(1), Walk(maximum, scale.GetStopBelow));
+        Assert.Equal((2 * distance, distance), (scale.GetStopAbove(distance * 1.5), scale.GetStopBelow(distance * 1.5)));
+    }
+
+    [Fact]
     public void AnEmptyScale_IsAlwaysAtZero()
     {
         var scale = new SliderScale([0, 0]);
 
         Assert.Equal(0, scale.GetPosition(0));
         Assert.Equal(0, scale.GetValue(0.5));
+        Assert.Equal((0, 0), (scale.GetStopAbove(0), scale.GetStopBelow(0)));
+    }
+
+    private static IEnumerable<double> Walk(double start, Func<double, double> getNext)
+    {
+        for (var (value, next) = (start, getNext(start)); next != value; (value, next) = (next, getNext(next)))
+            yield return next;
     }
 }

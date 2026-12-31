@@ -1,10 +1,14 @@
+using Avalonia.Input;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Microsoft.Extensions.Logging;
 
 using SkylanderTools.Common.Avalonia.Mvvm;
+using SkylanderTools.Common.Avalonia.Service.DialogServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
+using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Editor.ViewModels;
 
@@ -12,6 +16,7 @@ using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
 using VirtualSkylanderPortal.Service.FigureStoreServ;
+using VirtualSkylanderPortal.Service.KeyPressServ;
 
 namespace VirtualSkylanderPortal.ViewModels;
 
@@ -24,12 +29,16 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
     private readonly SkylanderPortalViewModel _portal;
     private readonly IVirtualFigureStore _figureStore;
     private readonly IFigureContentService _contentService;
+    private readonly IDialogService _dialogs;
+    private readonly IKeyPressService _keyPresses;
     private IReadOnlyList<SkyObjectEntry> _chips = [];
 
     /// <param name="pages">Shows the open figure.</param>
     /// <param name="portal">Tells which figure the user wants to edit, and lets go of it meanwhile.</param>
     /// <param name="figureStore">Provides the files of the figures.</param>
     /// <param name="contentService">Looks into the figure again afterwards.</param>
+    /// <param name="dialogs">Tells whether there is a question to answer first.</param>
+    /// <param name="keyPresses">Presses the keys that the buttons of a controller stand for.</param>
     /// <param name="notificationService">Tells the user about failures.</param>
     /// <param name="logger">Receives the details of failures.</param>
     public FigureEditingViewModel(
@@ -37,12 +46,16 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
         SkylanderPortalViewModel portal,
         IVirtualFigureStore figureStore,
         IFigureContentService contentService,
+        IDialogService dialogs,
+        IKeyPressService keyPresses,
         INotificationService notificationService,
         ILogger<FigureEditingViewModel> logger) : base(notificationService, logger)
     {
         _portal = portal;
         _figureStore = figureStore;
         _contentService = contentService;
+        _dialogs = dialogs;
+        _keyPresses = keyPresses;
         Pages = pages;
         portal.EditRequested += figure => _ = OpenAsync(figure);
     }
@@ -57,6 +70,25 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CloseCommand))]
     public partial bool IsOpen { get; private set; }
+
+    /// <summary>Whether a controller is in use.</summary>
+    [ObservableProperty]
+    public partial bool IsNavigating { get; set; }
+
+    /// <summary>The names of the buttons of the controller in use.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ControllerHints))]
+    public partial ControllerKeys Keys { get; set; } = ControllerKeys.For(ControllerLayout.Xbox);
+
+    /// <summary>What the buttons of the controller in use do.</summary>
+    public IReadOnlyList<KeyHint> ControllerHints =>
+    [
+        new(Keys.Confirm, "Change"),
+        new("◄ ►", "Less / more"),
+        new($"{Keys.Previous} {Keys.Next}", "Page"),
+        new(Keys.Edit, "Save"),
+        new(Keys.Exit, "Back"),
+    ];
 
     /// <summary>Opens a figure and takes it off the portal, if it is there.</summary>
     public Task OpenAsync(FigureItem figure) => RunGuardedAsync(async () =>
@@ -96,6 +128,44 @@ public sealed partial class FigureEditingViewModel : ViewModelBase
         await RunGuardedAsync(_portal.ResumeAsync);
         return true;
     }
+
+    /// <summary>Does what a button of a controller is for. The focus shows what is selected, as it does for the keyboard.</summary>
+    public void Handle(ControllerAction action)
+    {
+        if (GetKey(action) is { } key)
+            _keyPresses.Press(key);
+        else if (_dialogs.Current is null)
+            Run(action);
+    }
+
+    private void Run(ControllerAction action)
+    {
+        switch (action)
+        {
+            case ControllerAction.Edit when Document.SaveCommand.CanExecute(null):
+                Document.SaveCommand.Execute(null);
+                break;
+            case ControllerAction.Previous:
+                Pages.Navigation.Move(-1);
+                break;
+            case ControllerAction.Next:
+                Pages.Navigation.Move(1);
+                break;
+        }
+    }
+
+    private static Key? GetKey(ControllerAction action) => action switch
+    {
+        ControllerAction.MoveUp => Key.Up,
+        ControllerAction.MoveDown => Key.Down,
+        ControllerAction.MoveLeft => Key.Left,
+        ControllerAction.MoveRight => Key.Right,
+        ControllerAction.ScrollUp => Key.PageUp,
+        ControllerAction.ScrollDown => Key.PageDown,
+        ControllerAction.Confirm => Key.Enter,
+        ControllerAction.ExitPortalMode => Key.Escape,
+        _ => null,
+    };
 
     [RelayCommand(CanExecute = nameof(IsOpen))]
     private Task Close() => CloseAsync();

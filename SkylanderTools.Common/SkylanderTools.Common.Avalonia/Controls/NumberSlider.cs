@@ -137,7 +137,7 @@ public sealed class NumberSlider : TemplatedControl
         if (e.KeyModifiers != KeyModifiers.None)
             return;
 
-        if (e.Source == _slider && GetSteppedValue(e.Key) is { } value)
+        if (e.Source == _slider && (e.KeyDeviceType == KeyDeviceType.Gamepad ? GetNextStop(e.Key) : GetSteppedValue(e.Key)) is { } value)
         {
             Change(value);
             e.Handled = true;
@@ -163,6 +163,14 @@ public sealed class NumberSlider : TemplatedControl
             _ => null,
         };
     }
+
+    // A gamepad has no keys for larger steps, and leaves the slider with the others.
+    private double? GetNextStop(Key key) => key switch
+    {
+        Key.Left => _scale.GetStopBelow(Value),
+        Key.Right => _scale.GetStopAbove(Value),
+        _ => null,
+    };
 
     private void OnTextTyped(object? sender, TextInputEventArgs e) => e.Text = GetDigits(e.Text);
 

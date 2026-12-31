@@ -8,6 +8,7 @@ using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
 using VirtualSkylanderPortal.Service.FigureStoreServ;
+using VirtualSkylanderPortal.Service.KeyPressServ;
 using VirtualSkylanderPortal.Service.PortalServ;
 using VirtualSkylanderPortal.ViewModels;
 
@@ -31,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IVirtualPortalService, VirtualPortalService>();
         services.AddSingleton<IFigureContentService, FigureContentService>();
         services.AddSingleton<IFigureService, FigureService>();
+        services.AddSingleton<IKeyPressService, KeyPressService>();
 
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<SkylanderListsViewModel>();

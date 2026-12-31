@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="44"
+             x:Class="VirtualSkylanderPortal.Views.StatusBarView"
+             Name="Bar">
+
+    <Border Classes="status-bar" Classes.controller="{Binding #Bar.IsControllerInUse}">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding #Bar.Version}"/>
+            <Panel>
+                <TextBlock Text="{Binding #Bar.Text}" IsVisible="{Binding !#Bar.IsControllerInUse}"/>
+                <ItemsControl ItemsSource="{Binding #Bar.Hints}" IsVisible="{Binding #Bar.IsControllerInUse}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="20"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:KeyHint">
+                            <StackPanel Classes="key-hint">
+                                <Border>
+                                    <TextBlock Text="{Binding Key}"/>
+                                </Border>
+                                <TextBlock Text="{Binding Text}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Panel>
+        </DockPanel>
+    </Border>
+
+</UserControl>

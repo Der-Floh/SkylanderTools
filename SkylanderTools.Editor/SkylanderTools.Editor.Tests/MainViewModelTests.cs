@@ -69,6 +69,21 @@ public sealed class MainViewModelTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Moving_GoesAroundThePagesThatTheFigureHas()
+    {
+        await OpenAsync(TestFigures.Spyro);
+
+        Assert.Equal([EditorPage.Hats, EditorPage.Challenges, EditorPage.Quests, EditorPage.Settings, EditorPage.Figure], Enumerable.Range(0, 5).Select(_ => Move(1)));
+        Assert.Equal([EditorPage.Settings, EditorPage.Quests], Enumerable.Range(0, 2).Select(_ => Move(-1)));
+
+        EditorPage Move(int offset)
+        {
+            _viewModel.Pages.Navigation.Move(offset);
+            return _viewModel.Pages.Navigation.Page;
+        }
+    }
+
+    [AvaloniaFact]
     public async Task Reset_StaysOnThePage()
     {
         await OpenAsync(TestFigures.Spyro);

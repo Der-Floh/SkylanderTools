@@ -40,12 +40,14 @@ using MainWindow = VirtualSkylanderPortal.Views.MainWindow;
 namespace VirtualSkylanderPortal.Tests;
 
 /// <summary>Editing the figures of the app, whose files really exist here.</summary>
-public sealed class FigureEditingTests : IDisposable
+public sealed partial class FigureEditingTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
     private readonly FakeVirtualPortal _portal = new();
     private readonly FakeNotificationService _notifications = new();
     private readonly FakeDialogService _dialogs = new();
+    private readonly FakeControllerService _controller = new();
+    private readonly FakeWindowFocusService _focus = new();
 
     public void Dispose()
     {
@@ -237,7 +239,7 @@ public sealed class FigureEditingTests : IDisposable
         Assert.Equal(["Take this half"], OpenFirstMenu(window));
     });
 
-    private async Task RunAsync(Func<MainWindow, IVirtualFigureStore, Task> test)
+    private async Task RunAsync(Func<MainWindow, IVirtualFigureStore, Task> test, IDialogService? dialogs = null)
     {
         using var services = new ServiceCollection()
             .AddCommonAvaloniaServices()
@@ -248,9 +250,9 @@ public sealed class FigureEditingTests : IDisposable
             .AddSingleton(new VirtualFigureStoreOptions(_folder))
             .AddSingleton<IVirtualPortalService>(provider => _portal.CreateService(provider.GetRequiredService<IVirtualFigureStore>()))
             .AddSingleton<INotificationService>(_notifications)
-            .AddSingleton<IDialogService>(_dialogs)
-            .AddSingleton<IControllerService, FakeControllerService>()
-            .AddSingleton<IWindowFocusService, FakeWindowFocusService>()
+            .AddSingleton(dialogs ?? _dialogs)
+            .AddSingleton<IControllerService>(_controller)
+            .AddSingleton<IWindowFocusService>(_focus)
             .BuildServiceProvider();
 
         var window = ActivatorUtilities.CreateInstance<MainWindow>(services);

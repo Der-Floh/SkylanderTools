@@ -41,7 +41,7 @@
 
         <ScrollViewer Name="Body" Classes="body">
             <DockPanel>
-                <Border Classes="side-panel" IsVisible="{Binding IsFigurePanelVisible}">
+                <Border Name="FigurePanel" Classes="side-panel" IsVisible="{Binding IsFigurePanelVisible}">
                     <ScrollViewer>
                         <views:FigurePanelView DataContext="{Binding Document}"/>
                     </ScrollViewer>
@@ -55,7 +55,7 @@
                     </Border>
                 </Border>
                 <shared:AdaptivePanel Classes="page" NarrowWidth="540">
-                    <ContentControl Classes="page-host" Content="{Binding CurrentPage}" PropertyChanged="OnPageHostPropertyChanged">
+                    <ContentControl Name="PageHost" Classes="page-host" Content="{Binding CurrentPage}" PropertyChanged="OnPageHostPropertyChanged">
                         <ContentControl.DataTemplates>
                             <DataTemplate DataType="pages:StartPageViewModel">
                                 <views:StartView/>

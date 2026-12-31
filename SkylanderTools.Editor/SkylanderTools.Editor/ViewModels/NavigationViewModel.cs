@@ -39,6 +39,14 @@ public sealed partial class NavigationViewModel : ObservableObject
 
     public void GoTo(EditorPage page) => Selected = Items.Single(item => item.Page == page);
 
+    /// <summary>Goes to a page before or after the one that is shown, and from the last one to the first.</summary>
+    /// <param name="offset">How many pages to go on.</param>
+    public void Move(int offset)
+    {
+        var pages = Items.Where(item => item.IsAvailable).ToList();
+        Selected = pages[(pages.IndexOf(Selected ?? _figureItem) + offset + pages.Count) % pages.Count];
+    }
+
     /// <summary>Offers the pages of a figure. A page that it doesn't have makes way for the figure's own page.</summary>
     /// <param name="info">The open figure, or <see langword="null"/> if there is none.</param>
     /// <param name="editor">Its editor, or <see langword="null"/> if there is nothing to edit.</param>

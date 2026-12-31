@@ -175,18 +175,20 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
         _ => Task.CompletedTask,
     };
 
-    /// <summary>Moves on to the next half that can be swapped, and ends after the last one. For controllers, which can't point at a half.</summary>
-    public void SwapNextHalf()
+    /// <summary>Lets the user pick another half without pointing at a figure, for controllers. If the same half of a figure is being picked already, it is
+    /// the turn of the next figure, and after the last one the swap ends.</summary>
+    public void SwapNext(SwapForceHalf half)
     {
-        var halves = Places.Where(place => place.HasHalves).SelectMany(place => new[] { (Place: place, Half: SwapForceHalf.Top), (Place: place, Half: SwapForceHalf.Bottom) }).ToList();
-        if (halves.Count == 0)
+        var places = Places.Where(place => place.HasHalves).ToList();
+        if (places.Count == 0)
         {
             Notifications.ShowWarning("Put a SWAP Force figure on the portal to swap its halves.");
             return;
         }
 
-        var next = Swap is null ? 0 : halves.IndexOf((Swap.Place, Swap.Half)) + 1;
-        Swap = next < halves.Count ? CreateSwap(halves[next].Place, halves[next].Half) : null;
+        var current = Swap is null ? 0 : places.IndexOf(Swap.Place);
+        var next = Swap?.Half == half ? current + 1 : current;
+        Swap = next < places.Count ? CreateSwap(places[next], half) : null;
     }
 
     /// <summary>Removes the figures of a game that the app has placed. While the portal is empty, a missing

@@ -153,8 +153,10 @@ public class SkylanderListViewModelTests
     [Theory]
     [InlineData(ControllerAction.MoveRight, 1)]
     [InlineData(ControllerAction.MoveDown, 4)]
+    [InlineData(ControllerAction.ScrollDown, 4)]
     [InlineData(ControllerAction.MoveLeft, 0)]
     [InlineData(ControllerAction.MoveUp, 0)]
+    [InlineData(ControllerAction.ScrollUp, 0)]
     public void Highlight_MovesByColumnsAndRows(ControllerAction action, int expectedIndex)
     {
         List.StartNavigation();

@@ -7,7 +7,7 @@ public enum ControllerAction
     /// then doesn't see the rest of the press.</summary>
     TogglePortalMode,
 
-    /// <summary>End the use of the app with the controller. Comes when the button is let go as well.</summary>
+    /// <summary>Go back: from the editor to the figures, and from there to the game. Comes when the button is let go as well.</summary>
     ExitPortalMode,
 
     /// <summary>Move the selection up one row.</summary>
@@ -22,18 +22,30 @@ public enum ControllerAction
     /// <summary>Move the selection right one column.</summary>
     MoveRight,
 
-    /// <summary>Place the selected figure on the portal, or remove it.</summary>
+    /// <summary>Scroll up, or move the selection where there is one for everything.</summary>
+    ScrollUp,
+
+    /// <summary>Scroll down, or move the selection where there is one for everything.</summary>
+    ScrollDown,
+
+    /// <summary>Place the selected figure on the portal, or remove it. In the editor, press what is selected.</summary>
     Confirm,
 
     /// <summary>Show the next variant of the selected figure.</summary>
     NextVariant,
 
-    /// <summary>Pick another half for a SWAP Force figure on the portal.</summary>
-    SwapHalf,
+    /// <summary>Edit the selected figure. In the editor, save it.</summary>
+    Edit,
 
-    /// <summary>Switch to the previous game.</summary>
-    PreviousGame,
+    /// <summary>Pick another top half for a SWAP Force figure on the portal.</summary>
+    SwapTop,
 
-    /// <summary>Switch to the next game.</summary>
-    NextGame,
+    /// <summary>Pick another bottom half for a SWAP Force figure on the portal.</summary>
+    SwapBottom,
+
+    /// <summary>Switch to the previous game or page.</summary>
+    Previous,
+
+    /// <summary>Switch to the next game or page.</summary>
+    Next,
 }

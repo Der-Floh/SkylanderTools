@@ -166,6 +166,26 @@ public sealed partial class NumberSliderTests
     }
 
     [AvaloniaFact]
+    public void AGamepad_GoesFromMarkToMark_AndLeavesTheSliderWithTheOtherKeys()
+    {
+        _counter.Number = 1100;
+        var window = Show(new NumberSlider { Marks = [0, 1000, 2000, 3000] });
+        var slider = GetSlider(window);
+        slider.Focus();
+
+        Assert.Equal([2000u, 1000u, 0u, 0u, 1000u], new[] { Key.Right, Key.Left, Key.Left, Key.Left, Key.Right }.Select(Press));
+        Assert.Same(slider, window.FocusManager?.GetFocusedElement());
+        Assert.Equal(1000u, Press(Key.Up));
+        Assert.Same(GetInput(window), window.FocusManager?.GetFocusedElement());
+
+        uint Press(Key key)
+        {
+            slider.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyDeviceType = KeyDeviceType.Gamepad, Source = slider });
+            return _counter.Number;
+        }
+    }
+
+    [AvaloniaFact]
     public void AFinger_CanScrollAcrossTheSlider()
     {
         _counter.Number = 20;
