@@ -6,90 +6,13 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# The account of a pipeline always has raised rights, with which Windows ignores libraries that are only registered for one user. So this script starts
-# itself again with the rights of a normal user, and Explorer from there.
-if ([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Add-Type -TypeDefinition @'
-using System;
-using System.ComponentModel;
-using System.Runtime.InteropServices;
-using System.Text;
-
-public static class NormalUser
-{
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    struct StartupInfo
-    {
-        public int Size;
-        public string Reserved, Desktop, Title;
-        public int X, Y, Width, Height, Columns, Rows, Fill, Flags;
-        public short Show, ReservedLength;
-        public IntPtr Reserved2, Input, Output, Error;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct ProcessInfo { public IntPtr Process, Thread; public int ProcessId, ThreadId; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct IntegrityLevel { public IntPtr Id; public int Attributes; }
-
-    [DllImport("advapi32.dll", SetLastError = true)]
-    static extern bool SaferCreateLevel(int scope, int level, int flags, out IntPtr handle, IntPtr reserved);
-    [DllImport("advapi32.dll", SetLastError = true)]
-    static extern bool SaferComputeTokenFromLevel(IntPtr level, IntPtr token, out IntPtr newToken, int flags, IntPtr reserved);
-    [DllImport("advapi32.dll", EntryPoint = "ConvertStringSidToSidW", SetLastError = true, CharSet = CharSet.Unicode)]
-    static extern bool ConvertStringSidToSid(string text, out IntPtr id);
-    [DllImport("advapi32.dll")]
-    static extern int GetLengthSid(IntPtr id);
-    [DllImport("advapi32.dll", SetLastError = true)]
-    static extern bool SetTokenInformation(IntPtr token, int kind, ref IntegrityLevel level, int length);
-    [DllImport("advapi32.dll", EntryPoint = "CreateProcessAsUserW", SetLastError = true, CharSet = CharSet.Unicode)]
-    static extern bool CreateProcessAsUser(IntPtr token, string program, StringBuilder command, IntPtr processSecurity, IntPtr threadSecurity, bool inherits,
-        int flags, IntPtr environment, string folder, ref StartupInfo startup, out ProcessInfo process);
-
-    public static int Start(string command, string folder)
-    {
-        IntPtr level, token, id;
-        Check(SaferCreateLevel(2, 0x20000, 1, out level, IntPtr.Zero));
-        Check(SaferComputeTokenFromLevel(level, IntPtr.Zero, out token, 0, IntPtr.Zero));
-        Check(ConvertStringSidToSid("S-1-16-8192", out id));
-        var medium = new IntegrityLevel { Id = id, Attributes = 0x20 };
-        Check(SetTokenInformation(token, 25, ref medium, Marshal.SizeOf(medium) + GetLengthSid(id)));
-        var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>() };
-        ProcessInfo process;
-        Check(CreateProcessAsUser(token, null, new StringBuilder(command), IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, folder, ref startup, out process));
-        return process.ProcessId;
-    }
-
-    static void Check(bool isDone) { if (!isDone) throw new Win32Exception(); }
-}
-'@
-    $folder = Join-Path $env:PUBLIC 'figure-files'
-    New-Item -ItemType Directory -Force $folder, $PictureFolder | Out-Null
-    Copy-Item $SetupPath, $PSCommandPath $folder
-
-    # The first page that a new Windows 11 shows covers everything else, and Windows would start Explorer again with the rights of the pipeline.
-    Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "Closing $($_.ProcessName)"; Stop-Process $_ -Force }
-    Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' AutoRestartShell 0
-    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
-
-    $script = Join-Path $folder (Split-Path -Leaf $PSCommandPath)
-    $setup = Join-Path $folder (Split-Path -Leaf $SetupPath)
-    $command = "try { & '$script' '$setup' '$folder\pictures' *> '$folder\log.txt'; exit 0 } catch { `$_ | Out-String >> '$folder\log.txt'; exit 1 }"
-    $check = [Diagnostics.Process]::GetProcessById([NormalUser]::Start("`"$((Get-Process -Id $PID).Path)`" -NoProfile -Command `"$command`"", $folder))
-    $null = $check.Handle
-    if (-not $check.WaitForExit(480000)) { $check.Kill($true); Write-Host 'The check took too long.' }
-    Get-Content "$folder\log.txt" -ErrorAction SilentlyContinue | Write-Host
-    Copy-Item "$folder\pictures\*" $PictureFolder -ErrorAction SilentlyContinue
-    if ($check.ExitCode -ne 0) { throw "The check ended with $($check.ExitCode)." }
-    exit
-}
-
 $package = 'SkylanderTools.Editor'
 $fileType = "$package.sky"
-$installFolder = Join-Path $env:LOCALAPPDATA $package
-$explorerFolder = Join-Path $env:LOCALAPPDATA "$package.Explorer"
-$figureFolder = Join-Path $env:USERPROFILE 'Figures'
+$localData = [Environment]::GetFolderPath('LocalApplicationData')
+$installFolder = Join-Path $localData $package
+$explorerFolder = Join-Path $localData "$package.Explorer"
+$figureFolder = Join-Path ([Environment]::GetFolderPath('MyDocuments', 'Create')) 'Figures'
+$allFiguresFolder = Join-Path ([Environment]::GetFolderPath('MyDocuments', 'Create')) 'All figures'
 $classes = 'HKCU:\Software\Classes'
 $iconsId = '{1449EC28-A393-4CA0-A432-1849FB651A8D}'
 $thumbnailsId = '{0EAC1DC1-255E-4B2A-9A35-9EDFBF082A80}'
@@ -233,6 +156,13 @@ function New-FigureFile([string] $Name, [int] $Character, [int] $Variant, [strin
     $path
 }
 
+function New-AllFigureFiles {
+    foreach ($icon in Get-ChildItem $explorerFolder -Recurse -Filter *.ico | Where-Object BaseName -Match '^\d') {
+        $character, $variant = $icon.BaseName -split '_'
+        [pscustomobject] @{ Path = New-FigureFile $icon.BaseName $character ([Convert]::ToInt32("0$variant", 16)) $allFiguresFolder; Icon = $icon.FullName }
+    }
+}
+
 function Save-Picture([byte[]] $Pixels, [int] $Width, [string] $Name) {
     $handle = [Runtime.InteropServices.GCHandle]::Alloc($Pixels, 'Pinned')
     $bitmap = [Drawing.Bitmap]::new($Width, $Pixels.Length / $Width / 4, $Width * 4, [Drawing.Imaging.PixelFormat]::Format32bppPArgb, $handle.AddrOfPinnedObject())
@@ -270,108 +200,193 @@ function Set-Handler([string] $Key) {
     }
 }
 
-New-Item -ItemType Directory -Force $PictureFolder, $figureFolder | Out-Null
-Write-Host "Windows $([Environment]::OSVersion.Version), $([Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture), session $((Get-Process -Id $PID).SessionId)"
-whoami /groups | Select-String 'Mandatory Label' | Write-Host
-Write-Host "Screen: $([Windows.Forms.Screen]::PrimaryScreen.Bounds), new resolution: $([WindowsShell]::SetResolution(1920, 1080))"
+function Install-Editor {
+    New-Item -ItemType Directory -Force $PictureFolder, $figureFolder, $allFiguresFolder | Out-Null
 
-# The newest release would replace this version, which is older.
-New-Item -ItemType Directory -Force (Join-Path $env:APPDATA $package) | Out-Null
-Set-Content (Join-Path $env:APPDATA "$package\settings.json") '{ "schemaVersion": 1, "update": { "checkAtStart": false, "installAutomatically": false } }'
-
-Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' IconsOnly 0
-Start-Process explorer
-Start-Sleep -Seconds 5
-
-Invoke-Program $SetupPath '--silent'
-Show-Answer 'Installed, never started'
-$program = (Get-ChildItem "$installFolder\current\*.exe" | Where-Object Name -Like "$package*").FullName
-$app = Start-Process $program -PassThru
-Wait-Until 'All icons were made' 60 { (Get-ChildItem $explorerFolder -Recurse -Filter *.ico).Count -gt 700 }
-Start-Sleep -Seconds 3
-Save-Screen 'app'
-$app.CloseMainWindow() | Out-Null
-if (-not $app.WaitForExit(10000)) { $app.Kill(); Write-Host 'The app did not close by itself.' }
-Show-Answer 'Started once'
-
-Set-Handler "$classes\$fileType"
-[WindowsShell]::NotifyFileTypesChanged()
-Show-Answer 'Handlers for the type as well'
-Remove-Item -Recurse "$classes\SystemFileAssociations\.sky"
-[WindowsShell]::NotifyFileTypesChanged()
-Show-Answer 'Handlers for the type only'
-Remove-Item -Recurse "$classes\$fileType\shellex"
-Set-Handler "$classes\.sky"
-[WindowsShell]::NotifyFileTypesChanged()
-Show-Answer 'Handlers for the extension only'
-Remove-Item -Recurse "$classes\.sky\shellex"
-Set-Handler "$classes\SystemFileAssociations\.sky"
-[WindowsShell]::NotifyFileTypesChanged()
-Show-Answer 'Handlers as the app writes them'
-Set-Item "$classes\.sky" 'txtfile'
-[WindowsShell]::NotifyFileTypesChanged()
-Show-Answer 'The same with another app'
-Set-Item "$classes\.sky" $fileType
-[WindowsShell]::NotifyFileTypesChanged()
-
-$icons = Get-ChildItem $explorerFolder -Recurse -Filter *.ico | Where-Object BaseName -Match '^\d'
-$allFolder = Join-Path $env:USERPROFILE 'All figures'
-New-Item -ItemType Directory -Force $allFolder | Out-Null
-$wrong = 0
-$watch = [Diagnostics.Stopwatch]::StartNew()
-foreach ($icon in $icons) {
-    $character, $variant = $icon.BaseName -split '_'
-    $path = New-FigureFile $icon.BaseName $character ([Convert]::ToInt32("0$variant", 16)) $allFolder
-    if ([WindowsShell]::GetIconLocation($path) -ne $icon.FullName) { $wrong++ }
+    # The newest release would replace this version, which is older.
+    $settingsFolder = Join-Path ([Environment]::GetFolderPath('ApplicationData')) $package
+    New-Item -ItemType Directory -Force $settingsFolder | Out-Null
+    Set-Content (Join-Path $settingsFolder 'settings.json') '{ "schemaVersion": 1, "update": { "checkAtStart": false, "installAutomatically": false } }'
+    Invoke-Program $SetupPath '--silent'
+    $script:program = (Get-ChildItem "$installFolder\current\*.exe" | Where-Object Name -Like "$package*").FullName
 }
-Write-Host "$($icons.Count) figures, $wrong with another icon than expected, $([Math]::Round($watch.ElapsedMilliseconds / $icons.Count, 1)) ms each"
-$known = @{ 'Spyro' = 16, 0; 'Whirlwind' = 0, 0; 'Eruptor' = 9, 0; 'Boom Jet (Top)' = 2000, 0x2000; 'Boom Jet (Bottom)' = 1000, 0x2000; 'Jet Stream' = 3220, 0x4402; 'King Pen' = 601, 0x5000 }
-foreach ($figure in $known.GetEnumerator()) { New-FigureFile $figure.Key $figure.Value[0] $figure.Value[1] | Out-Null }
-Set-Content (Join-Path $figureFolder 'Notes.sky') 'This is not a figure.'
-Get-ChildItem $figureFolder -Filter 'Answer*' | Remove-Item
 
-$library = Join-Path (Split-Path $program) "$package.Explorer.dll"
-Rename-Item $library 'away.dll'
-Show-Answer 'An older Editor without the library'
-Write-Host "Windows of the Editor by now: $((Get-Process $package* -ErrorAction SilentlyContinue).Count)"
-Rename-Item (Join-Path (Split-Path $program) 'away.dll') (Split-Path -Leaf $library)
-Get-ChildItem $figureFolder -Filter 'Answer*' | Remove-Item
+function Start-EditorOnce {
+    $app = Start-Process $program -PassThru
+    Wait-Until 'All icons were made' 60 { (Get-ChildItem $explorerFolder -Recurse -Filter *.ico).Count -gt 700 }
+    Start-Sleep -Seconds 3
+    Save-Screen "app-$([Environment]::UserName)"
+    $app.CloseMainWindow() | Out-Null
+    if (-not $app.WaitForExit(10000)) { $app.Kill(); Write-Host 'The app did not close by itself.' }
+}
 
-$explorer = (Get-Process explorer | Select-Object -First 1).Id
-$shell = New-Object -ComObject Shell.Application
-$views = @(@('details', 4, 16), @('list', 3, 16), @('small', 2, 16), @('tiles', 6, 48), @('content', 8, 32), @('medium', 1, 48), @('large', 1, 96), @('extra-large', 1, 256))
-foreach ($folder in $figureFolder, $allFolder) {
-    $shell.Open($folder)
-    Wait-Until "Explorer opened $folder" 30 { $script:window = $shell.Windows() | Where-Object { $_.Document.Folder.Self.Path -eq $folder } | Select-Object -First 1; $script:window }
-    $window = $script:window
-    $window.Left = 40; $window.Top = 30; $window.Width = 1500; $window.Height = 940
-    [WindowsShell]::SetForegroundWindow([IntPtr] $window.HWND) | Out-Null
-    foreach ($view in $views) {
-        $window.Document.CurrentViewMode = $view[1]
-        if ($view[1] -eq 1) { $window.Document.IconSize = $view[2] }
-        Start-Sleep -Seconds $(if ($folder -eq $allFolder) { 6 } else { 3 })
-        Save-Screen "$(if ($folder -eq $allFolder) { 'all' } else { 'few' })-$($view[0])"
+function Uninstall-Editor {
+    if ((Get-ItemProperty $uninstallKey).QuietUninstallString -notmatch '^"([^"]+)"\s*(.*)$') { throw 'Unexpected quiet uninstall command.' }
+    Invoke-Program $Matches[1] $Matches[2]
+    Wait-Until 'The app was gone' 60 { -not (Test-Path $uninstallKey) -and -not (Test-Path $installFolder) }
+    $left = @($explorerFolder, "$classes\.sky", "$classes\$fileType", "$classes\SystemFileAssociations\.sky", "$classes\CLSID\$iconsId", "$classes\CLSID\$thumbnailsId", "HKCU:\Software\$package") | Where-Object { Test-Path $_ }
+    if ($left) { throw "Uninstalling left behind: $($left -join ', ')" }
+    Write-Host 'Uninstalling left nothing behind.'
+}
+
+# What Windows answers when a program of a normal user asks it.
+function Test-Registration {
+    Write-Host "Windows $([Environment]::OSVersion.Version), $([Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture), user $([Environment]::UserName), $localData"
+    whoami /groups | Select-String 'Mandatory Label' | Write-Host
+    Install-Editor
+    Show-Answer 'Installed, never started'
+    Start-EditorOnce
+    Show-Answer 'Started once'
+
+    Set-Handler "$classes\$fileType"
+    [WindowsShell]::NotifyFileTypesChanged()
+    Show-Answer 'Handlers for the type as well'
+    Remove-Item -Recurse "$classes\SystemFileAssociations\.sky"
+    [WindowsShell]::NotifyFileTypesChanged()
+    Show-Answer 'Handlers for the type only'
+    Remove-Item -Recurse "$classes\$fileType\shellex"
+    Set-Handler "$classes\.sky"
+    [WindowsShell]::NotifyFileTypesChanged()
+    Show-Answer 'Handlers for the extension only'
+    Remove-Item -Recurse "$classes\.sky\shellex"
+    Set-Handler "$classes\SystemFileAssociations\.sky"
+    [WindowsShell]::NotifyFileTypesChanged()
+    Show-Answer 'Handlers as the app writes them'
+    Set-Item "$classes\.sky" 'txtfile'
+    [WindowsShell]::NotifyFileTypesChanged()
+    Show-Answer 'The same with another app'
+    Set-Item "$classes\.sky" $fileType
+    [WindowsShell]::NotifyFileTypesChanged()
+
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $figures = @(New-AllFigureFiles)
+    $wrong = @($figures | Where-Object { [WindowsShell]::GetIconLocation($_.Path) -ne $_.Icon })
+    Write-Host "$($figures.Count) figures, $($wrong.Count) with another icon than expected, $([Math]::Round($watch.ElapsedMilliseconds / $figures.Count, 1)) ms each"
+
+    $library = Join-Path (Split-Path $program) "$package.Explorer.dll"
+    Rename-Item $library 'away.dll'
+    Show-Answer 'An older Editor without the library'
+    Write-Host "Windows of the Editor by now: $(@(Get-Process $package* -ErrorAction SilentlyContinue).Count)"
+    Rename-Item (Join-Path (Split-Path $program) 'away.dll') (Split-Path -Leaf $library)
+
+    Start-Process (Join-Path $figureFolder 'Answer 1.sky')
+    Wait-Until 'The Editor opened the figure' 30 { (Get-Process $package* -ErrorAction SilentlyContinue).MainWindowTitle -like '*Spyro*' }
+    Get-Process $package* | Stop-Process
+    Uninstall-Editor
+}
+
+# How the figures look in Explorer, which always has the rights of the pipeline here. That is why the library has to be registered for all users.
+function Save-ExplorerPictures {
+    Write-Host "Screen: $([Windows.Forms.Screen]::PrimaryScreen.Bounds), new resolution: $([WindowsShell]::SetResolution(1920, 1080))"
+    Install-Editor
+    Start-EditorOnce
+    foreach ($id in $iconsId, $thumbnailsId) { Copy-Item -Recurse "$classes\CLSID\$id" "HKLM:\Software\Classes\CLSID\$id" }
+    $known = @{ 'Spyro' = 16, 0; 'Whirlwind' = 0, 0; 'Eruptor' = 9, 0; 'Boom Jet (Top)' = 2000, 0x2000; 'Boom Jet (Bottom)' = 1000, 0x2000; 'Jet Stream' = 3220, 0x4402; 'King Pen' = 601, 0x5000 }
+    foreach ($figure in $known.GetEnumerator()) { New-FigureFile $figure.Key $figure.Value[0] $figure.Value[1] | Out-Null }
+    Set-Content (Join-Path $figureFolder 'Notes.sky') 'This is not a figure.'
+    New-AllFigureFiles | Out-Null
+
+    # The first page that a new Windows 11 shows covers everything else.
+    Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "Closing $($_.ProcessName)"; Stop-Process $_ -Force }
+    Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' IconsOnly 0
+    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+    Wait-Until 'Explorer was back' 60 { Get-Process explorer -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 5
+    $explorer = (Get-Process explorer | Select-Object -First 1).Id
+
+    $shell = New-Object -ComObject Shell.Application
+    $views = @(@('details', 4, 16), @('list', 3, 16), @('small', 2, 16), @('tiles', 6, 48), @('content', 8, 32), @('medium', 1, 48), @('large', 1, 96), @('extra-large', 1, 256))
+    foreach ($folder in $figureFolder, $allFiguresFolder) {
+        $shell.Open($folder)
+        Wait-Until "Explorer opened $folder" 30 { $script:window = $shell.Windows() | Where-Object { $_.Document.Folder.Self.Path -eq $folder } | Select-Object -First 1; $script:window }
+        $window = $script:window
+        $window.Left = 40; $window.Top = 30; $window.Width = 1500; $window.Height = 940
+        [WindowsShell]::SetForegroundWindow([IntPtr] $window.HWND) | Out-Null
+        foreach ($view in $views) {
+            $window.Document.CurrentViewMode = $view[1]
+            if ($view[1] -eq 1) { $window.Document.IconSize = $view[2] }
+            Start-Sleep -Seconds $(if ($folder -eq $allFiguresFolder) { 6 } else { 3 })
+            Save-Screen "$(if ($folder -eq $allFiguresFolder) { 'all' } else { 'few' })-$($view[0])"
+        }
+        $window.Quit()
     }
-    $window.Quit()
+    Write-Host "Explorer is still the same process: $((Get-Process explorer).Id -contains $explorer)"
+    tasklist /m "$package.Explorer.dll" | Write-Host
+
+    Start-Process (Join-Path $figureFolder 'Spyro.sky')
+    Start-Sleep -Seconds 5
+    Save-Screen 'opened'
+    Get-Process $package* -ErrorAction SilentlyContinue | Stop-Process
+    Start-Process "ms-settings:defaultapps?registeredAppUser=$package"
+    Start-Sleep -Seconds 6
+    Save-Screen 'settings'
+    Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process
+    Uninstall-Editor
 }
-Write-Host "Explorer is still the same process: $((Get-Process explorer).Id -contains $explorer)"
-tasklist /m "$package.Explorer.dll" | Write-Host
 
-Start-Process (Join-Path $figureFolder 'Spyro.sky')
-Start-Sleep -Seconds 6
-Save-Screen 'opened'
-Get-Process | Where-Object MainWindowTitle | ForEach-Object { Write-Host "Window: $($_.ProcessName) '$($_.MainWindowTitle)'" }
-Get-Process $package* -ErrorAction SilentlyContinue | Stop-Process
-Start-Process "ms-settings:defaultapps?registeredAppUser=$package"
-Start-Sleep -Seconds 6
-Save-Screen 'settings'
-Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process
+if (-not [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Test-Registration
+    exit
+}
 
-if ((Get-ItemProperty $uninstallKey).QuietUninstallString -notmatch '^"([^"]+)"\s*(.*)$') { throw 'Unexpected quiet uninstall command.' }
-$log = Join-Path $PictureFolder 'uninstall.log'
-Invoke-Program $Matches[1] "$($Matches[2]) --log `"$log`""
-Wait-Until 'The app was gone' 60 { -not (Test-Path $uninstallKey) -and -not (Test-Path $installFolder) }
-Get-Content $log | Select-String 'hook' | Write-Host
-$left = @($explorerFolder, "$classes\.sky", "$classes\$fileType", "$classes\SystemFileAssociations\.sky", "$classes\CLSID\$iconsId", "$classes\CLSID\$thumbnailsId", "HKCU:\Software\$package") | Where-Object { Test-Path $_ }
-if ($left) { throw "Uninstalling left behind: $($left -join ', ')" }
-Write-Host 'Uninstalling left nothing behind.'
+# The account of a pipeline has raised rights, with which Windows ignores what is only registered for one user. So a normal user does the check.
+Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class NormalUser
+{
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct StartupInfo
+    {
+        public int Size;
+        public string Reserved, Desktop, Title;
+        public int X, Y, Width, Height, Columns, Rows, Fill, Flags;
+        public short Show, ReservedLength;
+        public IntPtr Reserved2, Input, Output, Error;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct ProcessInfo { public IntPtr Process, Thread; public int ProcessId, ThreadId; }
+
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    static extern bool CreateProcessWithLogonW(string user, string domain, string password, int logonFlags, string program, StringBuilder command,
+        int flags, IntPtr environment, string folder, ref StartupInfo startup, out ProcessInfo process);
+    [DllImport("kernel32.dll")]
+    static extern int WaitForSingleObject(IntPtr handle, int milliseconds);
+    [DllImport("kernel32.dll")]
+    static extern bool GetExitCodeProcess(IntPtr process, out int exitCode);
+
+    public static int Run(string user, string password, string command, string folder, int seconds)
+    {
+        const int WithProfile = 1, NoWindow = 0x08000000;
+        var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>() };
+        ProcessInfo process;
+        if (!CreateProcessWithLogonW(user, ".", password, WithProfile, null, new StringBuilder(command), NoWindow, IntPtr.Zero, folder, ref startup, out process))
+            throw new Win32Exception();
+        if (WaitForSingleObject(process.Process, seconds * 1000) != 0)
+            throw new TimeoutException("The check took longer than " + seconds + " seconds.");
+        int exitCode;
+        GetExitCodeProcess(process.Process, out exitCode);
+        return exitCode;
+    }
+}
+'@
+$folder = Join-Path $env:PUBLIC 'figure-files'
+New-Item -ItemType Directory -Force $folder, $PictureFolder | Out-Null
+Copy-Item $SetupPath, $PSCommandPath $folder
+$password = "Fig-$([Guid]::NewGuid().ToString('N').Substring(0, 10))"
+net user player $password /add | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'The user for the check could not be created.' }
+
+$check = "try { & '$folder\$(Split-Path -Leaf $PSCommandPath)' '$folder\$(Split-Path -Leaf $SetupPath)' '$folder\pictures' *> '$folder\log.txt'; exit 0 } catch { `$_ | Out-String >> '$folder\log.txt'; exit 1 }"
+try { $result = [NormalUser]::Run('player', $password, "`"$((Get-Process -Id $PID).Path)`" -NoProfile -Command `"$check`"", $folder, 240) }
+catch { $result = $_ }
+Get-Content "$folder\log.txt" -ErrorAction SilentlyContinue | Write-Host
+Copy-Item "$folder\pictures\*" $PictureFolder -ErrorAction SilentlyContinue
+Write-Host "--- The check of the normal user ended with '$result'. Now the pictures of Explorer."
+
+Save-ExplorerPictures
+if ($result -ne 0) { throw "The check ended with $result." }
