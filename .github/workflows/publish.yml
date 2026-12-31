@@ -91,7 +91,7 @@ jobs:
         if: always() && matrix.app == 'SkylanderTools.Editor'
         uses: actions/upload-artifact@v7
         with:
-          name: explorer-win-x64
+          name: Explorer
           path: explorer
           retention-days: 3
 
@@ -179,15 +179,7 @@ jobs:
       - name: Check figure files
         if: matrix.app == 'SkylanderTools.Editor'
         shell: pwsh
-        run: .github/scripts/check-figure-files.ps1 artifacts/SkylanderTools.Editor-win-arm64-Setup.exe explorer
-
-      - name: Offer the pictures of Explorer
-        if: always() && matrix.app == 'SkylanderTools.Editor'
-        uses: actions/upload-artifact@v7
-        with:
-          name: explorer-win-arm64
-          path: explorer
-          retention-days: 3
+        run: .github/scripts/check-figure-files.ps1 artifacts/SkylanderTools.Editor-win-arm64-Setup.exe
 
       - name: Upload to release
         if: github.event_name == 'release'
