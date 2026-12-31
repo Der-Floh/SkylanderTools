@@ -323,12 +323,12 @@ public sealed class MainWindowTests
     {
         PutOnPortal(window, "Boom Jet");
         Perform(ControllerAction.TogglePortalMode);
-        Assert.Equal(["A", "X", "Y", "LT", "RT", "LB", "RB", "B"], GetKeyHints(window));
+        Assert.Equal(["A", "X", "Y", "LT RT", "LB RB", "B"], GetKeyHints(window));
 
         Perform(ControllerAction.SwapTop);
         Perform(ControllerAction.MoveRight);
         Assert.Equal("Free Jet", ((SkylanderItemViewModel)Assert.Single(GetCards(window), IsHighlighted).DataContext!).Figure.Name);
-        Assert.Equal(["A", "X", "LT", "RT", "B"], GetKeyHints(window));
+        Assert.Equal(["A", "X", "LT RT", "B"], GetKeyHints(window));
 
         Perform(ControllerAction.ExitPortalMode);
         Assert.Equal("0:2000/8192 4:1000/8192", _portal.Content);

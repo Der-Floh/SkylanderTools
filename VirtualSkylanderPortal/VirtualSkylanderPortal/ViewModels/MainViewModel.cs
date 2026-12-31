@@ -100,19 +100,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>What the buttons of the controller in use do right now.</summary>
     public IReadOnlyList<KeyHint> ControllerHints => Portal.IsSwapping
-        ? [new(Keys.Confirm, "Take this half"), new(Keys.NextVariant, "Next variant"), .. SwapHints, new(Keys.Exit, "Cancel")]
+        ? [new(Keys.Confirm, "Take this half"), new(Keys.NextVariant, "Next variant"), SwapHint, new(Keys.Exit, "Cancel")]
         :
         [
             new(Keys.Confirm, "Put on / take off"),
             new(Keys.NextVariant, "Next variant"),
             new(Keys.Edit, "Edit"),
-            .. Portal.HasSwapForceFigure ? SwapHints : [],
-            new(Keys.Previous, "Previous game"),
-            new(Keys.Next, "Next game"),
+            .. Portal.HasSwapForceFigure ? [SwapHint] : Array.Empty<KeyHint>(),
+            new($"{Keys.Previous} {Keys.Next}", "Game"),
             new(Keys.Exit, "Done"),
         ];
 
-    private IReadOnlyList<KeyHint> SwapHints => [new(Keys.SwapTop, "Swap top"), new(Keys.SwapBottom, "Swap bottom")];
+    private KeyHint SwapHint => new($"{Keys.SwapTop} {Keys.SwapBottom}", "Swap top / bottom");
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ControllerHints))]
