@@ -44,9 +44,9 @@ public sealed class MainWindowTests
         foreach (var chips in figures)
         {
             await OpenAsync(viewModel, chips);
-            foreach (var item in viewModel.Navigation.Items.Where(item => item.IsAvailable))
+            foreach (var item in viewModel.Pages.Navigation.Items.Where(item => item.IsAvailable))
             {
-                viewModel.Navigation.Selected = item;
+                viewModel.Pages.Navigation.Selected = item;
                 Dispatcher.UIThread.RunJobs();
                 foreach (var group in GetVisible<ToggleButton>(window).Where(button => button.DataContext is AppearanceGroupViewModel).ToList())
                     group.IsChecked = true;
@@ -240,7 +240,7 @@ public sealed class MainWindowTests
     public Task Quests_HaveSlidersOnlyInAdvancedMode() => RunAsync(async (window, viewModel, services) =>
     {
         await OpenAsync(viewModel, TestFigures.Spyro);
-        viewModel.Navigation.Selected = viewModel.Navigation.Items.Single(item => item.Page == EditorPage.Quests);
+        viewModel.Pages.Navigation.Selected = viewModel.Pages.Navigation.Items.Single(item => item.Page == EditorPage.Quests);
         Dispatcher.UIThread.RunJobs();
         var quests = GetVisible<QuestsView>(window).Single();
         Assert.Empty(GetVisible<NumberSlider>(quests));
@@ -364,7 +364,7 @@ public sealed class MainWindowTests
         void ChooseHatDesign(HatDesign design)
         {
             ShowPage(viewModel, EditorPage.Settings);
-            viewModel.Settings.SelectedHatDesign = viewModel.Settings.HatDesigns.Single(choice => choice.Value == design);
+            viewModel.Pages.Settings.SelectedHatDesign = viewModel.Pages.Settings.HatDesigns.Single(choice => choice.Value == design);
         }
 
         FigureOption GetHat() => GetVisible<ComboBox>(window).Select(dropdown => dropdown.SelectedItem).OfType<FigureOption>()
@@ -457,9 +457,9 @@ public sealed class MainWindowTests
         foreach (var chips in figures)
         {
             await OpenAsync(viewModel, chips);
-            foreach (var item in viewModel.Navigation.Items.Where(item => item.IsAvailable))
+            foreach (var item in viewModel.Pages.Navigation.Items.Where(item => item.IsAvailable))
             {
-                viewModel.Navigation.Selected = item;
+                viewModel.Pages.Navigation.Selected = item;
                 Dispatcher.UIThread.RunJobs();
                 Assert.Empty(HandCursorCheck.FindOtherCursors(window));
             }
@@ -533,7 +533,7 @@ public sealed class MainWindowTests
         Assert.DoesNotContain("Bottom half", GetTexts(window));
         Assert.Empty(GetVisible<ComboBox>(window));
         Assert.Contains("Open the top half", GetVisible<Button>(window).Select(button => button.Content));
-        Assert.Equal([EditorPage.Figure, EditorPage.Settings], viewModel.Navigation.Items.Where(item => item.IsAvailable).Select(item => item.Page));
+        Assert.Equal([EditorPage.Figure, EditorPage.Settings], viewModel.Pages.Navigation.Items.Where(item => item.IsAvailable).Select(item => item.Page));
         Assert.Equal(windowWidth > 1000, GetTexts(window).Contains("Skylanders SWAP Force"));
     });
 
@@ -551,11 +551,11 @@ public sealed class MainWindowTests
         ShowPage(viewModel, EditorPage.Hats);
         Click(window, figures[1]);
         Assert.Equal("Hot Head", viewModel.Document.Info?.Name);
-        Assert.Equal(EditorPage.Hats, viewModel.Navigation.Page);
+        Assert.Equal(EditorPage.Hats, viewModel.Pages.Navigation.Page);
 
         Click(window, figures[2]);
         Assert.Equal("Anvil Rain", viewModel.Document.Info?.Name);
-        Assert.Equal(EditorPage.Figure, viewModel.Navigation.Page);
+        Assert.Equal(EditorPage.Figure, viewModel.Pages.Navigation.Page);
 
         ShowPage(viewModel, EditorPage.Settings);
         Assert.Empty(GetVisible<FigurePickerView>(window));
@@ -589,7 +589,7 @@ public sealed class MainWindowTests
 
     private static void ShowPage(MainViewModel viewModel, EditorPage page)
     {
-        viewModel.Navigation.GoTo(page);
+        viewModel.Pages.Navigation.GoTo(page);
         Dispatcher.UIThread.RunJobs();
     }
 

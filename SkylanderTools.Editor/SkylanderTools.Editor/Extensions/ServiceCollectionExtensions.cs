@@ -19,7 +19,15 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddEditorServices(this IServiceCollection services)
     {
         services.AddSingleton(new AppInfo { Name = "SkylanderTools Editor", PackageName = App.PackageName, OpensFiles = true, HasElementColors = true, HasHats = true });
+        services.AddSingleton<MainViewModel>();
 
+        return services.AddEditorPages();
+    }
+
+    /// <summary>Registers what it takes to edit figures, which other apps can have as well.</summary>
+    /// <param name="services">The service collection to add to.</param>
+    public static IServiceCollection AddEditorPages(this IServiceCollection services)
+    {
         services.AddSingleton<ISkylanderRepository, SkylanderRepository>();
         services.AddSingleton<ISkyFileSerializer, SkyFileSerializer>();
         services.AddSingleton<IPortalConnectionService, PortalConnectionService>();
@@ -30,7 +38,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AdvancedModeViewModel>();
         services.AddSingleton<NavigationViewModel>();
         services.AddSingleton<FigureDocumentViewModel>();
-        services.AddSingleton<MainViewModel>();
+        services.AddSingleton<EditorPagesViewModel>();
 
         return services;
     }

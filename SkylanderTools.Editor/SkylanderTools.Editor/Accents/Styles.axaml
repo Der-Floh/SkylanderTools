@@ -62,6 +62,11 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
+    <Style Selector="StackPanel.figure-actions">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Spacing" Value="8"/>
+    </Style>
+
     <Style Selector="ScrollViewer.body">
         <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
         <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
@@ -872,6 +877,9 @@
         <Setter Property="IsVisible" Value="False"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow shared|TitleBarPanel">
+        <Setter Property="Spacing" Value="4"/>
+    </Style>
+    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.figure-actions">
         <Setter Property="Spacing" Value="4"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow shared|AppBar Button.text, shared|AdaptivePanel.app.narrow shared|AppBar Button.tonal">
