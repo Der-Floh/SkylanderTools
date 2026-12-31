@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using SkylanderTools.Common.Avalonia.Service.FileTypeServ;
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
 using SkylanderTools.Common.Core.Data.Figures;
-using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 namespace SkylanderTools.Editor.Service.FigureFileServ;
 
@@ -13,16 +12,10 @@ namespace SkylanderTools.Editor.Service.FigureFileServ;
 /// <summary>Creates the service on top of the platform's storage.</summary>
 /// <param name="storageService">Opens pickers and resolves paths.</param>
 /// <param name="fileIconService">Lets the files show their figures.</param>
-/// <param name="serializer">Tells which figure is in a file.</param>
 /// <param name="logger">Records why a file couldn't be written.</param>
-public sealed class FigureFileService(
-    IStorageService storageService,
-    IFileIconService fileIconService,
-    ISkyFileSerializer serializer,
-    ILogger<FigureFileService> logger) : IFigureFileService
+public sealed class FigureFileService(IStorageService storageService, IFileIconService fileIconService, ILogger<FigureFileService> logger) : IFigureFileService
 {
-    private const string DefaultExtension = ".sky";
-    private static readonly string[] Extensions = [DefaultExtension, ".ske", ".skd", ".dmp"];
+    private static readonly string[] Extensions = [SkyFile.FileExtension, ".ske", ".skd", ".dmp"];
 
     private static readonly FilePickerFileType FigureFileType = new("Skylander Files")
     {
@@ -60,8 +53,7 @@ public sealed class FigureFileService(
         using var stream = await file.OpenReadAsync();
         using var buffer = new MemoryStream();
         await stream.CopyToAsync(buffer);
-        var dump = buffer.ToArray();
-        return new FigureFile(dump, ShowFigure(dump, new FigureLocation(file.Name, file.TryGetLocalPath(), file)));
+        return new FigureFile(buffer.ToArray(), ShowFigure(new FigureLocation(file.Name, file.TryGetLocalPath(), file)));
     }
 
     /// <inheritdoc/>
@@ -70,7 +62,7 @@ public sealed class FigureFileService(
         if (location?.LocalPath is { } path)
         {
             await File.WriteAllBytesAsync(path, dump);
-            return ShowFigure(dump, location);
+            return ShowFigure(location);
         }
 
         if (location?.File is { } file && await TryWriteAsync(file, dump))
@@ -92,14 +84,14 @@ public sealed class FigureFileService(
         {
             Title = title,
             SuggestedFileName = fileName,
-            DefaultExtension = DefaultExtension,
+            DefaultExtension = SkyFile.FileExtension,
             FileTypeChoices = [FigureFileType],
         });
         if (file is null)
             return null;
 
         await WriteAsync(file, dump);
-        return ShowFigure(dump, new FigureLocation(file.Name, file.TryGetLocalPath(), file));
+        return ShowFigure(new FigureLocation(file.Name, file.TryGetLocalPath(), file));
     }
 
     private async Task<FigureLocation?> SaveToDownloadsAsync(byte[] dump, string fileName)
@@ -109,13 +101,13 @@ public sealed class FigureFileService(
 
         var path = FindFreePath(folder, fileName);
         await File.WriteAllBytesAsync(path, dump);
-        return ShowFigure(dump, new FigureLocation(Path.GetFileName(path), path, File: null));
+        return ShowFigure(new FigureLocation(Path.GetFileName(path), path, File: null));
     }
 
-    private FigureLocation ShowFigure(byte[] dump, FigureLocation location)
+    private FigureLocation ShowFigure(FigureLocation location)
     {
-        if (location.LocalPath is { } path && dump.Length == SkyFile.FileSize && serializer.Identify(dump) is { } figure)
-            fileIconService.Show(path, figure);
+        if (location.LocalPath is { } path)
+            _ = fileIconService.ShowAsync(path);
         return location;
     }
 
@@ -159,7 +151,7 @@ public sealed class FigureFileService(
         return path;
     }
 
-    private static string GetFileName(FigureLocation? location, string suggestedName) => location?.Name ?? Sanitize(suggestedName) + DefaultExtension;
+    private static string GetFileName(FigureLocation? location, string suggestedName) => location?.Name ?? Sanitize(suggestedName) + SkyFile.FileExtension;
 
     private static string Sanitize(string name)
         => string.Join("_", name.Split(Path.GetInvalidFileNameChars()));

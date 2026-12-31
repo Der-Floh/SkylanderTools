@@ -49,7 +49,7 @@ public sealed class VirtualFigureStoreTests : IDisposable
             Assert.Equal((entry.Id, entry.VariantNumber), (figure.CharacterId, figure.Variant));
         });
         Assert.Equal(entries.Count, Directory.GetFiles(_folder, "*", SearchOption.AllDirectories).Length);
-        Assert.Equal(entries.Count, _icons.Figures.Count);
+        Assert.Equal(entries.Count, _icons.Files.Distinct().Count());
     }
 
     [Fact]

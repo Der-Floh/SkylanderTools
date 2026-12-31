@@ -4,15 +4,27 @@ using SkylanderTools.Common.Avalonia.Controls;
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
+using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 namespace SkylanderTools.Common.Avalonia.Desktop.FileTypes;
 
 /// <summary>Draws the pictures of figures without the user interface, for file managers.</summary>
-internal sealed class FigurePictures(IPictureStore store, ISkyAssetService assets)
+internal sealed class FigurePictures(IPictureStore store, ISkyAssetService assets, ISkyFileSerializer serializer)
 {
     private const int PixelsToAverage = 4;
 
     private static readonly SKSamplingOptions Smooth = new(SKFilterMode.Linear, SKMipmapMode.Linear);
+
+    /// <summary>Finds the figure in a file.</summary>
+    /// <returns>The figure, or <see langword="null"/> if the file isn't one or its figure has no picture of its own.</returns>
+    public SkyObjectEntry? Identify(Stream file)
+    {
+        var data = new byte[SkyFile.FileSize + 1];
+        return file.ReadAtLeast(data, data.Length, throwOnEndOfStream: false) == SkyFile.FileSize && serializer.Identify(data) is { } entry && Contains(entry)
+            ? entry
+            : null;
+    }
 
     /// <summary>Whether a figure has a picture of its own.</summary>
     public bool Contains(SkyObjectEntry entry) => assets.GetFigurePicture(entry) != assets.GetFigurePicture(null);

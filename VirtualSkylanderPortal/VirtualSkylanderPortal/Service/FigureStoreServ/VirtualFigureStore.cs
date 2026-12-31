@@ -43,7 +43,7 @@ public sealed class VirtualFigureStore(
         var path = GetPath(entry);
         if (!IsComplete(path))
             CreateFile(path, entry);
-        fileIcons.Show(path, entry);
+        _ = fileIcons.ShowAsync(path);
         return path;
     }
 

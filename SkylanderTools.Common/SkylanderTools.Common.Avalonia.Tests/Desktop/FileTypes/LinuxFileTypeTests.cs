@@ -49,7 +49,9 @@ public sealed class LinuxFileTypeTests : IDisposable
         _fileType.Register();
 
         Assert.True(_fileType.IsRegistered);
-        Assert.Contains("<glob pattern=\"*.sky\"/>", File.ReadAllText(_folder.Combine("data", "mime", "packages", "Test.App.xml")), StringComparison.Ordinal);
+        var type = File.ReadAllText(_folder.Combine("data", "mime", "packages", "Test.App.xml"));
+        Assert.Contains("<glob pattern=\"*.sky\"/>", type, StringComparison.Ordinal);
+        Assert.Contains("<generic-icon name=\"application-x-skylanders-figure\"/>", type, StringComparison.Ordinal);
         Assert.Equal(Entry + "MimeType=application/x-skylanders-figure;\n", File.ReadAllText(_entryPath));
         Assert.Equal(
             ["[Thumbnailer Entry]", $"TryExec={_programPath}", $"Exec=\"{_programPath}\" --thumbnail %i %o %s", "MimeType=application/x-skylanders-figure;"],

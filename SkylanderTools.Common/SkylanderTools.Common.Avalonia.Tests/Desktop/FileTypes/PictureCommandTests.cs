@@ -4,9 +4,6 @@ using SkiaSharp;
 
 using SkylanderTools.Common.Avalonia.Assets;
 using SkylanderTools.Common.Avalonia.Desktop.FileTypes;
-using SkylanderTools.Common.Core.Repository;
-using SkylanderTools.Common.Edit.Service.SkyFileFactory;
-using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
 using Xunit;
 
@@ -14,12 +11,6 @@ namespace SkylanderTools.Common.Avalonia.Tests.Desktop.FileTypes;
 
 public sealed class PictureCommandTests : IDisposable
 {
-    private const ushort Spyro = 16;
-    private const ushort BoomJetTop = 2000;
-    private const ushort BoomJetBottom = 1000;
-
-    private static readonly SkyFileSerializer Serializer = new(new SkylanderRepository());
-
     private readonly TemporaryFolder _folder = new();
 
     public void Dispose() => _folder.Dispose();
@@ -30,7 +21,7 @@ public sealed class PictureCommandTests : IDisposable
     [InlineData(1024, 350)]
     public void AFigureFile_GetsAPictureThatIsNotLargerThanTheOriginal(int size, int expectedSize)
     {
-        var filePath = WriteFigure(Spyro, 0);
+        var filePath = WriteFigure(FigureFiles.Spyro);
         var picturePath = _folder.Combine("picture.png");
 
         Assert.Equal(0, Run(filePath, picturePath, $"{size}"));
@@ -44,8 +35,8 @@ public sealed class PictureCommandTests : IDisposable
     [Fact]
     public void TheHalvesOfAFigure_CanBeToldApart()
     {
-        using var top = Draw(BoomJetTop, 0x2000);
-        using var bottom = Draw(BoomJetBottom, 0x2000);
+        using var top = Draw(FigureFiles.BoomJetTop, 0x2000);
+        using var bottom = Draw(FigureFiles.BoomJetBottom, 0x2000);
 
         Assert.True(IsColorful(top, y: 0.35f) && !IsColorful(top, y: 0.75f));
         Assert.True(!IsColorful(bottom, y: 0.35f) && IsColorful(bottom, y: 0.75f));
@@ -66,13 +57,13 @@ public sealed class PictureCommandTests : IDisposable
 
     [Fact]
     public void AnUnknownFigure_GetsNoPicture()
-        => Assert.Equal(1, Run(WriteFigure(60000, 0), _folder.Combine("picture.png"), "64"));
+        => Assert.Equal(1, Run(WriteFigure(FigureFiles.Unknown), _folder.Combine("picture.png"), "64"));
 
     [Fact]
     public void AMissingFile_OrAWrongSize_IsReported()
     {
         Assert.Equal(1, Run(_folder.Combine("missing.sky"), _folder.Combine("picture.png"), "64"));
-        Assert.Equal(1, Run(WriteFigure(Spyro, 0), _folder.Combine("picture.png"), "large"));
+        Assert.Equal(1, Run(WriteFigure(FigureFiles.Spyro), _folder.Combine("picture.png"), "large"));
         Assert.Equal(1, Run());
     }
 
@@ -88,15 +79,13 @@ public sealed class PictureCommandTests : IDisposable
     {
         using var output = new MemoryStream();
 
-        Assert.Equal(0, PictureCommand.WritePixels(new MemoryStream(CreateFigure(Spyro, 0)), output, 48, EmbeddedPictureStore.Figures));
+        Assert.Equal(0, PictureCommand.WritePixels(new MemoryStream(FigureFiles.Create(FigureFiles.Spyro)), output, 48, EmbeddedPictureStore.Figures));
 
         Assert.Equal(48, BinaryPrimitives.ReadInt32LittleEndian(output.ToArray()));
         Assert.Equal(4 + (48 * 48 * 4), output.Length);
     }
 
     private static int? Run(params string[] args) => PictureCommand.Run([PictureCommand.Option, .. args], EmbeddedPictureStore.Figures);
-
-    private static byte[] CreateFigure(ushort characterId, ushort variant) => Serializer.Serialize(new SkyFileFactory(Serializer).Create(characterId, variant));
 
     private static bool IsColorful(SKBitmap picture, float y)
     {
@@ -111,10 +100,10 @@ public sealed class PictureCommandTests : IDisposable
         return SKBitmap.Decode(picturePath);
     }
 
-    private string WriteFigure(ushort characterId, ushort variant)
+    private string WriteFigure(ushort characterId, ushort variant = 0)
     {
         var path = _folder.Combine($"{characterId}.sky");
-        File.WriteAllBytes(path, CreateFigure(characterId, variant));
+        File.WriteAllBytes(path, FigureFiles.Create(characterId, variant));
         return path;
     }
 }

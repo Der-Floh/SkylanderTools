@@ -5,7 +5,6 @@ using SkiaSharp;
 
 using SkylanderTools.Common.Avalonia.Repository.PictureRepo;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
-using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Repository;
 using SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 
@@ -77,12 +76,8 @@ public static class PictureCommand
 
     private static SKBitmap? Draw(Stream figure, int size, IPictureStore pictures)
     {
-        var data = new byte[SkyFile.FileSize + 1];
-        if (figure.ReadAtLeast(data, data.Length, throwOnEndOfStream: false) != SkyFile.FileSize)
-            return null;
-
-        var drawing = new FigurePictures(pictures, new SkyAssetService(pictures));
-        return new SkyFileSerializer(new SkylanderRepository()).Identify(data) is { } entry && drawing.Contains(entry) ? drawing.Draw(entry, size) : null;
+        var drawing = new FigurePictures(pictures, new SkyAssetService(pictures), new SkyFileSerializer(new SkylanderRepository()));
+        return drawing.Identify(figure) is { } entry ? drawing.Draw(entry, size) : null;
     }
 
     private static int ParseSize(string size) => Math.Clamp(int.Parse(size, NumberStyles.None, CultureInfo.InvariantCulture), 1, LargestSize);

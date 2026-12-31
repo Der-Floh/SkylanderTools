@@ -1,82 +1,154 @@
+using System.Runtime.Versioning;
+
 using Microsoft.Extensions.Logging.Abstractions;
 
 using SkiaSharp;
 
-using SkylanderTools.Common.Avalonia.Assets;
 using SkylanderTools.Common.Avalonia.Desktop;
 using SkylanderTools.Common.Avalonia.Desktop.FileTypes;
-using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Avalonia.Tests.Fakes;
-using SkylanderTools.Common.Core.Data.Catalog;
-using SkylanderTools.Common.Core.Repository;
 
 using Xunit;
 
 namespace SkylanderTools.Common.Avalonia.Tests.Desktop.FileTypes;
 
+[SupportedOSPlatform("linux")]
 public sealed class CustomFileIconsTests : IDisposable
 {
-    private static readonly SkylanderRepository Repository = new();
-    private static readonly SkyObjectEntry Spyro = Repository.FindEntry(16, 0)!;
-    private static readonly SkyObjectEntry Whirlwind = Repository.FindEntry(0, 0)!;
-
     private readonly TemporaryFolder _folder = new();
     private readonly FakeSystemTools _tools = new();
     private readonly FakeFileTypeService _fileType = new();
+    private readonly string _figureFolder;
     private readonly string _iconFolder;
 
-    public CustomFileIconsTests() => _iconFolder = _folder.Combine("data", "Test.App", "icons");
+    public CustomFileIconsTests()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Only the desktops of Linux need this.");
+        _figureFolder = Directory.CreateDirectory(_folder.Combine("My figures")).FullName;
+        _iconFolder = _folder.Combine("data", "Test.App", "icons");
+    }
 
     public void Dispose() => _folder.Dispose();
 
     [Fact]
-    public async Task AFile_GetsThePictureOfItsFigure()
+    public async Task AFile_ShowsItsFigure()
     {
-        var icons = Create();
+        var path = Write("A Spyro.sky", FigureFiles.Spyro);
 
-        icons.Show("/figures/A figure.sky", Spyro);
-        await WaitForRunsAsync(1);
-        icons.Show("/figures/A figure.sky", Spyro);
-        icons.Show("/figures/Copy.sky", Spyro);
-        await WaitForRunsAsync(2);
-        icons.Show("/figures/A figure.sky", Whirlwind);
-        await WaitForRunsAsync(3);
+        await Create().ShowAsync(path);
 
-        var (spyro, whirlwind) = (new Uri(Path.Combine(_iconFolder, "16_0x0000.png")), new Uri(Path.Combine(_iconFolder, "0_0x0000.png")));
-        Assert.Equal(
-            [$"gio set /figures/A figure.sky metadata::custom-icon {spyro.AbsoluteUri}", $"gio set /figures/Copy.sky metadata::custom-icon {spyro.AbsoluteUri}", $"gio set /figures/A figure.sky metadata::custom-icon {whirlwind.AbsoluteUri}"],
-            _tools.Runs);
-        Assert.Equal(2, Directory.GetFiles(_iconFolder).Length);
-        using var picture = SKBitmap.Decode(spyro.LocalPath);
+        Assert.Equal([$"gio list -a metadata::custom-icon {_figureFolder}", SetIcon(path, "16_0x0000.png")], _tools.Runs);
+        using var picture = SKBitmap.Decode(Assert.Single(Directory.GetFiles(_iconFolder)));
         Assert.Equal(256, picture.Width);
     }
 
+    [Fact]
+    public async Task TheFilesBesideIt_ShowTheirFiguresAsWell()
+    {
+        var path = Write("Spyro.sky", FigureFiles.Spyro);
+        var copy = Write("Copy of Spyro.sky", FigureFiles.Spyro);
+        var other = Write("Whirlwind.sky", FigureFiles.Whirlwind);
+        Write("Unknown.sky", FigureFiles.Unknown);
+        File.WriteAllText(Path.Combine(_figureFolder, "Notes.sky"), "Not a figure");
+        File.WriteAllBytes(Path.Combine(_figureFolder, "Spyro.bak"), FigureFiles.Create(FigureFiles.Spyro));
+
+        await Create().ShowAsync(path);
+
+        Assert.Equal(SetIcon(path, "16_0x0000.png"), _tools.Runs[1]);
+        Assert.Equal([SetIcon(copy, "16_0x0000.png"), SetIcon(path, "16_0x0000.png"), SetIcon(other, "0_0x0000.png")], _tools.Runs.Skip(1).Order());
+        Assert.Equal(2, Directory.GetFiles(_iconFolder).Length);
+    }
+
+    [Fact]
+    public async Task IconsThatFilesAlreadyHave_AreKept()
+    {
+        var path = Write("Spyro.sky", FigureFiles.Spyro);
+        Write("Whirlwind.sky", FigureFiles.Whirlwind);
+        ListIcons(("Spyro.sky", IconUrl("16_0x0000.png")), ("Whirlwind.sky", "file:///home/test/tornado.png"));
+
+        await Create().ShowAsync(path);
+
+        Assert.Single(_tools.Runs);
+        Assert.False(Directory.Exists(_iconFolder));
+    }
+
+    [Fact]
+    public async Task AFileWithAnotherFigureThanBefore_ShowsTheNewOne()
+    {
+        var path = Write("My favourite.sky", FigureFiles.Whirlwind);
+        ListIcons(("My favourite.sky", IconUrl("16_0x0000.png")));
+
+        await Create().ShowAsync(path);
+
+        Assert.Equal(SetIcon(path, "0_0x0000.png"), _tools.Runs[^1]);
+    }
+
+    [Fact]
+    public async Task AnIconThatTheUserHasChosen_IsKept()
+    {
+        var path = Write("Spyro.sky", FigureFiles.Spyro);
+        ListIcons(("Spyro.sky", "file:///home/test/dragon.png"));
+
+        await Create().ShowAsync(path);
+
+        Assert.Single(_tools.Runs);
+    }
+
+    [Fact]
+    public async Task ShowingAFigure_DoesNotChangeItsFile()
+    {
+        var path = Write("Spyro.sky", FigureFiles.Spyro);
+        var written = new DateTime(2012, 10, 21, 8, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(path, written);
+        File.SetUnixFileMode(path, UnixFileMode.UserRead);
+
+        await Create().ShowAsync(path);
+
+        Assert.Equal((written, UnixFileMode.UserRead), (File.GetLastWriteTimeUtc(path), File.GetUnixFileMode(path)));
+        Assert.Equal(FigureFiles.Create(FigureFiles.Spyro), File.ReadAllBytes(path));
+    }
+
+    [Fact]
+    public async Task AFileThatIsGone_IsNoProblem()
+    {
+        await Create().ShowAsync(Path.Combine(_figureFolder, "Gone.sky"));
+        await Create().ShowAsync(_folder.Combine("Gone", "Gone.sky"));
+
+        Assert.DoesNotContain(_tools.Runs, run => run.StartsWith("gio set", StringComparison.Ordinal));
+    }
+
     [Theory]
-    [InlineData(true, false, 0)]
-    [InlineData(true, true, 1)]
-    [InlineData(false, false, 1)]
-    public async Task AnAppThatOpensTheFiles_OnlyTouchesThemWhileItIsRegistered(bool opensFiles, bool isRegistered, int expectedRuns)
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, true)]
+    public async Task AnAppThatOpensTheFiles_OnlyTouchesThemWhileItIsRegistered(bool opensFiles, bool isRegistered, bool isTouched)
     {
         if (isRegistered)
             _fileType.Register();
 
-        Create(opensFiles).Show("/figures/Spyro.sky", Spyro);
-        await WaitForRunsAsync(1, expectedRuns == 0 ? 200 : 5000);
+        await Create(opensFiles).ShowAsync(Write("Spyro.sky", FigureFiles.Spyro));
 
-        Assert.Equal(expectedRuns, _tools.Runs.Count);
+        Assert.Equal(isTouched, _tools.Runs.Count > 0);
     }
 
     private CustomFileIcons Create(bool opensFiles = false) => new(
         TestServices.App with { OpensFiles = opensFiles },
-        new FigurePictures(EmbeddedPictureStore.Figures, new SkyAssetService(EmbeddedPictureStore.Figures)),
+        FigureFiles.Pictures,
         new UserFolders(_folder.Combine("bin"), _folder.Combine("data")),
         _fileType, _tools, NullLogger<CustomFileIcons>.Instance);
 
-    // The files get their icons in the background.
-    private async Task WaitForRunsAsync(int count, int timeout = 5000)
+    private string Write(string name, ushort characterId)
     {
-        for (var waited = 0; waited < timeout && _tools.Runs.Count < count; waited += 20)
-            await Task.Delay(20, TestContext.Current.CancellationToken);
-        await Task.Delay(20, TestContext.Current.CancellationToken);
+        var path = Path.Combine(_figureFolder, name);
+        File.WriteAllBytes(path, FigureFiles.Create(characterId));
+        return path;
     }
+
+    private string IconUrl(string name) => new Uri(Path.Combine(_iconFolder, name)).AbsoluteUri;
+
+    private string SetIcon(string path, string name) => $"gio set {path} metadata::custom-icon {IconUrl(name)}";
+
+    private void ListIcons(params IEnumerable<(string File, string Icon)> icons)
+        => _tools.Answers[$"gio list -a metadata::custom-icon {_figureFolder}"] =
+            string.Join('\n', icons.Select(icon => $"{icon.File}\t1024\t(regular)\tmetadata::custom-icon={icon.Icon}").Prepend("Without.sky\t1024\t(regular)"));
 }

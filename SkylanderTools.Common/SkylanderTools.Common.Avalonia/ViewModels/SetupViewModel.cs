@@ -36,7 +36,9 @@ public sealed partial class SetupViewModel(
 
     public string HelpText => IsInstalled
         ? "Uninstalling keeps your settings and files."
-        : $"Installing moves it to {setup.InstallFolder} and adds it to your app menu.";
+        : app.OpensFiles
+            ? $"Installing moves it to {setup.InstallFolder}, adds it to your app menu and lets it open your .sky files."
+            : $"Installing moves it to {setup.InstallFolder} and adds it to your app menu.";
 
     /// <summary>Offers to install the app, but only once until it is uninstalled.</summary>
     public void OfferAtStart()
@@ -46,7 +48,7 @@ public sealed partial class SetupViewModel(
 
         settings.Change(current => current.Setup.WasOffered = true);
         Notifications.ShowNotice(
-            new NoticeViewModel($"Install {app.Name}?", "It gets a place in your app menu. You can also do that later in the settings.",
+            new NoticeViewModel($"Install {app.Name}?", $"It gets a place in your app menu{(app.OpensFiles ? " and opens your .sky files" : string.Empty)}. You can also do that later in the settings.",
                 new("Install", InstallCommand, IsMain: true), NoticeAction.Close("Not now")),
             NotificationType.Information);
     }

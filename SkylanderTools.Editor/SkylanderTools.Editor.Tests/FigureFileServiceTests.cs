@@ -22,7 +22,7 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
     private FilePickerSaveOptions? _saveOptions;
     private IStorageFile? _pickedFile;
 
-    public FigureFileServiceTests() => _service = new FigureFileService(this, _icons, TestFigures.Serializer, NullLogger<FigureFileService>.Instance);
+    public FigureFileServiceTests() => _service = new FigureFileService(this, _icons, NullLogger<FigureFileService>.Instance);
 
     public void Dispose()
     {
@@ -76,19 +76,13 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
     [AvaloniaFact]
     public async Task EveryFigureFileOnDisk_ShowsItsFigure()
     {
-        var figure = TestFigures.CreateDump(TestFigures.Spyro);
-        var saved = await _service.SaveAsync(figure, location: null, "spyro");
-        await _service.SaveAsync(Dump, location: null, "no figure");
-        Assert.Equal([(saved!.LocalPath!, "Spyro")], _icons.Figures.Select(icon => (icon.Key, icon.Value)));
+        var location = await _service.SaveAsync(Dump, location: null, "spyro");
+        await _service.SaveAsync(Dump, location, "ignored");
+        _pickedFile = await new Window().StorageProvider.TryGetFileFromPathAsync(location!.LocalPath!);
+        await _service.ReadAsync(_pickedFile!);
+        await _service.ExportAsync(Dump, location, "ignored");
 
-        _icons.Figures.Clear();
-        await _service.SaveAsync(figure, saved, "ignored");
-        Assert.Equal([saved.LocalPath!], _icons.Figures.Keys);
-
-        _icons.Figures.Clear();
-        var file = await new Window().StorageProvider.TryGetFileFromPathAsync(saved.LocalPath!);
-        await _service.ReadAsync(file!);
-        Assert.Equal([saved.LocalPath!], _icons.Figures.Keys);
+        Assert.Equal(Enumerable.Repeat(location.LocalPath!, 4), _icons.Files);
     }
 
     [AvaloniaFact]

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using SkylanderTools.Common.Avalonia.Data;
 using SkylanderTools.Common.Avalonia.Service.FileTypeServ;
 using SkylanderTools.Common.Avalonia.Service.SetupServ;
+using SkylanderTools.Common.Core.Data.Figures;
 
 namespace SkylanderTools.Common.Avalonia.Desktop.FileTypes;
 
@@ -10,6 +11,9 @@ namespace SkylanderTools.Common.Avalonia.Desktop.FileTypes;
 internal sealed class LinuxFileType : IFileTypeService
 {
     public const string TypeName = "application/x-skylanders-figure";
+
+    // The name of the type with a dash. Named as generic icon as well, or GNOME prefers the generic icon of its own theme.
+    private const string IconName = "application-x-skylanders-figure";
 
     private const string TypeDatabaseTool = "update-mime-database";
     private const string EntryDatabaseTool = "update-desktop-database";
@@ -22,7 +26,8 @@ internal sealed class LinuxFileType : IFileTypeService
         <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
           <mime-type type="{TypeName}">
             <comment>Skylanders figure</comment>
-            <glob pattern="*.sky"/>
+            <generic-icon name="{IconName}"/>
+            <glob pattern="*{SkyFile.FileExtension}"/>
           </mime-type>
         </mime-info>
 
@@ -50,7 +55,7 @@ internal sealed class LinuxFileType : IFileTypeService
         _entryPath = Path.Combine(_entriesFolder, app.PackageName + DesktopEntry.Extension);
         _typePath = Path.Combine(_typesFolder, "packages", app.PackageName + ".xml");
         _thumbnailerPath = Path.Combine(folders.Data, "thumbnailers", app.PackageName + ".thumbnailer");
-        _iconPath = Path.Combine(folders.Data, "icons", "hicolor", "256x256", "mimetypes", TypeName.Replace('/', '-') + ".png");
+        _iconPath = Path.Combine(folders.Data, "icons", "hicolor", "256x256", "mimetypes", IconName + ".png");
     }
 
     public bool IsSupported => _setup.IsInstalled;

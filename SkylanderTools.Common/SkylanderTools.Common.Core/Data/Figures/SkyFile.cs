@@ -14,6 +14,9 @@ public partial class SkyFile : ObservableObject
     /// <summary>The fixed size, in bytes, of every `.sky` file.</summary>
     public const int FileSize = 1024;
 
+    /// <summary>The extension of a file with such a buffer.</summary>
+    public const string FileExtension = ".sky";
+
     /// <summary>The physical NFC character id read from the file.</summary>
     [ObservableProperty]
     public partial ushort CharacterId { get; set; }

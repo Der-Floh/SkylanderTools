@@ -43,6 +43,19 @@ public sealed class SetupViewModelTests : IDisposable
         Assert.False(viewModel.InstallCommand.CanExecute(null));
     }
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheOffer_MentionsFigureFilesIfTheAppOpensThem(bool opensFiles)
+    {
+        var viewModel = Create(new FakeAppSetup(), opensFiles);
+
+        viewModel.OfferAtStart();
+
+        Assert.Equal(opensFiles, Assert.IsType<NoticeViewModel>(Assert.Single(_notifications.Notices)).Message.Contains(".sky files", StringComparison.Ordinal));
+        Assert.Equal(opensFiles, viewModel.HelpText.Contains(".sky files", StringComparison.Ordinal));
+    }
+
     [AvaloniaFact]
     public void ACopyThatCannotInstallItself_OffersNothing()
     {
@@ -83,9 +96,10 @@ public sealed class SetupViewModelTests : IDisposable
         Assert.Equal(isConfirmed ? 1 : 0, Assert.IsType<FakeAppLifetimeService>(_services!.GetRequiredService<IAppLifetimeService>()).CloseCount);
     }
 
-    private SetupViewModel Create(IAppSetup setup)
+    private SetupViewModel Create(IAppSetup setup, bool opensFiles = false)
     {
         _services = TestServices.Create(services => services
+            .AddSingleton(TestServices.App with { OpensFiles = opensFiles })
             .AddSingleton<INotificationService>(_notifications)
             .AddSingleton<IDialogService>(_dialogs)
             .AddSingleton(setup));
