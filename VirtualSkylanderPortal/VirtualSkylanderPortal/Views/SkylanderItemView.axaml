@@ -33,7 +33,7 @@
             </Border>
             <m3c:IconButton Classes="variants" IsVisible="{Binding HasVariants}" ToolTip.Tip="{Binding VariantHint}">
                 <m3c:IconButton.Flyout>
-                    <MenuFlyout ItemsSource="{Binding Variants}" ItemContainerTheme="{StaticResource VariantMenuItem}" Placement="BottomEdgeAlignedRight"/>
+                    <shared:ItemsMenuFlyout ItemsSource="{Binding Variants}" ItemContainerTheme="{StaticResource VariantMenuItem}" Placement="BottomEdgeAlignedRight"/>
                 </m3c:IconButton.Flyout>
                 <shared:SvgIcon Source="{StaticResource VariantIcon}"/>
             </m3c:IconButton>
