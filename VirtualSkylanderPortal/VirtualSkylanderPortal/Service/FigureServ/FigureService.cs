@@ -5,6 +5,7 @@ using SkylanderTools.Common.Core.Extensions;
 using SkylanderTools.Common.Core.Repository;
 
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Service.FigureContentServ;
 
 namespace VirtualSkylanderPortal.Service.FigureServ;
 
@@ -12,45 +13,52 @@ namespace VirtualSkylanderPortal.Service.FigureServ;
 /// <summary>Creates the service over the catalog and the shared artwork.</summary>
 /// <param name="repository">The catalog.</param>
 /// <param name="assetService">Finds the pictures.</param>
-public sealed class FigureService(ISkylanderRepository repository, ISkyAssetService assetService) : IFigureService
+/// <param name="contentService">Tells who is inside the figures.</param>
+public sealed class FigureService(ISkylanderRepository repository, ISkyAssetService assetService, IFigureContentService contentService) : IFigureService
 {
     private const string SeriesTag = "Series ";
+    private const string EmptyTrap = "Empty";
 
     /// <inheritdoc/>
     public IReadOnlyList<GameInfo> Games { get; } = [.. repository.Games.Select(data => new GameInfo(data.Game, data.Game.Title, assetService.GetGameSymbol(data.Game)))];
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureGroup> GetFigures(SkylanderGame game)
-        => CreateGroups(GetPlayableEntries(game).Where(entry => entry is not SkylanderEntry { Half: SwapForceHalf.Bottom }),
-            entry => entry is SkylanderEntry { Half: SwapForceHalf.Top } top ? DescribeWhole(top) : Describe(entry));
+        => CreateGroups(GetPlayableEntries(game)
+            .Where(entry => entry is not SkylanderEntry { Half: SwapForceHalf.Bottom })
+            .Select(entry => entry is SkylanderEntry { Half: SwapForceHalf.Top } top ? DescribeWhole(top) : DescribeWithContent(entry)));
 
     /// <inheritdoc/>
     public IReadOnlyList<FigureGroup> GetHalves(SwapForceHalf half, SwapForceFigure figure)
-        => CreateGroups(GetPlayableEntries(SkylanderGame.SwapForce).OfType<SkylanderEntry>().Where(entry => entry.Half == half),
-            entry => Describe(figure.With(entry), entry));
+        => CreateGroups(GetPlayableEntries(SkylanderGame.SwapForce).OfType<SkylanderEntry>()
+            .Where(entry => entry.Half == half)
+            .Select(entry => Describe(figure.With(entry), entry)));
 
     /// <inheritdoc/>
-    public FigureItem Describe(IReadOnlyList<LoadedFigure> chips)
+    public FigureItem Describe(IReadOnlyList<LoadedFigure> chips, bool isFromApp)
     {
         var entries = chips.Select(chip => repository.FindEntry(chip.CharacterId, chip.Variant)).ToList();
         return entries[0] switch
         {
             null => new FigureItem(null, $"Unknown (ID {chips[0].CharacterId})", assetService.GetFigurePicture(null)),
             SkylanderEntry { Half: not null } half => Describe(entries.OfType<SkylanderEntry>().Aggregate(SwapForceFigure.From(half), (figure, other) => figure.With(other)), half),
-            var entry => Describe(entry),
+            var entry => isFromApp ? DescribeWithContent(entry) : Describe(entry),
         };
     }
 
     private IEnumerable<SkyObjectEntry> GetPlayableEntries(SkylanderGame game)
         => repository.Games.Single(data => data.Game == game).Entries.Where(entry => entry.Id is not null && entry.VariantNumber is not null && entry.Existence.IsPlayable);
 
-    private static IReadOnlyList<FigureGroup> CreateGroups<TEntry>(IEnumerable<TEntry> entries, Func<TEntry, FigureItem> describe) where TEntry : SkyObjectEntry
-        => [.. entries
-            .GroupBy(entry => (entry.Type, GetCharacterName(entry)))
-            .Select(variants => CreateGroup([.. variants.OrderBy(variant => variant.VariantNumber).ThenBy(variant => variant.Id).Select(describe)]))
+    private static IReadOnlyList<FigureGroup> CreateGroups(IEnumerable<FigureItem> figures)
+        => [.. figures
+            .GroupBy(figure => (figure.Entry!.Type, GetCharacterName(figure.Entry), Imaginator: IsImaginator(figure) ? figure.Entry : null))
+            .Select(variants => CreateGroup([.. variants.OrderBy(variant => variant.Entry!.VariantNumber).ThenBy(variant => variant.Entry!.Id)]))
             .OrderBy(group => group.DefaultVariant.Entry!.Type)
             .ThenBy(group => group.DefaultVariant.Entry!.Element?.ToString(), StringComparer.OrdinalIgnoreCase)
+            .ThenByDescending(group => IsImaginator(group.DefaultVariant))
             .ThenBy(group => group.DefaultVariant.Entry!.Id)];
+
+    private static bool IsImaginator(FigureItem figure) => figure is { Entry: CreationCrystalEntry, Content: not null };
 
     private static FigureGroup CreateGroup(IReadOnlyList<FigureItem> variants)
     {
@@ -60,6 +68,17 @@ public sealed class FigureService(ISkylanderRepository repository, ISkyAssetServ
 
     private FigureItem Describe(SkyObjectEntry entry) => new(entry, GetCharacterName(entry), assetService.GetFigurePicture(entry));
 
+    private FigureItem DescribeWithContent(SkyObjectEntry entry)
+    {
+        var (figure, content) = (Describe(entry), contentService.Get(entry));
+        return entry switch
+        {
+            TrapEntry => figure with { Details = content?.Name ?? EmptyTrap, Content = content },
+            CreationCrystalEntry when content is not null => figure with { Name = content.Name, Details = content.Details, Content = content },
+            _ => figure,
+        };
+    }
+
     // In Spyro's Adventure, variants such as "Legendary" are characters of their own, so only the full name
     // tells them apart. Later games keep them as variants of one character.
     private static string GetCharacterName(SkyObjectEntry entry)
@@ -68,12 +87,15 @@ public sealed class FigureService(ISkylanderRepository repository, ISkyAssetServ
     private FigureItem DescribeWhole(SkylanderEntry top)
     {
         var bottom = repository.FindEntry((ushort)top.OtherHalfId!, top.VariantNumber!.Value) as SkylanderEntry;
-        return new FigureItem(top, top.WholeBaseName ?? $"Unknown (ID {top.Id})", assetService.GetPortrait(top), new SwapForceFigure(top, bottom));
+        return new FigureItem(top, top.WholeBaseName ?? $"Unknown (ID {top.Id})", assetService.GetPortrait(top), SwapForce: new SwapForceFigure(top, bottom));
     }
 
     // Special versions of the halves have no pictures of their own, so here only the full name tells them apart.
     private FigureItem Describe(SwapForceFigure figure, SkylanderEntry half)
-        => new(half, figure.Name ?? $"Unknown (ID {half.Id})", assetService.GetSwapForcePicture(figure), figure);
+        => new(half, figure.Name ?? $"Unknown (ID {half.Id})", assetService.GetSwapForcePicture(figure), GetSwapSkillAndVersion(half), figure);
+
+    private static string? GetSwapSkillAndVersion(SkylanderEntry half)
+        => half.SwapSkill is { } skill ? string.Join(" · ", [skill.ToString(), .. half.Variants]) : null;
 
     // A returning Skylander is known as its latest series, although plainer variants have lower ids.
     private static SkyObjectEntry PickDefaultVariant(IReadOnlyList<SkyObjectEntry> variants)

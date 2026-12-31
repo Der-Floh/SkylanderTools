@@ -11,7 +11,7 @@
 
     <Panel>
         <Button Classes="figure" Classes.placed="{Binding IsPlaced}" Classes.highlighted="{Binding IsHighlighted}" Command="{Binding ToggleCommand}"
-                AutomationProperties.Name="{Binding Entry.DisplayName}" AutomationProperties.HelpText="{Binding ToggleLabel}">
+                AutomationProperties.Name="{Binding FullName}" AutomationProperties.HelpText="{Binding ToggleLabel}">
             <Button.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="{Binding ToggleLabel}" Command="{Binding ToggleCommand}"/>
@@ -20,12 +20,13 @@
             <StackPanel>
                 <shared:AssetImage Picture="{Binding Figure.Picture}"/>
                 <StackPanel>
-                    <TextBlock Text="{Binding Figure.Name}"/>
-                    <TextBlock Classes="damp" Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <shared:FittingTextBlock Classes.one-line="{Binding Figure.Details, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Figure.Name}"/>
+                    <TextBlock Classes="damp" Text="{Binding Figure.Details}" IsVisible="{Binding Figure.Details, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 </StackPanel>
             </StackPanel>
         </Button>
         <Panel Classes="figure-marks">
+            <shared:AssetImage Classes="content" Picture="{Binding Figure.Content?.Picture}"/>
             <Border Classes="badge" IsVisible="{Binding IsPlaced}">
                 <shared:SvgIcon Source="{StaticResource CheckIcon}"/>
             </Border>

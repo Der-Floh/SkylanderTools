@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 
@@ -10,6 +11,7 @@ using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
+using VirtualSkylanderPortal.Extensions;
 using VirtualSkylanderPortal.Service.FigureServ;
 
 namespace VirtualSkylanderPortal.ViewModels;
@@ -20,7 +22,7 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     private readonly ISkyAssetService _assetService;
     private readonly IFigureTarget _target;
     private readonly FigureSearchViewModel _search;
-    private readonly IReadOnlyList<SkylanderItemViewModel> _items;
+    private IReadOnlyList<SkylanderItemViewModel> _items;
     private SkylanderItemViewModel? _lastHighlightedItem;
 
     /// <param name="figures">The figures to list.</param>
@@ -58,8 +60,7 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
 
     /// <summary>The cards that match the filters and the search.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNoMatches))]
-    public partial IReadOnlyList<SkylanderItemViewModel> VisibleItems { get; private set; } = [];
+    public partial ObservableCollection<SkylanderItemViewModel> VisibleItems { get; private set; } = [];
 
     /// <summary>Whether the filters or the search can hide figures.</summary>
     public bool IsFiltered => Elements.HasSelection || Kinds.HasSelection || SearchText.Length > 0;
@@ -88,6 +89,18 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
         SwapForceHalf.Bottom => "bottom halves",
         _ => "figures",
     };
+
+    /// <summary>The catalog entries of all figures in the list.</summary>
+    public IEnumerable<SkyObjectEntry> Entries => _items.SelectMany(item => item.Variants).Select(variant => variant.Figure.Entry!);
+
+    /// <summary>Shows who is inside the figures now. The cards keep their figures, the filters and the place in the list.</summary>
+    /// <param name="figures">The same figures as before. Those that became a character of their own get a new card.</param>
+    public void Update(IReadOnlyList<FigureGroup> figures)
+    {
+        _items = [.. figures.Select(FindOrCreateCard)];
+        VisibleItems.ChangeTo(FindMatches());
+        UpdateSummary();
+    }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -181,18 +194,34 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     [GeneratedRegex("(?<=[a-z])(?=[A-Z])")]
     private static partial Regex WordBoundary { get; }
 
+    private SkylanderItemViewModel FindOrCreateCard(FigureGroup group)
+    {
+        if (_items.FirstOrDefault(item => group.Variants.Any(variant => variant.Entry == item.Entry)) is not { } card)
+            return new SkylanderItemViewModel(group, _target);
+
+        card.Update(group);
+        return card;
+    }
+
     private void Refresh()
     {
-        var matches = _items
-            .Where(item => item.Search(SearchText))
-            .Where(item => Elements.Matches(item.Entry.Element) && Kinds.Matches(GetKind(item.Entry)))
-            .ToList();
-
         // A new list would start at its top again.
+        var matches = FindMatches();
         if (!matches.SequenceEqual(VisibleItems))
-            VisibleItems = matches;
-        if (HighlightedItem is not null && !matches.Contains(HighlightedItem))
+            VisibleItems = [.. matches];
+        UpdateSummary();
+    }
+
+    private IReadOnlyList<SkylanderItemViewModel> FindMatches()
+        => [.. _items
+            .Where(item => item.Search(SearchText))
+            .Where(item => Elements.Matches(item.Entry.Element) && Kinds.Matches(GetKind(item.Entry)))];
+
+    private void UpdateSummary()
+    {
+        if (HighlightedItem is not null && !VisibleItems.Contains(HighlightedItem))
             StartNavigation();
+        OnPropertyChanged(nameof(HasNoMatches));
         OnPropertyChanged(nameof(IsFiltered));
         OnPropertyChanged(nameof(Summary));
     }

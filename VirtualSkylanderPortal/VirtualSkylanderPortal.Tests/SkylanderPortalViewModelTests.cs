@@ -4,6 +4,7 @@ using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.FigureServ;
@@ -313,8 +314,38 @@ public class SkylanderPortalViewModelTests
         Assert.Equal(["Pick a new top half for Hoot Loop", "Pick a new bottom half for Hoot Loop", "Pick a new top half for Free Ranger", "Pick a new bottom half for Free Ranger", null], titles);
     }
 
+    [Fact]
+    public async Task APlace_IsNamedAfterWhoeverIsInside()
+    {
+        await _viewModel.ToggleAsync(TestCatalog.Describe(TestCatalog.DraftyDecanter));
+        await _viewModel.ToggleAsync(TestCatalog.Describe(TestCatalog.AirCrystalAngel));
+        Assert.Equal(["Drafty Decanter", "Air Creation Crystal", null, null], _viewModel.Places.Select(place => place.Name));
+
+        _portal.Store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+        _portal.Store.Save<CreationCrystalFile>(TestCatalog.AirCrystalAngel, crystal => crystal.Nickname = "Stormfeather");
+        await _viewModel.RefreshAsync();
+
+        Assert.Equal(["The Gulper", "Stormfeather", null, null], _viewModel.Places.Select(place => place.Name));
+        Assert.Equal("Take The Gulper off the portal", _viewModel.Places[0].RemoveLabel);
+    }
+
+    [Fact]
+    public async Task ATrapFromAnotherFile_IsNotNamedAfterTheVillainInOurs()
+    {
+        _portal.Store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+        _portal.Load(0, 212, 0x3006);
+
+        await _viewModel.RefreshAsync();
+
+        Assert.Equal("Drafty Decanter", _viewModel.Places[0].Name);
+        Assert.Null(_viewModel.Places[0].Figure?.Details);
+    }
+
     private SkylanderPortalViewModel CreateViewModel()
-        => new(_portal.CreateService(), TestCatalog.Figures, _settings, _notifications, NullLogger<SkylanderPortalViewModel>.Instance);
+    {
+        var contents = TestCatalog.CreateContents(_portal.Store);
+        return new(_portal.CreateService(), TestCatalog.CreateFigures(contents), contents, _settings, _notifications, NullLogger<SkylanderPortalViewModel>.Instance);
+    }
 
     private async Task ReconnectAsync()
     {

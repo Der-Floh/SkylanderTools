@@ -35,9 +35,9 @@ public sealed class FakeAssetService : ISkyAssetService
 
     public string? GetUpgradePicture(int skylanderId, string upgrade) => null;
 
-    public string? GetImaginatorPartPicture(CyosField part, int? id) => null;
+    public string? GetImaginatorPartPicture(CyosField part, int? id) => $"{part} {id}";
 
     public string? GetTrinketPicture(int trinketId) => null;
 
-    public string? GetVillainPicture(int villainId) => null;
+    public string? GetVillainPicture(int villainId) => $"Villain {villainId}";
 }

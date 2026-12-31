@@ -13,6 +13,7 @@ using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
 
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
 using VirtualSkylanderPortal.Service.PortalServ;
 
@@ -23,6 +24,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 {
     private readonly IVirtualPortalService _portalService;
     private readonly IFigureService _figureService;
+    private readonly IFigureContentService _contentService;
     private readonly ISettingsService _settingsService;
     private bool _isExplainingBackgroundInput;
 
@@ -74,12 +76,14 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     public SkylanderPortalViewModel(
         IVirtualPortalService portalService,
         IFigureService figureService,
+        IFigureContentService contentService,
         ISettingsService settingsService,
         INotificationService notificationService,
         ILogger<SkylanderPortalViewModel> logger) : base(notificationService, logger)
     {
         _portalService = portalService;
         _figureService = figureService;
+        _contentService = contentService;
         _settingsService = settingsService;
         Places = [.. Enumerable.Range(0, portalService.PlaceCount).Select(index => new PortalPlaceViewModel(index, RemoveAsync, ToggleSwap))];
     }
@@ -191,8 +195,10 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 
     private void Show(PortalState? state)
     {
+        // Also for figures that are no longer there, which the game may have changed right before.
+        _contentService.Refresh(Places.SelectMany(place => place.Figure?.Chips ?? []));
         foreach (var place in Places)
-            place.Figure = state?.Figures.FirstOrDefault(figure => figure.Place == place.Index) is { } figure ? _figureService.Describe(figure.Chips) : null;
+            place.Figure = state?.Figures.FirstOrDefault(figure => figure.Place == place.Index) is { } figure ? _figureService.Describe(figure.Chips, figure.IsFromApp) : null;
         if (Swap is not null && Swap.Place.Figure != Swap.Figure)
             Swap = null;
         OnPropertyChanged(nameof(Summary));

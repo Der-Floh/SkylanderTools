@@ -48,6 +48,7 @@ Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator.
 
 - **Put figures on the portal** of RPCS3 with a click, by dragging them or with a controller. You don't need a real portal.
 - **Find figures** by name, element and kind for each game, and choose their variants.
+- **See who is inside**: traps show their villain, and Creation Crystals the name, the head and the level of their Imaginator. The search finds them as well.
 - **Combine SWAP Force figures** by picking another top or bottom.
 - **Keep the progress**: every figure has a [file of its own](#using-it-with-rpcs3), which the game saves to and the Editor can open.
 

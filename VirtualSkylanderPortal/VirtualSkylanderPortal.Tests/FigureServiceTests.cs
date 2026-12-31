@@ -1,8 +1,10 @@
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Extensions;
 
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Tests.Fakes;
 
 using Xunit;
 
@@ -54,6 +56,37 @@ public class FigureServiceTests
 
         Assert.Equal((defaultId, defaultVariant), (group.DefaultVariant.Entry!.Id!.Value, group.DefaultVariant.Entry.VariantNumber!.Value));
         Assert.Equal(ids, group.Variants.Select(variant => (int)variant.Entry!.Id!.Value).Distinct());
+    }
+
+    [Fact]
+    public void GetFigures_MakesEveryImaginatorACharacterOfItsOwn()
+    {
+        var store = new FakeVirtualPortal().Store;
+        store.Save<CreationCrystalFile>(TestCatalog.AirCrystalLantern, crystal => crystal.Nickname = "Air Creation Crystal");
+
+        var groups = TestCatalog.CreateFigures(TestCatalog.CreateContents(store)).GetFigures(SkylanderGame.Imaginators);
+
+        var air = groups.Where(group => group.DefaultVariant.Entry is CreationCrystalEntry { Element: SkylanderElement.Air }).ToList();
+        Assert.Equal(["Air Creation Crystal", "Air Creation Crystal"], air.Select(group => group.DefaultVariant.Name));
+        Assert.Equal([TestCatalog.AirCrystalLantern], air[0].Variants.Select(variant => variant.Entry));
+        Assert.Contains(TestCatalog.AirCrystalAngel, air[1].Variants.Select(variant => variant.Entry));
+        Assert.Equal(TestCatalog.Figures.GetFigures(SkylanderGame.Imaginators).Count + 1, groups.Count);
+    }
+
+    [Fact]
+    public void Traps_TellWhoIsInside_IfTheyAreFromTheApp()
+    {
+        var store = new FakeVirtualPortal().Store;
+        store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+        var figures = TestCatalog.CreateFigures(TestCatalog.CreateContents(store));
+
+        var details = figures.GetFigures(SkylanderGame.TrapTeam).Where(group => group.DefaultVariant.Entry is TrapEntry).ToDictionary(group => group.DefaultVariant.Name, group => group.DefaultVariant.Details);
+        Assert.Equal("The Gulper", details["Drafty Decanter"]);
+        Assert.All(details.Where(trap => trap.Key != "Drafty Decanter"), trap => Assert.Equal("Empty", trap.Value));
+
+        var trap = TestCatalog.Load(TestCatalog.DraftyDecanter);
+        Assert.Equal(("The Gulper", "The Gulper"), (figures.Describe(trap, isFromApp: true).Details, figures.Describe(trap, isFromApp: true).Content?.Name));
+        Assert.Equal((null, null), (figures.Describe(trap, isFromApp: false).Details, figures.Describe(trap, isFromApp: false).Content));
     }
 
     [Fact]
@@ -109,7 +142,7 @@ public class FigureServiceTests
     [Fact]
     public void Describe_NamesAnUnknownFigureByItsId()
     {
-        var item = TestCatalog.Figures.Describe([new LoadedFigure(0, 9999, 0)]);
+        var item = TestCatalog.Figures.Describe([new LoadedFigure(0, 9999, 0)], isFromApp: true);
 
         Assert.Null(item.Entry);
         Assert.Contains("9999", item.Name);

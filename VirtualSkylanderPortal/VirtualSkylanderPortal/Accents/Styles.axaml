@@ -102,7 +102,7 @@
     <Style Selector="ItemsControl.elements.filtering ToggleButton.element:not(:checked) shared|SvgIcon">
         <Setter Property="Opacity" Value="0.45"/>
     </Style>
-    <!-- A card is as high as its picture with two lines of text, which every name fits into. -->
+    <!-- A card is as high as its picture with two lines of text: the name, or the name and what there is to add. -->
     <Style Selector="shared|TileList.cards">
         <Setter Property="Margin" Value="16,8,16,24"/>
         <Setter Property="MinTileWidth" Value="136"/>
@@ -132,23 +132,42 @@
         <Setter Property="Width" Value="112"/>
         <Setter Property="Height" Value="112"/>
     </Style>
-    <Style Selector="Button.figure TextBlock">
+    <Style Selector="Button.figure > StackPanel > StackPanel > :is(TextBlock)">
         <Setter Property="LineHeight" Value="18"/>
-        <Setter Property="MaxLines" Value="2"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.figure shared|FittingTextBlock">
+        <Setter Property="MaxFontSize" Value="14"/>
+        <Setter Property="MinFontSize" Value="10"/>
+        <Setter Property="MaxLines" Value="2"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="Button.figure shared|FittingTextBlock.one-line">
+        <Setter Property="MaxLines" Value="1"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
     <Style Selector="Button.figure TextBlock.damp">
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="MaxLines" Value="1"/>
-        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
     <Style Selector="Panel.figure-marks">
         <Setter Property="Width" Value="120"/>
         <Setter Property="Height" Value="116"/>
         <Setter Property="Margin" Value="0,10,0,0"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style Selector="shared|AssetImage.content">
+        <Setter Property="Width" Value="56"/>
+        <Setter Property="Height" Value="56"/>
+        <Setter Property="Margin" Value="-4,0,0,-4"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style Selector="Panel.place shared|AssetImage.content">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Height" Value="46"/>
+        <Setter Property="Margin" Value="-8,0,0,14"/>
     </Style>
     <Style Selector="Border.badge">
         <Setter Property="Width" Value="28"/>

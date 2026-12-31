@@ -88,6 +88,30 @@ public sealed class VirtualFigureStoreTests : IDisposable
     }
 
     [Fact]
+    public void Read_WorksWhileAnEmulatorWritesToTheFile()
+    {
+        Assert.Null(_store.Read(TestCatalog.Bash));
+        var path = _store.GetOrCreateFile(TestCatalog.Bash);
+        var figure = Assert.IsType<SkylanderFile>(_store.Read(TestCatalog.Bash));
+
+        // RPCS3 lets others read on Windows, and takes the only lock there is on Linux.
+        using var emulator = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, OperatingSystem.IsWindows() ? FileShare.Read | FileShare.Delete : FileShare.None);
+        figure.Gold = 1234;
+        emulator.Write(_serializer.Serialize(figure));
+        emulator.Flush();
+
+        Assert.Equal(1234, Assert.IsType<SkylanderFile>(_store.Read(TestCatalog.Bash)).Gold);
+    }
+
+    [Fact]
+    public void Read_IgnoresAFileThatWasCutOff()
+    {
+        File.WriteAllBytes(_store.GetOrCreateFile(TestCatalog.Bash), new byte[100]);
+
+        Assert.Null(_store.Read(TestCatalog.Bash));
+    }
+
+    [Fact]
     public void DefaultFolder_IsAbsolute() => Assert.True(Path.IsPathRooted(VirtualFigureStoreOptions.Default.Folder));
 
     [Fact]

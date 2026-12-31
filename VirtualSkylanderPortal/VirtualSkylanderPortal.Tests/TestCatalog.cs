@@ -1,9 +1,13 @@
+using Microsoft.Extensions.Logging.Abstractions;
+
 using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Repository;
 
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
+using VirtualSkylanderPortal.Tests.Fakes;
 
 namespace VirtualSkylanderPortal.Tests;
 
@@ -12,7 +16,8 @@ internal static class TestCatalog
 {
     public static ISkylanderRepository Repository { get; } = new SkylanderRepository();
 
-    public static IFigureService Figures { get; } = new FigureService(Repository, new FakeAssetService());
+    /// <summary>All figures as they are when nobody has used them yet.</summary>
+    public static IFigureService Figures { get; } = CreateFigures(CreateContents(new FakeVirtualPortal().Store));
 
     public static SkyObjectEntry Whirlwind { get; } = Find(0);
 
@@ -24,6 +29,12 @@ internal static class TestCatalog
 
     public static SkyObjectEntry Bash { get; } = Find(4);
 
+    public static SkyObjectEntry DraftyDecanter { get; } = Find(212, variant: 0x3006);
+
+    public static SkyObjectEntry AirCrystalAngel { get; } = Find(682, variant: 0x5202);
+
+    public static SkyObjectEntry AirCrystalLantern { get; } = Find(682, variant: 0x5207);
+
     public static SkylanderEntry HootLoopTop { get; } = FindHalf(2008);
 
     public static SkylanderEntry HootLoopBottom { get; } = FindHalf(1008);
@@ -32,9 +43,17 @@ internal static class TestCatalog
 
     public static SkylanderEntry FreeRangerBottom { get; } = FindHalf(1001);
 
-    /// <summary>What the app shows of a figure that consists of <paramref name="chips"/>.</summary>
-    public static FigureItem Describe(params IReadOnlyList<SkyObjectEntry> chips)
-        => Figures.Describe([.. chips.Select(chip => new LoadedFigure(0, (ushort)chip.Id!, (ushort)chip.VariantNumber!))]);
+    public static IFigureContentService CreateContents(FakeFigureStore store)
+        => new FigureContentService(store, Repository, new FakeAssetService(), NullLogger<FigureContentService>.Instance);
+
+    public static IFigureService CreateFigures(IFigureContentService contents) => new FigureService(Repository, new FakeAssetService(), contents);
+
+    /// <summary>What the app shows of a new figure that consists of <paramref name="chips"/>.</summary>
+    public static FigureItem Describe(params IReadOnlyList<SkyObjectEntry> chips) => Figures.Describe(Load(chips), isFromApp: true);
+
+    /// <summary>What an emulator reports about a figure that consists of <paramref name="chips"/>.</summary>
+    public static IReadOnlyList<LoadedFigure> Load(params IReadOnlyList<SkyObjectEntry> chips)
+        => [.. chips.Select(chip => new LoadedFigure(0, (ushort)chip.Id!, (ushort)chip.VariantNumber!))];
 
     private static SkylanderEntry FindHalf(ushort characterId) => (SkylanderEntry)Find(characterId, variant: 0x2000);
 

@@ -5,6 +5,7 @@ using SkylanderTools.Common.Avalonia.ViewModels;
 using SkylanderTools.Common.Controller;
 using SkylanderTools.Common.Core.Data;
 using SkylanderTools.Common.Core.Data.Catalog;
+using SkylanderTools.Common.Core.Data.Figures;
 
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.PortalServ;
@@ -24,8 +25,10 @@ public class SkylanderListViewModelTests
     public SkylanderListViewModelTests()
     {
         var service = _portal.CreateService();
-        _portalPanel = new SkylanderPortalViewModel(service, TestCatalog.Figures, new FakeSettingsService(), new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
-        _lists = new SkylanderListsViewModel(TestCatalog.Figures, new FakeAssetService(), _portalPanel);
+        var contents = TestCatalog.CreateContents(_portal.Store);
+        var figures = TestCatalog.CreateFigures(contents);
+        _portalPanel = new SkylanderPortalViewModel(service, figures, contents, new FakeSettingsService(), new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
+        _lists = new SkylanderListsViewModel(figures, contents, new FakeAssetService(), _portalPanel);
         List.ColumnCount = 4;
     }
 
@@ -263,7 +266,7 @@ public class SkylanderListViewModelTests
         Assert.Equal("16 bottom halves", List.Summary);
         Assert.False(List.Kinds.IsUseful);
         Assert.Equal(["Hoot Loop"], List.VisibleItems.Where(item => item.IsPlaced).Select(item => item.Figure.Name));
-        Assert.All(List.VisibleItems, item => Assert.NotNull(item.Details));
+        Assert.All(List.VisibleItems, item => Assert.NotNull(item.Figure.Details));
         Assert.All(List.VisibleItems, item => Assert.Null(((IFigureSource)item).Figure));
 
         await FindCard("Hoot Ranger").ToggleCommand.ExecuteAsync(null);
@@ -324,9 +327,103 @@ public class SkylanderListViewModelTests
 
         _portalPanel.Places[0].SwapCommand.Execute(SwapForceHalf.Bottom);
         var card = List.VisibleItems.Single(item => item.Figure.Name == "Dark Blast Zone");
-        Assert.Equal("Rocket", card.Details);
+        Assert.Equal("Rocket", card.Figure.Details);
         card.ChooseNextVariant();
-        Assert.Equal(("Dark Blast Zone", "Rocket · Dark"), (card.Figure.Name, card.Details));
+        Assert.Equal(("Dark Blast Zone", "Rocket · Dark"), (card.Figure.Name, card.Figure.Details));
+    }
+
+    [Fact]
+    public async Task AnImaginatorThatIsCreatedInTheGame_TakesOverTheCardOfItsCrystal()
+    {
+        _lists.Show(SkylanderGame.Imaginators);
+        var card = FindCard("Air Creation Crystal");
+        while (card.Entry != TestCatalog.AirCrystalLantern)
+            card.ChooseNextVariant();
+        await card.ToggleCommand.ExecuteAsync(null);
+        HighlightCard(card);
+        card.PropertyChanged += (_, _) => Assert.StartsWith("Variant: ", card.VariantHint, StringComparison.Ordinal);
+        var (cards, count, index) = (List.VisibleItems, List.VisibleItems.Count, List.VisibleItems.IndexOf(card));
+
+        _portal.Store.Save<CreationCrystalFile>(TestCatalog.AirCrystalLantern, crystal => (crystal.Nickname, crystal.Experience) = ("Nimbus", ImaginatorLevels.GetExperience(2)));
+        await _portalPanel.RefreshAsync();
+
+        Assert.Equal(("Nimbus", "Air · Level 2", "Lantern"), (card.Figure.Name, card.Figure.Details, Assert.Single(card.Variants).Label));
+        Assert.Equal((true, true, false), (card.IsPlaced, card.IsHighlighted, card.HasVariants));
+        Assert.Same(cards, List.VisibleItems);
+        Assert.Equal((count + 1, index), (List.VisibleItems.Count, List.VisibleItems.IndexOf(card)));
+        Assert.Equal($"{count + 1} figures", List.Summary);
+        var others = List.VisibleItems[index + 1];
+        Assert.Equal(("Air Creation Crystal", false), (others.Figure.Name, others.IsPlaced));
+        Assert.DoesNotContain(others.Variants, variant => variant.Figure.Entry == TestCatalog.AirCrystalLantern);
+
+        _portal.Store.Save<CreationCrystalFile>(TestCatalog.AirCrystalLantern, crystal => crystal.Nickname = null);
+        await _portalPanel.RefreshAsync();
+        Assert.Equal(count, List.VisibleItems.Count);
+        Assert.Equal(("Air Creation Crystal", TestCatalog.AirCrystalLantern, true), (card.Figure.Name, card.Entry, card.IsPlaced));
+        Assert.Same(card, FindCard("Air Creation Crystal"));
+    }
+
+    [Fact]
+    public async Task AVillainThatIsTrappedRightBeforeItsTrapIsTakenOff_IsShown()
+    {
+        _lists.Show(SkylanderGame.TrapTeam);
+        var card = FindCard("Drafty Decanter");
+        Assert.Equal("Empty", card.Figure.Details);
+        await card.ToggleCommand.ExecuteAsync(null);
+
+        _portal.Store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+        await card.ToggleCommand.ExecuteAsync(null);
+
+        Assert.False(card.IsPlaced);
+        Assert.Equal(("The Gulper", "Villain 9"), (card.Figure.Details, card.Figure.Content?.Picture));
+        Assert.Equal("Drafty Decanter, The Gulper", card.FullName);
+    }
+
+    [Fact]
+    public void AFileThatAnotherProgramChanged_IsNoticedWhenTheGameIsShownAgain()
+    {
+        _lists.Show(SkylanderGame.TrapTeam);
+        _portal.Store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+
+        _lists.Show(SkylanderGame.Giants);
+        _lists.Show(SkylanderGame.TrapTeam);
+
+        Assert.Equal("The Gulper", FindCard("Drafty Decanter").Figure.Details);
+    }
+
+    [Theory]
+    [InlineData(SkylanderGame.TrapTeam, "gulp", "Drafty Decanter")]
+    [InlineData(SkylanderGame.Imaginators, "stormf", "Stormfeather")]
+    [InlineData(SkylanderGame.Imaginators, "air creation crystal (angel)", "Stormfeather")]
+    public void Search_FindsVillainsAndImaginators(SkylanderGame game, string text, string expected)
+    {
+        _portal.Store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+        _portal.Store.Save<CreationCrystalFile>(TestCatalog.AirCrystalAngel, crystal => crystal.Nickname = "Stormfeather");
+        _lists.Show(game);
+
+        _lists.Search.Text = text;
+
+        Assert.Equal([expected], List.VisibleItems.Select(item => item.Figure.Name));
+    }
+
+    [Fact]
+    public void Search_FindsEmptyTraps()
+    {
+        _portal.Store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
+        _lists.Show(SkylanderGame.TrapTeam);
+        Find(List.Kinds, "Trap").IsSelected = true;
+        var traps = List.VisibleItems.ToList();
+
+        _lists.Search.Text = "empty";
+
+        Assert.Equal(["Drafty Decanter"], traps.Except(List.VisibleItems).Select(item => item.Figure.Name));
+    }
+
+    private void HighlightCard(SkylanderItemViewModel card)
+    {
+        List.StartNavigation();
+        while (List.HighlightedItem != card)
+            List.MoveHighlight(ControllerAction.MoveRight);
     }
 
     private async Task PutOnPortalAsync(string name)

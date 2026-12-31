@@ -28,7 +28,7 @@ public class SwapForcePortalTests
 
     public SwapForcePortalTests()
     {
-        _store = new FakeFigureStore(_portal);
+        _store = _portal.Store;
         _service = new VirtualPortalService(new VirtualPortalSelector([_portal]), _store, Repository) { PairingTime = TimeSpan.FromMilliseconds(50) };
     }
 

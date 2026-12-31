@@ -153,7 +153,8 @@ public sealed class VirtualPortalService(
         var portal = await portalSelector.SelectAsync().ConfigureAwait(false)
             ?? throw new VirtualPortalException("No virtual portal is available. Is RPCS3 running with its Skylanders portal server enabled?");
         await request(portal, await GetContentsAsync(portal).ConfigureAwait(false)).ConfigureAwait(false);
-        return new PortalState(portal.Name, (await GetContentsAsync(portal).ConfigureAwait(false)).Figures);
+        var contents = await GetContentsAsync(portal).ConfigureAwait(false);
+        return new PortalState(portal.Name, [.. contents.Figures.Select(figure => figure with { IsFromApp = figure.Chips.All(chip => IsPlacedByApp(chip, contents)) })]);
     }
 
     private async Task<PortalContents> GetContentsAsync(IVirtualPortal portal) => new(await portal.GetFiguresAsync().ConfigureAwait(false), repository);

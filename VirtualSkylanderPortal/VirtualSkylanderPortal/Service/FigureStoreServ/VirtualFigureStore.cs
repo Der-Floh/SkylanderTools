@@ -27,7 +27,7 @@ public sealed record VirtualFigureStoreOptions(string Folder)
 /// <summary>Creates the store.</summary>
 /// <param name="options">Where the files are kept.</param>
 /// <param name="factory">Creates brand-new figures.</param>
-/// <param name="serializer">Turns figures into the bytes of a file.</param>
+/// <param name="serializer">Turns figures into the bytes of a file and back.</param>
 /// <param name="fileIcons">Lets the files show their figures.</param>
 /// <param name="logger">Records every new file.</param>
 public sealed class VirtualFigureStore(
@@ -45,6 +45,17 @@ public sealed class VirtualFigureStore(
             CreateFile(path, entry);
         _ = fileIcons.ShowAsync(path);
         return path;
+    }
+
+    /// <inheritdoc/>
+    public SkyFile? Read(SkyObjectEntry entry)
+    {
+        var path = GetPath(entry);
+        if (!IsComplete(path))
+            return null;
+
+        using var stream = LockedFile.OpenRead(path);
+        return serializer.Deserialize(stream);
     }
 
     /// <inheritdoc/>

@@ -11,6 +11,11 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
 
     private readonly SortedDictionary<int, LoadedFigure> _figures = [];
 
+    public FakeVirtualPortal() => Store = new FakeFigureStore(this);
+
+    /// <summary>The files that the app puts on the portal.</summary>
+    public FakeFigureStore Store { get; }
+
     public string Name { get; init; } = "Fake";
 
     public FakeGame Game { get; } = new();
@@ -27,7 +32,7 @@ internal sealed class FakeVirtualPortal : IVirtualPortal
 
     /// <summary>Creates a service that only knows this portal. It doesn't wait for a game to put halves together.</summary>
     public VirtualPortalService CreateService()
-        => new(new VirtualPortalSelector([this]), new FakeFigureStore(this), TestCatalog.Repository) { PairingTime = TimeSpan.Zero };
+        => new(new VirtualPortalSelector([this]), Store, TestCatalog.Repository) { PairingTime = TimeSpan.Zero };
 
     /// <summary>Loads a figure like somebody does it in the emulator, from a file the app doesn't know.</summary>
     public void Load(int slot, ushort characterId, ushort variant)

@@ -14,22 +14,23 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     private VariantViewModel _chosenVariant;
 
     /// <summary>The variants to choose from.</summary>
-    public IReadOnlyList<VariantViewModel> Variants { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVariants), nameof(VariantHint))]
+    public partial IReadOnlyList<VariantViewModel> Variants { get; private set; }
 
     /// <summary>Whether there is more than one variant.</summary>
     public bool HasVariants => Variants.Count > 1;
 
     /// <summary>The figure that the card shows.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Entry), nameof(Details), nameof(VariantHint))]
+    [NotifyPropertyChangedFor(nameof(Entry), nameof(FullName), nameof(VariantHint))]
     public partial FigureItem Figure { get; private set; }
 
     /// <summary>The catalog entry of the figure that the card shows.</summary>
     public SkyObjectEntry Entry => Figure.Entry!;
 
-    /// <summary>What a bottom half can do in a SWAP Zone and which version it is, neither of which its picture or its name tell. <see langword="null"/>
-    /// for all other figures.</summary>
-    public string? Details => Entry is SkylanderEntry { SwapSkill: { } skill } ? string.Join(" · ", [skill.ToString(), .. Entry.Variants]) : null;
+    /// <summary>Everything that names the figure, for people who can't see its picture.</summary>
+    public string FullName => string.Join(", ", new[] { Figure.Content is null ? null : Figure.Name, Entry.DisplayName, Figure.Details }.OfType<string>().Distinct());
 
     /// <summary>Which variant is shown, and how many others there are.</summary>
     public string VariantHint => $"Variant: {Variants.First(variant => variant.IsShown).Label} ({Variants.Count} to choose from)";
@@ -53,10 +54,25 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     public SkylanderItemViewModel(FigureGroup group, IFigureTarget target)
     {
         _target = target;
-        Variants = [.. group.Variants.Select(variant => new VariantViewModel(variant, Choose))];
+        Variants = CreateVariants(group);
         _chosenVariant = Variants.Single(variant => variant.Figure == group.DefaultVariant);
         Figure = group.DefaultVariant;
         Show(_chosenVariant);
+    }
+
+    /// <summary>Replaces the variants after somebody else got inside one of them. The card keeps showing the same one.</summary>
+    /// <param name="group">The character with its variants, among them the one that is shown.</param>
+    public void Update(FigureGroup group)
+    {
+        if (group.Variants.SequenceEqual(Variants.Select(variant => variant.Figure)))
+            return;
+
+        var variants = CreateVariants(group);
+        var shown = variants.Single(variant => variant.Figure.Entry == Entry);
+        shown.IsShown = true;
+        _chosenVariant = variants.FirstOrDefault(variant => variant.Figure.Entry == _chosenVariant.Figure.Entry) ?? shown;
+        Variants = variants;
+        Show(shown);
     }
 
     /// <summary>Chooses the variant after the shown one, or the first after the last.</summary>
@@ -78,7 +94,9 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     /// <summary>Checks again whether the shown figure is in use.</summary>
     public void UpdatePlaced() => IsPlaced = _target.Contains(Figure);
 
-    private static IEnumerable<string?> GetNames(FigureItem figure) => [figure.Entry!.DisplayName, figure.Name, (figure.Entry as SkylanderEntry)?.SwapSkill?.ToString()];
+    private static IEnumerable<string?> GetNames(FigureItem figure) => [figure.Entry!.DisplayName, figure.Name, figure.Details];
+
+    private IReadOnlyList<VariantViewModel> CreateVariants(FigureGroup group) => [.. group.Variants.Select(variant => new VariantViewModel(variant, Choose))];
 
     private void Choose(VariantViewModel variant)
     {
