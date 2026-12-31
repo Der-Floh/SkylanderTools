@@ -29,7 +29,7 @@ internal static class Program
 
     private static void AddPlatformServices(IServiceCollection services)
     {
-        services.AddDesktopServices(new EmbeddedPictureStore());
+        services.AddDesktopServices(EmbeddedPictureStore.Figures);
         services.AddSingleton<IVirtualPortal, Rpcs3VirtualPortal>();
         services.AddSingleton<IControllerService, Sdl3ControllerService>();
     }

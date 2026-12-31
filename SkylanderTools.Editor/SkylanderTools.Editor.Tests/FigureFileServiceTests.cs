@@ -5,6 +5,7 @@ using Avalonia.Platform.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 
 using SkylanderTools.Common.Avalonia.Service.StorageServ;
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Editor.Service.FigureFileServ;
 
 using Xunit;
@@ -16,11 +17,12 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
     private static readonly byte[] Dump = [1, 2, 3];
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+    private readonly FakeFileIconService _icons = new();
     private readonly FigureFileService _service;
     private FilePickerSaveOptions? _saveOptions;
     private IStorageFile? _pickedFile;
 
-    public FigureFileServiceTests() => _service = new FigureFileService(this, NullLogger<FigureFileService>.Instance);
+    public FigureFileServiceTests() => _service = new FigureFileService(this, _icons, TestFigures.Serializer, NullLogger<FigureFileService>.Instance);
 
     public void Dispose()
     {
@@ -69,6 +71,24 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
         Assert.Equal("Déjà_Vu.sky", first?.Name);
         Assert.Equal("Déjà_Vu (2).sky", second?.Name);
         Assert.Equal(Dump, File.ReadAllBytes(first!.LocalPath!));
+    }
+
+    [AvaloniaFact]
+    public async Task EveryFigureFileOnDisk_ShowsItsFigure()
+    {
+        var figure = TestFigures.CreateDump(TestFigures.Spyro);
+        var saved = await _service.SaveAsync(figure, location: null, "spyro");
+        await _service.SaveAsync(Dump, location: null, "no figure");
+        Assert.Equal([(saved!.LocalPath!, "Spyro")], _icons.Figures.Select(icon => (icon.Key, icon.Value)));
+
+        _icons.Figures.Clear();
+        await _service.SaveAsync(figure, saved, "ignored");
+        Assert.Equal([saved.LocalPath!], _icons.Figures.Keys);
+
+        _icons.Figures.Clear();
+        var file = await new Window().StorageProvider.TryGetFileFromPathAsync(saved.LocalPath!);
+        await _service.ReadAsync(file!);
+        Assert.Equal([saved.LocalPath!], _icons.Figures.Keys);
     }
 
     [AvaloniaFact]

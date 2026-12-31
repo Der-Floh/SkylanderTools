@@ -18,6 +18,7 @@ namespace SkylanderTools.Common.Avalonia.ViewModels;
 public sealed partial class SetupViewModel(
     AppInfo app,
     IAppSetup setup,
+    FileTypeViewModel fileType,
     ISettingsService settings,
     IDialogService dialogs,
     IAppLifetimeService lifetime,
@@ -54,6 +55,7 @@ public sealed partial class SetupViewModel(
     private Task Install() => RunGuardedAsync(async () =>
     {
         await Task.Run(setup.Install);
+        await fileType.UpdateAsync();
         Refresh();
         Notifications.ShowSuccess($"{app.Name} is in your app menu now.", "Installed");
     });
@@ -64,6 +66,7 @@ public sealed partial class SetupViewModel(
         if (!await dialogs.ConfirmAsync($"Uninstall {app.Name}?", "The app closes and is deleted. Your settings and files stay.", "Uninstall"))
             return;
 
+        await fileType.RemoveAsync();
         await Task.Run(setup.Uninstall);
         settings.Change(current => current.Setup.WasOffered = false);
         Refresh();

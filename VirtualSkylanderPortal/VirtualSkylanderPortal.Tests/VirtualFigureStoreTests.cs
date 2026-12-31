@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 
+using SkylanderTools.Common.Avalonia.Testing;
 using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Edit.Service.SkyFileFactory;
@@ -15,6 +16,7 @@ public sealed class VirtualFigureStoreTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
     private readonly SkyFileSerializer _serializer = new(TestCatalog.Repository);
+    private readonly FakeFileIconService _icons = new();
     private readonly VirtualFigureStore _store;
 
     public VirtualFigureStoreTests()
@@ -22,6 +24,7 @@ public sealed class VirtualFigureStoreTests : IDisposable
             new VirtualFigureStoreOptions(_folder),
             new SkyFileFactory(_serializer),
             _serializer,
+            _icons,
             NullLogger<VirtualFigureStore>.Instance);
 
     public void Dispose()
@@ -46,6 +49,7 @@ public sealed class VirtualFigureStoreTests : IDisposable
             Assert.Equal((entry.Id, entry.VariantNumber), (figure.CharacterId, figure.Variant));
         });
         Assert.Equal(entries.Count, Directory.GetFiles(_folder, "*", SearchOption.AllDirectories).Length);
+        Assert.Equal(entries.Count, _icons.Figures.Count);
     }
 
     [Fact]
