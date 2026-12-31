@@ -14,7 +14,8 @@ public interface IFigureService
     /// <summary>Gets the figures of a game that can be placed on a portal, one group per character. SWAP Force figures have their own halves, and
     /// every self-made Imaginator is a character of its own.</summary>
     /// <param name="game">The game to list.</param>
-    IReadOnlyList<FigureGroup> GetFigures(SkylanderGame game);
+    /// <param name="withOlder">Whether to add the figures of all games before it. A character then has the variants of every game.</param>
+    IReadOnlyList<FigureGroup> GetFigures(SkylanderGame game, bool withOlder = false);
 
     /// <summary>Gets the halves that one of a SWAP Force figure can be swapped for, one group per character. They look like the figure that comes out.</summary>
     /// <param name="half">The half to swap.</param>

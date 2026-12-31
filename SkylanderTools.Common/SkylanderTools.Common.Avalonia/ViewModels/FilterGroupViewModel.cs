@@ -1,24 +1,24 @@
+using System.ComponentModel;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace SkylanderTools.Common.Avalonia.ViewModels;
 
 /// <summary>Filters that belong together, for example all elements. Items of any selected kind match, and as long as none is
 /// selected, all of them do.</summary>
-public sealed class FilterGroupViewModel : ObservableObject
+public sealed partial class FilterGroupViewModel : ObservableObject
 {
     private bool _isClearing;
 
     /// <summary>Raised when other items match.</summary>
     public event Action? Changed;
 
-    public FilterGroupViewModel(IReadOnlyList<FilterTagViewModel> tags)
-    {
-        Tags = tags;
-        foreach (var tag in tags)
-            tag.PropertyChanged += (_, _) => OnTagChanged();
-    }
+    public FilterGroupViewModel(IReadOnlyList<FilterTagViewModel> tags) => Tags = tags;
 
-    public IReadOnlyList<FilterTagViewModel> Tags { get; }
+    /// <summary>The filters to choose from. New ones take over the selection of those before.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsUseful), nameof(HasSelection))]
+    public partial IReadOnlyList<FilterTagViewModel> Tags { get; set; } = [];
 
     /// <summary>Whether there is anything to choose between.</summary>
     public bool IsUseful => Tags.Count > 1;
@@ -34,10 +34,23 @@ public sealed class FilterGroupViewModel : ObservableObject
         foreach (var tag in Tags)
             tag.IsSelected = false;
         _isClearing = false;
-        OnTagChanged();
+        OnSelectionChanged();
     }
 
-    private void OnTagChanged()
+    partial void OnTagsChanged(IReadOnlyList<FilterTagViewModel> oldValue, IReadOnlyList<FilterTagViewModel> newValue)
+    {
+        foreach (var tag in oldValue)
+            tag.PropertyChanged -= OnTagChanged;
+        foreach (var tag in newValue)
+        {
+            tag.IsSelected |= oldValue.Any(old => old.IsSelected && old.Kind.Equals(tag.Kind));
+            tag.PropertyChanged += OnTagChanged;
+        }
+    }
+
+    private void OnTagChanged(object? sender, PropertyChangedEventArgs e) => OnSelectionChanged();
+
+    private void OnSelectionChanged()
     {
         if (_isClearing)
             return;

@@ -19,6 +19,7 @@ namespace VirtualSkylanderPortal.Tests;
 public class SkylanderListViewModelTests
 {
     private readonly FakeVirtualPortal _portal = new();
+    private readonly FakeSettingsService _settings = new();
     private readonly SkylanderPortalViewModel _portalPanel;
     private readonly SkylanderListsViewModel _lists;
 
@@ -27,8 +28,8 @@ public class SkylanderListViewModelTests
         var service = _portal.CreateService();
         var contents = TestCatalog.CreateContents(_portal.Store);
         var figures = TestCatalog.CreateFigures(contents);
-        _portalPanel = new SkylanderPortalViewModel(service, figures, contents, new FakeSettingsService(), new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
-        _lists = new SkylanderListsViewModel(figures, contents, new FakeAssetService(), _portalPanel);
+        _portalPanel = new SkylanderPortalViewModel(service, figures, contents, _settings, new FakeNotificationService(), NullLogger<SkylanderPortalViewModel>.Instance);
+        _lists = new SkylanderListsViewModel(figures, contents, new FakeAssetService(), _settings, _portalPanel);
         List.ColumnCount = 4;
     }
 
@@ -255,6 +256,82 @@ public class SkylanderListViewModelTests
     }
 
     [Fact]
+    public void OlderFigures_AreAddedToEveryLaterGame()
+    {
+        Assert.Null(List.OlderFigures);
+        var first = List.VisibleItems.ToList();
+        _lists.Show(SkylanderGame.TrapTeam);
+        var trapTeam = List;
+        var ownCards = List.VisibleItems.ToList();
+        _lists.Show(SkylanderGame.Giants);
+        var ownCount = List.VisibleItems.Count;
+
+        List.OlderFigures!.AreShown = true;
+        Assert.InRange(List.VisibleItems.Count, ownCount + 1, ownCount + first.Count);
+        Assert.Equal($"{List.VisibleItems.Count} figures", List.Summary);
+        Assert.Equal(TestCatalog.Warnado, FindCard("Warnado").Entry);
+        Assert.Equal(["Base", "Series 2", "Polar"], FindCard("Whirlwind").Variants.Select(variant => variant.Name));
+        Assert.True(_settings.Current.Figures.ShowOlder);
+
+        Assert.False(trapTeam.IsShown);
+        Assert.Equal(ownCards, trapTeam.VisibleItems);
+        _lists.Show(SkylanderGame.TrapTeam);
+        Assert.Same(trapTeam, List);
+        Assert.Equal(ownCards, List.VisibleItems.Where(ownCards.Contains));
+        Assert.Contains(List.VisibleItems, item => item.Entry.Game == SkylanderGame.Giants);
+
+        List.OlderFigures!.AreShown = false;
+        Assert.Equal(ownCards, List.VisibleItems);
+        _lists.Show(SkylanderGame.SpyrosAdventure);
+        Assert.Equal(first, List.VisibleItems);
+    }
+
+    [Fact]
+    public void OlderFigures_AreStillThereAfterARestart()
+    {
+        _settings.Current.Figures.ShowOlder = true;
+
+        _lists.Show(SkylanderGame.Giants);
+
+        Assert.True(List.OlderFigures!.AreShown);
+        Assert.NotNull(FindCard("Warnado"));
+    }
+
+    [Fact]
+    public void OlderFigures_ComeWithTheirFilters()
+    {
+        _lists.Show(SkylanderGame.TrapTeam);
+        Find(List.Elements, "Water").IsSelected = true;
+        Assert.DoesNotContain(List.Kinds.Tags, tag => tag.Name == "Giant");
+
+        List.OlderFigures!.AreShown = true;
+        Assert.Equal(["Water"], List.Elements.Tags.Where(tag => tag.IsSelected).Select(tag => tag.Name));
+        Assert.All(List.VisibleItems, item => Assert.Equal(SkylanderElement.Water, item.Entry.Element));
+        Find(List.Kinds, "Giant").IsSelected = true;
+        Assert.Equal(["Thumpback"], List.VisibleItems.Select(item => item.Figure.Name));
+
+        List.OlderFigures.AreShown = false;
+        Assert.Equal((false, true), (List.Kinds.HasSelection, List.Elements.HasSelection));
+        Assert.All(List.VisibleItems, item => Assert.Equal((SkylanderGame.TrapTeam, SkylanderElement.Water), (item.Entry.Game!.Value, item.Entry.Element!.Value)));
+    }
+
+    [Fact]
+    public void Filters_FindOtherVariantsAndRestoreTheChosenOneAfterwards()
+    {
+        _settings.Current.Figures.ShowOlder = true;
+        _lists.Show(SkylanderGame.TrapTeam);
+        var card = FindCard("Terrabite");
+        Assert.Equal("Mini", card.Entry.SubTypeTag);
+
+        Find(List.Kinds, "Sidekick").IsSelected = true;
+        Assert.Contains(card, List.VisibleItems);
+        Assert.All(List.VisibleItems, item => Assert.Equal("Sidekick", item.Entry.SubTypeTag));
+
+        List.ShowAllCommand.Execute(null);
+        Assert.Equal("Mini", card.Entry.SubTypeTag);
+    }
+
+    [Fact]
     public void Search_AppliesToEveryGame()
     {
         _lists.Search.Text = "eruptor";
@@ -303,6 +380,7 @@ public class SkylanderListViewModelTests
         Assert.NotSame(figures, List);
         Assert.Same(_portalPanel.Swap, List.Swap);
         Assert.Equal("16 bottom halves", List.Summary);
+        Assert.Null(List.OlderFigures);
         Assert.False(List.Kinds.IsUseful);
         Assert.Equal(["Hoot Loop"], List.VisibleItems.Where(item => item.IsPlaced).Select(item => item.Figure.Name));
         Assert.All(List.VisibleItems, item => Assert.NotNull(item.Figure.Details));

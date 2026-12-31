@@ -88,8 +88,8 @@ public sealed class VirtualPortalService(
         => RemoveAsync(portal, contents.Figures.Where(figure => figure.Place == place)));
 
     /// <inheritdoc/>
-    public Task<PortalState> RemoveGameAsync(SkylanderGame game) => EnqueueAsync((portal, contents)
-        => RemoveAsync(portal, contents.Chips.Where(chip => Describe(chip)?.Game == game && IsPlacedByApp(chip, contents))));
+    public Task<PortalState> RemoveGamesAsync(IReadOnlyCollection<SkylanderGame> games) => EnqueueAsync((portal, contents)
+        => RemoveAsync(portal, contents.Chips.Where(chip => Describe(chip)?.Game is { } game && games.Contains(game) && IsPlacedByApp(chip, contents))));
 
     private Task AddAsync(IVirtualPortal portal, PortalContents contents, IReadOnlyList<SkyObjectEntry> chips)
         => contents.FindFreePlace(chips) is { } place

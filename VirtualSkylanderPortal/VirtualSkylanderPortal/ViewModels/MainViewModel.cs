@@ -142,9 +142,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Figures.Show(newValue.Info.Game);
         SelectedItem = newValue;
 
-        // Figures of another game would only confuse the emulated one. At the start there is no other game yet.
-        if (oldValue is not null)
-            _ = Portal.RemoveGameAsync(oldValue.Info.Game);
+        // The figures of earlier games work in every later one, but not the other way around. At the start there is no other game yet.
+        var unknownGames = Games.Select(game => game.Info.Game).Where(game => game > newValue.Info.Game && game <= oldValue?.Info.Game).ToList();
+        if (unknownGames.Count > 0)
+            _ = Portal.RemoveGamesAsync(unknownGames);
     }
 
     private void OnPortalChanged(object? sender, PropertyChangedEventArgs e)

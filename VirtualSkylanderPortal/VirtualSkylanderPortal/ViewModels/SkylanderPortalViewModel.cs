@@ -191,14 +191,14 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
         Swap = next < places.Count ? CreateSwap(places[next], half) : null;
     }
 
-    /// <summary>Removes the figures of a game that the app has placed. While the portal is empty, a missing
+    /// <summary>Removes the figures of some games that the app has placed. While the portal is empty, a missing
     /// emulator isn't worth a message.</summary>
-    /// <param name="game">The game the figures were made for.</param>
-    public Task RemoveGameAsync(SkylanderGame game) => RunGuardedAsync(async () =>
+    /// <param name="games">The games the figures were made for.</param>
+    public Task RemoveGamesAsync(IReadOnlyCollection<SkylanderGame> games) => RunGuardedAsync(async () =>
     {
         try
         {
-            Show(await _portalService.RemoveGameAsync(game));
+            Show(await _portalService.RemoveGamesAsync(games));
         }
         catch (VirtualPortalException) when (!Places.Any(place => place.IsOccupied)) { }
     });

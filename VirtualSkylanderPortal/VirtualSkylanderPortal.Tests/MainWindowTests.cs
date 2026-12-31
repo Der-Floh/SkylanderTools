@@ -459,6 +459,61 @@ public sealed class MainWindowTests
     }
 
     [AvaloniaFact]
+    public Task FiguresOfEarlierGames_StayOnThePortal() => RunAsync(window =>
+    {
+        PutFirstCardOnPortal(window, SkylanderGame.SpyrosAdventure);
+        PutFirstCardOnPortal(window, SkylanderGame.Giants);
+        PutFirstCardOnPortal(window, SkylanderGame.TrapTeam);
+        Assert.Equal([SkylanderGame.SpyrosAdventure, SkylanderGame.Giants, SkylanderGame.TrapTeam], GetGamesOnPortal(window));
+
+        SelectGame(window, SkylanderGame.Imaginators);
+        Assert.Equal([SkylanderGame.SpyrosAdventure, SkylanderGame.Giants, SkylanderGame.TrapTeam], GetGamesOnPortal(window));
+
+        SelectGame(window, SkylanderGame.SwapForce);
+        Assert.Equal([SkylanderGame.SpyrosAdventure, SkylanderGame.Giants], GetGamesOnPortal(window));
+
+        SelectGame(window, SkylanderGame.SpyrosAdventure);
+        Assert.Equal([SkylanderGame.SpyrosAdventure], GetGamesOnPortal(window));
+    });
+
+    [AvaloniaFact]
+    public Task FiguresFromBeforeTheStart_StayOnTheWayToTheirGame() => RunAsync(window =>
+    {
+        _ = _portal.PlaceAsync(_portal.Store.GetOrCreateFile(TestCatalog.DraftyDecanter), slot: 0);
+        Dispatcher.UIThread.RunJobs();
+
+        foreach (var game in new[] { SkylanderGame.Giants, SkylanderGame.SwapForce, SkylanderGame.Giants, SkylanderGame.TrapTeam })
+        {
+            SelectGame(window, game);
+            Assert.Equal("0:212/12294", _portal.Content);
+        }
+    });
+
+    [AvaloniaTheory]
+    [InlineData(1190)]
+    [InlineData(900)]
+    [InlineData(420)]
+    public Task OlderFigures_AreSwitchedOnNextToTheSummary(double windowWidth) => RunAsync(window =>
+    {
+        window.Width = windowWidth;
+        SelectGame(window, SkylanderGame.Imaginators);
+        var figures = ViewModel(window).Figures;
+        var ownCount = figures.Current.VisibleItems.Count;
+        var chip = GetList(window).GetVisualDescendants().OfType<FilterChip>().Single(chip => chip is { Content: "Older figures", IsEffectivelyVisible: true });
+
+        Click(window, Center(window, chip));
+        Assert.True(figures.Current.VisibleItems.Count > ownCount);
+
+        GetElementFilter(window, "Air").IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        var summary = GetList(window).GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Classes.Contains("summary"));
+        Assert.All(summary.Children, child => Assert.True(child is { IsVisible: true } && GetBounds(window, child).Right <= GetBounds(window, chip).Left));
+
+        SelectGame(window, SkylanderGame.SpyrosAdventure);
+        Assert.DoesNotContain(GetList(window).GetVisualDescendants().OfType<FilterChip>(), chip => chip is { Content: "Older figures", IsEffectivelyVisible: true });
+    });
+
+    [AvaloniaFact]
     public Task CtrlF_LeadsToTheSearch_AndEscapeClearsIt() => RunAsync(window =>
     {
         var search = ViewModel(window).Figures.Search;
@@ -493,7 +548,7 @@ public sealed class MainWindowTests
         SelectGame(window, SkylanderGame.Giants);
         figures.Search.Text = "a";
         SelectGame(window, SkylanderGame.TrapTeam);
-        Assert.All(figures.Current.VisibleItems, item => Assert.True(item.Search("a")));
+        Assert.All(figures.Current.VisibleItems, item => Assert.Contains("a", item.Entry.DisplayName, StringComparison.OrdinalIgnoreCase));
         Assert.True(GetScroller(window).Extent.Height > GetScroller(window).Viewport.Height + offset.Y);
         Assert.Equal(default, GetScroller(window).Offset);
     });
@@ -526,16 +581,16 @@ public sealed class MainWindowTests
     });
 
     [AvaloniaFact]
-    public Task ChangingTheGame_RemovesTheFiguresOfTheOldOne() => RunAsync(window =>
+    public Task ChangingToAnEarlierGame_OnlyRemovesFiguresFromTheApp() => RunAsync(window =>
     {
-        _portal.Load(3, 1, 0);
-        ViewModel(window).Figures.Current.VisibleItems[0].ToggleCommand.Execute(null);
+        _portal.Load(3, 212, 0x3006);
+        PutFirstCardOnPortal(window, SkylanderGame.Imaginators);
 
         Perform(ControllerAction.TogglePortalMode);
-        Perform(ControllerAction.Previous);
+        Perform(ControllerAction.Next);
 
-        Assert.Equal(SkylanderGame.Imaginators, ViewModel(window).SelectedGame.Info.Game);
-        Assert.Equal("3:1/0", _portal.Content);
+        Assert.Equal(SkylanderGame.SpyrosAdventure, ViewModel(window).SelectedGame.Info.Game);
+        Assert.Equal("3:212/12294", _portal.Content);
     });
 
     [AvaloniaTheory]
@@ -649,6 +704,15 @@ public sealed class MainWindowTests
         Dispatcher.UIThread.RunJobs();
     }
 
+    private static void PutFirstCardOnPortal(MainWindow window, SkylanderGame game)
+    {
+        SelectGame(window, game);
+        Click(window, Center(window, GetCards(window)[0]));
+    }
+
+    private static IEnumerable<SkylanderGame?> GetGamesOnPortal(MainWindow window)
+        => ViewModel(window).Portal.Places.Where(place => place.IsOccupied).Select(place => place.Figure!.Entry!.Game);
+
     private static void PutOnPortal(MainWindow window, params IReadOnlyList<string> names)
     {
         SelectGame(window, SkylanderGame.SwapForce);
@@ -726,6 +790,8 @@ public sealed class MainWindowTests
 
     private static IReadOnlyList<ContentPresenter> GetPlaces(MainWindow window)
         => [.. window.GetVisualDescendants().OfType<ContentPresenter>().Where(presenter => presenter.Content is PortalPlaceViewModel)];
+
+    private static Rect GetBounds(MainWindow window, Visual visual) => new(visual.TranslatePoint(default, window)!.Value, visual.Bounds.Size);
 
     private static Point Center(MainWindow window, Visual visual)
         => visual.TranslatePoint(new Rect(visual.Bounds.Size).Center, window)!.Value;

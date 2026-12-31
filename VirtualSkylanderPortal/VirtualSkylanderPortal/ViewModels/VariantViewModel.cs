@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using SkylanderTools.Common.Core.Data.Catalog;
+
 using VirtualSkylanderPortal.Service.FigureServ;
 
 namespace VirtualSkylanderPortal.ViewModels;
@@ -13,8 +15,13 @@ public sealed partial class VariantViewModel(FigureItem figure, Action<VariantVi
     /// <summary>The variant.</summary>
     public FigureItem Figure => figure;
 
-    /// <summary>The variant's tags, or "Base" for the plain figure.</summary>
-    public string Name { get; } = figure.Entry is { Variants.Count: > 0 } entry ? string.Join(" ", entry.Variants) : "Base";
+    /// <summary>The variant's tags, or "Base" for the plain figure. Trap Team brought the sidekicks back as minis, so that these characters have two plain figures.</summary>
+    public string Name { get; } = figure.Entry switch
+    {
+        { Variants.Count: > 0 } entry => string.Join(" ", entry.Variants),
+        SkylanderEntry { SubType: SkylanderSubType.Sidekick or SkylanderSubType.Mini } entry => entry.SubType.ToString()!,
+        _ => "Base",
+    };
 
     /// <summary>The name together with the level, if the variant has one.</summary>
     public string Label => figure.Level is null ? Name : $"{Name} · {figure.Level}";

@@ -196,16 +196,16 @@ public class SkylanderPortalViewModelTests
     }
 
     [Fact]
-    public async Task RemoveGame_WithoutAPortal_OnlyReportsAFailureIfThereWereFigures()
+    public async Task RemoveGames_WithoutAPortal_OnlyReportsAFailureIfThereWereFigures()
     {
         _portal.IsOnline = false;
-        await _viewModel.RemoveGameAsync(SkylanderGame.SpyrosAdventure);
+        await _viewModel.RemoveGamesAsync([SkylanderGame.SpyrosAdventure]);
         Assert.Empty(_notifications.Messages);
 
         _portal.IsOnline = true;
         await _viewModel.ToggleAsync(TestCatalog.Describe(TestCatalog.Bash));
         _portal.IsOnline = false;
-        await _viewModel.RemoveGameAsync(SkylanderGame.SpyrosAdventure);
+        await _viewModel.RemoveGamesAsync([SkylanderGame.SpyrosAdventure]);
         Assert.Single(_notifications.Messages);
     }
 
@@ -292,7 +292,7 @@ public class SkylanderPortalViewModelTests
         Assert.True(_viewModel.IsSwapping);
         Assert.Contains("Error: cannot open file", _notifications.Messages);
 
-        await _viewModel.RemoveGameAsync(SkylanderGame.SwapForce);
+        await _viewModel.RemoveGamesAsync([SkylanderGame.SwapForce]);
         Assert.False(_viewModel.IsSwapping);
         Assert.False(_viewModel.CancelSwapCommand.CanExecute(null));
     }
