@@ -44,7 +44,7 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1430", TAG+="uaccess"
 
 Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator. [Download it](#download) and [connect it to RPCS3](#using-it-with-rpcs3).
 
-![The Virtual Skylander Portal with the figures of Spyro's Adventure, three of which are on the portal](.github/_assets/Screenshot-VirtualPortal.jpg)
+![The Virtual Skylander Portal with the figures of Giants and older ones, three of which are on the portal](.github/_assets/Screenshot-VirtualPortal.jpg)
 
 - **Put figures on the portal** of RPCS3 with a click, by dragging them or with a controller. You don't need a real portal.
 - **Find figures** by name, element and kind for each game, and choose their variants.

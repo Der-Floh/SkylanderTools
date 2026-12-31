@@ -17,7 +17,7 @@
             <WrapPanel Classes="actions">
                 <Button Classes="outlined" Content="Open folder" Command="{Binding OpenCommand}"/>
                 <Button Classes="outlined" Content="Choose another folder" Command="{Binding ChooseCommand}"/>
-                <Button Classes="outlined" Content="Use the default folder" Command="{Binding ResetCommand}" IsVisible="{Binding IsChosen}"/>
+                <Button Classes="outlined" Content="Use default folder" Command="{Binding ResetCommand}" IsVisible="{Binding IsChosen}"/>
                 <Button Classes="outlined" Content="Import" Command="{Binding ImportCommand}"/>
                 <Button Classes="outlined" Content="Export" Command="{Binding ExportCommand}"/>
             </WrapPanel>
