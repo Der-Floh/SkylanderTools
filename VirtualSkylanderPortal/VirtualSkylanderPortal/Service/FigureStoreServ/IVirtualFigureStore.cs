@@ -48,7 +48,7 @@ public interface IVirtualFigureStore
     /// <summary>Deletes the file of a figure.</summary>
     void Delete(FigureChip chip);
 
-    /// <summary>Copies a file from somewhere else to where it belongs in the folder.</summary>
+    /// <summary>Copies a file from somewhere else to where it belongs in the folder, unless the last search has found one there with the same name and content.</summary>
     /// <param name="dump">The content of the file.</param>
     /// <param name="fileName">The name of the file. What it tells beyond the name of the figure is kept.</param>
     ImportResult Import(byte[] dump, string fileName);

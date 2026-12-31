@@ -274,6 +274,31 @@ public sealed class VirtualFigureStoreTests : IDisposable
         Assert.Equal([("Bash.sky", 1), ("Bash (2).sky", 2), ("Bash (3).sky", 3)], _store.GetChips(Bash).Select(chip => (Path.GetFileName(chip.File)!, GetGold(chip.File!))));
     }
 
+    [Theory]
+    [InlineData("TH right.sky", ImportResult.AlreadyThere)]
+    [InlineData("Trigger Happy (th RIGHT).sky", ImportResult.AlreadyThere)]
+    [InlineData("Trigger Happy.sky", ImportResult.Added)]
+    [InlineData("Trigger Happy (Ben).sky", ImportResult.Added)]
+    public void Import_KnowsAFileWithTheSameNameAndContentAnywhereInTheFolder(string name, ImportResult expected)
+    {
+        var figure = _serializer.Deserialize(_folder.CreateDump(Find(19), gold: 5));
+        _folder.Put("My own/TH right.sky", _serializer.Serialize(figure, SkyFileFormat.Plain));
+        _store.Refresh();
+
+        Assert.Equal(expected, _store.Import(_folder.CreateDump(Find(19), gold: 5), name));
+    }
+
+    [Fact]
+    public void Import_PutsAFileNextToADamagedOne()
+    {
+        _folder.Put(Bash.SkyFilePath, new byte[10]);
+        _folder.Put(Bash.SkyFilePath.Replace(".sky", " (2).sky", StringComparison.Ordinal), Enumerable.Repeat((byte)0xAB, SkyFile.FileSize).ToArray());
+
+        Assert.Equal(ImportResult.Added, _store.Import(_folder.CreateDump(Bash, gold: 5), "Bash.sky"));
+
+        Assert.Equal(5, GetGold(_folder.GetPath(Bash.SkyFilePath.Replace(".sky", " (3).sky", StringComparison.Ordinal))));
+    }
+
     [Fact]
     public void Import_RefusesWhatIsNoFigure()
     {

@@ -155,18 +155,16 @@ public sealed class VirtualFigureStore(
 
         lock (_writing)
         {
-            var content = Encrypt(serializer.Deserialize(dump));
-            foreach (var path in CountFrom(1).Select(number => GetPath(entry, number, FigureFileName.GetSuffix(entry, fileName))))
-            {
-                if (!File.Exists(path))
-                {
-                    Write(path, content);
-                    return ImportResult.Added;
-                }
-                if (new FileInfo(path).Length == content.Length && ReadBytes(path).SequenceEqual(content))
-                    return ImportResult.AlreadyThere;
-            }
-            throw new IOException($"There are too many files for {entry.DisplayName}.");
+            var figure = serializer.Deserialize(dump);
+            var suffix = FigureFileName.GetSuffix(entry, fileName);
+            var places = CountFrom(1).Select(number => new FigureChip(entry, GetPath(entry, number, suffix)));
+            var namesakes = GetChips(entry).Where(chip => string.Equals(chip.Suffix, suffix, StringComparison.OrdinalIgnoreCase))
+                .Concat(places.TakeWhile(chip => File.Exists(chip.File)));
+            if (namesakes.Any(chip => Read(chip) is { } namesake && HasSameContent(namesake, figure)))
+                return ImportResult.AlreadyThere;
+
+            Write(GetPath(places.First(chip => !File.Exists(chip.File))), Encrypt(figure));
+            return ImportResult.Added;
         }
     }
 
@@ -204,6 +202,9 @@ public sealed class VirtualFigureStore(
         if (figure.Format != SkyFileFormat.NFC)
             Write(path, Encrypt(figure), overwrites: true);
     }
+
+    private bool HasSameContent(SkyFile first, SkyFile second)
+        => serializer.Serialize(first, SkyFileFormat.Plain).SequenceEqual(serializer.Serialize(second, SkyFileFormat.Plain));
 
     // Games only understand figures that are encrypted like the real ones, and would reset any other.
     private byte[] Encrypt(SkyFile figure) => serializer.Serialize(figure, SkyFileFormat.NFC);

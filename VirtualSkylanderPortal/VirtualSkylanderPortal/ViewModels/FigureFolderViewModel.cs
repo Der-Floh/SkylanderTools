@@ -64,6 +64,7 @@ public sealed partial class FigureFolderViewModel(
         if (await storageService.PickFolderAsync("Choose the folder to import figures from") is not { } folder)
             return;
 
+        await contentService.RefreshAsync();
         try
         {
             Report(await transferService.ImportAsync(folder));

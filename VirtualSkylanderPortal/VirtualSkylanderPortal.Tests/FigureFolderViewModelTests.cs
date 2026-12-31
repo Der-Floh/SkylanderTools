@@ -129,6 +129,18 @@ public sealed class FigureFolderViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Import_KnowsFilesThatTheUserHasJustPutIntoTheFolder()
+    {
+        _folder.Put("App/My own/Bash.sky", Bash);
+        _folder.Put("Collection/Bash.sky", Bash);
+        _storage.PickedFolder = _folder.GetPath("Collection");
+
+        await _viewModel.ImportCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Added 0 files: 1 file was already there."], _notifications.Messages);
+    }
+
+    [Fact]
     public async Task Import_ThatFails_StillShowsWhatWasAdded()
     {
         _folder.Put("Collection/Bash.sky", Bash);

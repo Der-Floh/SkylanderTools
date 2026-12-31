@@ -132,6 +132,21 @@ public sealed class FigureTransferServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task AnExport_ComesBackWithoutDoubles_EvenIfFilesHaveTheirOwnNamesAndFolders()
+    {
+        _store.Prepare(_store.GetChips(Bash)[0]);
+        _folder.Put("App/Anna/Bash.sky", Bash, gold: 5);
+        _folder.Put("App/My own/TH right.sky", Find(19), gold: 7);
+        await _transfer.ExportAsync(_folder.GetPath("Zips"));
+        var files = _folder.GetFiles("App").ToList();
+        _store.Refresh();
+
+        Assert.Equal(new ImportSummary(AddedCount: 0, KnownCount: 3, UnknownCount: 0), await _transfer.ImportAsync(_folder.GetPath("Zips")));
+
+        Assert.Equal(files, _folder.GetFiles("App"));
+    }
+
+    [Fact]
     public async Task Import_OfTheOwnFolder_ChangesNothing()
     {
         _store.Add(Bash);
