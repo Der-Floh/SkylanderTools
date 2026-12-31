@@ -76,7 +76,7 @@ internal sealed class WindowsFileType(
     {
         try
         {
-            var hasNewIcons = folder.LibraryPath is not null && await icons.DrawMissingAsync(folder.Path, cancellationToken);
+            var hasNewIcons = folder.LibraryPath is not null && await icons.DrawMissingAsync(folder.Location, cancellationToken);
             WriteRegistration(replacesOtherApp, hasNewIcons);
             folder.DeleteOtherVersions();
         }

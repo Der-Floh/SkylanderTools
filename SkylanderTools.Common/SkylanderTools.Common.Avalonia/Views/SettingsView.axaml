@@ -69,9 +69,9 @@
                 <StackPanel Classes="form">
                     <TextBlock Classes="section" Text="Figure files"/>
                     <controls:SettingSwitch Content="Open .sky files with this app" IsChecked="{Binding OpensFiles}" IsEnabled="{Binding !ChangeCommand.IsRunning}"
-                                            Description="A double-click on a file opens its figure, and your file manager shows the figure as the picture of the file."/>
+                                            Description="A double-click opens the figure, and your file manager shows its picture."/>
                     <StackPanel Classes="form" IsVisible="{Binding NeedsSystemSettings}">
-                        <TextBlock Classes="help" Text="They open in another app at the moment, which only you can change in the settings of Windows."/>
+                        <TextBlock Classes="help" Text="At the moment they open in another app. Only you can change that, in the settings of Windows."/>
                         <WrapPanel Classes="actions">
                             <Button Classes="outlined" Content="Open Windows settings" Command="{Binding OpenSystemSettingsCommand}"/>
                         </WrapPanel>

@@ -67,47 +67,17 @@ internal sealed class FigureFileRegistration
     /// <returns>Whether there were any.</returns>
     public bool Write(string programPath, string iconPath, string? libraryPath, bool replacesOtherApp)
     {
+        IEnumerable<Entry> entries =
+        [
+            .. DescribeType(programPath, libraryPath is null ? iconPath : IconFromHandler),
+            .. libraryPath is null ? [] : DescribeHandlers(programPath, libraryPath),
+            .. replacesOtherApp || !IsTakenByOtherApp ? [new Entry(_extensionKey, null, TypeName)] : Array.Empty<Entry>(),
+        ];
+
         var hasChanged = false;
-        Set(_typeKey, null, TypeDescription);
-        Set($@"{_typeKey}\DefaultIcon", null, libraryPath is null ? iconPath : IconFromHandler);
-        Set(CommandKey, null, $"\"{programPath}\" \"%1\"");
-        Set(OpenWithKey, TypeName, string.Empty);
-        Set(CapabilitiesKey, "ApplicationName", _app.Name);
-        Set(CapabilitiesKey, "ApplicationDescription", $"Opens {SkyFile.FileExtension} files.");
-        Set($@"{CapabilitiesKey}\FileAssociations", SkyFile.FileExtension, TypeName);
-        Set(AppList, _app.PackageName, CapabilitiesKey);
-        if (replacesOtherApp || !IsTakenByOtherApp)
-            Set(_extensionKey, null, TypeName);
-        if (libraryPath is not null)
-            WriteHandlers(libraryPath);
+        foreach (var entry in entries)
+            hasChanged |= Set(entry);
         return hasChanged;
-
-        // The handlers belong to the extension instead of the type, so files that the user opens in another app show their figures as well.
-        void WriteHandlers(string path)
-        {
-            foreach (var (handler, id, name) in new[] { (IconHandler, FigureIconsId, "icons"), (ThumbnailHandler, FigureThumbnailsId, "thumbnails") })
-            {
-                Set(HandlerKey(id), null, $"{TypeDescription} {name}");
-                Set(LibraryKey(id), null, path);
-                Set(LibraryKey(id), "ThreadingModel", "Apartment");
-                Set($@"{_handlersKey}\{handler}", null, id);
-            }
-            Set(HandlerKey(FigureThumbnailsId), "Editor", programPath);
-
-            // Figures have a round frame of their own, so they need neither one from Windows nor the icon of the app in a corner.
-            Set(_typeKey, "TypeOverlay", string.Empty);
-            Set(_typeKey, "Treatment", 0);
-        }
-
-        void Set(string key, string? name, object value)
-        {
-            using var entry = _user.CreateSubKey(key);
-            if (value.Equals(entry.GetValue(name)))
-                return;
-
-            entry.SetValue(name, value);
-            hasChanged = true;
-        }
     }
 
     public void Remove()
@@ -116,11 +86,47 @@ internal sealed class FigureFileRegistration
             DeleteValue(_extensionKey, string.Empty);
         DeleteValue(OpenWithKey, TypeName);
         DeleteValue(AppList, _app.PackageName);
-        foreach (var key in new[] { _typeKey, _appKey, HandlerKey(FigureIconsId), HandlerKey(FigureThumbnailsId), $@"{_handlersKey}\{IconHandler}", $@"{_handlersKey}\{ThumbnailHandler}" })
+
+        string[] ownKeys =
+        [
+            _typeKey, _appKey, HandlerKey(FigureIconsId), HandlerKey(FigureThumbnailsId), $@"{_handlersKey}\{IconHandler}", $@"{_handlersKey}\{ThumbnailHandler}",
+        ];
+        foreach (var key in ownKeys)
             _user.DeleteSubKeyTree(key, throwOnMissingSubKey: false);
         foreach (var key in new[] { OpenWithKey, _extensionKey, _handlersKey, $@"{SharedAssociations}\{SkyFile.FileExtension}", SharedAssociations })
             DeleteIfEmpty(key);
     }
+
+    private IEnumerable<Entry> DescribeType(string programPath, string iconPath) =>
+    [
+        new(_typeKey, null, TypeDescription),
+        new($@"{_typeKey}\DefaultIcon", null, iconPath),
+        new(CommandKey, null, $"\"{programPath}\" \"%1\""),
+        new(OpenWithKey, TypeName, string.Empty),
+        new(CapabilitiesKey, "ApplicationName", _app.Name),
+        new(CapabilitiesKey, "ApplicationDescription", $"Opens {SkyFile.FileExtension} files."),
+        new($@"{CapabilitiesKey}\FileAssociations", SkyFile.FileExtension, TypeName),
+        new(AppList, _app.PackageName, CapabilitiesKey),
+    ];
+
+    // The handlers belong to the extension instead of the type, so files that the user opens in another app show their figures as well. Figures have a
+    // frame of their own, so thumbnails need neither the one that Windows can draw (Treatment) nor the icon of the app in a corner (TypeOverlay).
+    private IEnumerable<Entry> DescribeHandlers(string programPath, string libraryPath) =>
+    [
+        .. DescribeHandler(IconHandler, FigureIconsId, libraryPath),
+        .. DescribeHandler(ThumbnailHandler, FigureThumbnailsId, libraryPath),
+        new(HandlerKey(FigureThumbnailsId), "Editor", programPath),
+        new(_typeKey, "Treatment", 0),
+        new(_typeKey, "TypeOverlay", string.Empty),
+    ];
+
+    private IEnumerable<Entry> DescribeHandler(string kind, string id, string libraryPath) =>
+    [
+        new(HandlerKey(id), null, TypeDescription),
+        new(LibraryKey(id), null, libraryPath),
+        new(LibraryKey(id), "ThreadingModel", "Apartment"),
+        new($@"{_handlersKey}\{kind}", null, id),
+    ];
 
     // A program that the user has picked for the files is none that has registered itself for them, and Windows prefers it either way.
     private bool IsTakenByOtherApp
@@ -134,6 +140,16 @@ internal sealed class FigureFileRegistration
     {
         using var entry = _user.OpenSubKey(key);
         return entry?.GetValue(null) as string;
+    }
+
+    private bool Set(Entry entry)
+    {
+        using var key = _user.CreateSubKey(entry.Key);
+        if (entry.Value.Equals(key.GetValue(entry.Name)))
+            return false;
+
+        key.SetValue(entry.Name, entry.Value);
+        return true;
     }
 
     private void DeleteValue(string key, string name)
@@ -151,4 +167,9 @@ internal sealed class FigureFileRegistration
         }
         _user.DeleteSubKey(key, throwOnMissingSubKey: false);
     }
+
+    /// <param name="Key">The key in the user's part of the registry.</param>
+    /// <param name="Name">The name of the value, or <see langword="null"/> for the default one.</param>
+    /// <param name="Value">What the value should be.</param>
+    private sealed record Entry(string Key, string? Name, object Value);
 }
