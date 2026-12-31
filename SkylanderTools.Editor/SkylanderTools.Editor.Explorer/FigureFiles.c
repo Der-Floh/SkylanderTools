@@ -250,7 +250,7 @@ static HRESULT WINAPI Icon_GetIconLocation(IconSource *self, UINT request, PWSTR
     return S_OK;
 }
 
-static HRESULT WINAPI Icon_Extract(IconSource *self, PCWSTR path, UINT index, HICON *large, HICON *small, UINT sizes)
+static HRESULT WINAPI Icon_Extract(IconSource *self, PCWSTR path, UINT index, HICON *largeIcon, HICON *smallIcon, UINT sizes)
 {
     return S_FALSE;
 }
