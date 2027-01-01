@@ -146,7 +146,7 @@ public sealed class PortalSplitPanel : Panel
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        if (_resizing is { } resizing && e.Pointer == resizing.Pointer)
+        if (_resizing is { } resizing)
             EndResizing(resizing);
     }
 

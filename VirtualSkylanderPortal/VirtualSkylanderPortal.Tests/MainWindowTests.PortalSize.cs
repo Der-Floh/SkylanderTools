@@ -30,6 +30,7 @@ public sealed partial class MainWindowTests
         DragEdge(window, -108, 30);
         Assert.Equal((500, 143), (GetPortal(window).Width, GetPlaces(window)[0].Bounds.Width));
         Assert.Equal(new Vector(156, 156), Center(window, GetPlaces(window)[3]) - Center(window, GetPlaces(window)[0]));
+        Assert.Equal(GetPortal(window).Center.X, GetCenterOfPlaces(window), tolerance: 1);
         Assert.Equal((window.Width, GetPortal(window).Left), (GetPortal(window).Right, GetBounds(window, GetList(window)).Right));
         Assert.Equal(Usual with { Width = 500 }, ViewModel(window).PortalPlacement);
 
@@ -94,6 +95,7 @@ public sealed partial class MainWindowTests
 
         DragEdge(window, 30, -50);
         Assert.Equal((140, 172), (GetPlaces(window)[0].Bounds.Width, GetDistanceInRow()));
+        Assert.Equal(GetPortal(window).Center.X, GetCenterOfPlaces(window), tolerance: 1);
         Assert.Equal(height + 50, GetPortal(window).Height);
         Assert.Equal(window.GetVisualDescendants().OfType<PortalSplitPanel>().Single().Bounds.Height, GetPortal(window).Height + GetList(window).Bounds.Height);
 
@@ -169,6 +171,18 @@ public sealed partial class MainWindowTests
     });
 
     [AvaloniaFact]
+    public Task TwoClicksOnDifferentPartsOfTheEdge_AreNoDoubleClick() => RunAsync(window =>
+    {
+        SetPlacement(window, Usual with { Width = 500 });
+        var edge = Center(window, GetEdge(window));
+
+        Click(window, edge);
+        Click(window, edge + new Vector(0, 100));
+
+        Assert.Equal(500, GetPortal(window).Width);
+    });
+
+    [AvaloniaFact]
     public Task InANarrowWindow_ThePlacesStayBelowTheFigures() => RunAsync(window =>
     {
         window.Width = 420;
@@ -202,6 +216,18 @@ public sealed partial class MainWindowTests
         window.Width = 800;
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(392, GetPortal(window).Width);
+    });
+
+    [AvaloniaFact]
+    public Task OnlyTheEdge_CanBeDragged() => RunAsync(window =>
+    {
+        var emptyPart = GetPortal(window).BottomRight - new Vector(40, 40);
+
+        window.MouseDown(emptyPart, MouseButton.Left);
+        window.MouseMove(emptyPart - new Vector(50, 0), RawInputModifiers.LeftMouseButton);
+        window.MouseUp(emptyPart - new Vector(50, 0), MouseButton.Left);
+
+        Assert.Equal(Usual, ViewModel(window).PortalPlacement);
     });
 
     [AvaloniaFact]
@@ -279,6 +305,8 @@ public sealed partial class MainWindowTests
     private static Border GetEdge(MainWindow window) => window.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("portal-edge"));
 
     private static Rect GetPortal(MainWindow window) => GetBounds(window, window.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("portal-side")));
+
+    private static double GetCenterOfPlaces(MainWindow window) => GetPlaces(window).Average(place => Center(window, place).X);
 
     private static ScrollViewer GetPortalScroller(MainWindow window) => GetPlaces(window)[0].FindAncestorOfType<ScrollViewer>()!;
 
