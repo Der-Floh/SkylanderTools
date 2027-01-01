@@ -53,6 +53,7 @@ Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator.
 - **See who is inside**: traps show their villain, and Creation Crystals the name, the head and the level of their Imaginator. The search finds them as well.
 - **Combine SWAP Force figures** by picking another top or bottom.
 - **Edit figures** right there: every page of the [Editor](#skylandertools-editor) is built in.
+- **Resize the portal** by dragging its edge. If it gets too small, only its places are left, in a row below the figures, and if these get too small, the whole portal comes back. A double-click on the edge brings back the usual size.
 - **Keep the progress**: every figure has a [file of its own](#your-figure-files), which the game saves to and the Editor can open.
 - **Use your own files**: the app finds every `.sky` file in its folder, whatever its name is, and there can be several of the same figure, for example one for each player. Import and export take all figures along at once.
 

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using SkylanderTools.Common.Avalonia.Data;
+using SkylanderTools.Common.Avalonia.Data.Settings;
 using SkylanderTools.Common.Avalonia.Service.FocusServ;
 using SkylanderTools.Common.Avalonia.Service.NotificationServ;
 using SkylanderTools.Common.Avalonia.Service.SettingsServ;
@@ -73,6 +74,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>The portal the figures are placed on.</summary>
     public SkylanderPortalViewModel Portal { get; }
+
+    /// <summary>Where the portal is, and how large.</summary>
+    public PortalPlacement PortalPlacement
+    {
+        get => _settingsService.Current.Portal;
+        set => SetProperty(PortalPlacement, value, _settingsService, (service, placement) => service.Change(settings => settings.Portal = placement));
+    }
 
     public FigureEditingViewModel Editing { get; }
 

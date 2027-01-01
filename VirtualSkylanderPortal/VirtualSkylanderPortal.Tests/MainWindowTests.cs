@@ -39,7 +39,7 @@ using Xunit;
 
 namespace VirtualSkylanderPortal.Tests;
 
-public sealed class MainWindowTests
+public sealed partial class MainWindowTests
 {
     private readonly FakeVirtualPortal _portal = new();
     private readonly FakeControllerService _controller = new();

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:VirtualSkylanderPortal.Controls"
              xmlns:editor="using:SkylanderTools.Editor.Views"
              xmlns:figures="using:VirtualSkylanderPortal.Service.FigureServ"
              xmlns:m3c="using:Material3.Avalonia.Controls"
@@ -26,7 +27,7 @@
                     <m3c:NavigationRail Classes="rail wide" ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedItem}"/>
                 </Border>
                 <Panel>
-                    <DockPanel IsVisible="{Binding !IsSettingsOpen}">
+                    <controls:PortalSplitPanel Placement="{Binding PortalPlacement}" IsVisible="{Binding !IsSettingsOpen}">
                         <Border Classes="side-panel portal-side">
                             <views:SkylanderPortalView DataContext="{Binding Portal}"/>
                         </Border>
@@ -49,7 +50,10 @@
                                 </ItemsControl>
                             </DockPanel>
                         </Border>
-                    </DockPanel>
+                        <Border Classes="portal-edge" ToolTip.Tip="Drag to resize, double-click to reset">
+                            <Border/>
+                        </Border>
+                    </controls:PortalSplitPanel>
                     <Border Classes="page-area" IsVisible="{Binding IsSettingsOpen}">
                         <shared:AdaptivePanel Classes="page" NarrowWidth="540">
                             <DockPanel>
