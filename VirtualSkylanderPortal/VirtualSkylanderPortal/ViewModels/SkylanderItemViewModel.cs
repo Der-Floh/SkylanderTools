@@ -30,10 +30,10 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     public SkyObjectEntry Entry => Figure.Entry!;
 
     /// <summary>Everything that names the figure, for people who can't see its picture.</summary>
-    public string FullName => string.Join(", ", new[] { Figure.Content is null ? null : Figure.Name, Entry.DisplayName, Figure.Details }.OfType<string>().Distinct());
+    public string FullName => string.Join(", ", new[] { Figure.Content is null ? null : Figure.Name, Entry.DisplayName, Figure.Details, Figure.Level }.OfType<string>().Distinct());
 
     /// <summary>Which variant is shown, and how many others there are.</summary>
-    public string VariantHint => $"Variant: {Variants.First(variant => variant.IsShown).Label} ({Variants.Count} to choose from)";
+    public string VariantHint => $"Variant: {Variants.First(variant => variant.IsShown).Name} ({Variants.Count} to choose from)";
 
     /// <summary>Whether the shown figure is in use.</summary>
     [ObservableProperty]
@@ -62,7 +62,10 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
         Show(_chosenVariant);
     }
 
-    /// <summary>Replaces the variants after somebody else got inside one of them. The card keeps showing the same one.</summary>
+    /// <summary>Whether any of the variants was used before.</summary>
+    public bool IsUsed => Variants.Any(variant => variant.Figure.Progress is not null);
+
+    /// <summary>Replaces the variants after the file of one of them changed. The card keeps showing the same one.</summary>
     /// <param name="group">The character with its variants, among them the one that is shown.</param>
     public void Update(FigureGroup group)
     {

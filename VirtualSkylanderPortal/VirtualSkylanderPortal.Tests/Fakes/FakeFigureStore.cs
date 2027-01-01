@@ -25,14 +25,18 @@ internal sealed class FakeFigureStore(FakeVirtualPortal portal) : IVirtualFigure
     public SkyObjectEntry? Broken { get; set; }
 
     /// <summary>Changes the file of a figure like a game does while it is on the portal.</summary>
-    public void Save<TFile>(SkyObjectEntry entry, Action<TFile> change) where TFile : SkyFile
-    {
-        if (!_files.TryGetValue(GetPath(entry), out var file))
-            _files[GetPath(entry)] = file = _factory.Create((ushort)entry.Id!, (ushort)entry.VariantNumber!);
-        change((TFile)file);
-    }
+    public void Save<TFile>(SkyObjectEntry entry, Action<TFile> change) where TFile : SkyFile => change((TFile)_files[GetOrCreateFile(entry)]);
 
-    public string GetOrCreateFile(SkyObjectEntry entry) => entry == Broken ? throw new IOException("Disk full") : GetPath(entry);
+    public string GetOrCreateFile(SkyObjectEntry entry)
+    {
+        if (entry == Broken)
+            throw new IOException("Disk full");
+
+        var path = GetPath(entry);
+        if (!_files.ContainsKey(path))
+            _files[path] = _factory.Create((ushort)entry.Id!, (ushort)entry.VariantNumber!);
+        return path;
+    }
 
     public SkyFile? Read(SkyObjectEntry entry) => entry == Broken ? throw new IOException("Disk error") : _files.GetValueOrDefault(GetPath(entry))?.Clone();
 

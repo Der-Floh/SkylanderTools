@@ -590,6 +590,28 @@ public sealed class MainWindowTests
         Assert.Equal(viewModel.Variants.Select(variant => variant.ChooseCommand), items.Select(item => item.Command));
     });
 
+    [AvaloniaFact]
+    public Task VariantButton_FollowsTheFigureOnItsCard() => RunAsync(window =>
+    {
+        SelectGame(window, SkylanderGame.TrapTeam);
+
+        Assert.Equal(["Tidal Wave", "Eon's Elite"], OpenVariants("gill grunt"));
+        Assert.Equal(["Fizzy Frenzy", "Love Potion"], OpenVariants("pop fizz"));
+
+        IReadOnlyList<object?> OpenVariants(string figure)
+        {
+            ViewModel(window).Figures.Search.Text = figure;
+            Dispatcher.UIThread.RunJobs();
+            var button = Assert.Single(GetCards(window)).GetVisualDescendants().OfType<IconButton>().Single();
+            button.Flyout!.ShowAt(button);
+            Dispatcher.UIThread.RunJobs();
+            var variants = window.GetVisualDescendants().OfType<MenuItem>().Select(item => item.Header).ToList();
+            button.Flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
+            return variants;
+        }
+    });
+
     private Task RunAsync(Action<MainWindow> test)
     {
         using var services = new ServiceCollection()

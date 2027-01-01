@@ -247,8 +247,9 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 
     private void Show(PortalState? state)
     {
-        // Also for figures that are no longer there, which the game may have changed right before.
-        _contentService.Refresh(Places.SelectMany(place => place.Figure?.Chips ?? []));
+        // The files of new figures were just created, and those of figures that are no longer there may have been changed right before.
+        var newFigures = state?.Figures.Select(figure => _figureService.Describe(figure.Chips, isFromApp: false)) ?? [];
+        _contentService.Refresh([.. Places.Select(place => place.Figure).OfType<FigureItem>().Concat(newFigures).SelectMany(figure => figure.Chips).Distinct()]);
         foreach (var place in Places)
             Show(place, state?.Figures.FirstOrDefault(figure => figure.Place == place.Index));
         if (Swap is not null && Swap.Place.Figure != Swap.Figure)

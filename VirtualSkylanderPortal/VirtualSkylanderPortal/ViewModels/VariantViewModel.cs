@@ -14,7 +14,10 @@ public sealed partial class VariantViewModel(FigureItem figure, Action<VariantVi
     public FigureItem Figure => figure;
 
     /// <summary>The variant's tags, or "Base" for the plain figure.</summary>
-    public string Label { get; } = figure.Entry is { Variants.Count: > 0 } entry ? string.Join(" ", entry.Variants) : "Base";
+    public string Name { get; } = figure.Entry is { Variants.Count: > 0 } entry ? string.Join(" ", entry.Variants) : "Base";
+
+    /// <summary>The name together with the level, if the variant has one.</summary>
+    public string Label => figure.Level is null ? Name : $"{Name} · {figure.Level}";
 
     /// <summary>Whether the card shows this variant.</summary>
     [ObservableProperty]
