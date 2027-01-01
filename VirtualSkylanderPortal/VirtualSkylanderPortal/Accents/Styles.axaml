@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:VirtualSkylanderPortal.Controls"
         xmlns:m3c="using:Material3.Avalonia.Controls"
         xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
         xmlns:views="using:VirtualSkylanderPortal.Views"
@@ -62,9 +63,24 @@
         <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
     </Style>
     <Style Selector="Border.portal-side">
-        <Setter Property="DockPanel.Dock" Value="Right"/>
-        <Setter Property="Width" Value="392"/>
         <Setter Property="CornerRadius" Value="16,0,0,0"/>
+    </Style>
+    <Style Selector="Border.portal-edge">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="SizeWestEast"/>
+    </Style>
+    <Style Selector="Border.portal-edge > Border">
+        <Setter Property="Width" Value="4"/>
+        <Setter Property="Height" Value="48"/>
+        <Setter Property="CornerRadius" Value="2"/>
+        <Setter Property="Background" Value="{DynamicResource Md3OutlineBrush}"/>
+    </Style>
+    <Style Selector="Border.portal-edge:pointerover > Border">
+        <Setter Property="Background" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.resizing > Border.portal-edge > Border">
+        <Setter Property="Background" Value="{DynamicResource Md3PrimaryBrush}"/>
     </Style>
 
     <Style Selector="TextBox.search">
@@ -230,21 +246,11 @@
         <Setter Property="Margin" Value="16"/>
         <Setter Property="Spacing" Value="12"/>
     </Style>
-    <Style Selector="Panel.disc">
-        <Setter Property="Width" Value="360"/>
-        <Setter Property="Height" Value="360"/>
-    </Style>
     <Style Selector="Panel.disc > ItemsControl">
         <Setter Property="ClipToBounds" Value="False"/>
     </Style>
     <Style Selector="Panel.disc.offline > Image">
         <Setter Property="Opacity" Value="0.5"/>
-    </Style>
-    <Style Selector="UniformGrid.places">
-        <Setter Property="Columns" Value="2"/>
-        <Setter Property="ColumnSpacing" Value="10"/>
-        <Setter Property="RowSpacing" Value="10"/>
-        <Setter Property="Margin" Value="65"/>
     </Style>
     <Style Selector="Panel.place">
         <Setter Property="Background" Value="Transparent"/>
@@ -252,11 +258,16 @@
     <Style Selector="Panel.place.occupied">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
-    <Style Selector="Panel.free">
-        <Setter Property="Width" Value="86"/>
-        <Setter Property="Height" Value="86"/>
+    <Style Selector="Viewbox.place-part">
+        <Setter Property="ClipToBounds" Value="False"/>
+    </Style>
+    <Style Selector="Viewbox.place-part > Panel">
+        <Setter Property="Width" Value="110"/>
+        <Setter Property="Height" Value="110"/>
     </Style>
     <Style Selector="Panel.free > Ellipse">
+        <Setter Property="Width" Value="86"/>
+        <Setter Property="Height" Value="86"/>
         <Setter Property="Stroke" Value="{DynamicResource PortalInkColorDamp}"/>
         <Setter Property="StrokeThickness" Value="2"/>
         <Setter Property="StrokeDashArray" Value="4,3"/>
@@ -301,7 +312,6 @@
         <Setter Property="IsVisible" Value="True"/>
     </Style>
     <Style Selector="Border.tag">
-        <Setter Property="MaxWidth" Value="122"/>
         <Setter Property="Padding" Value="10,2"/>
         <Setter Property="Margin" Value="-6,0,-6,-6"/>
         <Setter Property="CornerRadius" Value="12"/>
@@ -321,6 +331,7 @@
         <Setter Property="TextAlignment" Value="Center"/>
     </Style>
     <Style Selector="Border.offline-help">
+        <Setter Property="MaxWidth" Value="600"/>
         <Setter Property="Padding" Value="16,14"/>
         <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Background" Value="{DynamicResource Md3ErrorContainerBrush}"/>
@@ -331,6 +342,41 @@
     </Style>
     <Style Selector="Border.offline-help TextBlock">
         <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style Selector="controls|PortalSplitPanel.below Panel.hint, controls|PortalSplitPanel.below StackPanel.portal-panel > DockPanel.header, controls|PortalSplitPanel.below Panel.disc > Image">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below Border.portal-side">
+        <Setter Property="CornerRadius" Value="28,28,0,0"/>
+        <Setter Property="BoxShadow" Value="{StaticResource Md3Elevation1}"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below Border.portal-edge">
+        <Setter Property="Width" Value="NaN"/>
+        <Setter Property="Height" Value="16"/>
+        <Setter Property="Cursor" Value="SizeNorthSouth"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below Border.portal-edge > Border">
+        <Setter Property="Width" Value="48"/>
+        <Setter Property="Height" Value="4"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below StackPanel.portal-panel">
+        <Setter Property="Margin" Value="16,18,16,16"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below controls|PlacesPanel">
+        <Setter Property="IsRow" Value="True"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below Viewbox.place-part > Panel">
+        <Setter Property="Width" Value="90"/>
+        <Setter Property="Height" Value="90"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below Panel.free > Ellipse">
+        <Setter Property="Width" Value="72"/>
+        <Setter Property="Height" Value="72"/>
+        <Setter Property="Stroke" Value="{DynamicResource Md3OutlineBrush}"/>
+    </Style>
+    <Style Selector="controls|PortalSplitPanel.below Panel.free > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
 
     <Style Selector="Border.status-bar.controller">
@@ -370,42 +416,12 @@
     <Style Selector="shared|AdaptivePanel.app.narrow shared|LabeledField.narrow-only, shared|AdaptivePanel.app.narrow Button.narrow-only, shared|AdaptivePanel.app.narrow m3c|IconButton.narrow-only">
         <Setter Property="IsVisible" Value="True"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Panel.hint, shared|AdaptivePanel.app.narrow StackPanel.portal-panel > DockPanel.header, shared|AdaptivePanel.app.narrow Panel.disc > Image">
-        <Setter Property="IsVisible" Value="False"/>
-    </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow TextBox.search">
         <Setter Property="(shared:TitleBarPanel.Part)" Value="Fill"/>
         <Setter Property="Width" Value="NaN"/>
     </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Border.portal-side">
-        <Setter Property="DockPanel.Dock" Value="Bottom"/>
-        <Setter Property="Width" Value="NaN"/>
-        <Setter Property="CornerRadius" Value="28,28,0,0"/>
-        <Setter Property="BoxShadow" Value="{StaticResource Md3Elevation1}"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.portal-panel">
-        <Setter Property="Margin" Value="16,14,16,16"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Panel.disc">
-        <Setter Property="Width" Value="NaN"/>
-        <Setter Property="Height" Value="90"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow UniformGrid.places">
-        <Setter Property="Columns" Value="4"/>
-        <Setter Property="Margin" Value="0"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Panel.place">
-        <Setter Property="MaxWidth" Value="90"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Panel.free">
-        <Setter Property="Width" Value="72"/>
-        <Setter Property="Height" Value="72"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Panel.free > Ellipse">
-        <Setter Property="Stroke" Value="{DynamicResource Md3OutlineBrush}"/>
-    </Style>
-    <Style Selector="shared|AdaptivePanel.app.narrow Panel.free > TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
+    <Style Selector="shared|AdaptivePanel.app.narrow controls|PortalSplitPanel">
+        <Setter Property="HasRoomBeside" Value="False"/>
     </Style>
     <Style Selector="shared|AdaptivePanel.app.narrow StackPanel.filters">
         <Setter Property="Margin" Value="12,14,12,0"/>

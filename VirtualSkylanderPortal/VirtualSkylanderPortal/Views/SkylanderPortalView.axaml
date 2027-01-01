@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:catalog="using:SkylanderTools.Common.Core.Data.Catalog"
+             xmlns:controls="using:VirtualSkylanderPortal.Controls"
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
@@ -22,16 +23,18 @@
                 <ItemsControl ItemsSource="{Binding Places}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Classes="places"/>
+                            <controls:PlacesPanel PlaceSize="{Binding $parent[controls:PortalSplitPanel].PlaceSize}"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:PortalPlaceViewModel">
                             <Panel Classes="place" Classes.occupied="{Binding IsOccupied}">
-                                <Panel Classes="free" IsVisible="{Binding !IsOccupied}">
-                                    <Ellipse/>
-                                    <TextBlock Text="{Binding Number}"/>
-                                </Panel>
+                                <Viewbox Classes="place-part" IsVisible="{Binding !IsOccupied}">
+                                    <Panel Classes="free">
+                                        <Ellipse/>
+                                        <TextBlock Text="{Binding Number}"/>
+                                    </Panel>
+                                </Viewbox>
                                 <Panel IsVisible="{Binding IsOccupied}">
                                     <Panel.ContextMenu>
                                         <ContextMenu>
@@ -42,7 +45,11 @@
                                         </ContextMenu>
                                     </Panel.ContextMenu>
                                     <shared:AssetImage Picture="{Binding Figure.Picture}"/>
-                                    <shared:AssetImage Classes="content" Picture="{Binding Figure.Content?.Picture}"/>
+                                    <Viewbox Classes="place-part">
+                                        <Panel>
+                                            <shared:AssetImage Classes="content" Picture="{Binding Figure.Content?.Picture}"/>
+                                        </Panel>
+                                    </Viewbox>
                                     <UniformGrid Rows="2" IsVisible="{Binding HasHalves}">
                                         <Button Name="TopHalf" Classes="half" Command="{Binding SwapCommand}" CommandParameter="{x:Static catalog:SwapForceHalf.Top}"
                                                 ToolTip.Tip="{Binding SwapTopLabel}" AutomationProperties.Name="{Binding SwapTopLabel}"/>

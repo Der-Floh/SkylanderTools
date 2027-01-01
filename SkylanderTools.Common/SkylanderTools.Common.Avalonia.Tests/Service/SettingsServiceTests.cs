@@ -23,6 +23,7 @@ public sealed class SettingsServiceTests
         var settings = Create();
         settings.Change(current => current.Appearance.Theme = AppTheme.Dark);
         settings.Change(current => current.Window.Placement = new WindowPlacement { X = 5, Y = 6, Width = 700, Height = 500, IsMaximized = true });
+        settings.Change(current => current.Portal = new PortalPlacement(IsBelow: true, Width: 500, PlaceSize: 120));
         await settings.FlushAsync(Token);
 
         var reloaded = Create();
@@ -30,6 +31,20 @@ public sealed class SettingsServiceTests
 
         Assert.Equal(AppTheme.Dark, reloaded.Current.Appearance.Theme);
         Assert.Equal(new WindowPlacement { X = 5, Y = 6, Width = 700, Height = 500, IsMaximized = true }, reloaded.Current.Window.Placement);
+        Assert.Equal(new PortalPlacement(IsBelow: true, Width: 500, PlaceSize: 120), reloaded.Current.Portal);
+    }
+
+    [Theory]
+    [InlineData("""{"schemaVersion":1}""", false)]
+    [InlineData("""{"schemaVersion":1,"portal":{"isBelow":true}}""", true)]
+    public async Task SettingsThatAnOlderVersionDidNotKnow_HaveTheirDefaults(string content, bool isBelow)
+    {
+        _store.Documents[SettingsRepository.StorageKey] = Encoding.UTF8.GetBytes(content);
+        var settings = Create();
+
+        await settings.LoadAsync(Token);
+
+        Assert.Equal(new PortalPlacement(isBelow, Width: 392, PlaceSize: 90), settings.Current.Portal);
     }
 
     [Fact]

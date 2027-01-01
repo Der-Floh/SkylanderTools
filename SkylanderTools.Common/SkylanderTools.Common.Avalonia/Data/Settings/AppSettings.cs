@@ -11,4 +11,5 @@ public sealed class AppSettings
     public SetupSettings Setup { get; set; } = new();
     public ControllerSettings Controller { get; set; } = new();
     public FigureSettings Figures { get; set; } = new();
+    public PortalPlacement Portal { get; set; } = new();
 }
