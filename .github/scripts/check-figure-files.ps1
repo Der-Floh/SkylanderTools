@@ -219,10 +219,11 @@ function Test-Editor {
     $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$package"
     if ((Get-ItemProperty $uninstallKey).QuietUninstallString -notmatch '^"([^"]+)"\s*(.*)$') { throw 'Unexpected quiet uninstall command.' }
     Invoke-Program $Matches[1] $Matches[2]
-    Wait-Until 'The app is gone' 60 { -not (Test-Path $uninstallKey) -and -not (Test-Path $installFolder) }
+    # The setup can't delete its own program. It leaves that to a command that only tries once, which fails while a virus scanner looks at the file.
+    Wait-Until 'The app is gone' 60 { -not (Test-Path $uninstallKey) -and -not (Get-ChildItem $installFolder -ErrorAction SilentlyContinue | Where-Object Name -ne 'Update.exe') }
     Assert-Equal 'Type of the files afterwards' $null ([WindowsShell]::GetFileType('.sky'))
     $keys = 'HKCU:\Software', 'HKCU:\Software\Classes', 'HKCU:\Software\Classes\CLSID', 'HKLM:\Software\Classes\CLSID'
-    $left = @(Get-ChildItem (Split-Path $installFolder) -Filter "$package*") +
+    $left = @(Get-ChildItem (Split-Path $installFolder) -Filter "$package*" | Where-Object FullName -ne $installFolder) +
         @(Get-ChildItem $keys -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like "$package*" -or $_.GetValue('') -eq 'Skylanders figure' })
     Assert-Equal 'Left behind' '' ($left.PSPath -join ', ')
     if ($PictureFolder) { Save-View 'Details after uninstalling' 4 }
