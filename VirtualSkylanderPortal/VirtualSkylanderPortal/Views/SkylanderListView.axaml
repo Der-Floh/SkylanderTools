@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:shared="using:SkylanderTools.Common.Avalonia.Controls"
              xmlns:sharedViews="using:SkylanderTools.Common.Avalonia.Views"
              xmlns:sharedVm="using:SkylanderTools.Common.Avalonia.ViewModels"
@@ -37,10 +38,14 @@
                 </ItemsControl>
             </ScrollViewer>
             <sharedViews:FilterChipsView DataContext="{Binding Kinds}"/>
-            <StackPanel Classes="summary">
-                <TextBlock Classes="damp" Text="{Binding Summary}"/>
-                <Button Classes="text" Content="Show all" Command="{Binding ShowAllCommand}" IsVisible="{Binding IsFiltered}"/>
-            </StackPanel>
+            <DockPanel>
+                <m3c:FilterChip DockPanel.Dock="Right" Content="Older figures" IsChecked="{Binding OlderFigures.AreShown}"
+                                IsVisible="{Binding OlderFigures, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="Figures of earlier games, which work in this one as well"/>
+                <StackPanel Classes="summary">
+                    <TextBlock Classes="damp" Text="{Binding Summary}"/>
+                    <Button Classes="text" Content="Show all" Command="{Binding ShowAllCommand}" IsVisible="{Binding IsFiltered}"/>
+                </StackPanel>
+            </DockPanel>
         </StackPanel>
 
         <Panel>

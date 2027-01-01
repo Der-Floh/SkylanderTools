@@ -84,22 +84,19 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     public void ChooseNextVariant()
         => Choose(Variants.SkipWhile(variant => !variant.IsShown).Skip(1).FirstOrDefault() ?? Variants[0]);
 
-    /// <summary>Shows a variant that has <paramref name="text"/> in one of its names, preferring the chosen one. The
+    /// <summary>Shows a variant that the search and the filters are looking for, preferring the chosen one. The
     /// chosen variant comes back once it matches again.</summary>
-    /// <param name="text">The text to search for.</param>
+    /// <param name="isWanted">Whether a figure matches.</param>
     /// <returns>Whether there is such a variant.</returns>
-    public bool Search(string text)
+    public bool ShowMatch(Func<FigureItem, bool> isWanted)
     {
-        var match = Variants.OrderByDescending(variant => variant == _chosenVariant)
-            .FirstOrDefault(variant => GetNames(variant.Figure).Any(name => name?.Contains(text, StringComparison.OrdinalIgnoreCase) == true));
+        var match = Variants.OrderByDescending(variant => variant == _chosenVariant).FirstOrDefault(variant => isWanted(variant.Figure));
         Show(match ?? _chosenVariant);
         return match is not null;
     }
 
     /// <summary>Checks again whether the shown figure is in use.</summary>
     public void UpdatePlaced() => IsPlaced = _target.Contains(Figure);
-
-    private static IEnumerable<string?> GetNames(FigureItem figure) => [figure.Entry!.DisplayName, figure.Name, figure.Details];
 
     private IReadOnlyList<VariantViewModel> CreateVariants(FigureGroup group) => [.. group.Variants.Select(variant => new VariantViewModel(variant, Choose))];
 

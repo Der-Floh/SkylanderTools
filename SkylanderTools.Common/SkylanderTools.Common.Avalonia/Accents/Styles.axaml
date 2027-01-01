@@ -426,9 +426,10 @@
         <Setter Property="Height" Value="32"/>
         <Setter Property="Margin" Value="0,0,4,0"/>
     </Style>
+    <!-- Up to three rows, so that the filters never take the place of what they filter. -->
     <Style Selector="ScrollViewer.filter-row">
         <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
-        <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="MaxHeight" Value="112"/>
     </Style>
     <Style Selector="StackPanel.summary">
         <Setter Property="Orientation" Value="Horizontal"/>
@@ -676,6 +677,7 @@
     </Style>
     <Style Selector="controls|AdaptivePanel.app.narrow ScrollViewer.filter-row">
         <Setter Property="HorizontalScrollBarVisibility" Value="Hidden"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
     </Style>
     <Style Selector="controls|AdaptivePanel.app.narrow Border.dialog">
         <Setter Property="Width" Value="NaN"/>

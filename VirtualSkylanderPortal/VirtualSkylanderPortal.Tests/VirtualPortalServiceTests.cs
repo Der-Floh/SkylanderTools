@@ -124,7 +124,7 @@ public class VirtualPortalServiceTests
     }
 
     [Fact]
-    public async Task RemoveGame_KeepsFiguresOfOtherGamesAndFromOtherFiles()
+    public async Task RemoveGames_KeepsFiguresOfOtherGamesAndFromOtherFiles()
     {
         var giant = TestCatalog.Figures.GetFigures(SkylanderGame.Giants)[0].Variants[0].Entry!;
         await _service.AddAsync(TestCatalog.SonicBoom);
@@ -133,10 +133,14 @@ public class VirtualPortalServiceTests
         _portal.Load(3, 4, 0);
         _portal.Load(FakeVirtualPortal.SlotCount - 1, 5, 0);
 
-        var state = await _service.RemoveGameAsync(SkylanderGame.SpyrosAdventure);
+        var state = await _service.RemoveGamesAsync([SkylanderGame.SpyrosAdventure]);
 
         Assert.Equal($"1:{giant.Id}/{giant.VariantNumber} 3:4/0 7:5/0", _portal.Content);
         Assert.Equal([1, 3], state.Figures.Select(figure => figure.Place));
+
+        await _service.RemoveGamesAsync([SkylanderGame.SpyrosAdventure, SkylanderGame.Giants, SkylanderGame.SwapForce]);
+
+        Assert.Equal("3:4/0 7:5/0", _portal.Content);
     }
 
     [Fact]
@@ -147,7 +151,7 @@ public class VirtualPortalServiceTests
         await Task.WhenAll(
             _service.AddAsync(TestCatalog.Whirlwind),
             _service.PlaceAsync(0, TestCatalog.SonicBoom),
-            _service.RemoveGameAsync(SkylanderGame.SpyrosAdventure),
+            _service.RemoveGamesAsync([SkylanderGame.SpyrosAdventure]),
             _service.AddAsync(TestCatalog.Warnado),
             _service.PlaceAsync(2, TestCatalog.Warnado));
 

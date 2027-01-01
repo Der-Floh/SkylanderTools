@@ -3,6 +3,7 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using SkylanderTools.Common.Avalonia.Service.SettingsServ;
 using SkylanderTools.Common.Avalonia.Service.SkyAssetServ;
 using SkylanderTools.Common.Core.Data;
 
@@ -12,13 +13,14 @@ using VirtualSkylanderPortal.Service.FigureServ;
 namespace VirtualSkylanderPortal.ViewModels;
 
 /// <summary>The figures of all games. Every game has a list of its own, which keeps its filters and its place while another one is
-/// shown. The search applies to all of them. While a half of a SWAP Force figure is swapped, there is a list of the halves to pick from instead.</summary>
+/// shown. The search and the switch for older figures apply to all of them. While a half of a SWAP Force figure is swapped, there is a list of the halves to pick from instead.</summary>
 public sealed partial class SkylanderListsViewModel : ObservableObject
 {
     private readonly IFigureService _figureService;
     private readonly IFigureContentService _contentService;
     private readonly ISkyAssetService _assetService;
     private readonly SkylanderPortalViewModel _portal;
+    private readonly OlderFiguresViewModel _olderFigures;
     private readonly Dictionary<SkylanderGame, SkylanderListViewModel> _games = [];
     private SkylanderListViewModel _currentGame;
     private string _searchBeforeSwap = string.Empty;
@@ -26,15 +28,23 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     /// <param name="figureService">Provides the figures.</param>
     /// <param name="contentService">Tells when somebody else is inside a figure.</param>
     /// <param name="assetService">Provides the symbols of the filters.</param>
+    /// <param name="settingsService">Remembers whether older figures are shown.</param>
     /// <param name="portal">The portal that figures are put on.</param>
-    public SkylanderListsViewModel(IFigureService figureService, IFigureContentService contentService, ISkyAssetService assetService, SkylanderPortalViewModel portal)
+    public SkylanderListsViewModel(
+        IFigureService figureService,
+        IFigureContentService contentService,
+        ISkyAssetService assetService,
+        ISettingsService settingsService,
+        SkylanderPortalViewModel portal)
     {
         _figureService = figureService;
         _contentService = contentService;
         _assetService = assetService;
         _portal = portal;
+        _olderFigures = new OlderFiguresViewModel(settingsService);
         _currentGame = Open(figureService.Games[0].Game);
         Current = _currentGame;
+        _olderFigures.PropertyChanged += (_, _) => OnOlderFiguresChanged();
         portal.PropertyChanged += OnPortalChanged;
         contentService.Changed += OnContentsChanged;
     }
@@ -87,7 +97,7 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
         if (Current.Swap is null)
             _searchBeforeSwap = Search.Text;
         if (_portal.Swap is { } swap)
-            Show(Add(_figureService.GetHalves(swap.Half, swap.Figure.SwapForce!), swap), search: string.Empty);
+            Show(Add(_figureService.GetHalves(swap.Half, swap.Figure.SwapForce!), swap, olderFigures: null), search: string.Empty);
         else
             Show(_currentGame, _searchBeforeSwap);
     }
@@ -95,14 +105,23 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     private void OnContentsChanged()
     {
         foreach (var (game, list) in _games)
-            list.Update(_figureService.GetFigures(game));
+            list.Update(GetFigures(game));
     }
 
-    private SkylanderListViewModel Open(SkylanderGame game) => _games[game] = Add(_figureService.GetFigures(game), _portal);
-
-    private SkylanderListViewModel Add(IReadOnlyList<FigureGroup> figures, IFigureTarget target)
+    private void OnOlderFiguresChanged()
     {
-        var list = new SkylanderListViewModel(figures, target, _assetService, Search);
+        foreach (var (game, list) in _games.Where(game => game.Value.OlderFigures is not null))
+            list.Replace(GetFigures(game));
+    }
+
+    private SkylanderListViewModel Open(SkylanderGame game)
+        => _games[game] = Add(GetFigures(game), _portal, game == _figureService.Games[0].Game ? null : _olderFigures);
+
+    private IReadOnlyList<FigureGroup> GetFigures(SkylanderGame game) => _figureService.GetFigures(game, _olderFigures.AreShown);
+
+    private SkylanderListViewModel Add(IReadOnlyList<FigureGroup> figures, IFigureTarget target, OlderFiguresViewModel? olderFigures)
+    {
+        var list = new SkylanderListViewModel(figures, target, _assetService, Search, olderFigures);
         Opened.Add(list);
         return list;
     }

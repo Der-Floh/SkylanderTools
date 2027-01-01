@@ -10,4 +10,5 @@ public sealed class AppSettings
     public UpdateSettings Update { get; set; } = new();
     public SetupSettings Setup { get; set; } = new();
     public ControllerSettings Controller { get; set; } = new();
+    public FigureSettings Figures { get; set; } = new();
 }

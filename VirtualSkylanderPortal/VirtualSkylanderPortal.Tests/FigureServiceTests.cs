@@ -4,7 +4,9 @@ using SkylanderTools.Common.Core.Data.Figures;
 using SkylanderTools.Common.Core.Extensions;
 
 using VirtualSkylanderPortal.Core;
+using VirtualSkylanderPortal.Service.FigureServ;
 using VirtualSkylanderPortal.Tests.Fakes;
+using VirtualSkylanderPortal.ViewModels;
 
 using Xunit;
 
@@ -27,6 +29,32 @@ public class FigureServiceTests
             .Select(chip => (chip.Game, chip.Id, chip.VariantNumber));
 
         Assert.Equal(expected.Order(), actual.Order());
+    }
+
+    [Fact]
+    public void WithOlder_EveryCharacterOfTheGamesSoFarHasOneCard()
+        => Assert.All(TestCatalog.Figures.Games.Select(info => info.Game), game =>
+        {
+            var groups = TestCatalog.Figures.GetFigures(game, withOlder: true);
+
+            var expected = TestCatalog.Figures.Games.Where(info => info.Game <= game).SelectMany(info => GetEntries(TestCatalog.Figures.GetFigures(info.Game)));
+            Assert.Equal(expected.Order(), GetEntries(groups).Order());
+            Assert.All(groups, group => Assert.Equal(group.Variants.Max(variant => variant.Entry!.Game), group.DefaultVariant.Entry!.Game));
+            Assert.Equal(groups.Count, groups.Select(group => (group.DefaultVariant.Name, group.DefaultVariant.Entry!.Type)).Distinct().Count());
+            Assert.All(groups.Select(group => group.Variants.Select(variant => new VariantViewModel(variant, _ => { }).Name).ToList()), names => Assert.Equal(names.Distinct(), names));
+        });
+
+    [Theory]
+    [InlineData(SkylanderGame.Giants, "Trigger Happy", "Base, Legendary, Series 2", "Series 2")]
+    [InlineData(SkylanderGame.SwapForce, "Whirlwind", "Base, Series 2, Polar, Horn Blast", "Horn Blast")]
+    [InlineData(SkylanderGame.Superchargers, "Whirlwind", "Base, Series 2, Polar, Horn Blast, Eon's Elite", "Eon's Elite")]
+    [InlineData(SkylanderGame.TrapTeam, "Terrabite", "Sidekick, Mini", null)]
+    public void WithOlder_ACharacterLooksLikeInTheLatestGame(SkylanderGame game, string name, string variants, string? expected)
+    {
+        var group = Assert.Single(TestCatalog.Figures.GetFigures(game, withOlder: true), group => group.DefaultVariant.Name == name);
+
+        Assert.Equal(variants, string.Join(", ", group.Variants.Select(variant => new VariantViewModel(variant, _ => { }).Name)));
+        Assert.Equal(expected, group.DefaultVariant.Subtitle);
     }
 
     [Fact]
@@ -183,4 +211,7 @@ public class FigureServiceTests
         Assert.Contains("9999", item.Name);
         Assert.NotEmpty(item.Picture);
     }
+
+    private static IEnumerable<(SkylanderGame? Game, int? Id, ushort? Variant)> GetEntries(IEnumerable<FigureGroup> groups)
+        => groups.SelectMany(group => group.Variants).SelectMany(variant => variant.Chips).Select(chip => (chip.Game, chip.Id, chip.VariantNumber));
 }

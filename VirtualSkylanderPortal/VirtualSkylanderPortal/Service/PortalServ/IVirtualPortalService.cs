@@ -45,7 +45,7 @@ public interface IVirtualPortalService
     /// <param name="place">The zero-based place.</param>
     Task<PortalState> RemoveAsync(int place);
 
-    /// <summary>Removes the figures of one game that the app has placed. Figures that were loaded from other files are left alone.</summary>
-    /// <param name="game">The game the figures were made for.</param>
-    Task<PortalState> RemoveGameAsync(SkylanderGame game);
+    /// <summary>Removes the figures of some games that the app has placed. Figures that were loaded from other files are left alone.</summary>
+    /// <param name="games">The games the figures were made for.</param>
+    Task<PortalState> RemoveGamesAsync(IReadOnlyCollection<SkylanderGame> games);
 }

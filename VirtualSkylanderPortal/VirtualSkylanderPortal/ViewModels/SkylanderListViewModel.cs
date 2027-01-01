@@ -29,14 +29,21 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     /// <param name="target">What the cards of the figures are for.</param>
     /// <param name="assetService">Provides the symbols of the filters.</param>
     /// <param name="search">The search that narrows the list down.</param>
-    public SkylanderListViewModel(IReadOnlyList<FigureGroup> figures, IFigureTarget target, ISkyAssetService assetService, FigureSearchViewModel search)
+    /// <param name="olderFigures">The switch for figures of earlier games, or <see langword="null"/> if there are none.</param>
+    public SkylanderListViewModel(
+        IReadOnlyList<FigureGroup> figures,
+        IFigureTarget target,
+        ISkyAssetService assetService,
+        FigureSearchViewModel search,
+        OlderFiguresViewModel? olderFigures)
     {
         _assetService = assetService;
         _target = target;
         _search = search;
         _items = [.. figures.Select(group => new SkylanderItemViewModel(group, target))];
-        Elements = CreateElementFilters();
-        Kinds = CreateKindFilters();
+        OlderFigures = olderFigures;
+        Elements = new FilterGroupViewModel(CreateElementFilters());
+        Kinds = new FilterGroupViewModel(CreateKindFilters());
         Refresh();
 
         Elements.Changed += Refresh;
@@ -51,6 +58,9 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     /// <summary>Whether this is the list that is shown.</summary>
     [ObservableProperty]
     public partial bool IsShown { get; private set; } = true;
+
+    /// <summary>The switch for figures of earlier games, or <see langword="null"/> if there are none.</summary>
+    public OlderFiguresViewModel? OlderFigures { get; }
 
     /// <summary>The filters by element.</summary>
     public FilterGroupViewModel Elements { get; }
@@ -102,6 +112,17 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
         _items = [.. figures.Select(FindOrCreateCard)];
         VisibleItems.ChangeTo(FindMatches());
         UpdateSummary();
+    }
+
+    /// <summary>Lists more or fewer figures than before. The filters and the cards that are still there stay as they are.</summary>
+    /// <param name="figures">The figures to list from now on.</param>
+    public void Replace(IReadOnlyList<FigureGroup> figures)
+    {
+        _items = [.. figures.Select(FindOrCreateCard)];
+        Elements.Tags = CreateElementFilters();
+        Kinds.Tags = CreateKindFilters();
+        if (IsShown)
+            Refresh();
     }
 
     /// <inheritdoc/>
@@ -173,20 +194,20 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
         Kinds.Clear();
     }
 
-    private FilterGroupViewModel CreateElementFilters()
-        => new([.. _items.Select(item => item.Entry.Element).OfType<SkylanderElement>().Distinct()
+    private IReadOnlyList<FilterTagViewModel> CreateElementFilters()
+        => [.. Entries.Select(entry => entry.Element).OfType<SkylanderElement>().Distinct()
             .OrderBy(element => element.ToString(), StringComparer.Ordinal)
-            .Select(element => new FilterTagViewModel(element, element.ToString(), _assetService.GetElementSymbol(element)))]);
+            .Select(element => new FilterTagViewModel(element, element.ToString(), _assetService.GetElementSymbol(element)))];
 
     // Figures without a subtype are named after their type.
-    private FilterGroupViewModel CreateKindFilters()
-        => new([.. _items.Select(item => GetKind(item.Entry)).Distinct()
+    private IReadOnlyList<FilterTagViewModel> CreateKindFilters()
+        => [.. Entries.Select(GetKind).Distinct()
             .OrderBy(kind => kind.Type)
             .ThenBy(kind => kind.SubType, StringComparer.Ordinal)
             .Select(kind => new FilterTagViewModel(
                 kind,
                 GetKindName(kind.SubType ?? kind.Type.ToString()),
-                kind.SubType is null ? _assetService.GetTypeSymbol(kind.Type) : _assetService.GetSubTypeSymbol(kind.SubType)))]);
+                kind.SubType is null ? _assetService.GetTypeSymbol(kind.Type) : _assetService.GetSubTypeSymbol(kind.SubType)))];
 
     private static (SkyObjectType Type, string? SubType) GetKind(SkyObjectEntry entry) => (entry.Type, entry.SubTypeTag);
 
@@ -214,10 +235,12 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
         UpdateSummary();
     }
 
-    private IReadOnlyList<SkylanderItemViewModel> FindMatches()
-        => [.. _items
-            .Where(item => item.Search(SearchText))
-            .Where(item => Elements.Matches(item.Entry.Element) && Kinds.Matches(GetKind(item.Entry)))];
+    private IReadOnlyList<SkylanderItemViewModel> FindMatches() => [.. _items.Where(item => item.ShowMatch(IsWanted))];
+
+    private bool IsWanted(FigureItem figure)
+        => Elements.Matches(figure.Entry!.Element)
+            && Kinds.Matches(GetKind(figure.Entry))
+            && new[] { figure.Entry.DisplayName, figure.Name, figure.Details }.Any(name => name?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) == true);
 
     private void UpdateSummary()
     {

@@ -198,12 +198,12 @@ public class SwapForcePortalTests
     }
 
     [Fact]
-    public async Task RemoveGame_RemovesBothHalves()
+    public async Task RemoveGames_RemovesBothHalves()
     {
         await AddHootLoopAsync();
         await _service.AddAsync(Bash);
 
-        await _service.RemoveGameAsync(SkylanderGame.SwapForce);
+        await _service.RemoveGamesAsync([SkylanderGame.SwapForce]);
 
         Assert.Equal("1:4/0", _portal.Content);
     }
