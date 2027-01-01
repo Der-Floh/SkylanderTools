@@ -39,7 +39,7 @@ public sealed partial class FigureEditingTests
         Perform(ControllerAction.Next, ControllerAction.MoveRight, ControllerAction.Confirm);
         Perform(ControllerAction.Edit);
         await WaitUntil(() => !Editing(window).Document.HasChanges);
-        var saved = Assert.IsType<SkylanderFile>(store.Read(TestCatalog.SonicBoom));
+        var saved = Assert.IsType<SkylanderFile>(store.Read(store.GetChips(TestCatalog.SonicBoom)[0]));
         Assert.Equal((1000u, 1000, true), (saved.Experience, saved.Gold, saved.HatEquipId != 0));
 
         Perform(ControllerAction.ExitPortalMode);
@@ -62,7 +62,7 @@ public sealed partial class FigureEditingTests
 
         Perform(ControllerAction.ExitPortalMode, ControllerAction.MoveRight, ControllerAction.Confirm);
         await WaitUntil(() => !Editing(window).IsOpen);
-        Assert.Equal(0u, Assert.IsType<SkylanderFile>(store.Read(TestCatalog.Whirlwind)).Experience);
+        Assert.Equal(0u, Assert.IsType<SkylanderFile>(store.Read(store.GetChips(TestCatalog.Whirlwind)[0])).Experience);
     }, new DialogService());
 
     [AvaloniaFact]

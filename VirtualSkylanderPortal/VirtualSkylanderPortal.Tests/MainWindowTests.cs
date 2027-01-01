@@ -479,7 +479,7 @@ public sealed class MainWindowTests
     [AvaloniaFact]
     public Task FiguresFromBeforeTheStart_StayOnTheWayToTheirGame() => RunAsync(window =>
     {
-        _ = _portal.PlaceAsync(_portal.Store.GetOrCreateFile(TestCatalog.DraftyDecanter), slot: 0);
+        _ = _portal.PlaceAsync(_portal.Store.Prepare(FakeFigureStore.GetChip(TestCatalog.DraftyDecanter)), slot: 0);
         Dispatcher.UIThread.RunJobs();
 
         foreach (var game in new[] { SkylanderGame.Giants, SkylanderGame.SwapForce, SkylanderGame.Giants, SkylanderGame.TrapTeam })
@@ -672,6 +672,7 @@ public sealed class MainWindowTests
         using var services = new ServiceCollection()
             .AddCommonAvaloniaServices()
             .AddVirtualPortalServices()
+            .AddSingleton(TestCatalog.Repository)
             .AddSingleton<IAppDataStore, MemoryAppDataStore>()
             .AddSingleton(_pictures)
             .AddSingleton<IVirtualFigureStore>(_portal.Store)

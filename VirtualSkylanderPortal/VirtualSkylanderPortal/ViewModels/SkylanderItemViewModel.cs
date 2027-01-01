@@ -11,6 +11,7 @@ namespace VirtualSkylanderPortal.ViewModels;
 public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSource
 {
     private readonly IFigureTarget _target;
+    private readonly FigureCopiesViewModel? _copies;
     private VariantViewModel _chosenVariant;
 
     /// <summary>The variants to choose from.</summary>
@@ -23,14 +24,15 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
 
     /// <summary>The figure that the card shows.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Entry), nameof(FullName), nameof(VariantHint))]
+    [NotifyPropertyChangedFor(nameof(Entry), nameof(FullName), nameof(VariantHint), nameof(CanAdd))]
+    [NotifyCanExecuteChangedFor(nameof(AddAnotherCommand))]
     public partial FigureItem Figure { get; private set; }
 
     /// <summary>The catalog entry of the figure that the card shows.</summary>
     public SkyObjectEntry Entry => Figure.Entry!;
 
     /// <summary>Everything that names the figure, for people who can't see its picture.</summary>
-    public string FullName => string.Join(", ", new[] { Figure.Content is null ? null : Figure.Name, Entry.DisplayName, Figure.Details, Figure.Level }.OfType<string>().Distinct());
+    public string FullName => FigureItem.Join(", ", new[] { Figure.Content is null ? null : Figure.Name, FigureItem.Join(" ", Entry.DisplayName, Figure.Label), Figure.Details, Figure.Level }.Distinct())!;
 
     /// <summary>Which variant is shown, and how many others there are.</summary>
     public string VariantHint => $"Variant: {Variants.First(variant => variant.IsShown).Name} ({Variants.Count} to choose from)";
@@ -44,6 +46,14 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
 
     public bool CanEdit => _target.CanEditFigures;
 
+    /// <summary>Whether there can be another figure of the same kind. Items store nothing, so it would be no different.</summary>
+    public bool CanAdd => _copies is not null && Entry is not ItemEntry;
+
+    /// <summary>Whether there is another figure of the same kind, which is still there afterwards.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    public partial bool CanDelete { get; private set; }
+
     FigureItem? IFigureSource.Figure => _target.CanDragFigures ? Figure : null;
 
     /// <summary>Whether the card is selected with a controller.</summary>
@@ -53,9 +63,11 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     /// <summary>Creates the card.</summary>
     /// <param name="group">The character with its variants.</param>
     /// <param name="target">What the card is for.</param>
-    public SkylanderItemViewModel(FigureGroup group, IFigureTarget target)
+    /// <param name="copies">Creates and deletes figures of the same kind, or <see langword="null"/> if the card isn't for that.</param>
+    public SkylanderItemViewModel(FigureGroup group, IFigureTarget target, FigureCopiesViewModel? copies)
     {
         _target = target;
+        _copies = copies;
         Variants = CreateVariants(group);
         _chosenVariant = Variants.Single(variant => variant.Figure == group.DefaultVariant);
         Figure = group.DefaultVariant;
@@ -69,13 +81,14 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
     /// <param name="group">The character with its variants, among them the one that is shown.</param>
     public void Update(FigureGroup group)
     {
+        UpdateCanDelete();
         if (group.Variants.SequenceEqual(Variants.Select(variant => variant.Figure)))
             return;
 
         var variants = CreateVariants(group);
-        var shown = variants.Single(variant => variant.Figure.Entry == Entry);
+        var shown = variants.Single(variant => variant.Figure.Chip == Figure.Chip);
         shown.IsShown = true;
-        _chosenVariant = variants.FirstOrDefault(variant => variant.Figure.Entry == _chosenVariant.Figure.Entry) ?? shown;
+        _chosenVariant = variants.FirstOrDefault(variant => variant.Figure.Chip == _chosenVariant.Figure.Chip) ?? shown;
         Variants = variants;
         Show(shown);
     }
@@ -112,7 +125,10 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
             variant.IsShown = variant == shown;
         Figure = shown.Figure;
         UpdatePlaced();
+        UpdateCanDelete();
     }
+
+    private void UpdateCanDelete() => CanDelete = _copies?.HasOthers(Figure) == true;
 
     // The portal works through its requests one after another, so a quick second click only has to wait its turn.
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -120,4 +136,29 @@ public sealed partial class SkylanderItemViewModel : ObservableObject, IFigureSo
 
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private void Edit() => _target.Edit(Figure);
+
+    [RelayCommand(CanExecute = nameof(CanAdd))]
+    private async Task AddAnother()
+    {
+        if (await _copies!.AddAsync(Figure) is not { } chip)
+            return;
+
+        if (Variants.FirstOrDefault(variant => variant.Figure.Chip == chip) is { } variant)
+            Choose(variant);
+        else
+            _copies.TellAbout(chip);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private async Task Delete()
+    {
+        var figure = Figure;
+        if (!await _copies!.ConfirmDeletionAsync(figure))
+            return;
+
+        var others = Variants.Where(variant => variant.Figure.Chip != figure.Chip).ToList();
+        if (others.FirstOrDefault(variant => variant.Figure.Entry == figure.Entry) is { } other)
+            Choose(other);
+        await _copies.DeleteAsync(figure, [.. figure.Chips.Except(others.SelectMany(variant => variant.Figure.Chips))]);
+    }
 }

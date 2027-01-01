@@ -2,10 +2,12 @@ using SkylanderTools.Common.Core.Data.Catalog;
 using SkylanderTools.Common.Core.Data.Figures;
 
 using VirtualSkylanderPortal.Service.FigureContentServ;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
 using VirtualSkylanderPortal.Tests.Fakes;
 
 using Xunit;
 
+using static VirtualSkylanderPortal.Tests.Fakes.FakeFigureStore;
 using static VirtualSkylanderPortal.Tests.TestCatalog;
 
 namespace VirtualSkylanderPortal.Tests;
@@ -27,7 +29,7 @@ public sealed class FigureContentServiceTests
     {
         _store.Save<TrapFile>(DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
 
-        Assert.Equal(new FigureProgress(new FigureContent("The Gulper", "Villain 9")), _contents.Get(DraftyDecanter));
+        Assert.Equal(new FigureProgress(new FigureContent("The Gulper", "Villain 9")), Get(DraftyDecanter));
     }
 
     [Fact]
@@ -39,7 +41,7 @@ public sealed class FigureContentServiceTests
             crystal.Appearance[CyosField.Head] = 68;
         });
 
-        Assert.Equal(new FigureProgress(new FigureContent("Stormfeather", "Head 68", "Air · Level 15")), _contents.Get(AirCrystalAngel));
+        Assert.Equal(new FigureProgress(new FigureContent("Stormfeather", "Head 68", "Air · Level 15")), Get(AirCrystalAngel));
     }
 
     [Theory]
@@ -59,7 +61,7 @@ public sealed class FigureContentServiceTests
         _store.Save<SkylanderFile>(HootLoopTop, top => top.Experience = SkylanderLevels.GetExperience(12));
         _store.Save<VehicleFile>(HotStreak, vehicle => vehicle.Experience = 0);
 
-        Assert.Equal([new FigureProgress(Level: 7), new FigureProgress(Level: 12), new FigureProgress(Level: 1)], new[] { Bash, HootLoopTop, HotStreak }.Select(_contents.Get));
+        Assert.Equal([new FigureProgress(Level: 7), new FigureProgress(Level: 12), new FigureProgress(Level: 1)], new[] { Bash, HootLoopTop, HotStreak }.Select(Get));
     }
 
     [Fact]
@@ -70,53 +72,94 @@ public sealed class FigureContentServiceTests
         _store.Save<SkylanderFile>(HootLoopBottom, bottom => bottom.Experience = SkylanderLevels.GetExperience(12));
         _store.Save<ItemFile>(AnvilRain, _ => { });
 
-        Assert.All([DraftyDecanter, AirCrystalAngel, HootLoopBottom, AnvilRain], entry => Assert.Equal(new FigureProgress(), _contents.Get(entry)));
+        Assert.All([DraftyDecanter, AirCrystalAngel, HootLoopBottom, AnvilRain], entry => Assert.Equal(new FigureProgress(), Get(entry)));
     }
 
     [Fact]
     public void AFigureThatWasNeverUsed_HasNoProgress()
     {
-        Assert.All([DraftyDecanter, AirCrystalLantern, Bash, AnvilRain], entry => Assert.Null(_contents.Get(entry)));
+        Assert.All([DraftyDecanter, AirCrystalLantern, Bash, AnvilRain], entry => Assert.Null(Get(entry)));
 
-        _store.GetOrCreateFile(Bash);
-        _contents.Refresh([Bash]);
+        _store.Prepare(GetChip(Bash));
+        _contents.Refresh([GetChip(Bash)]);
 
-        Assert.Equal((new FigureProgress(Level: 1), 1), (_contents.Get(Bash), _changes));
+        Assert.Equal((new FigureProgress(Level: 1), 1), (Get(Bash), _changes));
     }
 
     [Fact]
     public void Refresh_TellsWhenSomebodyElseIsInside()
     {
-        SkyObjectEntry[] entries = [DraftyDecanter, AirCrystalAngel, Bash];
-        Assert.All(entries, entry => Assert.NotNull(_store.GetOrCreateFile(entry)));
-        Assert.All(entries, entry => Assert.Null(GetContent(entry)));
-        _contents.Refresh(entries);
+        FigureChip[] chips = [GetChip(DraftyDecanter), GetChip(AirCrystalAngel), GetChip(Bash)];
+        Assert.All(chips, chip => Assert.NotNull(_store.Prepare(chip)));
+        Assert.All(chips, chip => Assert.Null(GetContent(chip.Entry)));
+        _contents.Refresh(chips);
         Assert.Equal(0, _changes);
 
         _store.Save<TrapFile>(DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
         _store.Save<CreationCrystalFile>(AirCrystalAngel, crystal => crystal.Nickname = "Stormfeather");
         Assert.Null(GetContent(DraftyDecanter));
-        _contents.Refresh(entries);
+        _contents.Refresh(chips);
         Assert.Equal(("The Gulper", "Stormfeather", 1), (GetContent(DraftyDecanter)?.Name, GetContent(AirCrystalAngel)?.Name, _changes));
 
         _store.Save<TrapFile>(DraftyDecanter, trap => trap.ActiveVillain.Hat = 5);
-        _contents.Refresh(entries);
+        _contents.Refresh(chips);
         Assert.Equal(1, _changes);
+    }
+
+    [Fact]
+    public async Task RefreshAsync_FindsWhateverHasChanged()
+    {
+        Assert.Null(Get(Bash));
+        await _contents.RefreshAsync();
+        Assert.Equal(0, _changes);
+
+        _store.Save<SkylanderFile>(Bash, bash => (bash.Nickname, bash.Experience) = (" Bashful ", SkylanderLevels.GetExperience(4)));
+        await _contents.RefreshAsync();
+        Assert.Equal((new FigureProgress(Level: 4, Nickname: "Bashful"), 1), (Get(Bash), _changes));
+
+        await _contents.RefreshAsync();
+        Assert.Equal(1, _changes);
+
+        _store.Delete(GetChip(Bash));
+        await _contents.RefreshAsync();
+        Assert.Equal((null, 2), (Get(Bash), _changes));
+    }
+
+    [Fact]
+    public async Task RefreshAsync_WorksAgainAfterAFailure()
+    {
+        Assert.Null(Get(Bash));
+        _store.Save<SkylanderFile>(Bash, _ => { });
+        _contents.Changed += FailOnce;
+        await Assert.ThrowsAsync<InvalidOperationException>(_contents.RefreshAsync);
+
+        _store.Delete(GetChip(Bash));
+        await _contents.RefreshAsync();
+
+        Assert.Null(Get(Bash));
+
+        void FailOnce()
+        {
+            _contents.Changed -= FailOnce;
+            throw new InvalidOperationException("A view failed.");
+        }
     }
 
     [Fact]
     public void AFileThatCantBeRead_ChangesNothing()
     {
         _store.Save<TrapFile>(DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
-        Assert.NotNull(_contents.Get(DraftyDecanter));
+        Assert.NotNull(Get(DraftyDecanter));
 
         _store.Broken = DraftyDecanter;
-        _contents.Refresh([DraftyDecanter]);
+        _contents.Refresh([GetChip(DraftyDecanter)]);
         Assert.Equal(("The Gulper", 0), (GetContent(DraftyDecanter)?.Name, _changes));
 
         _store.Broken = AirCrystalAngel;
-        Assert.Null(_contents.Get(AirCrystalAngel));
+        Assert.Null(Get(AirCrystalAngel));
     }
 
-    private FigureContent? GetContent(SkyObjectEntry entry) => _contents.Get(entry)?.Content;
+    private FigureProgress? Get(SkyObjectEntry entry) => _contents.Get(GetChip(entry));
+
+    private FigureContent? GetContent(SkyObjectEntry entry) => Get(entry)?.Content;
 }

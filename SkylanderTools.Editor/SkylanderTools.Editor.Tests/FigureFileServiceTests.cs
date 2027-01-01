@@ -38,6 +38,8 @@ public sealed class FigureFileServiceTests : IDisposable, IStorageService
         return Task.FromResult(_pickedFile);
     }
 
+    Task<string?> IStorageService.PickFolderAsync(string title) => throw new NotSupportedException();
+
     Task<IStorageFile?> IStorageService.GetFileAsync(string path) => Task.FromResult<IStorageFile?>(null);
 
     Task<string> IStorageService.GetDownloadsFolderAsync() => Task.FromResult(_folder);

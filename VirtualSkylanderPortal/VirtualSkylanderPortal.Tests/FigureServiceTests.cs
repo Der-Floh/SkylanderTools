@@ -5,6 +5,8 @@ using SkylanderTools.Common.Core.Extensions;
 
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.FigureServ;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
+using VirtualSkylanderPortal.Service.PortalServ;
 using VirtualSkylanderPortal.Tests.Fakes;
 using VirtualSkylanderPortal.ViewModels;
 
@@ -26,7 +28,7 @@ public class FigureServiceTests
             .SelectMany(game => TestCatalog.Figures.GetFigures(game.Game))
             .SelectMany(group => group.Variants)
             .SelectMany(variant => variant.Chips)
-            .Select(chip => (chip.Game, chip.Id, chip.VariantNumber));
+            .Select(chip => (chip.Entry.Game, chip.Entry.Id, chip.Entry.VariantNumber));
 
         Assert.Equal(expected.Order(), actual.Order());
     }
@@ -99,15 +101,15 @@ public class FigureServiceTests
         var store = new FakeVirtualPortal().Store;
         store.Save<SkylanderFile>(TestCatalog.HootLoopTop, top => top.Experience = SkylanderLevels.GetExperience(12));
         store.Save<SkylanderFile>(TestCatalog.FreeRangerBottom, bottom => bottom.Experience = SkylanderLevels.GetExperience(5));
-        var figures = TestCatalog.CreateFigures(TestCatalog.CreateContents(store));
+        var figures = TestCatalog.CreateFigures(store);
 
         var whole = figures.GetFigures(SkylanderGame.SwapForce).Select(group => group.DefaultVariant).ToDictionary(figure => figure.Name);
         Assert.Equal(("Level 12", null), (whole["Hoot Loop"].Subtitle, whole["Free Ranger"].Progress));
 
-        var hootRanger = figures.Describe(TestCatalog.Load(TestCatalog.HootLoopTop, TestCatalog.FreeRangerBottom), isFromApp: true);
+        var hootRanger = figures.Describe(TestCatalog.Place(FakeFigureStore.GetChip(TestCatalog.HootLoopTop), FakeFigureStore.GetChip(TestCatalog.FreeRangerBottom)));
         Assert.Null(hootRanger.Progress);
-        Assert.Equal("Level 12", figures.GetHalves(SwapForceHalf.Top, hootRanger.SwapForce!).Single(group => group.DefaultVariant.Name == "Hoot Ranger").DefaultVariant.Subtitle);
-        Assert.Equal("Spin", figures.GetHalves(SwapForceHalf.Bottom, hootRanger.SwapForce!).Single(group => group.DefaultVariant.Name == "Hoot Ranger").DefaultVariant.Subtitle);
+        Assert.Equal("Level 12", figures.GetHalves(SwapForceHalf.Top, hootRanger).Single(group => group.DefaultVariant.Name == "Hoot Ranger").DefaultVariant.Subtitle);
+        Assert.Equal("Spin", figures.GetHalves(SwapForceHalf.Bottom, hootRanger).Single(group => group.DefaultVariant.Name == "Hoot Ranger").DefaultVariant.Subtitle);
     }
 
     [Theory]
@@ -127,7 +129,7 @@ public class FigureServiceTests
         var store = new FakeVirtualPortal().Store;
         store.Save<CreationCrystalFile>(TestCatalog.AirCrystalLantern, crystal => crystal.Nickname = "Air Creation Crystal");
 
-        var groups = TestCatalog.CreateFigures(TestCatalog.CreateContents(store)).GetFigures(SkylanderGame.Imaginators);
+        var groups = TestCatalog.CreateFigures(store).GetFigures(SkylanderGame.Imaginators);
 
         var air = groups.Where(group => group.DefaultVariant.Entry is CreationCrystalEntry { Element: SkylanderElement.Air }).ToList();
         Assert.Equal(["Air Creation Crystal", "Air Creation Crystal"], air.Select(group => group.DefaultVariant.Name));
@@ -141,15 +143,74 @@ public class FigureServiceTests
     {
         var store = new FakeVirtualPortal().Store;
         store.Save<TrapFile>(TestCatalog.DraftyDecanter, trap => trap.ActiveVillain.VillainId = 9);
-        var figures = TestCatalog.CreateFigures(TestCatalog.CreateContents(store));
+        var figures = TestCatalog.CreateFigures(store);
 
         var details = figures.GetFigures(SkylanderGame.TrapTeam).Where(group => group.DefaultVariant.Entry is TrapEntry).ToDictionary(group => group.DefaultVariant.Name, group => group.DefaultVariant.Details);
         Assert.Equal("The Gulper", details["Drafty Decanter"]);
         Assert.All(details.Where(trap => trap.Key != "Drafty Decanter"), trap => Assert.Equal("Empty", trap.Value));
 
-        var trap = TestCatalog.Load(TestCatalog.DraftyDecanter);
-        Assert.Equal(("The Gulper", "The Gulper"), (figures.Describe(trap, isFromApp: true).Details, figures.Describe(trap, isFromApp: true).Content?.Name));
-        Assert.Equal((null, null), (figures.Describe(trap, isFromApp: false).Details, figures.Describe(trap, isFromApp: false).Content));
+        var trap = TestCatalog.Place(FakeFigureStore.GetChip(TestCatalog.DraftyDecanter));
+        Assert.Equal(("The Gulper", "The Gulper"), (figures.Describe(trap).Details, figures.Describe(trap).Content?.Name));
+        var foreignTrap = TestCatalog.Place(new FigureChip(TestCatalog.DraftyDecanter, File: null));
+        Assert.Equal((null, null), (figures.Describe(foreignTrap).Details, figures.Describe(foreignTrap).Content));
+    }
+
+    [Theory]
+    [InlineData("Bash:Sparky, Bash (2):, Bash (L):Bolt", "(Sparky), (2), (L)")]
+    [InlineData("Bash:Sparky, Bash (2):Sparky", ", (2)")]
+    [InlineData("Bash:, Bash (2):Bolt, Bash (3):", ", (Bolt), (3)")]
+    [InlineData("./Anna/Bash:, ./Ben/Bash:, ./Bash:", "(Anna), (Ben), ")]
+    [InlineData("Bash (L):Sparky", "")]
+    public void SeveralFiles_CanBeToldApart(string files, string labels)
+    {
+        var store = new FakeVirtualPortal().Store;
+        foreach (var file in files.Split(", ").Select(file => file.Split(':')))
+            store.Save<SkylanderFile>(new FigureChip(TestCatalog.Bash, $"{file[0]}.sky"), bash => bash.Nickname = file[1]);
+
+        var bash = Assert.Single(TestCatalog.CreateFigures(store).GetFigures(SkylanderGame.SpyrosAdventure), group => group.DefaultVariant.Name == "Bash");
+
+        Assert.Equal(labels.Split(", ").Order(), bash.Variants.Select(variant => variant.Label ?? string.Empty).Order());
+    }
+
+    [Fact]
+    public void TheHalvesOfAFigure_BelongTogetherByTheirNumber()
+    {
+        var store = new FakeVirtualPortal().Store;
+        var second = store.Add(TestCatalog.HootLoopTop, TestCatalog.HootLoopBottom);
+        var thirdTop = Assert.Single(store.Add(TestCatalog.HootLoopTop));
+
+        var hootLoop = Assert.Single(TestCatalog.CreateFigures(store).GetFigures(SkylanderGame.SwapForce), group => group.DefaultVariant.Name == "Hoot Loop");
+
+        var figures = hootLoop.Variants.Where(variant => variant.Entry == TestCatalog.HootLoopTop).Select(variant => variant.Chips).ToList();
+        var (firstTop, firstBottom) = (FakeFigureStore.GetChip(TestCatalog.HootLoopTop), FakeFigureStore.GetChip(TestCatalog.HootLoopBottom));
+        Assert.Equal([[firstTop, firstBottom], second, [thirdTop, firstBottom]], figures);
+    }
+
+    [Fact]
+    public void EveryImaginator_HasItsOwnCard_EvenInCrystalsOfTheSameKind()
+    {
+        var store = new FakeVirtualPortal().Store;
+        store.Save<CreationCrystalFile>(TestCatalog.AirCrystalLantern, crystal => crystal.Nickname = "Nimbus");
+        store.Save<CreationCrystalFile>(Assert.Single(store.Add(TestCatalog.AirCrystalLantern)), crystal => crystal.Nickname = "Breeze");
+
+        var names = TestCatalog.CreateFigures(store).GetFigures(SkylanderGame.Imaginators).Where(group => group.DefaultVariant.Entry!.Element == SkylanderElement.Air && group.DefaultVariant.Entry is CreationCrystalEntry);
+
+        Assert.Equal(["Nimbus", "Breeze", "Air Creation Crystal"], names.Select(group => group.DefaultVariant.Name));
+    }
+
+    [Fact]
+    public void RareFigures_AreListedOnceThereIsAFile()
+    {
+        var store = new FakeVirtualPortal().Store;
+        var figures = TestCatalog.CreateFigures(store);
+        Assert.DoesNotContain(TestCatalog.StoneWhirlwind, GetVariants());
+
+        store.Prepare(FakeFigureStore.GetChip(TestCatalog.StoneWhirlwind));
+
+        Assert.Contains(TestCatalog.StoneWhirlwind, GetVariants());
+        Assert.Equal(["Series 2", "Stone", "Polar"], figures.GetFigures(SkylanderGame.Giants).Single(group => group.DefaultVariant.Name == "Whirlwind").Variants.Select(variant => variant.Version));
+
+        IEnumerable<SkyObjectEntry?> GetVariants() => figures.GetFigures(SkylanderGame.Giants).SelectMany(group => group.Variants).Select(variant => variant.Entry);
     }
 
     [Fact]
@@ -169,7 +230,7 @@ public class FigureServiceTests
     [Fact]
     public void GetHalves_LookLikeTheFigureThatComesOut()
     {
-        var hootRanger = TestCatalog.Describe(TestCatalog.HootLoopTop, TestCatalog.FreeRangerBottom).SwapForce!;
+        var hootRanger = TestCatalog.Describe(TestCatalog.HootLoopTop, TestCatalog.FreeRangerBottom);
 
         var tops = TestCatalog.Figures.GetHalves(SwapForceHalf.Top, hootRanger);
         var bottoms = TestCatalog.Figures.GetHalves(SwapForceHalf.Bottom, hootRanger);
@@ -205,7 +266,7 @@ public class FigureServiceTests
     [Fact]
     public void Describe_NamesAnUnknownFigureByItsId()
     {
-        var item = TestCatalog.Figures.Describe([new LoadedFigure(0, 9999, 0)], isFromApp: true);
+        var item = TestCatalog.Figures.Describe(new PlacedFigure(0, [new PlacedChip(new LoadedFigure(0, 9999, 0), Chip: null)]));
 
         Assert.Null(item.Entry);
         Assert.Contains("9999", item.Name);
@@ -213,5 +274,5 @@ public class FigureServiceTests
     }
 
     private static IEnumerable<(SkylanderGame? Game, int? Id, ushort? Variant)> GetEntries(IEnumerable<FigureGroup> groups)
-        => groups.SelectMany(group => group.Variants).SelectMany(variant => variant.Chips).Select(chip => (chip.Game, chip.Id, chip.VariantNumber));
+        => groups.SelectMany(group => group.Variants).SelectMany(variant => variant.Chips).Select(chip => (chip.Entry.Game, chip.Entry.Id, chip.Entry.VariantNumber));
 }

@@ -15,11 +15,7 @@ namespace SkylanderTools.Common.Edit.Service.SkyFileSerializer;
 public sealed class SkyFileSerializer(ISkylanderRepository repository) : ISkyFileSerializer
 {
     /// <inheritdoc/>
-    public SkyObjectEntry? Identify(byte[] data)
-    {
-        var characterId = SkyFileHeader.ReadCharacterId(data);
-        return repository.FindEntry(characterId, SkyFileHeader.ReadVariant(data)) ?? repository.FindEntry(characterId);
-    }
+    public SkyObjectEntry? Identify(byte[] data) => repository.Identify(SkyFileHeader.ReadCharacterId(data), SkyFileHeader.ReadVariant(data));
 
     /// <inheritdoc/>
     public SkyFile Deserialize(byte[] data)

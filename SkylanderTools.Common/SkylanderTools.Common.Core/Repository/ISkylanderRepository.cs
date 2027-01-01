@@ -17,6 +17,12 @@ public interface ISkylanderRepository
     /// <returns>The matching entry, or <see langword="null"/> if none is found.</returns>
     SkyObjectEntry? FindEntry(ushort characterId, ushort? variant = null);
 
+    /// <summary>Tells what a figure is by the numbers it stores. A variant that the catalog doesn't know counts as the one with the lowest id.</summary>
+    /// <param name="characterId">The physical NFC character id.</param>
+    /// <param name="variant">The variant id.</param>
+    /// <returns>The matching entry, or <see langword="null"/> if the character is unknown.</returns>
+    SkyObjectEntry? Identify(ushort characterId, ushort variant);
+
     /// <summary>Gets every wearable hat, optionally capped to a release.</summary>
     /// <param name="upToGame">If set, only hats from this game and earlier are returned.</param>
     IReadOnlyList<SkyHatEntry> GetHats(SkylanderGame? upToGame = null);

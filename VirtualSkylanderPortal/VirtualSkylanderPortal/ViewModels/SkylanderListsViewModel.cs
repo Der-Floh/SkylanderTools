@@ -20,27 +20,31 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     private readonly IFigureContentService _contentService;
     private readonly ISkyAssetService _assetService;
     private readonly SkylanderPortalViewModel _portal;
+    private readonly FigureCopiesViewModel _copies;
     private readonly OlderFiguresViewModel _olderFigures;
     private readonly Dictionary<SkylanderGame, SkylanderListViewModel> _games = [];
     private SkylanderListViewModel _currentGame;
     private string _searchBeforeSwap = string.Empty;
 
     /// <param name="figureService">Provides the figures.</param>
-    /// <param name="contentService">Tells when somebody else is inside a figure.</param>
+    /// <param name="contentService">Tells when the files of the figures have changed.</param>
     /// <param name="assetService">Provides the symbols of the filters.</param>
     /// <param name="settingsService">Remembers whether older figures are shown.</param>
     /// <param name="portal">The portal that figures are put on.</param>
+    /// <param name="copies">Creates and deletes figures of the same kind.</param>
     public SkylanderListsViewModel(
         IFigureService figureService,
         IFigureContentService contentService,
         ISkyAssetService assetService,
         ISettingsService settingsService,
-        SkylanderPortalViewModel portal)
+        SkylanderPortalViewModel portal,
+        FigureCopiesViewModel copies)
     {
         _figureService = figureService;
         _contentService = contentService;
         _assetService = assetService;
         _portal = portal;
+        _copies = copies;
         _olderFigures = new OlderFiguresViewModel(settingsService);
         _currentGame = Open(figureService.Games[0].Game);
         Current = _currentGame;
@@ -63,11 +67,12 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     {
         _portal.CancelSwapCommand.Execute(null);
         _currentGame = _games.GetValueOrDefault(game) ?? Open(game);
-
-        // Other programs, such as the Editor, can change the files as well.
-        _contentService.Refresh(_currentGame.Entries);
         Show(_currentGame, Search.Text);
+        _ = RefreshAsync();
     }
+
+    /// <summary>Looks at the files again, which other programs such as the Editor can change as well.</summary>
+    public Task RefreshAsync() => _contentService.RefreshAsync();
 
     private void Show(SkylanderListViewModel list, string search)
     {
@@ -97,7 +102,7 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
         if (Current.Swap is null)
             _searchBeforeSwap = Search.Text;
         if (_portal.Swap is { } swap)
-            Show(Add(_figureService.GetHalves(swap.Half, swap.Figure.SwapForce!), swap, olderFigures: null), search: string.Empty);
+            Show(Add(_figureService.GetHalves(swap.Half, swap.Figure), swap), search: string.Empty);
         else
             Show(_currentGame, _searchBeforeSwap);
     }
@@ -115,13 +120,13 @@ public sealed partial class SkylanderListsViewModel : ObservableObject
     }
 
     private SkylanderListViewModel Open(SkylanderGame game)
-        => _games[game] = Add(GetFigures(game), _portal, game == _figureService.Games[0].Game ? null : _olderFigures);
+        => _games[game] = Add(GetFigures(game), _portal, game == _figureService.Games[0].Game ? null : _olderFigures, _copies);
 
     private IReadOnlyList<FigureGroup> GetFigures(SkylanderGame game) => _figureService.GetFigures(game, _olderFigures.AreShown);
 
-    private SkylanderListViewModel Add(IReadOnlyList<FigureGroup> figures, IFigureTarget target, OlderFiguresViewModel? olderFigures)
+    private SkylanderListViewModel Add(IReadOnlyList<FigureGroup> figures, IFigureTarget target, OlderFiguresViewModel? olderFigures = null, FigureCopiesViewModel? copies = null)
     {
-        var list = new SkylanderListViewModel(figures, target, _assetService, Search, olderFigures);
+        var list = new SkylanderListViewModel(figures, target, _assetService, Search, olderFigures, copies);
         Opened.Add(list);
         return list;
     }

@@ -51,6 +51,8 @@
                 </StackPanel>
             </Border>
 
+            <ItemsControl ItemsSource="{Binding Sections}" IsVisible="{Binding !!Sections.Count}"/>
+
             <Border Classes="card" IsVisible="{Binding HasController}">
                 <StackPanel Classes="form">
                     <TextBlock Classes="section" Text="Controller"/>

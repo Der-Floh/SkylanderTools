@@ -52,11 +52,12 @@ internal static class SkyFileHeader
     /// the save data itself when the figure is first placed on a portal.</summary>
     /// <param name="characterId">The figure's character id.</param>
     /// <param name="variant">The figure's variant id.</param>
-    public static byte[] BuildBlankDump(ushort characterId, ushort variant)
+    /// <param name="serialNumber">The figure's serial number, or <see langword="null"/> for the one that RPCS3 gives it.</param>
+    public static byte[] BuildBlankDump(ushort characterId, ushort variant, ushort? serialNumber = null)
     {
         var data = new byte[SkyFile.FileSize];
         // Games ignore a figure without a serial number. RPCS3 derives it from the identity the same way.
-        WriteUInt16(data, SerialNumberOffset, (ushort)((characterId | variant) + 1));
+        WriteUInt16(data, SerialNumberOffset, serialNumber ?? (ushort)((characterId | variant) + 1));
         WriteIdentity(data, characterId, variant);
         WriteAccessBits(data);
         return data;

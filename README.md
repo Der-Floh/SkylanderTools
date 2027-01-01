@@ -44,7 +44,7 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1430", TAG+="uaccess"
 
 Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator. [Download it](#download) and [connect it to RPCS3](#using-it-with-rpcs3).
 
-![The Virtual Skylander Portal with the figures of Spyro's Adventure, three of which are on the portal](.github/_assets/Screenshot-VirtualPortal.jpg)
+![The Virtual Skylander Portal with the figures of Giants and older ones, three of which are on the portal](.github/_assets/Screenshot-VirtualPortal.jpg)
 
 - **Put figures on the portal** of RPCS3 with a click, by dragging them or with a controller. You don't need a real portal.
 - **Find figures** by name, element and kind for each game, and choose their variants.
@@ -53,7 +53,8 @@ Takes the place of a Portal of Power in the [RPCS3](https://rpcs3.net) emulator.
 - **See who is inside**: traps show their villain, and Creation Crystals the name, the head and the level of their Imaginator. The search finds them as well.
 - **Combine SWAP Force figures** by picking another top or bottom.
 - **Edit figures** right there: every page of the [Editor](#skylandertools-editor) is built in.
-- **Keep the progress**: every figure has a [file of its own](#using-it-with-rpcs3), which the game saves to and the Editor can open.
+- **Keep the progress**: every figure has a [file of its own](#your-figure-files), which the game saves to and the Editor can open.
+- **Use your own files**: the app finds every `.sky` file in its folder, whatever its name is, and there can be several of the same figure, for example one for each player. Import and export take all figures along at once.
 
 ### Using it with RPCS3
 
@@ -70,10 +71,17 @@ To edit a figure, right-click it and choose **Edit**, or press Ctrl+E while the 
 
 With a controller, press **Start** to come from the game to the figures, and press it again to go back to the game. B goes back as well, which is ○ on PlayStation and A on Nintendo controllers. The bar at the bottom shows what the other buttons do, also while you edit a figure. Only typing, for example a nickname, needs a keyboard. In the settings, you can choose another button than Start.
 
-Every figure is a `.sky` file, which the game saves its progress to and which the Editor can open. The files are in `%AppData%\VirtualSkylanderPortal\Figures` on Windows and in `~/.local/share/VirtualSkylanderPortal/Figures` on Linux.
-
 > [!NOTE]
 > On Linux, use the AppImage of RPCS3. The Flatpak runs in a sandbox that hides the portal server from other programs.
+
+### Your figure files
+
+Every figure is a `.sky` file, which the game saves its progress to and which the Editor can open. The files are in `%AppData%\VirtualSkylanderPortal\Figures` on Windows and in `~/.local/share/VirtualSkylanderPortal/Figures` on Linux. **Settings → Figures** opens this folder, or lets you choose another one.
+
+The app recognizes a file by its content, so its name and its subfolder are up to you. There can be several files of the same figure, for example `Trigger Happy (Anna).sky` and `Trigger Happy (Ben).sky`. You find them behind the shirt button of the figure, together with its variants. To get another one that starts from scratch, right-click the figure and choose **Add another**. Only one of them can be on the portal at a time, because RPCS3 only tells which figure is there, but not which file.
+
+- **Import** copies all `.sky` files from a folder and its subfolders to where they belong, also those inside zip files. It never replaces anything: if a figure is already there with other progress, you have both afterwards.
+- **Export** packs all your figures into a zip file, for example as a backup or for another computer.
 
 ## Download
 

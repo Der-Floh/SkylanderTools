@@ -10,6 +10,6 @@ namespace SkylanderTools.Common.Edit.Service.SkyFileFactory;
 public sealed class SkyFileFactory(ISkyFileSerializer serializer) : ISkyFileFactory
 {
     /// <inheritdoc/>
-    public SkyFile Create(ushort characterId, ushort variant)
-        => serializer.Deserialize(SkyFileHeader.BuildBlankDump(characterId, variant));
+    public SkyFile Create(ushort characterId, ushort variant, ushort? serialNumber = null)
+        => serializer.Deserialize(SkyFileHeader.BuildBlankDump(characterId, variant, serialNumber));
 }

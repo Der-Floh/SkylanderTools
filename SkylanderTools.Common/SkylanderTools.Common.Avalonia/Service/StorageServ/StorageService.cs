@@ -26,6 +26,18 @@ public sealed class StorageService(ITopLevelProvider topLevelProvider) : IStorag
             : throw new NotSupportedException("Saving files isn't supported in this environment.");
 
     /// <inheritdoc/>
+    public async Task<string?> PickFolderAsync(string title)
+    {
+        if (!StorageProvider.CanPickFolder)
+            throw new NotSupportedException("Choosing a folder isn't supported in this environment.");
+
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title });
+        return folders.Count == 0
+            ? null
+            : folders[0].TryGetLocalPath() ?? throw new NotSupportedException($"{folders[0].Name} can't be used, because it isn't a folder of this computer.");
+    }
+
+    /// <inheritdoc/>
     public Task<IStorageFile?> GetFileAsync(string path)
         => StorageProvider.TryGetFileFromPathAsync(Path.GetFullPath(path));
 

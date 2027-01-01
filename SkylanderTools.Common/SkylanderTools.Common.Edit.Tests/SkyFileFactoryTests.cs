@@ -78,4 +78,17 @@ public class SkyFileFactoryTests
         var expected = (ushort)((characterId | variant) + 1);
         Assert.Equal(expected, BinaryPrimitives.ReadUInt16LittleEndian(dump));
     }
+
+    [Fact]
+    public void Create_GivesFiguresOfTheSameKindTheirOwnSerialNumber()
+    {
+        // Act
+        var file = _factory.Create(characterId: 2, variant: 0, serialNumber: 0x1234);
+        var dump = _serializer.Serialize(file);
+
+        // Assert
+        Assert.Equal(0x1234, BinaryPrimitives.ReadUInt16LittleEndian(dump));
+        Assert.True(_serializer.Deserialize(dump).IsChecksumValid);
+        Assert.Equal(2, file.CharacterId);
+    }
 }

@@ -15,16 +15,11 @@ public sealed partial class VariantViewModel(FigureItem figure, Action<VariantVi
     /// <summary>The variant.</summary>
     public FigureItem Figure => figure;
 
-    /// <summary>The variant's tags, or "Base" for the plain figure. Trap Team brought the sidekicks back as minis, so that these characters have two plain figures.</summary>
-    public string Name { get; } = figure.Entry switch
-    {
-        { Variants.Count: > 0 } entry => string.Join(" ", entry.Variants),
-        SkylanderEntry { SubType: SkylanderSubType.Sidekick or SkylanderSubType.Mini } entry => entry.SubType.ToString()!,
-        _ => "Base",
-    };
+    /// <summary>The version of the figure, and what tells it apart from others of the same kind.</summary>
+    public string Name { get; } = FigureItem.Join(" ", GetVersion(figure.Entry!), figure.Label)!;
 
-    /// <summary>The name together with the level, if the variant has one.</summary>
-    public string Label => figure.Level is null ? Name : $"{Name} · {figure.Level}";
+    /// <summary>The name together with who is inside the variant, or its level.</summary>
+    public string Label => FigureItem.Join(" · ", Name, figure.Content?.Name, figure.Level)!;
 
     /// <summary>Whether the card shows this variant.</summary>
     [ObservableProperty]
@@ -32,4 +27,12 @@ public sealed partial class VariantViewModel(FigureItem figure, Action<VariantVi
 
     [RelayCommand]
     private void Choose() => choose(this);
+
+    // Trap Team brought the sidekicks back as minis, so that these characters have two plain figures.
+    private static string GetVersion(SkyObjectEntry entry) => entry switch
+    {
+        { Variants.Count: > 0 } => string.Join(" ", entry.Variants),
+        SkylanderEntry { SubType: SkylanderSubType.Sidekick or SkylanderSubType.Mini } sidekick => sidekick.SubType.ToString()!,
+        _ => "Base",
+    };
 }

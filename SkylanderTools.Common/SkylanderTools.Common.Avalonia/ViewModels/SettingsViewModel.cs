@@ -14,10 +14,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ISettingsService _settings;
     private readonly IAppearanceService _appearance;
 
-    public SettingsViewModel(AppInfo app, FileTypeViewModel fileType, SetupViewModel setup, UpdateViewModel updates, ISettingsService settings, IAppearanceService appearance)
+    public SettingsViewModel(
+        AppInfo app,
+        FileTypeViewModel fileType,
+        SetupViewModel setup,
+        UpdateViewModel updates,
+        IEnumerable<ISettingsSection> sections,
+        ISettingsService settings,
+        IAppearanceService appearance)
     {
         _settings = settings;
         _appearance = appearance;
+        Sections = [.. sections];
         FileType = fileType;
         Setup = setup;
         Updates = updates;
@@ -33,6 +41,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         RemembersWindow = settings.Current.Window.RememberPlacement;
         SelectedOpenButton = Find(OpenButtons, settings.Current.Controller.OpenButton);
     }
+
+    /// <summary>The cards that only this app has.</summary>
+    public IReadOnlyList<ISettingsSection> Sections { get; }
 
     public FileTypeViewModel FileType { get; }
 

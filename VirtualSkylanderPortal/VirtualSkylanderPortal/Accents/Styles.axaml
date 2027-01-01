@@ -8,6 +8,12 @@
     <Styles.Resources>
         <ControlTheme x:Key="VariantMenuItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:VariantViewModel">
             <Setter Property="Header" Value="{Binding Label}"/>
+            <!-- Files can have long names, and an underscore in them doesn't mark a key. -->
+            <Setter Property="HeaderTemplate">
+                <DataTemplate DataType="x:String">
+                    <TextBlock Text="{Binding}" MaxWidth="360" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate>
+            </Setter>
             <Setter Property="Command" Value="{Binding ChooseCommand}"/>
             <Setter Property="IsChecked" Value="{Binding IsShown, Mode=OneWay}"/>
             <Setter Property="Icon">
@@ -35,6 +41,9 @@
         </ControlTheme>
     </Styles.Resources>
 
+    <Style Selector="MenuFlyoutPresenter">
+        <Setter Property="MaxWidth" Value="480"/>
+    </Style>
     <Style Selector="m3c|NavigationRail.wide">
         <Setter Property="Width" Value="96"/>
     </Style>
@@ -136,6 +145,9 @@
         <Setter Property="LineHeight" Value="18"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.figure TextBlock.damp">
+        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
     <Style Selector="Button.figure shared|FittingTextBlock">
         <Setter Property="MaxFontSize" Value="14"/>

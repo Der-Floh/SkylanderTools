@@ -63,7 +63,7 @@ public class SwapForcePortalTests
 
         var state = await _service.SwapAsync(0, FreeRangerBottom);
         Assert.Equal(HootRanger, _portal.Game.Figures);
-        Assert.Equal([new LoadedFigure(0, 2008, 0x2000), new LoadedFigure(4, 1001, 0x2000)], Assert.Single(state.Figures).Chips);
+        Assert.Equal([new LoadedFigure(0, 2008, 0x2000), new LoadedFigure(4, 1001, 0x2000)], Assert.Single(state.Figures).Chips.Select(chip => chip.Loaded));
 
         await _service.SwapAsync(0, FreeRangerTop);
         Assert.Equal(FreeRanger, _portal.Game.Figures);
@@ -138,6 +138,18 @@ public class SwapForcePortalTests
 
         Assert.Equal("Hoot Loop (Top) was loaded from another file, so it can only be moved in Fake.", exception.Message);
         Assert.Equal(HootLoop, _portal.Game.Figures);
+    }
+
+    [Fact]
+    public async Task Swap_ForAnotherFigureOfTheSameHalf_ReplacesOnlyThatHalf()
+    {
+        await AddHootLoopAsync();
+        var top = Assert.Single(_store.Add(HootLoopTop));
+
+        await _service.SwapAsync(0, top);
+
+        Assert.Equal(HootLoop, _portal.Game.Figures);
+        Assert.Equal((top.File, FakeFigureStore.GetChip(HootLoopBottom).File), (_portal.OpenFiles[0], _portal.OpenFiles[4]));
     }
 
     [Fact]
@@ -228,7 +240,7 @@ public class SwapForcePortalTests
 
         var state = await _service.GetStateAsync();
 
-        Assert.Equal([(0, 5), (2, 1001)], state.Figures.Select(figure => (figure.Place, (int)Assert.Single(figure.Chips).CharacterId)));
+        Assert.Equal([(0, 5), (2, 1001)], state.Figures.Select(figure => (figure.Place, (int)Assert.Single(figure.Chips).Loaded.CharacterId)));
     }
 
     private Task<PortalState> AddHootLoopAsync() => _service.AddAsync(HootLoopTop, HootLoopBottom);

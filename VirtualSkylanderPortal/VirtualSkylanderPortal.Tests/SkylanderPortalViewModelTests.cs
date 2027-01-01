@@ -351,7 +351,7 @@ public class SkylanderPortalViewModelTests
     private SkylanderPortalViewModel CreateViewModel()
     {
         var contents = TestCatalog.CreateContents(_portal.Store);
-        return new(_portal.CreateService(), TestCatalog.CreateFigures(contents), contents, _settings, _notifications, NullLogger<SkylanderPortalViewModel>.Instance);
+        return new(_portal.CreateService(), TestCatalog.CreateFigures(_portal.Store, contents), contents, _settings, _notifications, NullLogger<SkylanderPortalViewModel>.Instance);
     }
 
     private async Task ReconnectAsync()

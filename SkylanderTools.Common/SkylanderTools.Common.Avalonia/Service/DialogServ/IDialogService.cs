@@ -12,6 +12,7 @@ public interface IDialogService
     /// <param name="title">The question.</param>
     /// <param name="message">What the answer means.</param>
     /// <param name="confirmLabel">The label of the button that confirms.</param>
+    /// <param name="cancelLabel">The label of the other button.</param>
     /// <returns>Whether the user confirmed.</returns>
-    Task<bool> ConfirmAsync(string title, string message, string confirmLabel);
+    Task<bool> ConfirmAsync(string title, string message, string confirmLabel, string cancelLabel = "Cancel");
 }

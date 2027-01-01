@@ -19,7 +19,7 @@
                 <TextBlock Classes="page-title" Text="{Binding Title}"/>
                 <TextBlock Classes="damp" Text="{Binding Message}"/>
                 <WrapPanel Classes="actions" HorizontalAlignment="Right">
-                    <Button Name="CancelButton" Classes="text" Content="Cancel" Command="{Binding CancelCommand}"/>
+                    <Button Name="CancelButton" Classes="text" Content="{Binding CancelLabel}" Command="{Binding CancelCommand}"/>
                     <Button Classes="text" Content="{Binding ConfirmLabel}" Command="{Binding ConfirmCommand}"/>
                 </WrapPanel>
             </StackPanel>

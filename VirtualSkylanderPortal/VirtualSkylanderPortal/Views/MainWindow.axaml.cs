@@ -19,6 +19,9 @@ public sealed partial class MainWindow : AppWindow
         DataContext = viewModel;
         InitializeComponent();
         RestorePlacement();
+
+        // The user may have come from the file manager.
+        Activated += (_, _) => _ = viewModel.Figures.RefreshAsync();
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)

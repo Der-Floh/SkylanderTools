@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:VirtualSkylanderPortal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="700"
+             x:Class="VirtualSkylanderPortal.Views.FigureFolderView"
+             x:DataType="vm:FigureFolderViewModel">
+
+    <Border Classes="card">
+        <StackPanel Classes="form">
+            <TextBlock Classes="section" Text="Figures"/>
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Folder}" TextWrapping="Wrap"/>
+                <TextBlock Classes="help" Text="Every .sky file in this folder shows up in the app, whatever its name is. Import adds copies of all figures from another folder, and Export saves yours in a zip file."/>
+            </StackPanel>
+            <WrapPanel Classes="actions">
+                <Button Classes="outlined" Content="Open folder" Command="{Binding OpenCommand}"/>
+                <Button Classes="outlined" Content="Choose another folder" Command="{Binding ChooseCommand}"/>
+                <Button Classes="outlined" Content="Use default folder" Command="{Binding ResetCommand}" IsVisible="{Binding IsChosen}"/>
+                <Button Classes="outlined" Content="Import" Command="{Binding ImportCommand}"/>
+                <Button Classes="outlined" Content="Export" Command="{Binding ExportCommand}"/>
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+
+</UserControl>

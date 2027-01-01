@@ -22,6 +22,7 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     private readonly ISkyAssetService _assetService;
     private readonly IFigureTarget _target;
     private readonly FigureSearchViewModel _search;
+    private readonly FigureCopiesViewModel? _copies;
     private IReadOnlyList<SkylanderItemViewModel> _items;
     private SkylanderItemViewModel? _lastHighlightedItem;
 
@@ -30,17 +31,20 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     /// <param name="assetService">Provides the symbols of the filters.</param>
     /// <param name="search">The search that narrows the list down.</param>
     /// <param name="olderFigures">The switch for figures of earlier games, or <see langword="null"/> if there are none.</param>
+    /// <param name="copies">Creates and deletes figures of the same kind, or <see langword="null"/> if the list isn't for that.</param>
     public SkylanderListViewModel(
         IReadOnlyList<FigureGroup> figures,
         IFigureTarget target,
         ISkyAssetService assetService,
         FigureSearchViewModel search,
-        OlderFiguresViewModel? olderFigures)
+        OlderFiguresViewModel? olderFigures,
+        FigureCopiesViewModel? copies)
     {
         _assetService = assetService;
         _target = target;
         _search = search;
-        _items = [.. figures.Select(group => new SkylanderItemViewModel(group, target))];
+        _copies = copies;
+        _items = [.. figures.Select(group => new SkylanderItemViewModel(group, target, copies))];
         OlderFigures = olderFigures;
         Elements = new FilterGroupViewModel(CreateElementFilters());
         Kinds = new FilterGroupViewModel(CreateKindFilters());
@@ -102,11 +106,10 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
         _ => "figures",
     };
 
-    /// <summary>The catalog entries of all figures in the list.</summary>
-    public IEnumerable<SkyObjectEntry> Entries => _items.SelectMany(item => item.Variants).Select(variant => variant.Figure.Entry!);
+    private IEnumerable<SkyObjectEntry> Entries => _items.SelectMany(item => item.Variants).Select(variant => variant.Figure.Entry!);
 
-    /// <summary>Shows who is inside the figures now. The cards keep their figures, the filters and the place in the list.</summary>
-    /// <param name="figures">The same figures as before. Those that became a character of their own get a new card.</param>
+    /// <summary>Shows what the files of the figures tell now. The cards keep their figures, the filters and the place in the list.</summary>
+    /// <param name="figures">The same kinds of figures as before. Those that became a character of their own get a new card.</param>
     public void Update(IReadOnlyList<FigureGroup> figures)
     {
         _items = [.. figures.Select(FindOrCreateCard)];
@@ -219,8 +222,8 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
 
     private SkylanderItemViewModel FindOrCreateCard(FigureGroup group)
     {
-        if (_items.FirstOrDefault(item => group.Variants.Any(variant => variant.Entry == item.Entry)) is not { } card)
-            return new SkylanderItemViewModel(group, _target);
+        if (_items.FirstOrDefault(item => group.Variants.Any(variant => variant.Chip == item.Figure.Chip)) is not { } card)
+            return new SkylanderItemViewModel(group, _target, _copies);
 
         card.Update(group);
         return card;
@@ -240,7 +243,7 @@ public sealed partial class SkylanderListViewModel : ObservableObject, IDisposab
     private bool IsWanted(FigureItem figure)
         => Elements.Matches(figure.Entry!.Element)
             && Kinds.Matches(GetKind(figure.Entry))
-            && new[] { figure.Entry.DisplayName, figure.Name, figure.Details }.Any(name => name?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) == true);
+            && new[] { figure.Entry.DisplayName, figure.Name, figure.Label, figure.Details }.Any(name => name?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) == true);
 
     private void UpdateSummary()
     {

@@ -7,6 +7,8 @@ using SkylanderTools.Common.Core.Repository;
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.FigureContentServ;
 using VirtualSkylanderPortal.Service.FigureServ;
+using VirtualSkylanderPortal.Service.FigureStoreServ;
+using VirtualSkylanderPortal.Service.PortalServ;
 using VirtualSkylanderPortal.Tests.Fakes;
 
 namespace VirtualSkylanderPortal.Tests;
@@ -17,11 +19,14 @@ internal static class TestCatalog
     public static ISkylanderRepository Repository { get; } = new SkylanderRepository();
 
     /// <summary>All figures as they are when nobody has used them yet.</summary>
-    public static IFigureService Figures { get; } = CreateFigures(CreateContents(new FakeVirtualPortal().Store));
+    public static IFigureService Figures { get; } = CreateFigures(new FakeVirtualPortal().Store);
 
     public static SkyObjectEntry Whirlwind { get; } = Find(0);
 
     public static SkyObjectEntry WhirlwindSeries2 { get; } = Find(0, variant: 0x1801);
+
+    /// <summary>A rare figure that the app doesn't offer by itself.</summary>
+    public static SkyObjectEntry StoneWhirlwind { get; } = Find(0, variant: 0x1812);
 
     public static SkyObjectEntry SonicBoom { get; } = Find(1);
 
@@ -49,20 +54,24 @@ internal static class TestCatalog
 
     public static SkylanderEntry FreeRangerBottom { get; } = FindHalf(1001);
 
-    public static IFigureContentService CreateContents(FakeFigureStore store)
+    public static IFigureContentService CreateContents(IVirtualFigureStore store)
         => new FigureContentService(store, Repository, new FakeAssetService(), NullLogger<FigureContentService>.Instance);
 
-    public static IFigureService CreateFigures(IFigureContentService contents) => new FigureService(Repository, new FakeAssetService(), contents);
+    public static IFigureService CreateFigures(IVirtualFigureStore store, IFigureContentService? contents = null)
+        => new FigureService(Repository, new FakeAssetService(), store, contents ?? CreateContents(store));
+
+    /// <summary>What the app shows of the first figure in a <see cref="FakeFigureStore"/> that consists of <paramref name="entries"/>.</summary>
+    public static FigureItem Describe(params IReadOnlyList<SkyObjectEntry> entries) => Describe(entries.Select(entry => FakeFigureStore.GetChip(entry)));
 
     /// <summary>What the app shows of a new figure that consists of <paramref name="chips"/>.</summary>
-    public static FigureItem Describe(params IReadOnlyList<SkyObjectEntry> chips) => Figures.Describe(Load(chips), isFromApp: true);
+    public static FigureItem Describe(IEnumerable<FigureChip> chips) => Figures.Describe(Place(chips));
 
-    /// <summary>What an emulator reports about a figure that consists of <paramref name="chips"/>.</summary>
-    public static IReadOnlyList<LoadedFigure> Load(params IReadOnlyList<SkyObjectEntry> chips)
-        => [.. chips.Select(chip => new LoadedFigure(0, (ushort)chip.Id!, (ushort)chip.VariantNumber!))];
+    /// <summary>A figure on the portal that consists of <paramref name="chips"/>.</summary>
+    public static PlacedFigure Place(params IEnumerable<FigureChip> chips)
+        => new(0, [.. chips.Select(chip => new PlacedChip(new LoadedFigure(0, (ushort)chip.Entry.Id!, (ushort)chip.Entry.VariantNumber!), chip))]);
 
     private static SkylanderEntry FindHalf(ushort characterId) => (SkylanderEntry)Find(characterId, variant: 0x2000);
 
-    private static SkyObjectEntry Find(ushort characterId, ushort variant = 0)
+    public static SkyObjectEntry Find(ushort characterId, ushort variant = 0)
         => Repository.FindEntry(characterId, variant) ?? throw new InvalidOperationException($"The catalog has no figure {characterId}.");
 }

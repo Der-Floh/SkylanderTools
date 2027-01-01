@@ -10,4 +10,8 @@ public interface ILauncherService
     /// <summary>Shows a file in the file manager, selected if the platform supports it.</summary>
     /// <param name="path">The absolute path of the file.</param>
     Task RevealFileAsync(string path);
+
+    /// <summary>Shows the content of a folder in the file manager.</summary>
+    /// <param name="path">The absolute path of the folder.</param>
+    Task OpenFolderAsync(string path);
 }
