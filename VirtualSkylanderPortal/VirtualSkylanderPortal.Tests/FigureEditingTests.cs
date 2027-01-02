@@ -99,6 +99,42 @@ public sealed partial class FigureEditingTests : IDisposable
         Assert.NotNull(Editing(window).Pages.Notice);
     });
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task AFigure_StaysOffThePortalIfItsCardIsClickedWhileTheEditorOpens(bool wasOnThePortal) => RunAsync(async (window, _) =>
+    {
+        var card = ShowCard(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter);
+        if (wasOnThePortal)
+            await card.ToggleCommand.ExecuteAsync(null);
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        card.EditCommand.Execute(null);
+        await WaitUntil(() => _portal.Content.Length == 0);
+        await card.ToggleCommand.ExecuteAsync(null);
+        await WaitUntil(() => Editing(window).IsOpen);
+
+        Assert.Empty(_portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task AFigure_StaysOffThePortalIfItIsDroppedThereWhenTheEditorIsOpen() => RunAsync(async (window, _) =>
+    {
+        ShowCards(window, SkylanderGame.TrapTeam);
+        var card = window.GetVisualDescendants().OfType<SkylanderItemView>().First(card => card.IsEffectivelyVisible);
+        var place = Center(window, window.GetVisualDescendants().OfType<SkylanderPortalView>().Single().GetVisualDescendants().OfType<Control>().First(control => control.DataContext is PortalPlaceViewModel));
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        ((SkylanderItemViewModel)card.DataContext!).EditCommand.Execute(null);
+        window.MouseDown(Center(window, card), MouseButton.Left);
+        window.MouseMove(place, RawInputModifiers.LeftMouseButton);
+        await WaitUntil(() => Editing(window).IsOpen);
+        window.MouseUp(place, MouseButton.Left);
+        await ViewModel(window).Portal.RefreshAsync();
+
+        Assert.Empty(_portal.Content);
+    });
+
     [AvaloniaFact]
     public Task AfterTheEmulatorWasClosed_FiguresCanStillBeEdited() => RunAsync(async (window, _) =>
     {

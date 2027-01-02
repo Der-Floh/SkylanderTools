@@ -28,6 +28,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     private readonly IFigureContentService _contentService;
     private readonly ISettingsService _settingsService;
     private bool _isExplainingBackgroundInput;
+    private bool _isSuspended;
     private IReadOnlyList<(int Place, IReadOnlyList<FigureChip> Chips)> _suspendedFigures = [];
 
     /// <summary>Raised when other figures are on the portal than before.</summary>
@@ -139,11 +140,13 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
     public async Task TakeOffAsync(IReadOnlyList<FigureChip> chips) => await TakeOffAsync(await FindPlacesAsync(chips));
 
-    /// <summary>Takes a figure off the portal for a while, even if it is still on its way there, and every other one that has a part of it.</summary>
+    /// <summary>Takes a figure off the portal for a while, even if it is still on its way there, and every other one that has a part of it. Until
+    /// <see cref="ResumeAsync"/>, clicks and drops do nothing, because they could put it back.</summary>
     /// <returns>Whether there was any.</returns>
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
     public async Task<bool> SuspendAsync(FigureItem figure)
     {
+        _isSuspended = true;
         var places = await FindPlacesAsync(figure.Chips);
         _suspendedFigures = [.. places.Select(place => (place.Index, place.Figure!.Chips))];
         await TakeOffAsync(places);
@@ -154,6 +157,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
     public async Task ResumeAsync()
     {
+        _isSuspended = false;
         var figures = _suspendedFigures;
         _suspendedFigures = [];
         if (!IsConnected)
@@ -262,7 +266,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 
     private Task RemoveAsync(PortalPlaceViewModel place) => RunAsync(() => _portalService.RemoveAsync(place.Index));
 
-    private Task RunAsync(Func<Task<PortalState>> request) => RunGuardedAsync(async () => Show(await request()));
+    private Task RunAsync(Func<Task<PortalState>> request) => _isSuspended ? Task.CompletedTask : RunGuardedAsync(async () => Show(await request()));
 
     private void Show(PortalState? state)
     {
