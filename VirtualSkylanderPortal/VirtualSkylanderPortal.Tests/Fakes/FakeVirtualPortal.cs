@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using VirtualSkylanderPortal.Core;
 using VirtualSkylanderPortal.Service.FigureStoreServ;
 using VirtualSkylanderPortal.Service.PortalServ;
@@ -16,8 +18,10 @@ internal sealed class FakeVirtualPortal : IVirtualPortal, IDisposable
     // RPCS3 lets others read on Windows, and takes the only lock there is on Linux.
     private static readonly FileShare Sharing = OperatingSystem.IsWindows() ? FileShare.Read | FileShare.Delete : FileShare.None;
 
-    private readonly SortedDictionary<int, LoadedFigure> _figures = [];
     private readonly Dictionary<int, FileStream> _lockedFiles = [];
+
+    // Tests look at the figures while a request changes them on another thread.
+    private ImmutableSortedDictionary<int, LoadedFigure> _figures = ImmutableSortedDictionary<int, LoadedFigure>.Empty;
 
     public FakeVirtualPortal() => Store = new FakeFigureStore(this);
 
@@ -54,7 +58,7 @@ internal sealed class FakeVirtualPortal : IVirtualPortal, IDisposable
     /// <summary>Loads a figure like somebody does it in the emulator, from a file the app doesn't know.</summary>
     public void Load(int slot, ushort characterId, ushort variant)
     {
-        _figures.Add(slot, new LoadedFigure(slot, characterId, variant));
+        _figures = _figures.Add(slot, new LoadedFigure(slot, characterId, variant));
         Game.Add(slot, characterId);
     }
 
@@ -85,8 +89,9 @@ internal sealed class FakeVirtualPortal : IVirtualPortal, IDisposable
     public async Task RemoveAsync(int slot, CancellationToken cancellationToken = default)
     {
         await AnswerAsync();
-        if (!_figures.Remove(slot, out var removed))
+        if (!_figures.TryGetValue(slot, out var removed))
             throw new VirtualPortalException("slot empty");
+        _figures = _figures.Remove(slot);
         OpenFiles.Remove(slot);
         if (_lockedFiles.Remove(slot, out var file))
             await file.DisposeAsync();
