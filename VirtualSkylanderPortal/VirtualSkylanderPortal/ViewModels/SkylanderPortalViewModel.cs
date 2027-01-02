@@ -246,8 +246,9 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
 
     private async Task<IReadOnlyList<PortalPlaceViewModel>> FindPlacesAsync(IReadOnlyList<FigureChip> chips)
     {
-        // This also waits for all earlier requests, which may still put a figure on the portal.
-        await RefreshAsync();
+        // This also waits for all earlier requests, which may still put a figure on the portal. Without an emulator, it would only wait for the connection to fail.
+        if (!IsOffline)
+            await RefreshAsync();
         return [.. Places.Where(place => place.IsFromApp && HasAny(place, chips))];
     }
 

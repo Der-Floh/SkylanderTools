@@ -58,7 +58,11 @@ internal sealed class FakeVirtualPortal : IVirtualPortal, IDisposable
         Game.Add(slot, characterId);
     }
 
-    public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(IsOnline);
+    public async Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default)
+    {
+        await Task.Delay(Delay, cancellationToken);
+        return IsOnline;
+    }
 
     public async Task<IReadOnlyList<LoadedFigure>> GetFiguresAsync(CancellationToken cancellationToken = default)
     {

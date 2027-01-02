@@ -100,7 +100,7 @@ public sealed partial class FigureEditingTests : IDisposable
     });
 
     [AvaloniaFact]
-    public Task WithoutAnEmulator_FiguresCanStillBeEdited() => RunAsync(async (window, _) =>
+    public Task AfterTheEmulatorWasClosed_FiguresCanStillBeEdited() => RunAsync(async (window, _) =>
     {
         _portal.IsOnline = false;
 
@@ -108,6 +108,18 @@ public sealed partial class FigureEditingTests : IDisposable
 
         Assert.Null(Editing(window).Pages.Notice);
         Assert.Empty(_notifications.Messages);
+    });
+
+    [AvaloniaFact]
+    public Task WithoutAnEmulator_TheEditorOpensRightAway() => RunAsync(async (window, _) =>
+    {
+        _portal.IsOnline = false;
+        await ViewModel(window).Portal.RefreshAsync();
+        _portal.Delay = TimeSpan.FromMinutes(1);
+
+        ShowCard(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter).EditCommand.Execute(null);
+
+        await WaitUntil(() => Editing(window).IsOpen);
     });
 
     [AvaloniaFact]
