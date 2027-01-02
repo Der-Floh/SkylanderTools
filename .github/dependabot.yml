@@ -18,13 +18,14 @@ updates:
       interval: weekly
     commit-message:
       prefix: deps
+    ignore:
+      - dependency-name: Svg.Controls.Skia.Avalonia
+        versions: [">= 12.0.0.14"]
     groups:
-      # The versions of the graphics libraries have to match those that Avalonia and the SVG images were built with.
       avalonia:
         patterns:
           - Avalonia
           - Avalonia.*
-          - HarfBuzzSharp.*
           - Material3.Avalonia
           - Svg.Controls.*
       microsoft-extensions:
