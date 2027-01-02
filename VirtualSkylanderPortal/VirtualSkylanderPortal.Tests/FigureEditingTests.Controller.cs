@@ -73,14 +73,14 @@ public sealed partial class FigureEditingTests
         var trap = Assert.IsType<TrapFile>(Editing(window).Document.Figure);
         var villains = Assert.IsType<ComboBox>(GetFocus(window));
 
-        Perform(ControllerAction.Confirm);
-        Assert.True(villains.IsDropDownOpen);
+        await OpenDropdownAsync(villains);
         Perform(ControllerAction.MoveDown, ControllerAction.MoveDown, ControllerAction.Confirm);
         Assert.False(villains.IsDropDownOpen);
         Assert.Equal((2, false), (villains.SelectedIndex, trap.ActiveVillain.IsEmpty));
         Assert.Same(villains, GetFocus(window));
 
-        Perform(ControllerAction.Confirm, ControllerAction.MoveDown, ControllerAction.ExitPortalMode);
+        await OpenDropdownAsync(villains);
+        Perform(ControllerAction.MoveDown, ControllerAction.ExitPortalMode);
         Assert.Equal((false, 2, true), (villains.IsDropDownOpen, villains.SelectedIndex, Editing(window).IsOpen));
         Assert.Same(villains, GetFocus(window));
     });
@@ -205,7 +205,14 @@ public sealed partial class FigureEditingTests
         ShowCards(window, game);
         Perform(ControllerAction.TogglePortalMode, ControllerAction.Edit);
         await WaitUntil(() => Editing(window).IsOpen);
-        Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Opens the dropdown that has the focus. Until it has its full size, a controller could get from an item to something behind the dropdown.</summary>
+    private async Task OpenDropdownAsync(ComboBox dropdown)
+    {
+        Perform(ControllerAction.Confirm);
+        Assert.True(dropdown.IsDropDownOpen);
+        await WaitUntil(() => dropdown.ContainerFromIndex(dropdown.SelectedIndex)!.GetVisualAncestors().All(visual => visual.RenderTransform is null or { Value.IsIdentity: true }));
     }
 
     private static TControl Focus<TControl>(MainWindow window) where TControl : Control
