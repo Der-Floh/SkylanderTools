@@ -18,8 +18,8 @@ internal static class TestCatalog
 {
     public static ISkylanderRepository Repository { get; } = new SkylanderRepository();
 
-    /// <summary>All figures as they are when nobody has used them yet.</summary>
-    public static IFigureService Figures { get; } = CreateFigures(new FakeVirtualPortal().Store);
+    /// <summary>All figures as they are when nobody has used them yet. Every access creates a new service: it remembers what it has read, and tests run at the same time.</summary>
+    public static IFigureService Figures => CreateFigures(new FakeVirtualPortal().Store);
 
     public static SkyObjectEntry Whirlwind { get; } = Find(0);
 
