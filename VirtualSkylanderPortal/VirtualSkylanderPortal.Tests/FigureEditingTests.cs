@@ -310,6 +310,9 @@ public sealed partial class FigureEditingTests : IDisposable
     public Task FilesThatTheUserPutsIntoTheFolder_ShowUpWhenTheWindowIsUsedAgain() => RunAsync(async (window, store) =>
     {
         var card = ShowCard(window, SkylanderGame.SpyrosAdventure, TestCatalog.Whirlwind);
+
+        // The app looks for files when it starts, and that search must not be the one that finds these.
+        await ViewModel(window).Figures.RefreshAsync();
         store.Prepare(card.Figure.Chip!);
         Directory.CreateDirectory(Path.Combine(_folder, "Mine"));
         File.Copy(card.Figure.Chip!.File!, Path.Combine(_folder, "Mine", "Whirlwind (L).sky"));
@@ -398,7 +401,6 @@ public sealed partial class FigureEditingTests : IDisposable
     {
         window.KeyPressQwerty(PhysicalKey.E, RawInputModifiers.Control);
         await WaitUntil(() => Editing(window).IsOpen);
-        Dispatcher.UIThread.RunJobs();
         Assert.Equal(((SkylanderItemViewModel)card.DataContext!).Entry, Editing(window).Document.Figure!.Entry);
     }
 
@@ -406,7 +408,6 @@ public sealed partial class FigureEditingTests : IDisposable
     {
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         await WaitUntil(() => !Editing(window).IsOpen);
-        Dispatcher.UIThread.RunJobs();
     }
 
     private static IEnumerable<object?> OpenFirstMenu(MainWindow window)
@@ -425,11 +426,13 @@ public sealed partial class FigureEditingTests : IDisposable
         return window.GetVisualDescendants().OfType<TView>().Count(view => view.IsEffectivelyVisible);
     }
 
+    /// <summary>Waits for the view models, and then lets the view catch up with them.</summary>
     private static async Task WaitUntil(Func<bool> condition)
     {
         for (var attempt = 0; attempt < 500 && !condition(); attempt++)
             await Task.Delay(10, TestContext.Current.CancellationToken);
         Assert.True(condition());
+        Dispatcher.UIThread.RunJobs();
     }
 
     private static Point Center(MainWindow window, Visual visual) => visual.TranslatePoint(new Rect(visual.Bounds.Size).Center, window)!.Value;
