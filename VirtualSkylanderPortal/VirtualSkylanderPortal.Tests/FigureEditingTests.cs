@@ -85,6 +85,32 @@ public sealed partial class FigureEditingTests : IDisposable
     });
 
     [AvaloniaFact]
+    public Task AFigureThatIsStillBeingPlaced_IsOffWhileItIsEdited() => RunAsync(async (window, _) =>
+    {
+        var card = ShowCard(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter);
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        var placing = card.ToggleCommand.ExecuteAsync(null);
+        card.EditCommand.Execute(null);
+        await placing;
+        await WaitUntil(() => Editing(window).IsOpen);
+
+        Assert.Empty(_portal.Content);
+        Assert.NotNull(Editing(window).Pages.Notice);
+    });
+
+    [AvaloniaFact]
+    public Task WithoutAnEmulator_FiguresCanStillBeEdited() => RunAsync(async (window, _) =>
+    {
+        _portal.IsOnline = false;
+
+        await EditAsync(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter);
+
+        Assert.Null(Editing(window).Pages.Notice);
+        Assert.Empty(_notifications.Messages);
+    });
+
+    [AvaloniaFact]
     public Task AFigureThatIsNotOnThePortal_IsEditedWithoutANotice() => RunAsync(async (window, _) =>
     {
         await ShowCard(window, SkylanderGame.SpyrosAdventure, TestCatalog.Bash).ToggleCommand.ExecuteAsync(null);
@@ -281,6 +307,22 @@ public sealed partial class FigureEditingTests : IDisposable
         await card.DeleteCommand.ExecuteAsync(null);
         Assert.Empty(_portal.Content);
         Assert.Equal((false, "Level 1"), (File.Exists(second.File), card.Figure.Subtitle));
+    });
+
+    [AvaloniaFact]
+    public Task AFigureThatIsStillBeingPlaced_IsTakenOffBeforeItIsDeleted() => RunAsync(async (window, _) =>
+    {
+        var card = ShowCard(window, SkylanderGame.SpyrosAdventure, TestCatalog.Whirlwind);
+        await card.AddAnotherCommand.ExecuteAsync(null);
+        var file = card.Figure.Chip!.File;
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        var placing = card.ToggleCommand.ExecuteAsync(null);
+        await card.DeleteCommand.ExecuteAsync(null);
+        await placing;
+
+        Assert.Empty(_portal.Content);
+        Assert.False(File.Exists(file));
     });
 
     [AvaloniaFact]

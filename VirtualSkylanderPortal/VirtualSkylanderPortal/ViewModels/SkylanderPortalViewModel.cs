@@ -135,22 +135,19 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
             EditRequested?.Invoke(figure);
     }
 
-    /// <summary>Takes every figure of the app off the portal that some chips are a part of.</summary>
+    /// <summary>Takes every figure of the app off the portal that some chips are a part of, even if it is still on its way there.</summary>
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
-    public async Task TakeOffAsync(IReadOnlyList<FigureChip> chips)
-    {
-        foreach (var place in Places.Where(place => place.IsFromApp && HasAny(place, chips)).ToList())
-            Show(await _portalService.RemoveAsync(place.Index));
-    }
+    public async Task TakeOffAsync(IReadOnlyList<FigureChip> chips) => await TakeOffAsync(await FindPlacesAsync(chips));
 
-    /// <summary>Takes a figure off the portal for a while, and every other one that has a part of it.</summary>
+    /// <summary>Takes a figure off the portal for a while, even if it is still on its way there, and every other one that has a part of it.</summary>
     /// <returns>Whether there was any.</returns>
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
     public async Task<bool> SuspendAsync(FigureItem figure)
     {
-        _suspendedFigures = [.. Places.Where(place => place.IsFromApp && HasAny(place, figure.Chips)).Select(place => (place.Index, place.Figure!.Chips))];
-        await TakeOffAsync(figure.Chips);
-        return _suspendedFigures.Count > 0;
+        var places = await FindPlacesAsync(figure.Chips);
+        _suspendedFigures = [.. places.Select(place => (place.Index, place.Figure!.Chips))];
+        await TakeOffAsync(places);
+        return places.Count > 0;
     }
 
     /// <summary>Puts the figures back on the portal that were taken off for a while, unless the emulator is gone.</summary>
@@ -245,6 +242,19 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
             Edit(place.Figure!);
         else
             Notifications.ShowWarning($"{place.Name} was loaded from another file, so it can't be edited here.");
+    }
+
+    private async Task<IReadOnlyList<PortalPlaceViewModel>> FindPlacesAsync(IReadOnlyList<FigureChip> chips)
+    {
+        // This also waits for all earlier requests, which may still put a figure on the portal.
+        await RefreshAsync();
+        return [.. Places.Where(place => place.IsFromApp && HasAny(place, chips))];
+    }
+
+    private async Task TakeOffAsync(IReadOnlyList<PortalPlaceViewModel> places)
+    {
+        foreach (var place in places)
+            Show(await _portalService.RemoveAsync(place.Index));
     }
 
     private static bool HasAny(PortalPlaceViewModel place, IReadOnlyList<FigureChip> chips) => place.Figure?.Chips.Any(chip => chips.Any(chip.Matches)) == true;
