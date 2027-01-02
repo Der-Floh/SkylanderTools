@@ -13,10 +13,9 @@
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
-    <!-- Has to match the HarfBuzzSharp that Svg.Controls.Skia.Avalonia brings along. -->
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="14.4.0" />
     <PackageVersion Include="Material3.Avalonia" Version="0.2.0-preview.1" />
-    <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.2" />
+    <!-- From 12.0.0.14 on, this needs SkiaSharp 4, while Avalonia still brings SkiaSharp 3 for the desktop apps. Until that changes, dependabot.yml ignores newer versions. -->
+    <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.0.0.13" />
   </ItemGroup>
 
   <ItemGroup Label="App">
