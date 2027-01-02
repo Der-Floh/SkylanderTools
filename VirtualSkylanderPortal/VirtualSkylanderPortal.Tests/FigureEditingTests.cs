@@ -85,6 +85,80 @@ public sealed partial class FigureEditingTests : IDisposable
     });
 
     [AvaloniaFact]
+    public Task AFigureThatIsStillBeingPlaced_IsOffWhileItIsEdited() => RunAsync(async (window, _) =>
+    {
+        var card = ShowCard(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter);
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        var placing = card.ToggleCommand.ExecuteAsync(null);
+        card.EditCommand.Execute(null);
+        await placing;
+        await WaitUntil(() => Editing(window).IsOpen);
+
+        Assert.Empty(_portal.Content);
+        Assert.NotNull(Editing(window).Pages.Notice);
+    });
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task AFigure_StaysOffThePortalIfItsCardIsClickedWhileTheEditorOpens(bool wasOnThePortal) => RunAsync(async (window, _) =>
+    {
+        var card = ShowCard(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter);
+        if (wasOnThePortal)
+            await card.ToggleCommand.ExecuteAsync(null);
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        card.EditCommand.Execute(null);
+        await WaitUntil(() => _portal.Content.Length == 0);
+        await card.ToggleCommand.ExecuteAsync(null);
+        await WaitUntil(() => Editing(window).IsOpen);
+
+        Assert.Empty(_portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task AFigure_StaysOffThePortalIfItIsDroppedThereWhenTheEditorIsOpen() => RunAsync(async (window, _) =>
+    {
+        ShowCards(window, SkylanderGame.TrapTeam);
+        var card = window.GetVisualDescendants().OfType<SkylanderItemView>().First(card => card.IsEffectivelyVisible);
+        var place = Center(window, window.GetVisualDescendants().OfType<SkylanderPortalView>().Single().GetVisualDescendants().OfType<Control>().First(control => control.DataContext is PortalPlaceViewModel));
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        ((SkylanderItemViewModel)card.DataContext!).EditCommand.Execute(null);
+        window.MouseDown(Center(window, card), MouseButton.Left);
+        window.MouseMove(place, RawInputModifiers.LeftMouseButton);
+        await WaitUntil(() => Editing(window).IsOpen);
+        window.MouseUp(place, MouseButton.Left);
+        await ViewModel(window).Portal.RefreshAsync();
+
+        Assert.Empty(_portal.Content);
+    });
+
+    [AvaloniaFact]
+    public Task AfterTheEmulatorWasClosed_FiguresCanStillBeEdited() => RunAsync(async (window, _) =>
+    {
+        _portal.IsOnline = false;
+
+        await EditAsync(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter);
+
+        Assert.Null(Editing(window).Pages.Notice);
+        Assert.Empty(_notifications.Messages);
+    });
+
+    [AvaloniaFact]
+    public Task WithoutAnEmulator_TheEditorOpensRightAway() => RunAsync(async (window, _) =>
+    {
+        _portal.IsOnline = false;
+        await ViewModel(window).Portal.RefreshAsync();
+        _portal.Delay = TimeSpan.FromMinutes(1);
+
+        ShowCard(window, SkylanderGame.TrapTeam, TestCatalog.DraftyDecanter).EditCommand.Execute(null);
+
+        await WaitUntil(() => Editing(window).IsOpen);
+    });
+
+    [AvaloniaFact]
     public Task AFigureThatIsNotOnThePortal_IsEditedWithoutANotice() => RunAsync(async (window, _) =>
     {
         await ShowCard(window, SkylanderGame.SpyrosAdventure, TestCatalog.Bash).ToggleCommand.ExecuteAsync(null);
@@ -281,6 +355,22 @@ public sealed partial class FigureEditingTests : IDisposable
         await card.DeleteCommand.ExecuteAsync(null);
         Assert.Empty(_portal.Content);
         Assert.Equal((false, "Level 1"), (File.Exists(second.File), card.Figure.Subtitle));
+    });
+
+    [AvaloniaFact]
+    public Task AFigureThatIsStillBeingPlaced_IsTakenOffBeforeItIsDeleted() => RunAsync(async (window, _) =>
+    {
+        var card = ShowCard(window, SkylanderGame.SpyrosAdventure, TestCatalog.Whirlwind);
+        await card.AddAnotherCommand.ExecuteAsync(null);
+        var file = card.Figure.Chip!.File;
+        _portal.Delay = TimeSpan.FromMilliseconds(50);
+
+        var placing = card.ToggleCommand.ExecuteAsync(null);
+        await card.DeleteCommand.ExecuteAsync(null);
+        await placing;
+
+        Assert.Empty(_portal.Content);
+        Assert.False(File.Exists(file));
     });
 
     [AvaloniaFact]

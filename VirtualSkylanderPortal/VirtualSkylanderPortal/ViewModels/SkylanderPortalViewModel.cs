@@ -28,6 +28,7 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
     private readonly IFigureContentService _contentService;
     private readonly ISettingsService _settingsService;
     private bool _isExplainingBackgroundInput;
+    private bool _isSuspended;
     private IReadOnlyList<(int Place, IReadOnlyList<FigureChip> Chips)> _suspendedFigures = [];
 
     /// <summary>Raised when other figures are on the portal than before.</summary>
@@ -135,28 +136,28 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
             EditRequested?.Invoke(figure);
     }
 
-    /// <summary>Takes every figure of the app off the portal that some chips are a part of.</summary>
+    /// <summary>Takes every figure of the app off the portal that some chips are a part of, even if it is still on its way there.</summary>
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
-    public async Task TakeOffAsync(IReadOnlyList<FigureChip> chips)
-    {
-        foreach (var place in Places.Where(place => place.IsFromApp && HasAny(place, chips)).ToList())
-            Show(await _portalService.RemoveAsync(place.Index));
-    }
+    public async Task TakeOffAsync(IReadOnlyList<FigureChip> chips) => await TakeOffAsync(await FindPlacesAsync(chips));
 
-    /// <summary>Takes a figure off the portal for a while, and every other one that has a part of it.</summary>
+    /// <summary>Takes a figure off the portal for a while, even if it is still on its way there, and every other one that has a part of it. Until
+    /// <see cref="ResumeAsync"/>, clicks and drops do nothing, because they could put it back.</summary>
     /// <returns>Whether there was any.</returns>
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
     public async Task<bool> SuspendAsync(FigureItem figure)
     {
-        _suspendedFigures = [.. Places.Where(place => place.IsFromApp && HasAny(place, figure.Chips)).Select(place => (place.Index, place.Figure!.Chips))];
-        await TakeOffAsync(figure.Chips);
-        return _suspendedFigures.Count > 0;
+        _isSuspended = true;
+        var places = await FindPlacesAsync(figure.Chips);
+        _suspendedFigures = [.. places.Select(place => (place.Index, place.Figure!.Chips))];
+        await TakeOffAsync(places);
+        return places.Count > 0;
     }
 
     /// <summary>Puts the figures back on the portal that were taken off for a while, unless the emulator is gone.</summary>
     /// <exception cref="VirtualPortalException">The emulator refused it.</exception>
     public async Task ResumeAsync()
     {
+        _isSuspended = false;
         var figures = _suspendedFigures;
         _suspendedFigures = [];
         if (!IsConnected)
@@ -247,11 +248,25 @@ public sealed partial class SkylanderPortalViewModel : ViewModelBase, IFigureTar
             Notifications.ShowWarning($"{place.Name} was loaded from another file, so it can't be edited here.");
     }
 
+    private async Task<IReadOnlyList<PortalPlaceViewModel>> FindPlacesAsync(IReadOnlyList<FigureChip> chips)
+    {
+        // This also waits for all earlier requests, which may still put a figure on the portal. Without an emulator, it would only wait for the connection to fail.
+        if (!IsOffline)
+            await RefreshAsync();
+        return [.. Places.Where(place => place.IsFromApp && HasAny(place, chips))];
+    }
+
+    private async Task TakeOffAsync(IReadOnlyList<PortalPlaceViewModel> places)
+    {
+        foreach (var place in places)
+            Show(await _portalService.RemoveAsync(place.Index));
+    }
+
     private static bool HasAny(PortalPlaceViewModel place, IReadOnlyList<FigureChip> chips) => place.Figure?.Chips.Any(chip => chips.Any(chip.Matches)) == true;
 
     private Task RemoveAsync(PortalPlaceViewModel place) => RunAsync(() => _portalService.RemoveAsync(place.Index));
 
-    private Task RunAsync(Func<Task<PortalState>> request) => RunGuardedAsync(async () => Show(await request()));
+    private Task RunAsync(Func<Task<PortalState>> request) => _isSuspended ? Task.CompletedTask : RunGuardedAsync(async () => Show(await request()));
 
     private void Show(PortalState? state)
     {
